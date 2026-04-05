@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Valoración Médica | Instituto Marakame</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+  <link href="../css/styles.css" rel="stylesheet">
+</head>
+<body>
+  <div id="sidebarContainer"></div>
+  <div class="main-content">
+    <div id="topbarContainer" data-title="Valoración Médica"></div>
+    <div class="page-content">
+      <div class="page-header d-flex justify-content-between align-items-start">
+        <div><h1><i class="fas fa-stethoscope me-2" style="color:var(--mk-primary);"></i>Hoja de Valoración Médica</h1>
+          <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="dashboard.html">Inicio</a></li><li class="breadcrumb-item">Documentos Clínicos</li><li class="breadcrumb-item active">Valoración Médica</li></ol></nav>
+        </div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-outline-secondary"><i class="fas fa-print me-1"></i>Imprimir</button>
+          <button class="btn btn-primary-mk"><i class="fas fa-save me-1"></i>Guardar</button>
+        </div>
+      </div>
+      <!-- Patient + Doctor -->
+      <div class="content-card mb-4">
+        <div class="card-body">
+          <div class="row g-3 align-items-end">
+            <div class="col-md-4"><label class="form-label" style="font-size:12px;font-weight:600;">PACIENTE</label><select class="form-select"><option selected>María López García — MK-2026-045</option></select></div>
+            <div class="col-md-3"><label class="form-label" style="font-size:12px;font-weight:600;">FECHA DE VALORACIÓN</label><input type="date" class="form-control" value="2026-03-26"></div>
+            <div class="col-md-3"><label class="form-label" style="font-size:12px;font-weight:600;">MÉDICO</label><input type="text" class="form-control" value="Dr. Ramírez Ortega"></div>
+            <div class="col-md-2"><label class="form-label" style="font-size:12px;font-weight:600;">CÉD. PROF.</label><input type="text" class="form-control" value="12345678"></div>
+          </div>
+        </div>
+      </div>
+      <!-- Motivo de Valoración -->
+      <div class="content-card mb-4">
+        <div class="card-header-custom"><h5><i class="fas fa-comment-medical me-2" style="color:var(--mk-primary);"></i>Motivo de Valoración</h5></div>
+        <div class="card-body"><form class="mk-form">
+          <div class="row g-3">
+            <div class="col-md-4"><label class="form-label">Tipo de Valoración</label><select class="form-select"><option selected>Ingreso</option><option>Seguimiento</option><option>Interconsulta</option><option>Pre-alta</option><option>Urgencia</option></select></div>
+            <div class="col-md-8"><label class="form-label">Motivo Principal</label><input type="text" class="form-control" value="Valoración médica de ingreso por internamiento psiquiátrico"></div>
+            <div class="col-12"><label class="form-label">Resumen del Padecimiento Actual</label><textarea class="form-control" rows="3" placeholder="Describa brevemente el padecimiento actual...">Paciente femenina de 35 años con diagnóstico de Trastorno Depresivo Mayor. Ingresa de manera voluntaria por empeoramiento de sintomatología depresiva con ideación suicida pasiva. Sin intentos previos.</textarea></div>
+          </div>
+        </form></div>
+      </div>
+      <!-- Exploración Física por Aparatos y Sistemas -->
+      <div class="content-card mb-4">
+        <div class="card-header-custom"><h5><i class="fas fa-body me-2" style="color:var(--mk-accent-dark);"></i>Exploración Física por Aparatos y Sistemas</h5></div>
+        <div class="card-body"><form class="mk-form">
+          <div class="row g-3">
+            <!-- Signos Vitales -->
+            <div class="col-12"><strong style="font-size:13px;color:var(--mk-primary);"><i class="fas fa-heart-pulse me-1"></i>Signos Vitales</strong></div>
+            <div class="col-md-2"><label class="form-label">T.A.</label><input type="text" class="form-control" value="118/76"></div>
+            <div class="col-md-2"><label class="form-label">F.C.</label><input type="number" class="form-control" value="74"></div>
+            <div class="col-md-2"><label class="form-label">F.R.</label><input type="number" class="form-control" value="17"></div>
+            <div class="col-md-2"><label class="form-label">Temp.</label><input type="number" class="form-control" step="0.1" value="36.4"></div>
+            <div class="col-md-2"><label class="form-label">Sat O₂</label><input type="number" class="form-control" value="97"></div>
+            <div class="col-md-2"><label class="form-label">Peso/Talla</label><input type="text" class="form-control" value="62/165"></div>
+            <!-- Exploración -->
+            <div class="col-12 mt-2"><strong style="font-size:13px;color:var(--mk-primary);"><i class="fas fa-magnifying-glass me-1"></i>Exploración por Sistemas</strong></div>
+            <div class="col-md-6">
+              <label class="form-label">Aspecto General</label>
+              <div class="d-flex gap-2 mb-2">
+                <div class="form-check"><input class="form-check-input" type="radio" name="aspecto" id="a1" checked><label class="form-check-label" for="a1">Normal</label></div>
+                <div class="form-check"><input class="form-check-input" type="radio" name="aspecto" id="a2"><label class="form-check-label" for="a2">Anormal</label></div>
+              </div>
+              <input type="text" class="form-control form-control-sm" placeholder="Observaciones...">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Cabeza y Cuello</label>
+              <div class="d-flex gap-2 mb-2">
+                <div class="form-check"><input class="form-check-input" type="radio" name="cabeza" id="c1" checked><label class="form-check-label" for="c1">Normal</label></div>
+                <div class="form-check"><input class="form-check-input" type="radio" name="cabeza" id="c2"><label class="form-check-label" for="c2">Anormal</label></div>
+              </div>
+              <input type="text" class="form-control form-control-sm" placeholder="Observaciones...">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Aparato Cardiovascular</label>
+              <div class="d-flex gap-2 mb-2">
+                <div class="form-check"><input class="form-check-input" type="radio" name="cardio" id="cv1" checked><label class="form-check-label" for="cv1">Normal</label></div>
+                <div class="form-check"><input class="form-check-input" type="radio" name="cardio" id="cv2"><label class="form-check-label" for="cv2">Anormal</label></div>
+              </div>
+              <input type="text" class="form-control form-control-sm" placeholder="Observaciones...">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Aparato Respiratorio</label>
+              <div class="d-flex gap-2 mb-2">
+                <div class="form-check"><input class="form-check-input" type="radio" name="resp" id="r1" checked><label class="form-check-label" for="r1">Normal</label></div>
+                <div class="form-check"><input class="form-check-input" type="radio" name="resp" id="r2"><label class="form-check-label" for="r2">Anormal</label></div>
+              </div>
+              <input type="text" class="form-control form-control-sm" placeholder="Observaciones...">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Aparato Digestivo</label>
+              <div class="d-flex gap-2 mb-2">
+                <div class="form-check"><input class="form-check-input" type="radio" name="digest" id="dg1" checked><label class="form-check-label" for="dg1">Normal</label></div>
+                <div class="form-check"><input class="form-check-input" type="radio" name="digest" id="dg2"><label class="form-check-label" for="dg2">Anormal</label></div>
+              </div>
+              <input type="text" class="form-control form-control-sm" placeholder="Observaciones...">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Sistema Nervioso</label>
+              <div class="d-flex gap-2 mb-2">
+                <div class="form-check"><input class="form-check-input" type="radio" name="neuro" id="n1" checked><label class="form-check-label" for="n1">Normal</label></div>
+                <div class="form-check"><input class="form-check-input" type="radio" name="neuro" id="n2"><label class="form-check-label" for="n2">Anormal</label></div>
+              </div>
+              <input type="text" class="form-control form-control-sm" placeholder="Observaciones...">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Aparato Genitourinario</label>
+              <div class="d-flex gap-2 mb-2">
+                <div class="form-check"><input class="form-check-input" type="radio" name="genito" id="g1" checked><label class="form-check-label" for="g1">Normal</label></div>
+                <div class="form-check"><input class="form-check-input" type="radio" name="genito" id="g2"><label class="form-check-label" for="g2">Anormal</label></div>
+              </div>
+              <input type="text" class="form-control form-control-sm" placeholder="Observaciones...">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Sistema Musculoesquelético</label>
+              <div class="d-flex gap-2 mb-2">
+                <div class="form-check"><input class="form-check-input" type="radio" name="musculo" id="ms1" checked><label class="form-check-label" for="ms1">Normal</label></div>
+                <div class="form-check"><input class="form-check-input" type="radio" name="musculo" id="ms2"><label class="form-check-label" for="ms2">Anormal</label></div>
+              </div>
+              <input type="text" class="form-control form-control-sm" placeholder="Observaciones...">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Piel y Tegumentos</label>
+              <div class="d-flex gap-2 mb-2">
+                <div class="form-check"><input class="form-check-input" type="radio" name="piel" id="p1" checked><label class="form-check-label" for="p1">Normal</label></div>
+                <div class="form-check"><input class="form-check-input" type="radio" name="piel" id="p2"><label class="form-check-label" for="p2">Anormal</label></div>
+              </div>
+              <input type="text" class="form-control form-control-sm" placeholder="Cicatrices, lesiones, marcas de uso IV...">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Endocrino</label>
+              <div class="d-flex gap-2 mb-2">
+                <div class="form-check"><input class="form-check-input" type="radio" name="endocrino" id="e1" checked><label class="form-check-label" for="e1">Normal</label></div>
+                <div class="form-check"><input class="form-check-input" type="radio" name="endocrino" id="e2"><label class="form-check-label" for="e2">Anormal</label></div>
+              </div>
+              <input type="text" class="form-control form-control-sm" placeholder="Observaciones...">
+            </div>
+          </div>
+        </form></div>
+      </div>
+      <!-- Diagnóstico y Plan -->
+      <div class="content-card mb-4">
+        <div class="card-header-custom"><h5><i class="fas fa-file-medical me-2" style="color:var(--mk-primary);"></i>Diagnóstico y Plan Médico</h5></div>
+        <div class="card-body"><form class="mk-form">
+          <div class="row g-3">
+            <div class="col-md-6"><label class="form-label">Diagnósticos (CIE-10)</label><textarea class="form-control" rows="3" placeholder="Diagnósticos médicos encontrados...">F32.1 Trastorno Depresivo Mayor, episodio moderado
+F41.1 Trastorno de Ansiedad Generalizada</textarea></div>
+            <div class="col-md-6"><label class="form-label">Estudios Solicitados</label><textarea class="form-control" rows="3" placeholder="Laboratorios, estudios de imagen...">BH, QS, EGO, Perfil tiroideo, Perfil hepático, EKG</textarea></div>
+            <div class="col-12"><label class="form-label">Plan Terapéutico Médico</label><textarea class="form-control" rows="3" placeholder="Indicaciones médicas, tratamiento farmacológico, cuidados...">1. Sertralina 50mg c/24h AM
+2. Clonazepam 0.5mg PRN (máx 2/día)
+3. Ácido fólico 5mg c/24h
+4. Signos vitales c/turno
+5. Revaloración en 72h</textarea></div>
+          </div>
+        </form></div>
+      </div>
+      <!-- Firma -->
+      <div class="content-card mb-4">
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-6 offset-md-3 text-center">
+              <div class="p-3 rounded" style="background:var(--mk-bg);"><label class="form-label mb-1">Firma del Médico</label><div style="font-family:'Brush Script MT',cursive;font-size:22px;color:var(--mk-primary);">Dr. Ramírez Ortega</div><small class="text-muted">Céd. Prof. 12345678</small></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="d-flex gap-2 justify-content-end mb-4">
+        <button class="btn btn-outline-secondary"><i class="fas fa-print me-1"></i>Imprimir</button>
+        <button class="btn btn-outline-mk"><i class="fas fa-save me-1"></i>Guardar Borrador</button>
+        <button class="btn btn-primary-mk"><i class="fas fa-check me-1"></i>Firmar Valoración</button>
+      </div>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/components.js"></script>
+  <script src="../js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Control Medicamentos | AntiGravity - Marakame</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+  <link href="../css/styles.css" rel="stylesheet">
+</head>
+<body>
+  <div id="sidebarContainer"></div>
+  <div class="main-content">
+    <div id="topbarContainer" data-title="Control de Medicamentos"></div>
+    <div class="page-content">
+      <div class="page-header d-flex justify-content-between align-items-start">
+        <div><h1>Control de Medicamentos</h1>
+          <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="dashboard.html">Inicio</a></li><li class="breadcrumb-item">Médico</li><li class="breadcrumb-item active">Medicamentos</li></ol></nav>
+        </div>
+        <button class="btn btn-primary-mk" data-bs-toggle="modal" data-bs-target="#newAdmin"><i class="fas fa-plus me-1"></i>Registrar Administración</button>
+      </div>
+      <!-- Summary KPIs -->
+      <div class="row g-3 mb-4">
+        <div class="col-md-3"><div class="kpi-card"><div class="kpi-icon icon-primary"><i class="fas fa-pills"></i></div><div class="kpi-value">42</div><div class="kpi-label">Administraciones Hoy</div></div></div>
+        <div class="col-md-3"><div class="kpi-card"><div class="kpi-icon icon-danger"><i class="fas fa-triangle-exclamation"></i></div><div class="kpi-value">3</div><div class="kpi-label">Controlados Pendientes</div></div></div>
+        <div class="col-md-3"><div class="kpi-card"><div class="kpi-icon icon-accent"><i class="fas fa-shield-halved"></i></div><div class="kpi-value">8</div><div class="kpi-label">Sustancias Controladas</div></div></div>
+        <div class="col-md-3"><div class="kpi-card"><div class="kpi-icon icon-success"><i class="fas fa-circle-check"></i></div><div class="kpi-value">98%</div><div class="kpi-label">Cumplimiento</div></div></div>
+      </div>
+      <!-- Administration Log -->
+      <div class="content-card mb-4">
+        <div class="card-header-custom">
+          <h5><i class="fas fa-clipboard-list me-2 text-muted"></i>Registro de Administración — 24 Marzo 2026</h5>
+          <div class="d-flex gap-2">
+            <select class="form-select form-select-sm" style="width:150px;"><option>Todos los turnos</option><option>Matutino</option><option selected>Vespertino</option><option>Nocturno</option></select>
+            <button class="btn btn-sm btn-outline-secondary"><i class="fas fa-file-export me-1"></i>Exportar</button>
+          </div>
+        </div>
+        <div class="card-body p-0"><div class="table-container">
+          <table class="table mk-table mb-0">
+            <thead><tr><th>Hora</th><th>Paciente</th><th>Medicamento</th><th>Dosis</th><th>Vía</th><th>Tipo</th><th>Enfermero/a</th><th>Estado</th></tr></thead>
+            <tbody>
+              <tr><td>16:00</td><td>María López G.</td><td>Sertralina</td><td>50mg</td><td>Oral</td><td><span class="badge bg-primary-subtle text-primary">Regular</span></td><td>Enf. Sánchez</td><td><span class="badge badge-status badge-active">Administrado</span></td></tr>
+              <tr><td>16:00</td><td>Carlos Ruiz M.</td><td>Naltrexona</td><td>50mg</td><td>Oral</td><td><span class="badge bg-primary-subtle text-primary">Regular</span></td><td>Enf. Sánchez</td><td><span class="badge badge-status badge-active">Administrado</span></td></tr>
+              <tr style="background:rgba(220,53,69,0.04);"><td>15:45</td><td>Juan Pérez S.</td><td><strong>Clonazepam</strong></td><td>1mg</td><td>SL</td><td><span class="badge bg-danger-subtle text-danger">Controlado</span></td><td>Enf. Sánchez</td><td><span class="badge badge-status badge-active">Administrado</span></td></tr>
+              <tr><td>16:00</td><td>Ana Martínez R.</td><td>Escitalopram</td><td>10mg</td><td>Oral</td><td><span class="badge bg-primary-subtle text-primary">Regular</span></td><td>Enf. Sánchez</td><td><span class="badge badge-status badge-active">Administrado</span></td></tr>
+              <tr><td>16:00</td><td>Roberto Díaz L.</td><td>Quetiapina</td><td>100mg</td><td>Oral</td><td><span class="badge bg-warning-subtle text-warning">Semi-control</span></td><td>Enf. Sánchez</td><td><span class="badge badge-status badge-pending">Pendiente</span></td></tr>
+              <tr style="background:rgba(220,53,69,0.04);"><td>22:00</td><td>Juan Pérez S.</td><td><strong>Clonazepam</strong></td><td>0.5mg</td><td>Oral</td><td><span class="badge bg-danger-subtle text-danger">Controlado</span></td><td>—</td><td><span class="badge badge-status badge-pending">Programado</span></td></tr>
+            </tbody>
+          </table>
+        </div></div>
+      </div>
+      <!-- Verification Checklist -->
+      <div class="content-card">
+        <div class="card-header-custom"><h5><i class="fas fa-check-double me-2 text-muted"></i>Verificación de Administración (5 Correctos)</h5></div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-4"><div class="form-check p-3 rounded" style="background:rgba(25,135,84,0.06);"><input class="form-check-input" type="checkbox" checked id="v1"><label class="form-check-label fw-bold" for="v1"><i class="fas fa-user me-1 text-success"></i> Paciente correcto</label></div></div>
+            <div class="col-md-4"><div class="form-check p-3 rounded" style="background:rgba(25,135,84,0.06);"><input class="form-check-input" type="checkbox" checked id="v2"><label class="form-check-label fw-bold" for="v2"><i class="fas fa-pills me-1 text-success"></i> Medicamento correcto</label></div></div>
+            <div class="col-md-4"><div class="form-check p-3 rounded" style="background:rgba(25,135,84,0.06);"><input class="form-check-input" type="checkbox" checked id="v3"><label class="form-check-label fw-bold" for="v3"><i class="fas fa-weight-scale me-1 text-success"></i> Dosis correcta</label></div></div>
+            <div class="col-md-4"><div class="form-check p-3 rounded" style="background:rgba(25,135,84,0.06);"><input class="form-check-input" type="checkbox" checked id="v4"><label class="form-check-label fw-bold" for="v4"><i class="fas fa-syringe me-1 text-success"></i> Vía correcta</label></div></div>
+            <div class="col-md-4"><div class="form-check p-3 rounded" style="background:rgba(25,135,84,0.06);"><input class="form-check-input" type="checkbox" checked id="v5"><label class="form-check-label fw-bold" for="v5"><i class="fas fa-clock me-1 text-success"></i> Hora correcta</label></div></div>
+            <div class="col-md-4"><div class="p-3 rounded text-center" style="background:var(--mk-bg);"><label class="form-label mb-1">Firma del Enfermero</label><div style="font-family:'Brush Script MT',cursive;font-size:20px;color:var(--mk-primary);">Enf. Sánchez R.</div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- New Administration Modal -->
+  <div class="modal fade" id="newAdmin" tabindex="-1">
+    <div class="modal-dialog"><div class="modal-content">
+      <div class="modal-header" style="background:var(--mk-primary);color:white;"><h5 class="modal-title"><i class="fas fa-plus me-2"></i>Registrar Administración</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <form class="mk-form needs-validation" novalidate>
+          <div class="mb-3"><label class="form-label">Paciente</label><select class="form-select" required><option value="">Seleccionar...</option><option>María López G.</option><option>Carlos Ruiz M.</option><option>Juan Pérez S.</option></select></div>
+          <div class="mb-3"><label class="form-label">Medicamento</label><select class="form-select" required><option>Sertralina 50mg</option><option>Clonazepam 0.5mg</option><option>Clonazepam 1mg</option><option>Naltrexona 50mg</option><option>Escitalopram 10mg</option><option>Quetiapina 100mg</option></select></div>
+          <div class="row g-3 mb-3">
+            <div class="col-6"><label class="form-label">Vía</label><select class="form-select"><option>Oral</option><option>Sublingual</option><option>IM</option><option>IV</option></select></div>
+            <div class="col-6"><label class="form-label">Hora</label><input type="time" class="form-control" required></div>
+          </div>
+          <div class="mb-3"><label class="form-label">PIN de Verificación</label><input type="password" class="form-control" maxlength="4" placeholder="••••" required></div>
+          <div class="mb-3"><label class="form-label">Observaciones</label><textarea class="form-control" rows="2"></textarea></div>
+        </form>
+      </div>
+      <div class="modal-footer"><button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button><button class="btn btn-primary-mk"><i class="fas fa-check me-1"></i>Confirmar</button></div>
+    </div></div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/components.js"></script>
+  <script src="../js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cuestionario de Salud | Instituto Marakame</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+  <link href="../css/styles.css" rel="stylesheet">
+</head>
+<body>
+  <div id="sidebarContainer"></div>
+  <div class="main-content">
+    <div id="topbarContainer" data-title="Cuestionario de Salud"></div>
+    <div class="page-content">
+      <div class="page-header">
+        <h1><i class="fas fa-clipboard-question me-2" style="color:var(--mk-primary);"></i>Cuestionario de Salud</h1>
+        <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="dashboard.html">Inicio</a></li><li class="breadcrumb-item">Documentos Clínicos</li><li class="breadcrumb-item active">Cuestionario de Salud</li></ol></nav>
+      </div>
+      <!-- Patient -->
+      <div class="content-card mb-4">
+        <div class="card-body">
+          <div class="row g-3 align-items-end">
+            <div class="col-md-5"><label class="form-label" style="font-size:12px;font-weight:600;">PACIENTE</label><select class="form-select"><option selected>María López García — MK-2026-045</option></select></div>
+            <div class="col-md-3"><label class="form-label" style="font-size:12px;font-weight:600;">FECHA</label><input type="date" class="form-control" value="2026-03-26"></div>
+            <div class="col-md-4"><div class="alert border-0 mb-0 py-2 px-3" style="background:rgba(139,26,43,0.06);font-size:13px;"><i class="fas fa-info-circle me-1" style="color:var(--mk-primary);"></i>Este cuestionario es de autoaplicación.</div></div>
+          </div>
+        </div>
+      </div>
+      <!-- Sección 1: Datos Generales de Salud -->
+      <div class="content-card mb-4">
+        <div class="card-header-custom"><h5><i class="fas fa-heartbeat me-2" style="color:var(--mk-primary);"></i>1. Estado General de Salud</h5></div>
+        <div class="card-body"><form class="mk-form">
+          <p class="text-muted mb-3" style="font-size:13px;">¿Ha padecido o padece alguna de las siguientes enfermedades? Marque las que apliquen.</p>
+          <div class="row g-2">
+            <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="d1"><label class="form-check-label" for="d1">Diabetes mellitus</label></div></div>
+            <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="d2"><label class="form-check-label" for="d2">Hipertensión arterial</label></div></div>
+            <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="d3"><label class="form-check-label" for="d3">Enfermedades cardíacas</label></div></div>
+            <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="d4"><label class="form-check-label" for="d4">Asma / EPOC</label></div></div>
+            <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="d5"><label class="form-check-label" for="d5">Epilepsia / Convulsiones</label></div></div>
+            <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="d6"><label class="form-check-label" for="d6">Hepatitis</label></div></div>
+            <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="d7"><label class="form-check-label" for="d7">VIH / SIDA</label></div></div>
+            <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="d8"><label class="form-check-label" for="d8">Tuberculosis</label></div></div>
+            <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="d9"><label class="form-check-label" for="d9">Enfermedades renales</label></div></div>
+            <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="d10"><label class="form-check-label" for="d10">Enfermedades tiroideas</label></div></div>
+            <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="d11"><label class="form-check-label" for="d11">Trastornos gastrointestinales</label></div></div>
+            <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="d12"><label class="form-check-label" for="d12">Cáncer</label></div></div>
+            <div class="col-12 mt-2"><label class="form-label">Otras enfermedades</label><input type="text" class="form-control" placeholder="Especifique..."></div>
+          </div>
+        </form></div>
+      </div>
+      <!-- Sección 2: Salud Mental -->
+      <div class="content-card mb-4">
+        <div class="card-header-custom"><h5><i class="fas fa-brain me-2" style="color:var(--mk-accent-dark);"></i>2. Salud Mental y Emocional</h5></div>
+        <div class="card-body"><form class="mk-form">
+          <p class="text-muted mb-3" style="font-size:13px;">¿Ha experimentado alguno de los siguientes síntomas en las últimas 2 semanas?</p>
+          <div class="row g-2">
+            <div class="col-md-6"><div class="form-check"><input class="form-check-input" type="checkbox" id="m1" checked><label class="form-check-label" for="m1">Tristeza o estado de ánimo bajo</label></div></div>
+            <div class="col-md-6"><div class="form-check"><input class="form-check-input" type="checkbox" id="m2" checked><label class="form-check-label" for="m2">Pérdida de interés o placer</label></div></div>
+            <div class="col-md-6"><div class="form-check"><input class="form-check-input" type="checkbox" id="m3" checked><label class="form-check-label" for="m3">Problemas para dormir</label></div></div>
+            <div class="col-md-6"><div class="form-check"><input class="form-check-input" type="checkbox" id="m4"><label class="form-check-label" for="m4">Fatiga o falta de energía</label></div></div>
+            <div class="col-md-6"><div class="form-check"><input class="form-check-input" type="checkbox" id="m5" checked><label class="form-check-label" for="m5">Ansiedad o nerviosismo</label></div></div>
+            <div class="col-md-6"><div class="form-check"><input class="form-check-input" type="checkbox" id="m6"><label class="form-check-label" for="m6">Irritabilidad</label></div></div>
+            <div class="col-md-6"><div class="form-check"><input class="form-check-input" type="checkbox" id="m7"><label class="form-check-label" for="m7">Dificultad para concentrarse</label></div></div>
+            <div class="col-md-6"><div class="form-check"><input class="form-check-input" type="checkbox" id="m8"><label class="form-check-label" for="m8">Pensamientos de hacerse daño</label></div></div>
+            <div class="col-md-6"><div class="form-check"><input class="form-check-input" type="checkbox" id="m9"><label class="form-check-label" for="m9">Cambios en el apetito</label></div></div>
+            <div class="col-md-6"><div class="form-check"><input class="form-check-input" type="checkbox" id="m10"><label class="form-check-label" for="m10">Aislamiento social</label></div></div>
+          </div>
+          <div class="mt-3"><label class="form-label">¿Ha recibido tratamiento psiquiátrico o psicológico previo?</label>
+            <div class="d-flex gap-3">
+              <div class="form-check"><input class="form-check-input" type="radio" name="prevTxMental" id="ptm1"><label class="form-check-label" for="ptm1">Sí</label></div>
+              <div class="form-check"><input class="form-check-input" type="radio" name="prevTxMental" id="ptm2" checked><label class="form-check-label" for="ptm2">No</label></div>
+            </div>
+          </div>
+          <div class="mt-2"><label class="form-label">Si respondió sí, ¿cuándo y dónde?</label><input type="text" class="form-control" placeholder="Detalles del tratamiento previo..."></div>
+        </form></div>
+      </div>
+      <!-- Sección 3: Consumo de Sustancias -->
+      <div class="content-card mb-4">
+        <div class="card-header-custom"><h5><i class="fas fa-wine-bottle me-2" style="color:var(--mk-primary);"></i>3. Consumo de Sustancias</h5></div>
+        <div class="card-body"><form class="mk-form">
+          <div class="row g-3">
+            <div class="col-md-4"><label class="form-label">Alcohol</label><select class="form-select"><option>Nunca</option><option>Ocasional</option><option selected>Frecuente</option><option>Diario</option><option>Suspendido</option></select></div>
+            <div class="col-md-4"><label class="form-label">Tabaco</label><select class="form-select"><option>Nunca</option><option selected>Ocasional</option><option>Frecuente</option><option>Diario</option><option>Suspendido</option></select></div>
+            <div class="col-md-4"><label class="form-label">Marihuana</label><select class="form-select"><option selected>Nunca</option><option>Ocasional</option><option>Frecuente</option><option>Diario</option><option>Suspendido</option></select></div>
+            <div class="col-md-4"><label class="form-label">Cocaína</label><select class="form-select"><option selected>Nunca</option><option>Ocasional</option><option>Frecuente</option><option>Diario</option><option>Suspendido</option></select></div>
+            <div class="col-md-4"><label class="form-label">Metanfetaminas</label><select class="form-select"><option selected>Nunca</option><option>Ocasional</option><option>Frecuente</option><option>Diario</option><option>Suspendido</option></select></div>
+            <div class="col-md-4"><label class="form-label">Inhalantes</label><select class="form-select"><option selected>Nunca</option><option>Ocasional</option><option>Frecuente</option><option>Diario</option><option>Suspendido</option></select></div>
+            <div class="col-12"><label class="form-label">Otras sustancias y detalles</label><textarea class="form-control" rows="2" placeholder="Especifique tipo, frecuencia, tiempo de consumo, último uso..."></textarea></div>
+            <div class="col-md-6"><label class="form-label">Edad de inicio de consumo</label><input type="number" class="form-control" placeholder="Años"></div>
+            <div class="col-md-6"><label class="form-label">Tratamientos previos para adicciones</label><input type="text" class="form-control" placeholder="Lugar, fecha, duración..."></div>
+          </div>
+        </form></div>
+      </div>
+      <!-- Sección 4: Medicamentos Actuales -->
+      <div class="content-card mb-4">
+        <div class="card-header-custom"><h5><i class="fas fa-pills me-2" style="color:var(--mk-primary);"></i>4. Medicamentos Actuales</h5></div>
+        <div class="card-body"><form class="mk-form">
+          <div class="row g-3">
+            <div class="col-12"><label class="form-label">¿Toma algún medicamento actualmente?</label><textarea class="form-control" rows="3" placeholder="Nombre del medicamento, dosis, frecuencia, motivo. Un medicamento por línea."></textarea></div>
+            <div class="col-md-6"><label class="form-label">Alergias a Medicamentos</label><input type="text" class="form-control" placeholder="Ninguna conocida / Especifique..."></div>
+            <div class="col-md-6"><label class="form-label">Reacciones Adversas Previas</label><input type="text" class="form-control" placeholder="Medicamento y reacción..."></div>
+          </div>
+        </form></div>
+      </div>
+      <!-- Firma -->
+      <div class="content-card mb-4">
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-6 text-center">
+              <div class="p-3 rounded" style="background:var(--mk-bg);"><label class="form-label mb-1">Firma del Paciente</label><div style="border-bottom:1px dashed #ccc;min-height:40px;margin:8px 0;"></div></div>
+            </div>
+            <div class="col-md-6 text-center">
+              <div class="p-3 rounded" style="background:var(--mk-bg);"><label class="form-label mb-1">Firma del Aplicador</label><div style="border-bottom:1px dashed #ccc;min-height:40px;margin:8px 0;"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="d-flex gap-2 justify-content-end mb-4">
+        <button class="btn btn-outline-secondary"><i class="fas fa-print me-1"></i>Imprimir</button>
+        <button class="btn btn-outline-mk"><i class="fas fa-save me-1"></i>Guardar Borrador</button>
+        <button class="btn btn-primary-mk"><i class="fas fa-check me-1"></i>Finalizar Cuestionario</button>
+      </div>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/components.js"></script>
+  <script src="../js/app.js"></script>
+</body>
+</html>

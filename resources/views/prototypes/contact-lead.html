@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contacto / Lead | Instituto Marakame</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+  <link href="../css/styles.css" rel="stylesheet">
+</head>
+<body>
+  <div id="sidebarContainer"></div>
+  <div class="main-content">
+    <div id="topbarContainer" data-title="Contacto / Lead"></div>
+    <div class="page-content">
+      <div class="page-header"><h1>Formulario de Contacto / Lead</h1>
+        <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="dashboard.html">Inicio</a></li><li class="breadcrumb-item"><a href="admissions-dashboard.html">Admisiones</a></li><li class="breadcrumb-item active">Contacto</li></ol></nav>
+      </div>
+      <div class="row g-4">
+        <div class="col-lg-8">
+          <div class="content-card">
+            <div class="card-header-custom"><h5><i class="fas fa-phone-volume me-2 text-muted"></i>Registrar Nuevo Contacto</h5></div>
+            <div class="card-body">
+              <form class="mk-form needs-validation" novalidate>
+                <div class="row g-3">
+                  <!-- Fecha y Hora de Llamada -->
+                  <div class="col-md-4"><label class="form-label">Fecha de Llamada</label><input type="date" class="form-control" required></div>
+                  <div class="col-md-4"><label class="form-label">Hora de Llamada</label><input type="time" class="form-control" required></div>
+                  <div class="col-md-4"><label class="form-label">Fuente de Contacto</label>
+                    <select class="form-select" required><option value="" disabled selected>Seleccionar...</option><option>Llamada telefónica</option><option>Visita presencial</option><option>Referido médico</option><option>Referido familiar</option><option>Redes sociales</option><option>Sitio web</option></select>
+                  </div>
+                  <div class="col-md-6"><label class="form-label">Nombre Completo del Contacto</label><input type="text" class="form-control" placeholder="Nombre del interesado" required><div class="invalid-feedback">Campo requerido.</div></div>
+                  <div class="col-md-6"><label class="form-label">Teléfono</label><input type="tel" class="form-control" placeholder="+52 311 000 0000" required><div class="invalid-feedback">Ingrese un teléfono.</div></div>
+                  <div class="col-md-6"><label class="form-label">Correo Electrónico</label><input type="email" class="form-control" placeholder="correo@ejemplo.com"></div>
+                  <div class="col-md-6"><label class="form-label">Parentesco del Contacto</label>
+                    <select class="form-select">
+                      <option value="" disabled selected>Seleccionar...</option>
+                      <option>Paciente mismo</option><option>Padre</option><option>Madre</option>
+                      <option>Esposo/a</option><option>Cónyuge</option><option>Hijo/a</option>
+                      <option>Hermano/a</option><option>Abuelo/a</option><option>Tío/a</option>
+                      <option>Sobrino/a</option><option>Primo/a</option><option>Cuñado/a</option>
+                      <option>Suegro/a</option><option>Nuera/Yerno</option><option>Amigo/a</option>
+                      <option>Compañero de trabajo</option><option>Padrino/Madrina</option><option>Tutor legal</option>
+                      <option>Otro</option>
+                    </select>
+                  </div>
+                  <div class="col-md-6"><label class="form-label">Nombre del Paciente</label><input type="text" class="form-control" placeholder="Si es diferente al contacto"></div>
+                  <div class="col-md-3"><label class="form-label">Edad del Paciente</label><input type="number" class="form-control" min="10" max="99" placeholder="Edad"></div>
+                  <div class="col-md-3"><label class="form-label">Sexo</label>
+                    <select class="form-select"><option value="" disabled selected>—</option><option>Masculino</option><option>Femenino</option></select>
+                  </div>
+                  <div class="col-md-6"><label class="form-label">Urgencia</label>
+                    <select class="form-select"><option>Baja — Consulta general</option><option>Media — Necesita evaluación</option><option selected>Alta — Requiere atención pronta</option><option>Crítica — Urgencia inmediata</option></select>
+                  </div>
+                  <div class="col-12"><label class="form-label">Motivo de Consulta</label><textarea class="form-control" rows="3" placeholder="Describa brevemente el motivo..." required></textarea></div>
+
+                  <!-- ¿Está en tratamiento? -->
+                  <div class="col-12"><hr><h6 class="mb-3"><i class="fas fa-notes-medical me-1" style="color:var(--mk-primary);"></i> Estado de Tratamiento</h6></div>
+                  <div class="col-md-4">
+                    <label class="form-label">¿Está actualmente en tratamiento?</label>
+                    <select class="form-select" id="treatmentStatus">
+                      <option value="no">No</option><option value="si">Sí</option>
+                    </select>
+                  </div>
+                  <div class="col-md-8" id="treatmentDetails" style="display:none;">
+                    <label class="form-label">Detalles del tratamiento actual</label>
+                    <input type="text" class="form-control" placeholder="Medicación, terapeuta, institución...">
+                  </div>
+
+                  <!-- Sustancias de Consumo -->
+                  <div class="col-12"><hr><h6 class="mb-3"><i class="fas fa-flask-vial me-1" style="color:var(--mk-accent);"></i> Sustancias de Consumo Referidas</h6></div>
+                  <div class="col-12">
+                    <div class="row g-2">
+                      <div class="col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="subAlcohol"><label class="form-check-label" for="subAlcohol">Alcohol</label></div></div>
+                      <div class="col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="subTabaco"><label class="form-check-label" for="subTabaco">Tabaco</label></div></div>
+                      <div class="col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="subMarihuana"><label class="form-check-label" for="subMarihuana">Marihuana</label></div></div>
+                      <div class="col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="subCocaina"><label class="form-check-label" for="subCocaina">Cocaína</label></div></div>
+                      <div class="col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="subMeta"><label class="form-check-label" for="subMeta">Metanfetaminas</label></div></div>
+                      <div class="col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="subHeroina"><label class="form-check-label" for="subHeroina">Heroína</label></div></div>
+                      <div class="col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="subInhalantes"><label class="form-check-label" for="subInhalantes">Inhalantes</label></div></div>
+                      <div class="col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="subBenzo"><label class="form-check-label" for="subBenzo">Benzodiacepinas</label></div></div>
+                      <div class="col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="subOpiaceos"><label class="form-check-label" for="subOpiaceos">Opiáceos</label></div></div>
+                      <div class="col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="subAlucinogenos"><label class="form-check-label" for="subAlucinogenos">Alucinógenos</label></div></div>
+                      <div class="col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="subOtro"><label class="form-check-label" for="subOtro">Otro</label></div></div>
+                    </div>
+                    <div class="mt-2"><textarea class="form-control" rows="2" placeholder="Detalles adicionales de consumo (frecuencia, tiempo de uso, último consumo...)"></textarea></div>
+                  </div>
+
+                  <!-- Alerta de Consentimiento -->
+                  <div class="col-12"><hr><h6 class="mb-3"><i class="fas fa-shield-halved me-1" style="color:var(--mk-primary);"></i> Consentimiento de Internamiento</h6></div>
+                  <div class="col-md-6">
+                    <label class="form-label fw-bold">¿Está de acuerdo a internarse?</label>
+                    <select class="form-select" id="consentSelect" required>
+                      <option value="" disabled selected>Seleccionar...</option>
+                      <option value="si">Sí — Acepta voluntariamente</option>
+                      <option value="no">No — No acepta</option>
+                      <option value="pendiente">Pendiente — En evaluación</option>
+                      <option value="familiar">Decisión del familiar</option>
+                    </select>
+                  </div>
+                  <div class="col-md-6" id="consentAlert" style="display:none;">
+                    <div class="alert border-0 mb-0 d-flex align-items-center gap-2" id="consentAlertBox" style="margin-top:24px;">
+                      <i class="fas fa-circle-info fa-lg"></i>
+                      <span id="consentAlertText"></span>
+                    </div>
+                  </div>
+
+                  <!-- Seguimiento -->
+                  <div class="col-12"><hr><h6 class="mb-3"><i class="fas fa-calendar-clock me-1"></i> Programar Seguimiento</h6></div>
+                  <div class="col-md-6"><label class="form-label">Fecha de Seguimiento</label><input type="date" class="form-control"></div>
+                  <div class="col-md-6"><label class="form-label">Hora</label><input type="time" class="form-control"></div>
+                  <div class="col-12"><label class="form-label">Notas Adicionales</label><textarea class="form-control" rows="2" placeholder="Observaciones internas..."></textarea></div>
+                </div>
+                <div class="mt-4 d-flex gap-2"><button type="submit" class="btn btn-primary-mk"><i class="fas fa-save me-1"></i>Registrar Lead</button><button type="reset" class="btn btn-outline-secondary">Limpiar</button></div>
+              </form>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-4">
+          <div class="content-card mb-3">
+            <div class="card-header-custom"><h5><i class="fas fa-chart-simple me-2 text-muted"></i>Resumen Leads</h5></div>
+            <div class="card-body">
+              <div class="d-flex justify-content-between mb-3 p-2 rounded" style="background:var(--mk-bg);"><span style="font-size:13px;">Esta semana</span><strong>12</strong></div>
+              <div class="d-flex justify-content-between mb-3 p-2 rounded" style="background:var(--mk-bg);"><span style="font-size:13px;">Conversión</span><strong class="text-success">67%</strong></div>
+              <div class="d-flex justify-content-between p-2 rounded" style="background:var(--mk-bg);"><span style="font-size:13px;">Pendientes seguimiento</span><strong class="text-warning">4</strong></div>
+            </div>
+          </div>
+          <div class="content-card">
+            <div class="card-header-custom"><h5><i class="fas fa-clock-rotate-left me-2 text-muted"></i>Últimos Leads</h5></div>
+            <div class="card-body p-0">
+              <div class="list-group list-group-flush">
+                <div class="list-group-item px-3 py-2"><div class="d-flex justify-content-between"><strong style="font-size:13px;">Laura Medina</strong><small class="text-muted">Hace 2h</small></div><small class="text-muted">Llamada — Urgencia alta</small></div>
+                <div class="list-group-item px-3 py-2"><div class="d-flex justify-content-between"><strong style="font-size:13px;">Fernando Ochoa</strong><small class="text-muted">Hace 5h</small></div><small class="text-muted">Visita — Consulta general</small></div>
+                <div class="list-group-item px-3 py-2"><div class="d-flex justify-content-between"><strong style="font-size:13px;">Patricia Nava</strong><small class="text-muted">Ayer</small></div><small class="text-muted">Referido — Evaluación</small></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/components.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    // Treatment toggle
+    document.getElementById('treatmentStatus').addEventListener('change', function(){
+      document.getElementById('treatmentDetails').style.display = this.value === 'si' ? '' : 'none';
+    });
+    // Consent alert
+    document.getElementById('consentSelect').addEventListener('change', function(){
+      const alert = document.getElementById('consentAlert');
+      const box = document.getElementById('consentAlertBox');
+      const text = document.getElementById('consentAlertText');
+      alert.style.display = '';
+      if(this.value === 'si'){ box.style.background='rgba(25,135,84,0.1)'; box.style.color='#198754'; text.textContent='El paciente acepta voluntariamente el internamiento.'; }
+      else if(this.value === 'no'){ box.style.background='rgba(220,53,69,0.1)'; box.style.color='#DC3545'; text.textContent='⚠ El paciente NO acepta internarse. Se requiere evaluación adicional.'; }
+      else if(this.value === 'pendiente'){ box.style.background='rgba(255,193,7,0.15)'; box.style.color='#997404'; text.textContent='Pendiente de decisión. Programar seguimiento.'; }
+      else { box.style.background='rgba(13,110,253,0.1)'; box.style.color='#0D6EFD'; text.textContent='La decisión será tomada por el familiar responsable.'; }
+    });
+  </script>
+</body>
+</html>

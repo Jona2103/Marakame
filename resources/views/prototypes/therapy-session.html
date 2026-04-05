@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sesión Terapia | Instituto Marakame</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+  <link href="../css/styles.css" rel="stylesheet">
+</head>
+<body>
+  <div id="sidebarContainer"></div>
+  <div class="main-content">
+    <div id="topbarContainer" data-title="Sesión de Terapia"></div>
+    <div class="page-content">
+      <div class="page-header"><h1>Editor de Sesión Terapéutica</h1>
+        <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="dashboard.html">Inicio</a></li><li class="breadcrumb-item">Clínica</li><li class="breadcrumb-item active">Sesión Terapia</li></ol></nav>
+      </div>
+      <div class="row g-4">
+        <div class="col-lg-8">
+          <div class="content-card mb-3">
+            <div class="card-header-custom">
+              <h5><i class="fas fa-comments me-2 text-muted"></i>Nota de Sesión</h5>
+              <div class="btn-group btn-group-sm" role="group">
+                <input type="radio" class="btn-check" name="sessionType" id="individual" checked><label class="btn btn-outline-secondary" for="individual"><i class="fas fa-user me-1"></i>Individual</label>
+                <input type="radio" class="btn-check" name="sessionType" id="group"><label class="btn btn-outline-secondary" for="group"><i class="fas fa-users me-1"></i>Grupal</label>
+              </div>
+            </div>
+            <div class="card-body">
+              <form class="mk-form needs-validation" novalidate>
+                <div class="row g-3 mb-3">
+                  <div class="col-md-6"><label class="form-label">Paciente</label><select class="form-select" required><option value="" disabled selected>Seleccionar...</option><option selected>María López G. — MK-2026-045</option><option>Carlos Ruiz M. — MK-2026-044</option><option>Juan Pérez S. — MK-2026-043</option></select></div>
+                  <div class="col-md-3"><label class="form-label">Fecha</label><input type="date" class="form-control" value="2026-03-24"></div>
+                  <div class="col-md-3"><label class="form-label">Duración (min)</label><input type="number" class="form-control" value="50" min="15" max="120"></div>
+                </div>
+                <div class="mb-3"><label class="form-label">Tipo de Terapia</label><select class="form-select"><option>Cognitivo-Conductual (TCC)</option><option>Psicodinámica</option><option>Humanista</option><option>Motivacional</option><option>EMDR</option><option>Arte Terapia</option></select></div>
+                <!-- Rich Text Area -->
+                <div class="mb-3">
+                  <label class="form-label">Narrativa de la Sesión</label>
+                  <div class="border rounded-top p-2 d-flex gap-1 flex-wrap" style="background:#FAFAFA;">
+                    <button type="button" class="btn btn-sm btn-outline-secondary"><i class="fas fa-bold"></i></button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary"><i class="fas fa-italic"></i></button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary"><i class="fas fa-underline"></i></button>
+                    <div class="vr mx-1"></div>
+                    <button type="button" class="btn btn-sm btn-outline-secondary"><i class="fas fa-list-ul"></i></button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary"><i class="fas fa-list-ol"></i></button>
+                    <div class="vr mx-1"></div>
+                    <button type="button" class="btn btn-sm btn-outline-secondary"><i class="fas fa-heading"></i></button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary"><i class="fas fa-quote-left"></i></button>
+                  </div>
+                  <textarea class="form-control rounded-top-0" rows="10" style="border-top:0;font-size:13px;line-height:1.8;" required>La paciente se presenta puntual y con disposición a la sesión. Refiere haber dormido "un poco mejor" la noche anterior, aunque aún presenta despertar temprano (5:00 am).
+
+Durante la sesión se trabajó con la técnica de reestructuración cognitiva, identificando pensamientos automáticos negativos relacionados con su autoimagen. 
+
+Pensamientos identificados:
+• "No sirvo para nada"
+• "Mi familia estaría mejor sin mí"
+• "Nunca voy a mejorar"
+
+Se realizó el ejercicio de evidencia a favor y en contra. La paciente logró identificar logros previos y reconocer que su familia la apoya activamente. Expresó emoción al recordar momentos positivos.
+
+Plan para próxima sesión: Continuar con registro de pensamientos y comenzar técnica de activación conductual.</textarea>
+                </div>
+                <!-- Mood Tracking -->
+                <div class="mb-3">
+                  <label class="form-label">Estado Emocional del Paciente</label>
+                  <div class="d-flex gap-3 flex-wrap">
+                    <div class="form-check"><input class="form-check-input" type="radio" name="mood" id="mood1"><label class="form-check-label" for="mood1">😟 Muy bajo</label></div>
+                    <div class="form-check"><input class="form-check-input" type="radio" name="mood" id="mood2" checked><label class="form-check-label" for="mood2">😕 Bajo</label></div>
+                    <div class="form-check"><input class="form-check-input" type="radio" name="mood" id="mood3"><label class="form-check-label" for="mood3">😐 Neutro</label></div>
+                    <div class="form-check"><input class="form-check-input" type="radio" name="mood" id="mood4"><label class="form-check-label" for="mood4">🙂 Mejoría</label></div>
+                    <div class="form-check"><input class="form-check-input" type="radio" name="mood" id="mood5"><label class="form-check-label" for="mood5">😊 Bueno</label></div>
+                  </div>
+                </div>
+                <div class="mb-3"><label class="form-label">Observaciones / Recomendaciones</label><textarea class="form-control" rows="2">Solicitar valoración nutricional — paciente refiere falta de apetito persistente.</textarea></div>
+                <div class="d-flex gap-2"><button type="submit" class="btn btn-primary-mk"><i class="fas fa-save me-1"></i>Guardar Nota</button><button type="button" class="btn btn-outline-mk">Vista Previa</button></div>
+              </form>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-4">
+          <div class="content-card mb-3">
+            <div class="card-header-custom"><h5><i class="fas fa-chart-line me-2 text-muted"></i>Evolución</h5></div>
+            <div class="card-body">
+              <div style="height:200px;"><canvas id="moodChart"></canvas></div>
+            </div>
+          </div>
+          <!-- Weekly Schedule -->
+          <div class="content-card mb-3">
+            <div class="card-header-custom"><h5><i class="fas fa-calendar-week me-2 text-muted"></i>Programación Semanal</h5>
+              <span class="badge bg-light text-dark" style="font-size:10px;"><i class="fas fa-user-graduate me-1"></i>Programan: Residentes</span>
+            </div>
+            <div class="card-body">
+              <div class="d-flex justify-content-between mb-2" style="font-size:12px;font-weight:600;"><span>Semana 24-28 Mar 2026</span><span>3 Grupales + 2 Individuales = <strong style="color:var(--mk-primary);">5 sesiones</strong></span></div>
+              <div class="list-group list-group-flush" style="font-size:12px;">
+                <div class="list-group-item d-flex justify-content-between px-2 py-1"><span><i class="fas fa-users me-1 text-info"></i>Lun 24 — <strong>Grupal</strong> TCC</span><span class="badge bg-success">Realizada</span></div>
+                <div class="list-group-item d-flex justify-content-between px-2 py-1"><span><i class="fas fa-user me-1" style="color:var(--mk-primary);"></i>Mar 25 — <strong>Individual</strong> Psicod.</span><span class="badge bg-success">Realizada</span></div>
+                <div class="list-group-item d-flex justify-content-between px-2 py-1"><span><i class="fas fa-users me-1 text-info"></i>Mié 26 — <strong>Grupal</strong> Motivacional</span><span class="badge bg-warning text-dark">Hoy</span></div>
+                <div class="list-group-item d-flex justify-content-between px-2 py-1"><span><i class="fas fa-users me-1 text-info"></i>Jue 27 — <strong>Grupal</strong> Arte Terapia</span><span class="badge bg-light text-dark">Pendiente</span></div>
+                <div class="list-group-item d-flex justify-content-between px-2 py-1"><span><i class="fas fa-user me-1" style="color:var(--mk-primary);"></i>Vie 28 — <strong>Individual</strong> TCC</span><span class="badge bg-light text-dark">Pendiente</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="content-card">
+            <div class="card-header-custom"><h5><i class="fas fa-history me-2 text-muted"></i>Sesiones Previas</h5></div>
+            <div class="card-body p-0">
+              <div class="list-group list-group-flush">
+                <a href="#" class="list-group-item list-group-item-action px-3 py-2"><div class="d-flex justify-content-between"><strong style="font-size:12px;">Sesión #1 — Individual</strong><small class="text-muted">24 Mar</small></div><small class="text-muted">TCC — Reestructuración Cognitiva</small></a>
+              </div>
+              <div class="p-3 text-center text-muted" style="font-size:12px;">Primera sesión registrada</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="../js/components.js"></script>
+  <script src="../js/app.js"></script>
+  <script>createLineChart('moodChart',['Sesión 1'],[{label:'Estado Anímico',data:[2],borderColor:'#1B5E3B',backgroundColor:'rgba(27,94,59,0.1)',fill:true}]);</script>
+</body>
+</html>

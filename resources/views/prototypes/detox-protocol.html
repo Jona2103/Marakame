@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Protocolo de Desintoxicación | Instituto Marakame</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+  <link href="../css/styles.css" rel="stylesheet">
+</head>
+<body>
+  <div id="sidebarContainer"></div>
+  <div class="main-content">
+    <div id="topbarContainer" data-title="Protocolo de Desintoxicación"></div>
+    <div class="page-content">
+      <div class="page-header d-flex justify-content-between align-items-start">
+        <div><h1><i class="fas fa-shield-virus me-2" style="color:var(--mk-primary);"></i>Protocolo de Desintoxicación</h1>
+          <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="dashboard.html">Inicio</a></li><li class="breadcrumb-item">Documentos Clínicos</li><li class="breadcrumb-item active">Protocolo Desintoxicación</li></ol></nav>
+        </div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-outline-secondary"><i class="fas fa-print me-1"></i>Imprimir</button>
+          <button class="btn btn-primary-mk"><i class="fas fa-save me-1"></i>Guardar</button>
+        </div>
+      </div>
+      <!-- Patient Context -->
+      <div class="alert border-0 mb-4 d-flex align-items-center gap-3" style="background:rgba(220,53,69,0.06);">
+        <div style="width:42px;height:42px;border-radius:50%;background:var(--mk-danger);color:white;display:flex;align-items:center;justify-content:center;font-weight:700;">CR</div>
+        <div><strong>Carlos Ruiz Mendoza</strong> — MK-2026-044 · Dx: Adicción a sustancias<br><small class="text-muted">Ingreso: 23 Mar 2026 · Día 4 de desintoxicación</small></div>
+        <span class="badge bg-danger ms-auto"><i class="fas fa-exclamation-triangle me-1"></i>Protocolo Activo</span>
+      </div>
+      <!-- Datos Iniciales del Protocolo -->
+      <div class="content-card mb-4">
+        <div class="card-header-custom"><h5><i class="fas fa-clipboard-list me-2" style="color:var(--mk-primary);"></i>Datos del Protocolo</h5></div>
+        <div class="card-body"><form class="mk-form">
+          <div class="row g-3">
+            <div class="col-md-3"><label class="form-label">Sustancia Principal</label><select class="form-select"><option selected>Alcohol</option><option>Opioides</option><option>Cocaína</option><option>Benzodiazepinas</option><option>Metanfetaminas</option><option>Cannabis</option><option>Polisustancias</option></select></div>
+            <div class="col-md-3"><label class="form-label">Último Consumo</label><input type="datetime-local" class="form-control" value="2026-03-22T23:00"></div>
+            <div class="col-md-3"><label class="form-label">Tiempo de Consumo</label><input type="text" class="form-control" value="8 años"></div>
+            <div class="col-md-3"><label class="form-label">Patrón de Consumo</label><select class="form-select"><option selected>Diario</option><option>Fines de semana</option><option>Episódico</option><option>Intermitente</option></select></div>
+            <div class="col-md-3"><label class="form-label">Fase Actual</label><span class="badge d-block p-2" style="background:var(--mk-primary);color:white;font-size:13px;">Fase 2 — Estabilización</span></div>
+            <div class="col-md-3"><label class="form-label">Riesgo de Abstinencia</label><span class="badge d-block p-2 bg-warning text-dark" style="font-size:13px;"><i class="fas fa-exclamation-triangle me-1"></i>Moderado</span></div>
+            <div class="col-md-3"><label class="form-label">Desintox. Previas</label><input type="number" class="form-control" value="1"></div>
+            <div class="col-md-3"><label class="form-label">Comorbilidades Médicas</label><input type="text" class="form-control" value="Hepatopatía leve"></div>
+          </div>
+        </form></div>
+      </div>
+      <!-- Escala CIWA-Ar -->
+      <div class="content-card mb-4">
+        <div class="card-header-custom" style="background:rgba(139,26,43,0.04);">
+          <h5><i class="fas fa-scale-balanced me-2" style="color:var(--mk-primary);"></i>Escala CIWA-Ar (Clinical Institute Withdrawal Assessment)</h5>
+          <span class="badge" style="background:var(--mk-primary);color:white;font-size:13px;">Puntuación: 14 — Síntomas Moderados</span>
+        </div>
+        <div class="card-body"><form class="mk-form">
+          <div class="row g-3">
+            <div class="col-md-4"><label class="form-label">Náusea / Vómito (0-7)</label><div class="input-group"><input type="number" class="form-control" min="0" max="7" value="2"><span class="input-group-text" style="font-size:11px;">Leve</span></div></div>
+            <div class="col-md-4"><label class="form-label">Temblor (0-7)</label><div class="input-group"><input type="number" class="form-control" min="0" max="7" value="3"><span class="input-group-text" style="font-size:11px;">Moderado</span></div></div>
+            <div class="col-md-4"><label class="form-label">Sudoración (0-7)</label><div class="input-group"><input type="number" class="form-control" min="0" max="7" value="2"><span class="input-group-text" style="font-size:11px;">Leve</span></div></div>
+            <div class="col-md-4"><label class="form-label">Ansiedad (0-7)</label><div class="input-group"><input type="number" class="form-control" min="0" max="7" value="3"><span class="input-group-text" style="font-size:11px;">Moderada</span></div></div>
+            <div class="col-md-4"><label class="form-label">Agitación (0-7)</label><div class="input-group"><input type="number" class="form-control" min="0" max="7" value="1"><span class="input-group-text" style="font-size:11px;">Mínima</span></div></div>
+            <div class="col-md-4"><label class="form-label">Alt. Táctiles (0-7)</label><div class="input-group"><input type="number" class="form-control" min="0" max="7" value="0"><span class="input-group-text" style="font-size:11px;">Ninguna</span></div></div>
+            <div class="col-md-4"><label class="form-label">Alt. Auditivas (0-7)</label><div class="input-group"><input type="number" class="form-control" min="0" max="7" value="0"><span class="input-group-text" style="font-size:11px;">Ninguna</span></div></div>
+            <div class="col-md-4"><label class="form-label">Alt. Visuales (0-7)</label><div class="input-group"><input type="number" class="form-control" min="0" max="7" value="1"><span class="input-group-text" style="font-size:11px;">Mínima</span></div></div>
+            <div class="col-md-4"><label class="form-label">Cefalea (0-7)</label><div class="input-group"><input type="number" class="form-control" min="0" max="7" value="2"><span class="input-group-text" style="font-size:11px;">Leve</span></div></div>
+            <div class="col-md-12"><label class="form-label">Orientación (0-4)</label><div class="input-group"><input type="number" class="form-control" min="0" max="4" value="0" style="max-width:120px;"><span class="input-group-text" style="font-size:11px;">Orientado y fecha correcta</span></div></div>
+          </div>
+          <div class="mt-3 p-3 rounded" style="background:var(--mk-bg);">
+            <div class="d-flex justify-content-between align-items-center">
+              <div><strong>Interpretación:</strong> <span class="text-warning fw-bold">14 puntos — Abstinencia moderada</span></div>
+              <small class="text-muted">0-9: Leve | 10-18: Moderada | 19-67: Severa</small>
+            </div>
+          </div>
+        </form></div>
+      </div>
+      <!-- Esquema de Medicación -->
+      <div class="content-card mb-4">
+        <div class="card-header-custom"><h5><i class="fas fa-pills me-2" style="color:var(--mk-primary);"></i>Esquema de Medicación para Desintoxicación</h5></div>
+        <div class="card-body p-0"><div class="table-container">
+          <table class="table mk-table mb-0">
+            <thead><tr><th>Medicamento</th><th>Dosis</th><th>Vía</th><th>Frecuencia</th><th>Día 1</th><th>Día 2</th><th>Día 3</th><th>Día 4</th><th>Día 5</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Diazepam</strong></td><td>10mg</td><td>Oral</td><td>c/6h</td><td><i class="fas fa-check text-success"></i></td><td><i class="fas fa-check text-success"></i></td><td><i class="fas fa-check text-success"></i></td><td><span class="badge bg-warning text-dark">En curso</span></td><td>—</td></tr>
+              <tr><td><strong>Tiamina (B1)</strong></td><td>100mg</td><td>IM</td><td>c/24h</td><td><i class="fas fa-check text-success"></i></td><td><i class="fas fa-check text-success"></i></td><td><i class="fas fa-check text-success"></i></td><td><span class="badge bg-warning text-dark">En curso</span></td><td>—</td></tr>
+              <tr><td><strong>Ácido fólico</strong></td><td>5mg</td><td>Oral</td><td>c/24h</td><td><i class="fas fa-check text-success"></i></td><td><i class="fas fa-check text-success"></i></td><td><i class="fas fa-check text-success"></i></td><td><span class="badge bg-warning text-dark">En curso</span></td><td>—</td></tr>
+              <tr><td><strong>Complejo B</strong></td><td>1 tab</td><td>Oral</td><td>c/24h</td><td><i class="fas fa-check text-success"></i></td><td><i class="fas fa-check text-success"></i></td><td><i class="fas fa-check text-success"></i></td><td><span class="badge bg-warning text-dark">En curso</span></td><td>—</td></tr>
+              <tr><td><strong>Ondansetrón</strong></td><td>4mg</td><td>Oral</td><td>PRN</td><td><i class="fas fa-check text-success"></i></td><td>—</td><td><i class="fas fa-check text-success"></i></td><td>—</td><td>—</td></tr>
+            </tbody>
+          </table>
+        </div></div>
+      </div>
+      <!-- Monitoreo Diario -->
+      <div class="content-card mb-4">
+        <div class="card-header-custom"><h5><i class="fas fa-chart-line me-2" style="color:var(--mk-accent-dark);"></i>Monitoreo Diario</h5></div>
+        <div class="card-body"><form class="mk-form">
+          <div class="row g-3">
+            <div class="col-12"><label class="form-label">Observaciones del Día</label><textarea class="form-control" rows="3" placeholder="Evolución durante el día, respuesta a tratamiento, incidencias...">Paciente con mejoría progresiva. Temblor disminuyendo. Toleró alimentos. Sueño de 5h con apoyo farmacológico. Sin eventos convulsivos. Se mantiene esquema de desintoxicación.</textarea></div>
+            <div class="col-md-6"><label class="form-label">Complicaciones</label><select class="form-select"><option selected>Ninguna</option><option>Convulsiones</option><option>Delirium tremens</option><option>Vómito persistente</option><option>Taquicardia</option><option>Hipertensión</option></select></div>
+            <div class="col-md-6"><label class="form-label">Próxima Evaluación CIWA</label><input type="datetime-local" class="form-control" value="2026-03-26T18:00"></div>
+          </div>
+        </form></div>
+      </div>
+      <div class="d-flex gap-2 justify-content-end mb-4">
+        <button class="btn btn-outline-secondary"><i class="fas fa-print me-1"></i>Imprimir</button>
+        <button class="btn btn-outline-mk"><i class="fas fa-save me-1"></i>Guardar</button>
+        <button class="btn btn-primary-mk"><i class="fas fa-check me-1"></i>Registrar Evaluación CIWA</button>
+      </div>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/components.js"></script>
+  <script src="../js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nómina | Instituto Marakame</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+  <link href="../css/styles.css" rel="stylesheet">
+</head>
+<body>
+  <div id="sidebarContainer"></div>
+  <div class="main-content">
+    <div id="topbarContainer" data-title="Panel de Nómina"></div>
+    <div class="page-content">
+      <div class="page-header d-flex justify-content-between align-items-start">
+        <div><h1>Panel de Nómina</h1>
+          <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="dashboard.html">Inicio</a></li><li class="breadcrumb-item">Finanzas</li><li class="breadcrumb-item active">Nómina</li></ol></nav>
+        </div>
+        <div class="d-flex gap-2">
+          <a href="worker-catalog.html" class="btn btn-outline-mk btn-sm"><i class="fas fa-id-card-clip me-1"></i>Catálogo Trabajadores</a>
+          <button class="btn btn-outline-secondary btn-sm"><i class="fas fa-file-alt me-1"></i>Formato 56</button>
+        </div>
+      </div>
+      <!-- Payroll Type Tabs -->
+      <ul class="nav nav-tabs mb-3" role="tablist">
+        <li class="nav-item"><a class="nav-link active" data-bs-toggle="tab" href="#tabConfianza" style="font-weight:600;"><i class="fas fa-user-tie me-1"></i>Nómina Confianza</a></li>
+        <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tabRaya" style="font-weight:600;"><i class="fas fa-hard-hat me-1"></i>Lista de Raya</a></li>
+      </ul>
+      <!-- Period Selector -->
+      <div class="content-card mb-4">
+        <div class="card-body d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <div class="d-flex align-items-center gap-3">
+            <label class="form-label mb-0" style="font-size:12px;font-weight:600;">PERÍODO:</label>
+            <select class="form-select" style="width:250px;"><option selected>1ra Quincena — Marzo 2026 (1-15)</option><option>2da Quincena — Marzo 2026 (16-31)</option><option>1ra Quincena — Febrero 2026</option></select>
+          </div>
+          <div class="d-flex gap-2">
+            <button class="btn btn-outline-mk btn-sm"><i class="fas fa-file-export me-1"></i>Exportar</button>
+            <button class="btn btn-primary-mk btn-sm"><i class="fas fa-calculator me-1"></i>Calcular Nómina</button>
+          </div>
+        </div>
+      </div>
+      <!-- Summary KPIs -->
+      <div class="row g-3 mb-4">
+        <div class="col-md-3"><div class="kpi-card"><div class="kpi-icon icon-primary"><i class="fas fa-users"></i></div><div class="kpi-value">6</div><div class="kpi-label">Empleados</div></div></div>
+        <div class="col-md-3"><div class="kpi-card"><div class="kpi-icon icon-accent"><i class="fas fa-money-check-dollar"></i></div><div class="kpi-value">$87,450</div><div class="kpi-label">Total Nómina</div></div></div>
+        <div class="col-md-3"><div class="kpi-card"><div class="kpi-icon icon-danger"><i class="fas fa-circle-minus"></i></div><div class="kpi-value">$12,340</div><div class="kpi-label">Deducciones</div></div></div>
+        <div class="col-md-3"><div class="kpi-card"><div class="kpi-icon icon-success"><i class="fas fa-hand-holding-dollar"></i></div><div class="kpi-value">$75,110</div><div class="kpi-label">Neto a Pagar</div></div></div>
+      </div>
+      <!-- Payroll Table -->
+      <div class="content-card">
+        <div class="card-header-custom"><h5><i class="fas fa-table me-2 text-muted"></i>Detalle de Nómina Quincenal</h5></div>
+        <div class="card-body p-0"><div class="table-container">
+          <table class="table mk-table mb-0">
+            <thead>
+              <tr>
+                <th>Empleado</th><th>Puesto</th><th>Días Trab.</th><th>Faltas</th><th>Hrs Extra</th>
+                <th>Sueldo Base</th><th>Prestaciones</th><th>ISR</th><th>IMSS</th><th>Otras Ded.</th><th>Neto</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Dr. Ramírez G.</strong></td><td>Médico Psiquiatra</td><td>15</td><td>0</td><td>4</td><td>$22,000</td><td>$2,200</td><td>$3,850</td><td>$880</td><td>$0</td><td><strong style="color:var(--mk-primary);">$19,470</strong></td></tr>
+              <tr><td><strong>Psic. Hernández L.</strong></td><td>Psicóloga Clínica</td><td>15</td><td>0</td><td>2</td><td>$18,000</td><td>$1,800</td><td>$3,060</td><td>$720</td><td>$500</td><td><strong style="color:var(--mk-primary);">$15,520</strong></td></tr>
+              <tr><td><strong>Lic. Torres M.</strong></td><td>Trabajo Social</td><td>14</td><td class="text-danger">1</td><td>0</td><td>$14,000</td><td>$1,400</td><td>$2,100</td><td>$560</td><td>$0</td><td><strong style="color:var(--mk-primary);">$12,740</strong></td></tr>
+              <tr><td><strong>Enf. Sánchez R.</strong></td><td>Enfermera</td><td>15</td><td>0</td><td>8</td><td>$12,000</td><td>$1,200</td><td>$1,680</td><td>$480</td><td>$0</td><td><strong style="color:var(--mk-primary);">$11,040</strong></td></tr>
+              <tr><td><strong>Enf. García P.</strong></td><td>Enfermero</td><td>15</td><td>0</td><td>6</td><td>$12,000</td><td>$1,200</td><td>$1,680</td><td>$480</td><td>$200</td><td><strong style="color:var(--mk-primary);">$10,840</strong></td></tr>
+              <tr><td><strong>Nut. García V.</strong></td><td>Nutrióloga</td><td>15</td><td>0</td><td>0</td><td>$10,000</td><td>$1,000</td><td>$1,400</td><td>$400</td><td>$0</td><td><strong style="color:var(--mk-primary);">$9,200</strong></td></tr>
+            </tbody>
+            <tfoot>
+              <tr style="font-weight:700;background:#F8F9FA;"><td colspan="5">TOTALES</td><td>$88,000</td><td>$8,800</td><td>$13,770</td><td>$3,520</td><td>$700</td><td style="color:var(--mk-primary);font-size:16px;">$78,810</td></tr>
+            </tfoot>
+          </table>
+        </div></div>
+      </div>
+      <!-- Incidences -->
+      <div class="content-card mt-3">
+        <div class="card-header-custom"><h5><i class="fas fa-clipboard-list me-2 text-muted"></i>Incidencias del Período</h5>
+          <div class="d-flex gap-2"><span class="badge bg-light text-dark" style="font-size:11px;"><i class="fas fa-user-shield me-1"></i>Justifica: Jefe de Departamento</span><button class="btn btn-sm btn-outline-mk"><i class="fas fa-plus me-1"></i>Registrar</button></div>
+        </div>
+        <div class="card-body p-0"><div class="table-container">
+          <table class="table mk-table mb-0">
+            <thead><tr><th>Empleado</th><th>Tipo</th><th>Fecha</th><th>Detalle</th><th>Justificación Jefe Depto.</th><th>Impacto</th></tr></thead>
+            <tbody>
+              <tr><td>Lic. Torres M.</td><td><span class="badge bg-danger">Falta</span></td><td>10 Mar</td><td>Falta injustificada</td><td><span class="text-muted" style="font-size:11px;">Sin justificación</span></td><td>-$933.33</td></tr>
+              <tr><td>Enf. Sánchez R.</td><td><span class="badge bg-info">Hrs Extra</span></td><td>8-9 Mar</td><td>Guardia nocturna fin de semana</td><td><span class="text-success" style="font-size:11px;"><i class="fas fa-check me-1"></i>Aprobado — Jefa Enfermería</span></td><td>+$1,200.00</td></tr>
+              <tr><td>Psic. Hernández L.</td><td><span class="badge bg-warning text-dark">Deducción</span></td><td>N/A</td><td>Préstamo personal — Pago 3/6</td><td><span class="text-muted" style="font-size:11px;">N/A</span></td><td>-$500.00</td></tr>
+            </tbody>
+          </table>
+        </div></div>
+      </div>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/components.js"></script>
+  <script src="../js/app.js"></script>
+</body>
+</html>

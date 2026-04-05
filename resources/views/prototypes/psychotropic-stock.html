@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stock Medicamento Psicotrópico | Instituto Marakame</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+  <link href="../css/styles.css" rel="stylesheet">
+</head>
+<body>
+  <div id="sidebarContainer"></div>
+  <div class="main-content">
+    <div id="topbarContainer" data-title="Stock Psicotrópicos"></div>
+    <div class="page-content">
+      <div class="page-header d-flex justify-content-between align-items-start">
+        <div><h1><i class="fas fa-capsules me-2" style="color:var(--mk-primary);"></i>Stock de Medicamento Psicotrópico</h1>
+          <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="dashboard.html">Inicio</a></li><li class="breadcrumb-item">Documentos Clínicos</li><li class="breadcrumb-item active">Stock Psicotrópicos</li></ol></nav>
+        </div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-outline-secondary"><i class="fas fa-file-export me-1"></i>Exportar</button>
+          <button class="btn btn-primary-mk" data-bs-toggle="modal" data-bs-target="#newMovement"><i class="fas fa-plus me-1"></i>Nuevo Movimiento</button>
+        </div>
+      </div>
+      <!-- KPIs -->
+      <div class="row g-3 mb-4">
+        <div class="col-md-3"><div class="kpi-card"><div class="kpi-icon icon-primary"><i class="fas fa-capsules"></i></div><div class="kpi-value">15</div><div class="kpi-label">Medicamentos Registrados</div></div></div>
+        <div class="col-md-3"><div class="kpi-card"><div class="kpi-icon icon-danger"><i class="fas fa-triangle-exclamation"></i></div><div class="kpi-value">3</div><div class="kpi-label">Stock Bajo Mínimo</div></div></div>
+        <div class="col-md-3"><div class="kpi-card"><div class="kpi-icon icon-accent"><i class="fas fa-shield-halved"></i></div><div class="kpi-value">6</div><div class="kpi-label">Fracción I-II (Controlados)</div></div></div>
+        <div class="col-md-3"><div class="kpi-card"><div class="kpi-icon icon-success"><i class="fas fa-circle-check"></i></div><div class="kpi-value">100%</div><div class="kpi-label">Auditoría Mensual</div></div></div>
+      </div>
+      <!-- Filters -->
+      <div class="content-card mb-4">
+        <div class="card-body">
+          <div class="row g-3 align-items-end">
+            <div class="col-md-4"><label class="form-label" style="font-size:12px;font-weight:600;">BUSCAR MEDICAMENTO</label><div class="input-group"><span class="input-group-text bg-white"><i class="fas fa-search text-muted"></i></span><input type="text" class="form-control" placeholder="Nombre, clave o fracción..." id="stockSearch"></div></div>
+            <div class="col-md-2"><label class="form-label" style="font-size:12px;font-weight:600;">FRACCIÓN</label><select class="form-select"><option value="">Todas</option><option>Fracción I</option><option>Fracción II</option><option>Fracción III</option><option>Fracción IV</option></select></div>
+            <div class="col-md-2"><label class="form-label" style="font-size:12px;font-weight:600;">ESTADO</label><select class="form-select"><option value="">Todos</option><option>Normal</option><option>Bajo mínimo</option><option>Agotado</option></select></div>
+            <div class="col-md-2"><label class="form-label" style="font-size:12px;font-weight:600;">PERIODO</label><input type="month" class="form-control" value="2026-03"></div>
+            <div class="col-md-2"><button class="btn btn-outline-mk w-100"><i class="fas fa-print me-1"></i>Reporte COFEPRIS</button></div>
+          </div>
+        </div>
+      </div>
+      <!-- Stock Table -->
+      <div class="content-card mb-4">
+        <div class="card-header-custom"><h5><i class="fas fa-table me-2 text-muted"></i>Inventario de Psicotrópicos</h5><span class="text-muted" style="font-size:12px;">Última auditoría: 20 Mar 2026</span></div>
+        <div class="card-body p-0"><div class="table-container">
+          <table class="table mk-table mb-0" id="stockTable">
+            <thead><tr><th>Clave</th><th>Medicamento</th><th>Fracción</th><th>Presentación</th><th>Stock Actual</th><th>Mínimo</th><th>Entradas (Mes)</th><th>Salidas (Mes)</th><th>Lote</th><th>Caducidad</th><th>Estado</th></tr></thead>
+            <tbody>
+              <tr><td><code>PS-001</code></td><td><strong>Diazepam</strong></td><td><span class="badge bg-danger-subtle text-danger">Fracción II</span></td><td>Tab 10mg c/30</td><td><strong>45</strong></td><td>20</td><td>60</td><td>15</td><td>DZP-2026-A1</td><td>Jun 2027</td><td><span class="badge badge-status badge-active">Normal</span></td></tr>
+              <tr><td><code>PS-002</code></td><td><strong>Clonazepam</strong></td><td><span class="badge bg-danger-subtle text-danger">Fracción II</span></td><td>Tab 2mg c/30</td><td><strong class="text-danger">5</strong></td><td>15</td><td>30</td><td>25</td><td>CLZ-2026-B2</td><td>Sep 2027</td><td><span class="badge badge-status badge-critical">Bajo mínimo</span></td></tr>
+              <tr><td><code>PS-003</code></td><td><strong>Clonazepam</strong></td><td><span class="badge bg-danger-subtle text-danger">Fracción II</span></td><td>Tab 0.5mg c/30</td><td><strong>28</strong></td><td>20</td><td>30</td><td>12</td><td>CLZ-2026-C1</td><td>Dic 2027</td><td><span class="badge badge-status badge-active">Normal</span></td></tr>
+              <tr><td><code>PS-004</code></td><td><strong>Alprazolam</strong></td><td><span class="badge bg-danger-subtle text-danger">Fracción II</span></td><td>Tab 0.5mg c/30</td><td><strong class="text-danger">8</strong></td><td>10</td><td>20</td><td>12</td><td>ALP-2026-A3</td><td>Mar 2027</td><td><span class="badge badge-status badge-critical">Bajo mínimo</span></td></tr>
+              <tr><td><code>PS-005</code></td><td><strong>Sertralina</strong></td><td><span class="badge bg-warning-subtle text-warning">Fracción III</span></td><td>Tab 50mg c/28</td><td><strong>62</strong></td><td>20</td><td>40</td><td>18</td><td>SRT-2026-D1</td><td>Ago 2027</td><td><span class="badge badge-status badge-active">Normal</span></td></tr>
+              <tr><td><code>PS-006</code></td><td><strong>Quetiapina</strong></td><td><span class="badge bg-warning-subtle text-warning">Fracción III</span></td><td>Tab 100mg c/30</td><td><strong>35</strong></td><td>15</td><td>30</td><td>10</td><td>QTP-2026-E2</td><td>Nov 2027</td><td><span class="badge badge-status badge-active">Normal</span></td></tr>
+              <tr><td><code>PS-007</code></td><td><strong>Naltrexona</strong></td><td><span class="badge bg-warning-subtle text-warning">Fracción III</span></td><td>Tab 50mg c/28</td><td><strong>22</strong></td><td>10</td><td>14</td><td>6</td><td>NTX-2026-F1</td><td>Feb 2028</td><td><span class="badge badge-status badge-active">Normal</span></td></tr>
+              <tr><td><code>PS-008</code></td><td><strong>Escitalopram</strong></td><td><span class="badge bg-warning-subtle text-warning">Fracción III</span></td><td>Tab 10mg c/28</td><td><strong class="text-danger">4</strong></td><td>15</td><td>14</td><td>10</td><td>ESC-2026-G1</td><td>Jul 2027</td><td><span class="badge badge-status badge-critical">Bajo mínimo</span></td></tr>
+            </tbody>
+          </table>
+        </div></div>
+      </div>
+      <!-- Movement Log -->
+      <div class="content-card mb-4">
+        <div class="card-header-custom"><h5><i class="fas fa-arrow-right-arrow-left me-2 text-muted"></i>Últimos Movimientos</h5></div>
+        <div class="card-body p-0"><div class="table-container">
+          <table class="table mk-table mb-0">
+            <thead><tr><th>Fecha</th><th>Tipo</th><th>Medicamento</th><th>Cantidad</th><th>Paciente</th><th>Responsable</th><th>Observaciones</th></tr></thead>
+            <tbody>
+              <tr><td>26 Mar 10:00</td><td><span class="badge bg-danger-subtle text-danger">Salida</span></td><td>Sertralina 50mg</td><td>1</td><td>María López G.</td><td>Enf. Sánchez</td><td>Administración matutina</td></tr>
+              <tr><td>26 Mar 07:00</td><td><span class="badge bg-danger-subtle text-danger">Salida</span></td><td>Diazepam 10mg</td><td>1</td><td>Carlos Ruiz M.</td><td>Enf. Sánchez</td><td>Protocolo detox - dosis AM</td></tr>
+              <tr><td>25 Mar 16:00</td><td><span class="badge bg-success-subtle text-success">Entrada</span></td><td>Sertralina 50mg</td><td>28</td><td>—</td><td>Farm. Morales</td><td>Resurtido — Factura #4521</td></tr>
+              <tr><td>25 Mar 15:45</td><td><span class="badge bg-danger-subtle text-danger">Salida</span></td><td>Clonazepam 2mg</td><td>1</td><td>Juan Pérez S.</td><td>Enf. Sánchez</td><td>PRN crisis ansiedad — Aut. Dr. Ramírez</td></tr>
+            </tbody>
+          </table>
+        </div></div>
+      </div>
+    </div>
+  </div>
+  <!-- New Movement Modal -->
+  <div class="modal fade" id="newMovement" tabindex="-1">
+    <div class="modal-dialog"><div class="modal-content">
+      <div class="modal-header" style="background:var(--mk-primary);color:white;"><h5 class="modal-title"><i class="fas fa-plus me-2"></i>Registrar Movimiento</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body"><form class="mk-form">
+        <div class="mb-3"><label class="form-label">Tipo de Movimiento</label><select class="form-select"><option>Entrada</option><option>Salida (Administración)</option><option>Salida (Merma)</option><option>Devolución</option><option>Ajuste</option></select></div>
+        <div class="mb-3"><label class="form-label">Medicamento</label><select class="form-select"><option>Diazepam 10mg</option><option>Clonazepam 2mg</option><option>Clonazepam 0.5mg</option><option>Alprazolam 0.5mg</option><option>Sertralina 50mg</option><option>Quetiapina 100mg</option></select></div>
+        <div class="row g-3 mb-3">
+          <div class="col-6"><label class="form-label">Cantidad</label><input type="number" class="form-control" min="1" value="1"></div>
+          <div class="col-6"><label class="form-label">Lote</label><input type="text" class="form-control" placeholder="N° de lote"></div>
+        </div>
+        <div class="mb-3"><label class="form-label">Paciente (si aplica)</label><select class="form-select"><option value="">No aplica</option><option>María López G.</option><option>Carlos Ruiz M.</option><option>Juan Pérez S.</option></select></div>
+        <div class="mb-3"><label class="form-label">PIN de Verificación</label><input type="password" class="form-control" maxlength="4" placeholder="••••"></div>
+        <div class="mb-3"><label class="form-label">Observaciones</label><textarea class="form-control" rows="2"></textarea></div>
+      </form></div>
+      <div class="modal-footer"><button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button><button class="btn btn-primary-mk"><i class="fas fa-check me-1"></i>Registrar</button></div>
+    </div></div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/components.js"></script>
+  <script src="../js/app.js"></script>
+  <script>initTableSearch('stockSearch','stockTable');</script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nota de Evolución | Instituto Marakame</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+  <link href="../css/styles.css" rel="stylesheet">
+</head>
+<body>
+  <div id="sidebarContainer"></div>
+  <div class="main-content">
+    <div id="topbarContainer" data-title="Nota de Evolución"></div>
+    <div class="page-content">
+      <div class="page-header d-flex justify-content-between align-items-start">
+        <div><h1><i class="fas fa-file-lines me-2" style="color:var(--mk-primary);"></i>Nota de Evolución</h1>
+          <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="dashboard.html">Inicio</a></li><li class="breadcrumb-item">Documentos Clínicos</li><li class="breadcrumb-item active">Nota de Evolución</li></ol></nav>
+        </div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-outline-secondary"><i class="fas fa-print me-1"></i>Imprimir</button>
+          <button class="btn btn-primary-mk"><i class="fas fa-plus me-1"></i>Nueva Nota</button>
+        </div>
+      </div>
+      <!-- Patient Context -->
+      <div class="alert border-0 mb-4 d-flex align-items-center gap-3" style="background:rgba(139,26,43,0.06);">
+        <div style="width:42px;height:42px;border-radius:50%;background:var(--mk-primary);color:white;display:flex;align-items:center;justify-content:center;font-weight:700;">ML</div>
+        <div><strong>María López García</strong> — MK-2026-045 · Dx: Depresión Mayor (F32.1)<br><small class="text-muted">Ingreso: 24 Mar 2026 · Día 3 de internamiento</small></div>
+        <span class="badge bg-success ms-auto"><i class="fas fa-circle me-1" style="font-size:8px;"></i>Activo</span>
+      </div>
+      <!-- Current Note Form -->
+      <div class="content-card mb-4">
+        <div class="card-header-custom" style="background:rgba(139,26,43,0.04);">
+          <h5><i class="fas fa-pen-to-square me-2" style="color:var(--mk-primary);"></i>Nueva Nota — 26 Marzo 2026</h5>
+          <span class="badge bg-warning text-dark">En Edición</span>
+        </div>
+        <div class="card-body"><form class="mk-form">
+          <div class="row g-3">
+            <div class="col-md-3"><label class="form-label">Rol del Evaluador</label>
+                <select class="form-select" id="evalRole">
+                  <option value="medico" selected>Médico</option>
+                  <option value="nutriologo">Nutriólogo</option>
+                  <option value="psicologo">Psicólogo</option>
+                </select>
+              </div>
+              <div class="col-md-3"><label class="form-label">Profesional</label>
+                <select class="form-select" id="evalProfessional">
+                  <option>Dr. Ramírez Ortega — Psiquiatría</option>
+                  <option>Dra. Sánchez L. — Medicina Gral.</option>
+                  <option>Nut. García V. — Nutriología</option>
+                  <option>Psic. Hernández L. — Psicología Clínica</option>
+                </select>
+              </div>
+              <div class="col-md-2"><label class="form-label">Fecha</label><input type="date" class="form-control" value="2026-03-26"></div>
+              <div class="col-md-2"><label class="form-label">Hora</label><input type="time" class="form-control" value="10:30"></div>
+              <div class="col-md-2"><label class="form-label">Día Intrnmto.</label><input type="number" class="form-control" value="3"></div>
+            <!-- SOAP Format -->
+            <div class="col-12"><label class="form-label"><span class="badge me-1" style="background:var(--mk-primary);">S</span> Subjetivo</label><textarea class="form-control" rows="3" placeholder="Referido por el paciente: síntomas, quejas, estado emocional...">Paciente refiere mejor calidad de sueño (6h continuas vs 3h al ingreso). Persiste tristeza matutina pero reporta mejoría respecto al día anterior. Sin ideación suicida. Refiere ansiedad leve al atardecer.</textarea></div>
+            <div class="col-12"><label class="form-label"><span class="badge me-1" style="background:var(--mk-accent-dark);">O</span> Objetivo</label><textarea class="form-control" rows="3" placeholder="Hallazgos observados: apariencia, conducta, signos vitales...">Paciente alerta, orientada. Mejor arreglo personal respecto a días previos. Afecto menos plano, esboza sonrisa ocasional. TA 118/76, FC 74, Temp 36.4°C. Participó en terapia grupal con buena actitud. Ingesta alimentaria completa.</textarea></div>
+            <div class="col-12"><label class="form-label"><span class="badge me-1" style="background:var(--mk-primary-light);">A</span> Análisis</label><textarea class="form-control" rows="3" placeholder="Interpretación clínica: evolución, diagnóstico, pronóstico...">Evolución favorable en las primeras 72h. Mejoría en patrón de sueño y apetito. Se mantiene diagnóstico F32.1. Ansiedad vespertina puede responder a ajuste de horario de Sertralina. Riesgo suicida actual: bajo (mejoría respecto a moderado al ingreso).</textarea></div>
+            <div class="col-12"><label class="form-label"><span class="badge me-1" style="background:var(--mk-accent);">P</span> Plan</label><textarea class="form-control" rows="3" placeholder="Plan de tratamiento: ajustes, indicaciones, estudios...">1. Continuar Sertralina 50mg — considerar cambio a horario matutino. 2. Mantener Clonazepam 0.5mg PRN. 3. Sesión de psicoterapia individual mañana. 4. Evaluación nutricional pendiente. 5. Revalorar en 48h para ajuste farmacológico.</textarea></div>
+          </div>
+        </form></div>
+      </div>
+      <!-- Previous Notes -->
+      <div class="content-card mb-4">
+        <div class="card-header-custom"><h5><i class="fas fa-history me-2 text-muted"></i>Notas Anteriores</h5></div>
+        <div class="card-body">
+          <!-- Note 2 -->
+          <div class="border rounded p-3 mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <div><strong>25 Marzo 2026 — 09:00</strong> · Dr. Ramírez Ortega<span class="badge bg-light text-dark ms-2">Día 2</span></div>
+              <button class="btn btn-sm btn-outline-secondary"><i class="fas fa-eye me-1"></i>Ver</button>
+            </div>
+            <p style="font-size:13px;color:var(--mk-text-secondary);margin-bottom:0;">Paciente con leve mejoría. Durmió 4h con Clonazepam. Sigue con ánimo bajo. Se realizó primera sesión de terapia individual con Psic. Hernández. Se mantiene plan farmacológico sin cambios.</p>
+          </div>
+          <!-- Note 1 -->
+          <div class="border rounded p-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <div><strong>24 Marzo 2026 — 14:30</strong> · Dr. Ramírez Ortega<span class="badge bg-light text-dark ms-2">Día 1 (Ingreso)</span></div>
+              <button class="btn btn-sm btn-outline-secondary"><i class="fas fa-eye me-1"></i>Ver</button>
+            </div>
+            <p style="font-size:13px;color:var(--mk-text-secondary);margin-bottom:0;">Ingreso voluntario. Dx: F32.1 Trastorno Depresivo Mayor, episodio moderado. HAM-D: 22. Riesgo suicida moderado. Inicia Sertralina 50mg + Clonazepam 0.5mg PRN. Plan de evaluación integral en primeras 24h.</p>
+          </div>
+        </div>
+      </div>
+      <div class="d-flex gap-2 justify-content-end mb-4">
+        <button class="btn btn-outline-secondary"><i class="fas fa-print me-1"></i>Imprimir</button>
+        <button class="btn btn-outline-mk"><i class="fas fa-save me-1"></i>Guardar Borrador</button>
+        <button class="btn btn-primary-mk"><i class="fas fa-check me-1"></i>Firmar y Guardar</button>
+      </div>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/components.js"></script>
+  <script src="../js/app.js"></script>
+</body>
+</html>

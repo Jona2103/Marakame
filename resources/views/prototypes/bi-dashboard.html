@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BI Dashboard | Instituto Marakame</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+  <link href="../css/styles.css" rel="stylesheet">
+</head>
+<body>
+  <div id="sidebarContainer"></div>
+  <div class="main-content">
+    <div id="topbarContainer" data-title="Business Intelligence"></div>
+    <div class="page-content">
+      <div class="page-header d-flex justify-content-between align-items-start">
+        <div><h1>Panel de Inteligencia Institucional</h1>
+          <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="dashboard.html">Inicio</a></li><li class="breadcrumb-item">Dirección</li><li class="breadcrumb-item active">BI Dashboard</li></ol></nav>
+        </div>
+        <div class="d-flex gap-2">
+          <select class="form-select form-select-sm" style="width:140px;"><option selected>Marzo 2026</option><option>Febrero 2026</option><option>Enero 2026</option></select>
+          <button class="btn btn-sm btn-outline-mk"><i class="fas fa-file-export me-1"></i>Exportar</button>
+        </div>
+      </div>
+      <!-- Executive KPIs -->
+      <div class="row g-3 mb-4">
+        <div class="col-md-2"><div class="kpi-card text-center"><div class="kpi-value" style="font-size:28px;color:var(--mk-primary);">92%</div><div class="kpi-label">Ocupación</div><small class="text-success"><i class="fas fa-arrow-up"></i> +4%</small></div></div>
+        <div class="col-md-2"><div class="kpi-card text-center"><div class="kpi-value" style="font-size:28px;color:var(--mk-accent);">18</div><div class="kpi-label">Pacientes</div><small class="text-success"><i class="fas fa-arrow-up"></i> +2</small></div></div>
+        <div class="col-md-2"><div class="kpi-card text-center"><div class="kpi-value" style="font-size:28px;color:#2E86AB;">45</div><div class="kpi-label">Días Prom. Estancia</div><small class="text-muted">—</small></div></div>
+        <div class="col-md-2"><div class="kpi-card text-center"><div class="kpi-value" style="font-size:28px;color:#198754;">$465K</div><div class="kpi-label">Ingreso Mes</div><small class="text-success"><i class="fas fa-arrow-up"></i> +12%</small></div></div>
+        <div class="col-md-2"><div class="kpi-card text-center"><div class="kpi-value" style="font-size:28px;color:#DC3545;">$285K</div><div class="kpi-label">Egresos Mes</div><small class="text-danger"><i class="fas fa-arrow-up"></i> +5%</small></div></div>
+        <div class="col-md-2"><div class="kpi-card text-center"><div class="kpi-value" style="font-size:28px;color:var(--mk-primary);">$180K</div><div class="kpi-label">Utilidad</div><small class="text-success"><i class="fas fa-arrow-up"></i> +22%</small></div></div>
+      </div>
+      <!-- Row 1: Revenue + Occupancy -->
+      <div class="row g-3 mb-4">
+        <div class="col-lg-8">
+          <div class="content-card"><div class="card-header-custom"><h5><i class="fas fa-chart-line me-2 text-muted"></i>Ingresos vs Egresos — Trimestre</h5></div>
+            <div class="card-body"><div style="height:280px;"><canvas id="revenueChart"></canvas></div></div>
+          </div>
+        </div>
+        <div class="col-lg-4">
+          <div class="content-card"><div class="card-header-custom"><h5><i class="fas fa-chart-pie me-2 text-muted"></i>Distribución de Egresos</h5></div>
+            <div class="card-body"><div style="height:280px;"><canvas id="expensesChart"></canvas></div></div>
+          </div>
+        </div>
+      </div>
+      <!-- Row 2: Clinical + Demographics -->
+      <div class="row g-3 mb-4">
+        <div class="col-lg-4">
+          <div class="content-card"><div class="card-header-custom"><h5><i class="fas fa-brain me-2 text-muted"></i>Diagnósticos Frecuentes</h5></div>
+            <div class="card-body">
+              <div class="mb-3"><div class="d-flex justify-content-between mb-1" style="font-size:12px;"><span>TDM — F32.x</span><strong>38%</strong></div><div class="progress" style="height:6px;"><div class="progress-bar" style="width:38%;background:var(--mk-primary);"></div></div></div>
+              <div class="mb-3"><div class="d-flex justify-content-between mb-1" style="font-size:12px;"><span>Adicción Sustancias — F10-F19</span><strong>28%</strong></div><div class="progress" style="height:6px;"><div class="progress-bar" style="width:28%;background:var(--mk-accent);"></div></div></div>
+              <div class="mb-3"><div class="d-flex justify-content-between mb-1" style="font-size:12px;"><span>Ansiedad — F41.x</span><strong>18%</strong></div><div class="progress" style="height:6px;"><div class="progress-bar" style="width:18%;background:#2E86AB;"></div></div></div>
+              <div class="mb-3"><div class="d-flex justify-content-between mb-1" style="font-size:12px;"><span>Bipolar — F31.x</span><strong>10%</strong></div><div class="progress" style="height:6px;"><div class="progress-bar" style="width:10%;background:#6F42C1;"></div></div></div>
+              <div class="mb-3"><div class="d-flex justify-content-between mb-1" style="font-size:12px;"><span>Otros</span><strong>6%</strong></div><div class="progress" style="height:6px;"><div class="progress-bar" style="width:6%;background:#ADB5BD;"></div></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-4">
+          <div class="content-card"><div class="card-header-custom"><h5><i class="fas fa-chart-bar me-2 text-muted"></i>Ocupación Mensual</h5></div>
+            <div class="card-body"><div style="height:250px;"><canvas id="occupancyChart"></canvas></div></div>
+          </div>
+        </div>
+        <div class="col-lg-4">
+          <div class="content-card"><div class="card-header-custom"><h5><i class="fas fa-users me-2 text-muted"></i>Demografía</h5></div>
+            <div class="card-body"><div style="height:250px;"><canvas id="demoChart"></canvas></div></div>
+          </div>
+        </div>
+      </div>
+      <!-- Row 3: Summary Tables -->
+      <div class="row g-3">
+        <div class="col-lg-6">
+          <div class="content-card"><div class="card-header-custom"><h5><i class="fas fa-clipboard-check me-2 text-muted"></i>Indicadores de Calidad</h5></div>
+            <div class="card-body p-0"><div class="table-container">
+              <table class="table mk-table mb-0">
+                <thead><tr><th>Indicador</th><th>Meta</th><th>Actual</th><th>Status</th></tr></thead>
+                <tbody>
+                  <tr><td>Ocupación</td><td>85%</td><td>92%</td><td><span class="badge bg-success">✓ Cumple</span></td></tr>
+                  <tr><td>Cumplimiento Medicación</td><td>95%</td><td>98%</td><td><span class="badge bg-success">✓ Cumple</span></td></tr>
+                  <tr><td>Tasa de Readmisión</td><td><10%</td><td>8%</td><td><span class="badge bg-success">✓ Cumple</span></td></tr>
+                  <tr><td>Satisfacción Familiar</td><td>>80%</td><td>75%</td><td><span class="badge bg-warning text-dark">⚠ En Riesgo</span></td></tr>
+                  <tr><td>Puntualidad Nómina</td><td>100%</td><td>100%</td><td><span class="badge bg-success">✓ Cumple</span></td></tr>
+                </tbody>
+              </table>
+            </div></div>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="content-card"><div class="card-header-custom"><h5><i class="fas fa-arrow-trend-up me-2 text-muted"></i>Rendimiento por Módulo</h5></div>
+            <div class="card-body p-0"><div class="table-container">
+              <table class="table mk-table mb-0">
+                <thead><tr><th>Módulo</th><th>Actividades</th><th>Efectividad</th><th>Tendency</th></tr></thead>
+                <tbody>
+                  <tr><td>Admisiones</td><td>24</td><td>92%</td><td><span class="text-success"><i class="fas fa-arrow-up"></i></span></td></tr>
+                  <tr><td>Clínica</td><td>156</td><td>95%</td><td><span class="text-success"><i class="fas fa-arrow-up"></i></span></td></tr>
+                  <tr><td>Médico</td><td>85</td><td>98%</td><td><span class="text-muted"><i class="fas fa-minus"></i></span></td></tr>
+                  <tr><td>Almacén</td><td>42</td><td>88%</td><td><span class="text-danger"><i class="fas fa-arrow-down"></i></span></td></tr>
+                  <tr><td>Finanzas</td><td>35</td><td>96%</td><td><span class="text-success"><i class="fas fa-arrow-up"></i></span></td></tr>
+                </tbody>
+              </table>
+            </div></div>
+          </div>
+        </div>
+      </div>
+      <!-- Row 4: Egress Stats + Purchase Authorization -->
+      <div class="row g-3 mt-1">
+        <div class="col-lg-6">
+          <div class="content-card"><div class="card-header-custom"><h5><i class="fas fa-door-open me-2 text-muted"></i>Estadísticas de Egresos por Período</h5></div>
+            <div class="card-body">
+              <div class="row g-2 mb-3">
+                <div class="col-4"><label class="form-label" style="font-size:11px;">DESDE</label><input type="date" class="form-control form-control-sm" value="2026-01-01"></div>
+                <div class="col-4"><label class="form-label" style="font-size:11px;">HASTA</label><input type="date" class="form-control form-control-sm" value="2026-03-30"></div>
+                <div class="col-4 d-flex align-items-end"><button class="btn btn-sm btn-primary-mk w-100"><i class="fas fa-search me-1"></i>Filtrar</button></div>
+              </div>
+              <div class="table-container"><table class="table mk-table mb-0" style="font-size:12px;">
+                <thead><tr><th>Paciente</th><th>Ingreso</th><th>Egreso</th><th>Días</th><th>Motivo</th></tr></thead>
+                <tbody>
+                  <tr><td>R. Díaz L.</td><td>10 Ene</td><td>15 Feb</td><td>36</td><td><span class="badge bg-success">Mejoría</span></td></tr>
+                  <tr><td>J. Vega M.</td><td>20 Ene</td><td>05 Mar</td><td>44</td><td><span class="badge bg-success">Mejoría</span></td></tr>
+                  <tr><td>L. Castro P.</td><td>01 Feb</td><td>10 Mar</td><td>37</td><td><span class="badge bg-warning text-dark">Voluntaria</span></td></tr>
+                  <tr><td>A. Ramos T.</td><td>15 Feb</td><td>25 Mar</td><td>38</td><td><span class="badge bg-success">Alta méd.</span></td></tr>
+                </tbody>
+              </table></div>
+              <div class="d-flex justify-content-between mt-2 p-2 rounded" style="background:var(--mk-bg);font-size:12px;">
+                <span>Total egresos en período: <strong>4</strong></span>
+                <span>Promedio estancia: <strong>38.8 días</strong></span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="content-card"><div class="card-header-custom"><h5><i class="fas fa-cart-shopping me-2 text-warning"></i>Autorización de Compras (OC Pendientes)</h5></div>
+            <div class="card-body p-0"><div class="table-container"><table class="table mk-table mb-0" style="font-size:12px;">
+              <thead><tr><th>OC</th><th>Requisición</th><th>Depto.</th><th>Proveedor</th><th>Monto</th><th>Acción</th></tr></thead>
+              <tbody>
+                <tr><td><code>OC-2026-018</code></td><td>REQ-2026-032</td><td>Enfermería</td><td>Farm. Pacífico</td><td><strong>$3,470</strong></td><td><div class="d-flex gap-1"><button class="btn btn-sm btn-success"><i class="fas fa-check"></i></button><button class="btn btn-sm btn-danger"><i class="fas fa-times"></i></button></div></td></tr>
+                <tr><td><code>OC-2026-019</code></td><td>REQ-2026-034</td><td>Cocina</td><td>Dist. Alimentos</td><td><strong>$1,850</strong></td><td><div class="d-flex gap-1"><button class="btn btn-sm btn-success"><i class="fas fa-check"></i></button><button class="btn btn-sm btn-danger"><i class="fas fa-times"></i></button></div></td></tr>
+              </tbody>
+            </table></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="../js/components.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    const months = ['Ene','Feb','Mar'];
+    createLineChart('revenueChart',months,[
+      {label:'Ingresos',data:[398500,420000,465000],borderColor:'#1B5E3B',backgroundColor:'rgba(27,94,59,0.1)',fill:true},
+      {label:'Egresos',data:[260000,270000,285000],borderColor:'#DC3545',backgroundColor:'rgba(220,53,69,0.1)',fill:true}
+    ]);
+    createDoughnutChart('expensesChart',['Nómina','Insumos','Servicios','Medicamentos','Otros'],
+      [165000,42000,38000,25000,15000],['#1B5E3B','#C17817','#2E86AB','#6F42C1','#ADB5BD']);
+    createBarChart('occupancyChart',months,[{label:'% Ocupación',data:[84,88,92],backgroundColor:['rgba(27,94,59,0.6)','rgba(27,94,59,0.8)','#1B5E3B']}]);
+    createDoughnutChart('demoChart',['18-25','26-35','36-45','46-55','56+'],[3,6,5,3,1],['#1B5E3B','#C17817','#2E86AB','#6F42C1','#ADB5BD']);
+  </script>
+</body>
+</html>

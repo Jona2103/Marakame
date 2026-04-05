@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Depreciación de Bienes | Instituto Marakame</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+  <link href="../css/styles.css" rel="stylesheet">
+</head>
+<body>
+  <div id="sidebarContainer"></div>
+  <div class="main-content">
+    <div id="topbarContainer" data-title="Depreciación de Bienes"></div>
+    <div class="page-content">
+      <div class="page-header d-flex justify-content-between align-items-start">
+        <div><h1><i class="fas fa-building-columns me-2" style="color:var(--mk-primary);"></i>Control de Activos Fijos y Depreciación</h1>
+          <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="dashboard.html">Inicio</a></li><li class="breadcrumb-item">Administración</li><li class="breadcrumb-item active">Depreciación Bienes</li></ol></nav>
+        </div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-outline-mk"><i class="fas fa-file-excel me-1"></i>Exportar Reporte</button>
+          <button class="btn btn-primary-mk" data-bs-toggle="modal" data-bs-target="#newAssetModal"><i class="fas fa-plus me-1"></i>Registrar Bien</button>
+        </div>
+      </div>
+      <!-- KPIs -->
+      <div class="row g-3 mb-4">
+        <div class="col-md-3"><div class="kpi-card animate-in"><div class="kpi-icon icon-primary"><i class="fas fa-building"></i></div><div class="kpi-value">86</div><div class="kpi-label">Total Bienes Registrados</div></div></div>
+        <div class="col-md-3"><div class="kpi-card animate-in animate-delay-1"><div class="kpi-icon icon-success"><i class="fas fa-dollar-sign"></i></div><div class="kpi-value">$1.82M</div><div class="kpi-label">Valor Original Total</div></div></div>
+        <div class="col-md-3"><div class="kpi-card animate-in animate-delay-2"><div class="kpi-icon icon-accent"><i class="fas fa-chart-line"></i></div><div class="kpi-value">$1.24M</div><div class="kpi-label">Valor en Libros</div></div></div>
+        <div class="col-md-3"><div class="kpi-card animate-in animate-delay-3"><div class="kpi-icon icon-danger"><i class="fas fa-arrow-trend-down"></i></div><div class="kpi-value">$580K</div><div class="kpi-label">Depreciación Acumulada</div></div></div>
+      </div>
+      <!-- Charts -->
+      <div class="row g-3 mb-4">
+        <div class="col-lg-5">
+          <div class="content-card"><div class="card-header-custom"><h5><i class="fas fa-chart-pie me-2 text-muted"></i>Distribución por Categoría</h5></div>
+            <div class="card-body"><div style="height:260px;"><canvas id="assetCatChart"></canvas></div></div>
+          </div>
+        </div>
+        <div class="col-lg-7">
+          <div class="content-card"><div class="card-header-custom"><h5><i class="fas fa-chart-bar me-2 text-muted"></i>Depreciación Mensual Acumulada (2026)</h5></div>
+            <div class="card-body"><div style="height:260px;"><canvas id="depreciationChart"></canvas></div></div>
+          </div>
+        </div>
+      </div>
+      <!-- Assets Table -->
+      <div class="content-card">
+        <div class="card-header-custom">
+          <h5><i class="fas fa-table me-2 text-muted"></i>Catálogo de Bienes Muebles e Inmuebles</h5>
+          <div class="d-flex gap-2 align-items-center">
+            <select class="form-select form-select-sm" style="width:160px;" id="catFilter">
+              <option value="">Todas las categorías</option>
+              <option>Mobiliario Clínico</option><option>Equipo Médico</option><option>Equipo Cómputo</option>
+              <option>Vehículos</option><option>Inmuebles</option><option>Electrodomésticos</option>
+            </select>
+            <div class="input-group" style="width:220px;"><span class="input-group-text bg-white"><i class="fas fa-search text-muted"></i></span><input type="text" class="form-control" placeholder="Buscar bien..." id="assetSearch"></div>
+          </div>
+        </div>
+        <div class="card-body p-0"><div class="table-container">
+          <table class="table mk-table mb-0" id="assetTable">
+            <thead><tr><th>Código</th><th>Descripción</th><th>Categoría</th><th>Ubicación</th><th>Resguardante</th><th>Fecha Adq.</th><th>Valor Original</th><th>Vida Útil</th><th>Dep. Acum.</th><th>Valor Libros</th><th>Estado</th><th></th></tr></thead>
+            <tbody>
+              <tr>
+                <td><code>AF-001</code></td><td>Camilla de exploración eléctrica</td><td><span class="badge bg-light text-dark">Mobiliario Clínico</span></td>
+                <td>Consultorio 1</td><td>Dr. Ramírez</td><td>15 Ene 2022</td>
+                <td>$28,500</td><td>10 años</td><td class="text-danger">$11,400</td><td><strong>$17,100</strong></td>
+                <td><span class="badge bg-success">Bueno</span></td>
+                <td><button class="btn btn-sm btn-outline-mk"><i class="fas fa-pen"></i></button></td>
+              </tr>
+              <tr>
+                <td><code>AF-002</code></td><td>Monitor signos vitales Mindray</td><td><span class="badge bg-light text-dark">Equipo Médico</span></td>
+                <td>Enfermería</td><td>Enf. Sánchez</td><td>01 Mar 2023</td>
+                <td>$45,000</td><td>8 años</td><td class="text-danger">$16,875</td><td><strong>$28,125</strong></td>
+                <td><span class="badge bg-success">Bueno</span></td>
+                <td><button class="btn btn-sm btn-outline-mk"><i class="fas fa-pen"></i></button></td>
+              </tr>
+              <tr>
+                <td><code>AF-003</code></td><td>Escritorio ejecutivo cereza</td><td><span class="badge bg-light text-dark">Mobiliario Clínico</span></td>
+                <td>Dirección</td><td>Directora Gral.</td><td>10 May 2020</td>
+                <td>$12,000</td><td>10 años</td><td class="text-danger">$7,000</td><td><strong>$5,000</strong></td>
+                <td><span class="badge bg-warning text-dark">Regular</span></td>
+                <td><button class="btn btn-sm btn-outline-mk"><i class="fas fa-pen"></i></button></td>
+              </tr>
+              <tr>
+                <td><code>AF-004</code></td><td>Laptop HP ProBook 450 G10</td><td><span class="badge bg-light text-dark">Equipo Cómputo</span></td>
+                <td>Admisiones</td><td>Lic. Torres</td><td>20 Sep 2024</td>
+                <td>$18,500</td><td>4 años</td><td class="text-danger">$6,937</td><td><strong>$11,563</strong></td>
+                <td><span class="badge bg-success">Bueno</span></td>
+                <td><button class="btn btn-sm btn-outline-mk"><i class="fas fa-pen"></i></button></td>
+              </tr>
+              <tr>
+                <td><code>AF-005</code></td><td>Camioneta Nissan NP300 2021</td><td><span class="badge bg-light text-dark">Vehículos</span></td>
+                <td>Estacionamiento</td><td>Dirección</td><td>01 Jun 2021</td>
+                <td>$385,000</td><td>5 años</td><td class="text-danger">$308,000</td><td><strong>$77,000</strong></td>
+                <td><span class="badge bg-warning text-dark">Regular</span></td>
+                <td><button class="btn btn-sm btn-outline-mk"><i class="fas fa-pen"></i></button></td>
+              </tr>
+              <tr>
+                <td><code>AF-006</code></td><td>Refrigerador industrial Torrey</td><td><span class="badge bg-light text-dark">Electrodomésticos</span></td>
+                <td>Cocina</td><td>Cocina</td><td>15 Ago 2022</td>
+                <td>$32,000</td><td>10 años</td><td class="text-danger">$11,200</td><td><strong>$20,800</strong></td>
+                <td><span class="badge bg-success">Bueno</span></td>
+                <td><button class="btn btn-sm btn-outline-mk"><i class="fas fa-pen"></i></button></td>
+              </tr>
+              <tr>
+                <td><code>AF-007</code></td><td>Cama hospitalaria eléctrica</td><td><span class="badge bg-light text-dark">Mobiliario Clínico</span></td>
+                <td>Habitación 3</td><td>Enfermería</td><td>10 Feb 2023</td>
+                <td>$15,000</td><td>10 años</td><td class="text-danger">$4,500</td><td><strong>$10,500</strong></td>
+                <td><span class="badge bg-success">Bueno</span></td>
+                <td><button class="btn btn-sm btn-outline-mk"><i class="fas fa-pen"></i></button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div></div>
+      </div>
+      <!-- Summary Card -->
+      <div class="content-card mt-4">
+        <div class="card-header-custom"><h5><i class="fas fa-calculator me-2 text-muted"></i>Tabla de Tasas de Depreciación Fiscal (LISR)</h5></div>
+        <div class="card-body p-0"><div class="table-container">
+          <table class="table mk-table mb-0" style="font-size:13px;">
+            <thead><tr><th>Categoría</th><th>% Depreciación Anual</th><th>Vida Útil Fiscal</th><th>Método</th><th>Fundamento</th></tr></thead>
+            <tbody>
+              <tr><td>Mobiliario y Equipo de Oficina</td><td><strong>10%</strong></td><td>10 años</td><td>Línea Recta</td><td>Art. 34 Fr. VI LISR</td></tr>
+              <tr><td>Equipo Médico</td><td><strong>12.5%</strong></td><td>8 años</td><td>Línea Recta</td><td>Art. 34 Fr. III LISR</td></tr>
+              <tr><td>Equipo de Cómputo</td><td><strong>30%</strong></td><td>3.3 años</td><td>Línea Recta</td><td>Art. 34 Fr. VII LISR</td></tr>
+              <tr><td>Vehículos (transporte)</td><td><strong>25%</strong></td><td>4 años</td><td>Línea Recta</td><td>Art. 34 Fr. VI LISR</td></tr>
+              <tr><td>Inmuebles (construcciones)</td><td><strong>5%</strong></td><td>20 años</td><td>Línea Recta</td><td>Art. 34 Fr. I LISR</td></tr>
+              <tr><td>Electrodomésticos</td><td><strong>10%</strong></td><td>10 años</td><td>Línea Recta</td><td>Art. 34 Fr. VI LISR</td></tr>
+            </tbody>
+          </table>
+        </div></div>
+      </div>
+    </div>
+  </div>
+  <!-- New Asset Modal -->
+  <div class="modal fade" id="newAssetModal" tabindex="-1">
+    <div class="modal-dialog modal-lg"><div class="modal-content">
+      <div class="modal-header" style="background:var(--mk-primary);color:white;"><h5 class="modal-title"><i class="fas fa-plus-circle me-2"></i>Registrar Nuevo Bien</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body"><form class="mk-form">
+        <div class="row g-3">
+          <div class="col-md-3"><label class="form-label">Código</label><input type="text" class="form-control" value="AF-008" readonly style="background:#FAFAFA;font-weight:700;"></div>
+          <div class="col-md-9"><label class="form-label">Descripción del Bien</label><input type="text" class="form-control" placeholder="Nombre completo del bien" required></div>
+          <div class="col-md-4"><label class="form-label">Categoría</label>
+            <select class="form-select" required><option value="" disabled selected>Seleccionar...</option><option>Mobiliario Clínico</option><option>Equipo Médico</option><option>Equipo Cómputo</option><option>Vehículos</option><option>Inmuebles</option><option>Electrodomésticos</option><option>Equipo de Oficina</option></select>
+          </div>
+          <div class="col-md-4"><label class="form-label">Ubicación</label><input type="text" class="form-control" placeholder="Área o habitación"></div>
+          <div class="col-md-4"><label class="form-label">Resguardante</label>
+            <select class="form-select"><option value="" disabled selected>Seleccionar...</option><option>Dr. Ramírez García</option><option>Psic. Hernández L.</option><option>Lic. Torres M.</option><option>Enf. Sánchez R.</option><option>Dirección General</option><option>Cocina</option></select>
+          </div>
+          <div class="col-md-3"><label class="form-label">Fecha Adquisición</label><input type="date" class="form-control" required></div>
+          <div class="col-md-3"><label class="form-label">Valor de Adquisición</label><div class="input-group"><span class="input-group-text">$</span><input type="number" class="form-control" step="0.01" placeholder="0.00" required></div></div>
+          <div class="col-md-3"><label class="form-label">Valor de Rescate</label><div class="input-group"><span class="input-group-text">$</span><input type="number" class="form-control" step="0.01" placeholder="0.00"></div></div>
+          <div class="col-md-3"><label class="form-label">Vida Útil (años)</label><input type="number" class="form-control" min="1" max="50" placeholder="10"></div>
+          <div class="col-md-4"><label class="form-label">Método de Depreciación</label>
+            <select class="form-select"><option selected>Línea Recta</option><option>Saldo Decreciente</option><option>Unidades Producidas</option></select>
+          </div>
+          <div class="col-md-4"><label class="form-label">No. Factura</label><input type="text" class="form-control" placeholder="FAC-XXXX"></div>
+          <div class="col-md-4"><label class="form-label">No. Serie / Marca</label><input type="text" class="form-control" placeholder="Marca, modelo, serie..."></div>
+          <div class="col-md-4"><label class="form-label">Estado Físico</label>
+            <select class="form-select"><option>Bueno</option><option>Regular</option><option>Malo</option><option>En mantenimiento</option><option>Dado de baja</option></select>
+          </div>
+          <div class="col-md-4"><label class="form-label">Póliza de Seguro</label><input type="text" class="form-control" placeholder="Opcional"></div>
+          <div class="col-md-4"><label class="form-label">Foto del Bien</label><input type="file" class="form-control" accept="image/*"></div>
+          <div class="col-12"><label class="form-label">Observaciones</label><textarea class="form-control" rows="2" placeholder="Notas adicionales..."></textarea></div>
+        </div>
+      </form></div>
+      <div class="modal-footer"><button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button><button class="btn btn-primary-mk"><i class="fas fa-save me-1"></i>Registrar Bien</button></div>
+    </div></div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="../js/components.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    createDoughnutChart('assetCatChart',['Mob. Clínico','Eq. Médico','Eq. Cómputo','Vehículos','Inmuebles','Electrodom.'],
+      [28,15,12,3,2,8],['#8B1A2B','#C17817','#2E86AB','#6C757D','#1B5E3B','#C4A882']);
+    createBarChart('depreciationChart',['Ene','Feb','Mar','Abr','May','Jun'],
+      [{label:'Dep. Mensual',data:[48500,48500,48500,48500,48500,48500],backgroundColor:'rgba(139,26,43,0.2)',borderColor:'#8B1A2B',borderWidth:1.5,borderRadius:6},
+       {label:'Acumulada',data:[48500,97000,145500,194000,242500,291000],backgroundColor:'rgba(193,120,23,0.2)',borderColor:'#C17817',borderWidth:1.5,borderRadius:6}]);
+    initTableSearch('assetSearch','assetTable');
+  </script>
+</body>
+</html>

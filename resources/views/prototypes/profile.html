@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mi Perfil | AntiGravity - Marakame</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+  <link href="../css/styles.css" rel="stylesheet">
+</head>
+<body>
+  <div id="sidebarContainer"></div>
+  <div class="main-content">
+    <div id="topbarContainer" data-title="Mi Perfil"></div>
+    <div class="page-content">
+      <div class="page-header"><h1>Configuración de Perfil</h1>
+        <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="dashboard.html">Inicio</a></li><li class="breadcrumb-item active">Mi Perfil</li></ol></nav>
+      </div>
+      <div class="row g-4">
+        <!-- Profile Card -->
+        <div class="col-lg-4">
+          <div class="content-card">
+            <div class="card-body text-center py-4">
+              <div style="width:90px;height:90px;border-radius:50%;background:linear-gradient(135deg,var(--mk-primary),var(--mk-accent));display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:32px;color:white;font-weight:700;">DR</div>
+              <h5 style="font-weight:700;">Dr. Daniel Ramírez</h5>
+              <p class="text-muted mb-1" style="font-size:13px;">Médico Psiquiatra</p>
+              <span class="badge badge-status badge-active">Activo</span>
+              <hr class="my-3">
+              <div class="text-start px-3">
+                <div class="mb-2 d-flex justify-content-between" style="font-size:13px;"><span class="text-muted">Correo</span><span>dr.ramirez@marakame.mx</span></div>
+                <div class="mb-2 d-flex justify-content-between" style="font-size:13px;"><span class="text-muted">Tel</span><span>+52 311 123 4567</span></div>
+                <div class="mb-2 d-flex justify-content-between" style="font-size:13px;"><span class="text-muted">Rol</span><span class="badge bg-primary-subtle text-primary">Médico</span></div>
+                <div class="d-flex justify-content-between" style="font-size:13px;"><span class="text-muted">Desde</span><span>15 Ene 2024</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Settings -->
+        <div class="col-lg-8">
+          <div class="content-card mb-3">
+            <div class="card-header-custom"><h5><i class="fas fa-user-pen me-2 text-muted"></i>Datos Personales</h5></div>
+            <div class="card-body">
+              <form class="mk-form needs-validation" novalidate>
+                <div class="row g-3">
+                  <div class="col-md-6"><label class="form-label">Nombre</label><input type="text" class="form-control" value="Daniel" required></div>
+                  <div class="col-md-6"><label class="form-label">Apellidos</label><input type="text" class="form-control" value="Ramírez Gutiérrez" required></div>
+                  <div class="col-md-6"><label class="form-label">Correo Electrónico</label><input type="email" class="form-control" value="dr.ramirez@marakame.mx" required></div>
+                  <div class="col-md-6"><label class="form-label">Teléfono</label><input type="tel" class="form-control" value="+52 311 123 4567"></div>
+                  <div class="col-md-6"><label class="form-label">Cédula Profesional</label><input type="text" class="form-control" value="12345678"></div>
+                  <div class="col-md-6"><label class="form-label">Especialidad</label><input type="text" class="form-control" value="Psiquiatría" readonly></div>
+                </div>
+                <div class="mt-3 text-end"><button class="btn btn-primary-mk"><i class="fas fa-save me-1"></i>Guardar Cambios</button></div>
+              </form>
+            </div>
+          </div>
+          <!-- Digital Signature -->
+          <div class="content-card mb-3">
+            <div class="card-header-custom"><h5><i class="fas fa-signature me-2 text-muted"></i>Firma Digital</h5></div>
+            <div class="card-body">
+              <div class="row g-3 align-items-center">
+                <div class="col-md-6">
+                  <div class="border rounded p-4 text-center" style="min-height:120px;background:#FAFAFA;">
+                    <p class="text-muted mb-2" style="font-size:13px;">Firma actual</p>
+                    <p style="font-family:'Brush Script MT',cursive;font-size:28px;color:var(--mk-primary);">Dr. D. Ramírez</p>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <p style="font-size:13px;color:var(--mk-text-secondary);">Suba una imagen de su firma o utilice el pad digital para capturarla.</p>
+                  <input type="file" class="form-control form-control-sm mb-2" accept="image/*">
+                  <button class="btn btn-sm btn-outline-mk w-100"><i class="fas fa-pen-nib me-1"></i>Usar Pad Digital</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- PIN -->
+          <div class="content-card">
+            <div class="card-header-custom"><h5><i class="fas fa-shield-halved me-2 text-muted"></i>Configuración de PIN</h5></div>
+            <div class="card-body">
+              <form class="mk-form needs-validation" novalidate>
+                <div class="row g-3">
+                  <div class="col-md-4"><label class="form-label">PIN Actual</label><input type="password" class="form-control" placeholder="••••" maxlength="4" pattern="\d{4}"></div>
+                  <div class="col-md-4"><label class="form-label">Nuevo PIN</label><input type="password" class="form-control" placeholder="••••" maxlength="4" pattern="\d{4}" required></div>
+                  <div class="col-md-4"><label class="form-label">Confirmar PIN</label><input type="password" class="form-control" placeholder="••••" maxlength="4" pattern="\d{4}" required></div>
+                </div>
+                <div class="mt-3"><button class="btn btn-accent-mk"><i class="fas fa-key me-1"></i>Actualizar PIN</button></div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/components.js"></script>
+  <script src="../js/app.js"></script>
+</body>
+</html>

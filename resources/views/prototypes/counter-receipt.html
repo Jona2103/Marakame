@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ContraRecibo | Instituto Marakame</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+  <link href="../css/styles.css" rel="stylesheet">
+</head>
+<body>
+  <div id="sidebarContainer"></div>
+  <div class="main-content">
+    <div id="topbarContainer" data-title="ContraRecibo"></div>
+    <div class="page-content">
+      <div class="page-header d-flex justify-content-between align-items-start">
+        <div><h1><i class="fas fa-file-circle-check me-2" style="color:var(--mk-primary);"></i>ContraRecibo a Proveedor</h1>
+          <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="dashboard.html">Inicio</a></li><li class="breadcrumb-item">Finanzas</li><li class="breadcrumb-item active">ContraRecibo</li></ol></nav>
+        </div>
+        <button class="btn btn-primary-mk"><i class="fas fa-plus me-1"></i>Nuevo ContraRecibo</button>
+      </div>
+      <div class="row g-4">
+        <div class="col-lg-5">
+          <div class="content-card">
+            <div class="card-header-custom"><h5><i class="fas fa-pen me-2 text-muted"></i>Generar ContraRecibo</h5></div>
+            <div class="card-body">
+              <form class="mk-form needs-validation" novalidate>
+                <div class="row g-3">
+                  <div class="col-md-6"><label class="form-label">Proveedor</label>
+                    <select class="form-select" required><option value="" disabled selected>Seleccionar...</option><option>Farmacéutica del Pacífico S.A.</option><option>Distribuidora Médica Nayarit</option><option>Insumos Hospitalarios GDL</option><option>Papelería MX</option></select>
+                  </div>
+                  <div class="col-md-6"><label class="form-label">RFC del Proveedor</label><input type="text" class="form-control" placeholder="FPA150301AB1"></div>
+                  <div class="col-md-6"><label class="form-label">No. de Factura</label><input type="text" class="form-control" placeholder="FA-00123" required></div>
+                  <div class="col-md-6"><label class="form-label">Fecha de Factura</label><input type="date" class="form-control" required></div>
+                  <div class="col-md-6"><label class="form-label">Monto de Factura</label><div class="input-group"><span class="input-group-text">$</span><input type="number" class="form-control" placeholder="0.00" step="0.01" required></div></div>
+                  <div class="col-md-6"><label class="form-label">Fecha Programada de Pago</label><input type="date" class="form-control" required></div>
+                  <div class="col-md-6"><label class="form-label">Orden de Compra Asociada</label>
+                    <select class="form-select"><option value="">Sin OC</option><option>OC-2026-018</option><option>OC-2026-017</option><option>OC-2026-016</option></select>
+                  </div>
+                  <div class="col-md-6"><label class="form-label">Forma de Pago</label>
+                    <select class="form-select"><option>Transferencia</option><option>Cheque</option><option>Efectivo</option></select>
+                  </div>
+                  <div class="col-12"><label class="form-label">Concepto / Descripción</label><textarea class="form-control" rows="2" placeholder="Descripción de los bienes o servicios recibidos..."></textarea></div>
+                  <div class="col-12"><label class="form-label">Observaciones</label><textarea class="form-control" rows="2" placeholder="Notas adicionales..."></textarea></div>
+                </div>
+                <div class="mt-4 d-flex gap-2">
+                  <button type="submit" class="btn btn-primary-mk"><i class="fas fa-save me-1"></i>Generar ContraRecibo</button>
+                  <button type="button" class="btn btn-outline-mk"><i class="fas fa-print me-1"></i>Imprimir</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-7">
+          <!-- Document Preview -->
+          <div class="doc-preview mb-3">
+            <div class="doc-header">
+              <div class="d-flex justify-content-between align-items-center">
+                <div class="text-start"><h5 style="color:var(--mk-primary);font-weight:800;margin-bottom:0;">Instituto Marakame</h5><small class="text-muted">RFC: IMA260101XX0</small></div>
+                <div class="text-end"><h5 style="font-weight:700;margin-bottom:0;">CONTRARECIBO</h5><div style="font-size:20px;font-weight:800;color:var(--mk-primary);">CR-2026-042</div></div>
+              </div>
+              <div class="wixarika-border mt-2" style="height:3px;"></div>
+            </div>
+            <div class="row mb-3" style="font-size:13px;">
+              <div class="col-6"><strong>Proveedor:</strong> Farmacéutica del Pacífico S.A.<br><strong>RFC:</strong> FPA150301AB1<br><strong>Factura No.:</strong> FA-00123</div>
+              <div class="col-6 text-end"><strong>Fecha de Emisión:</strong> 24 Mar 2026<br><strong>Fecha de Pago:</strong> 07 Abr 2026<br><strong>OC Asociada:</strong> OC-2026-018</div>
+            </div>
+            <table class="table table-bordered table-sm mb-3" style="font-size:12px;">
+              <thead class="table-light"><tr><th>Concepto</th><th>Monto</th></tr></thead>
+              <tbody>
+                <tr><td>Suministro de medicamentos — Sertralina 50mg, Clonazepam 2mg, Escitalopram 10mg</td><td>$3,470.00</td></tr>
+              </tbody>
+              <tfoot>
+                <tr><td class="text-end"><strong>IVA</strong></td><td>$0.00</td></tr>
+                <tr><td class="text-end"><strong style="font-size:14px;">TOTAL A PAGAR</strong></td><td><strong style="font-size:14px;color:var(--mk-primary);">$3,470.00</strong></td></tr>
+              </tfoot>
+            </table>
+            <div class="p-2 rounded mb-3" style="background:var(--mk-bg);font-size:12px;"><strong>Forma de Pago:</strong> Transferencia bancaria · <strong>Cuenta:</strong> BBVA **** 4521</div>
+            <div class="row mt-4" style="font-size:12px;">
+              <div class="col-4 text-center"><div style="border-top:1px solid #ccc;padding-top:4px;">Elaboró: Lic. Torres M.</div></div>
+              <div class="col-4 text-center"><div style="border-top:1px solid #ccc;padding-top:4px;">Jefe de Finanzas</div></div>
+              <div class="col-4 text-center"><div style="border-top:1px solid #ccc;padding-top:4px;">Recibió Proveedor</div></div>
+            </div>
+          </div>
+          <div class="d-flex gap-2"><button class="btn btn-outline-mk flex-grow-1"><i class="fas fa-print me-1"></i>Imprimir</button><button class="btn btn-outline-secondary flex-grow-1"><i class="fas fa-file-pdf me-1"></i>PDF</button></div>
+          <!-- Recent List -->
+          <div class="content-card mt-4">
+            <div class="card-header-custom"><h5><i class="fas fa-list me-2 text-muted"></i>ContraRecibos Emitidos</h5></div>
+            <div class="card-body p-0"><div class="table-container">
+              <table class="table mk-table mb-0">
+                <thead><tr><th>Folio</th><th>Proveedor</th><th>Monto</th><th>Pago</th><th>Estado</th></tr></thead>
+                <tbody>
+                  <tr><td><code>CR-2026-042</code></td><td>Farm. Pacífico</td><td>$3,470</td><td>07 Abr</td><td><span class="badge bg-warning text-dark">Pendiente</span></td></tr>
+                  <tr><td><code>CR-2026-041</code></td><td>Dist. Médica Nay.</td><td>$6,200</td><td>01 Abr</td><td><span class="badge bg-success">Pagado</span></td></tr>
+                  <tr><td><code>CR-2026-040</code></td><td>Insumos GDL</td><td>$4,100</td><td>28 Mar</td><td><span class="badge bg-success">Pagado</span></td></tr>
+                </tbody>
+              </table>
+            </div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/components.js"></script>
+  <script src="../js/app.js"></script>
+</body>
+</html>

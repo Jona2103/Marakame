@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestión Usuarios | AntiGravity - Marakame</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+  <link href="../css/styles.css" rel="stylesheet">
+</head>
+<body>
+  <div id="sidebarContainer"></div>
+  <div class="main-content">
+    <div id="topbarContainer" data-title="Gestión de Usuarios"></div>
+    <div class="page-content">
+      <div class="page-header d-flex justify-content-between align-items-start">
+        <div><h1>Gestión de Usuarios y Roles</h1>
+          <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="dashboard.html">Inicio</a></li><li class="breadcrumb-item">Dirección</li><li class="breadcrumb-item active">Usuarios</li></ol></nav>
+        </div>
+        <button class="btn btn-primary-mk" data-bs-toggle="modal" data-bs-target="#newUser"><i class="fas fa-user-plus me-1"></i>Nuevo Usuario</button>
+      </div>
+      <!-- Role Cards -->
+      <div class="row g-3 mb-4">
+        <div class="col-md-2"><div class="kpi-card text-center"><i class="fas fa-user-shield mb-2" style="font-size:24px;color:var(--mk-primary);"></i><div class="kpi-value" style="font-size:20px;">1</div><div class="kpi-label">Director</div></div></div>
+        <div class="col-md-2"><div class="kpi-card text-center"><i class="fas fa-user-doctor mb-2" style="font-size:24px;color:#2E86AB;"></i><div class="kpi-value" style="font-size:20px;">1</div><div class="kpi-label">Médico</div></div></div>
+        <div class="col-md-2"><div class="kpi-card text-center"><i class="fas fa-brain mb-2" style="font-size:24px;color:#6F42C1;"></i><div class="kpi-value" style="font-size:20px;">1</div><div class="kpi-label">Psicólogo</div></div></div>
+        <div class="col-md-2"><div class="kpi-card text-center"><i class="fas fa-user-nurse mb-2" style="font-size:24px;color:var(--mk-accent);"></i><div class="kpi-value" style="font-size:20px;">2</div><div class="kpi-label">Enfermería</div></div></div>
+        <div class="col-md-2"><div class="kpi-card text-center"><i class="fas fa-people-roof mb-2" style="font-size:24px;color:#198754;"></i><div class="kpi-value" style="font-size:20px;">1</div><div class="kpi-label">Trabajo Social</div></div></div>
+        <div class="col-md-2"><div class="kpi-card text-center"><i class="fas fa-apple-whole mb-2" style="font-size:24px;color:#FFC107;"></i><div class="kpi-value" style="font-size:20px;">1</div><div class="kpi-label">Nutrición</div></div></div>
+      </div>
+      <!-- Users Table -->
+      <div class="content-card">
+        <div class="card-header-custom">
+          <h5><i class="fas fa-users me-2 text-muted"></i>Directorio de Usuarios</h5>
+          <div class="input-group" style="width:250px;"><span class="input-group-text bg-white"><i class="fas fa-search text-muted"></i></span><input type="text" class="form-control" placeholder="Buscar usuario..." id="userSearch"></div>
+        </div>
+        <div class="card-body p-0"><div class="table-container">
+          <table class="table mk-table mb-0" id="userTable">
+            <thead><tr><th></th><th>Nombre</th><th>Email</th><th>Rol</th><th>Módulos</th><th>Último Acceso</th><th>Estado</th><th></th></tr></thead>
+            <tbody>
+              <tr>
+                <td><div style="width:36px;height:36px;border-radius:50%;background:var(--mk-primary);color:white;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;">DR</div></td>
+                <td><strong>Dr. Daniel Rodríguez</strong></td><td>d.rodriguez@marakame.mx</td>
+                <td><span class="badge bg-primary-subtle text-primary">Director</span></td>
+                <td style="font-size:11px;">Todos</td>
+                <td style="font-size:12px;">Hoy, 10:30</td>
+                <td><span class="badge bg-success">Activo</span></td>
+                <td><div class="dropdown"><button class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown"><i class="fas fa-ellipsis-v"></i></button><ul class="dropdown-menu"><li><a class="dropdown-item" href="#"><i class="fas fa-edit me-1"></i>Editar</a></li><li><a class="dropdown-item" href="#"><i class="fas fa-key me-1"></i>Reset Contraseña</a></li><li><hr class="dropdown-divider"></li><li><a class="dropdown-item text-danger" href="#"><i class="fas fa-ban me-1"></i>Desactivar</a></li></ul></div></td>
+              </tr>
+              <tr>
+                <td><div style="width:36px;height:36px;border-radius:50%;background:#2E86AB;color:white;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;">RG</div></td>
+                <td><strong>Dr. Ramírez García</strong></td><td>r.garcia@marakame.mx</td>
+                <td><span class="badge bg-info-subtle text-info">Médico Psiquiatra</span></td>
+                <td style="font-size:11px;">Clínica, Médico</td>
+                <td style="font-size:12px;">Hoy, 14:00</td>
+                <td><span class="badge bg-success">Activo</span></td>
+                <td><div class="dropdown"><button class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown"><i class="fas fa-ellipsis-v"></i></button><ul class="dropdown-menu"><li><a class="dropdown-item" href="#"><i class="fas fa-edit me-1"></i>Editar</a></li><li><a class="dropdown-item" href="#"><i class="fas fa-key me-1"></i>Reset Contraseña</a></li></ul></div></td>
+              </tr>
+              <tr>
+                <td><div style="width:36px;height:36px;border-radius:50%;background:#6F42C1;color:white;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;">HL</div></td>
+                <td><strong>Psic. Hernández López</strong></td><td>p.hernandez@marakame.mx</td>
+                <td><span class="badge" style="background:rgba(111,66,193,0.15);color:#6F42C1;">Psicóloga</span></td>
+                <td style="font-size:11px;">Clínica</td>
+                <td style="font-size:12px;">Ayer, 18:20</td>
+                <td><span class="badge bg-success">Activo</span></td>
+                <td><div class="dropdown"><button class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown"><i class="fas fa-ellipsis-v"></i></button><ul class="dropdown-menu"><li><a class="dropdown-item" href="#"><i class="fas fa-edit me-1"></i>Editar</a></li></ul></div></td>
+              </tr>
+              <tr>
+                <td><div style="width:36px;height:36px;border-radius:50%;background:var(--mk-accent);color:white;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;">SR</div></td>
+                <td><strong>Enf. Sánchez Ruiz</strong></td><td>e.sanchez@marakame.mx</td>
+                <td><span class="badge bg-warning-subtle text-warning">Enfermería</span></td>
+                <td style="font-size:11px;">Médico, Clínica</td>
+                <td style="font-size:12px;">Hoy, 16:00</td>
+                <td><span class="badge bg-success">Activo</span></td>
+                <td><div class="dropdown"><button class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown"><i class="fas fa-ellipsis-v"></i></button><ul class="dropdown-menu"><li><a class="dropdown-item" href="#"><i class="fas fa-edit me-1"></i>Editar</a></li></ul></div></td>
+              </tr>
+              <tr>
+                <td><div style="width:36px;height:36px;border-radius:50%;background:var(--mk-accent);color:white;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;">GP</div></td>
+                <td><strong>Enf. García Pérez</strong></td><td>e.garcia@marakame.mx</td>
+                <td><span class="badge bg-warning-subtle text-warning">Enfermería</span></td>
+                <td style="font-size:11px;">Médico</td>
+                <td style="font-size:12px;">Hoy, 08:00</td>
+                <td><span class="badge bg-success">Activo</span></td>
+                <td><div class="dropdown"><button class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown"><i class="fas fa-ellipsis-v"></i></button><ul class="dropdown-menu"><li><a class="dropdown-item" href="#"><i class="fas fa-edit me-1"></i>Editar</a></li></ul></div></td>
+              </tr>
+              <tr>
+                <td><div style="width:36px;height:36px;border-radius:50%;background:#198754;color:white;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;">TM</div></td>
+                <td><strong>Lic. Torres Mendez</strong></td><td>t.torres@marakame.mx</td>
+                <td><span class="badge bg-success-subtle text-success">Trabajo Social</span></td>
+                <td style="font-size:11px;">Admisiones, Jurídica</td>
+                <td style="font-size:12px;">Hoy, 11:00</td>
+                <td><span class="badge bg-success">Activo</span></td>
+                <td><div class="dropdown"><button class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown"><i class="fas fa-ellipsis-v"></i></button><ul class="dropdown-menu"><li><a class="dropdown-item" href="#"><i class="fas fa-edit me-1"></i>Editar</a></li></ul></div></td>
+              </tr>
+              <tr>
+                <td><div style="width:36px;height:36px;border-radius:50%;background:#FFC107;color:#333;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;">GV</div></td>
+                <td><strong>Nut. García Vargas</strong></td><td>n.garcia@marakame.mx</td>
+                <td><span class="badge" style="background:rgba(255,193,7,0.2);color:#997404;">Nutrición</span></td>
+                <td style="font-size:11px;">Médico</td>
+                <td style="font-size:12px;">22 Mar, 09:00</td>
+                <td><span class="badge bg-success">Activo</span></td>
+                <td><div class="dropdown"><button class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown"><i class="fas fa-ellipsis-v"></i></button><ul class="dropdown-menu"><li><a class="dropdown-item" href="#"><i class="fas fa-edit me-1"></i>Editar</a></li></ul></div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div></div>
+      </div>
+      <!-- Permissions Matrix -->
+      <div class="content-card mt-4">
+        <div class="card-header-custom"><h5><i class="fas fa-shield-halved me-2 text-muted"></i>Matriz de Permisos por Rol</h5></div>
+        <div class="card-body p-0"><div class="table-container">
+          <table class="table table-sm mb-0 text-center" style="font-size:12px;">
+            <thead class="table-light"><tr><th class="text-start">Módulo</th><th>Director</th><th>Médico</th><th>Psicólogo</th><th>Enfermería</th><th>T. Social</th><th>Nutrición</th></tr></thead>
+            <tbody>
+              <tr><td class="text-start fw-bold">Admisiones</td><td><i class="fas fa-check-circle text-success"></i></td><td><i class="fas fa-eye text-muted"></i></td><td><i class="fas fa-eye text-muted"></i></td><td><i class="fas fa-minus-circle text-danger"></i></td><td><i class="fas fa-check-circle text-success"></i></td><td><i class="fas fa-minus-circle text-danger"></i></td></tr>
+              <tr><td class="text-start fw-bold">Clínica</td><td><i class="fas fa-check-circle text-success"></i></td><td><i class="fas fa-check-circle text-success"></i></td><td><i class="fas fa-check-circle text-success"></i></td><td><i class="fas fa-eye text-muted"></i></td><td><i class="fas fa-eye text-muted"></i></td><td><i class="fas fa-minus-circle text-danger"></i></td></tr>
+              <tr><td class="text-start fw-bold">Médico</td><td><i class="fas fa-check-circle text-success"></i></td><td><i class="fas fa-check-circle text-success"></i></td><td><i class="fas fa-eye text-muted"></i></td><td><i class="fas fa-check-circle text-success"></i></td><td><i class="fas fa-minus-circle text-danger"></i></td><td><i class="fas fa-check-circle text-success"></i></td></tr>
+              <tr><td class="text-start fw-bold">Almacén</td><td><i class="fas fa-check-circle text-success"></i></td><td><i class="fas fa-minus-circle text-danger"></i></td><td><i class="fas fa-minus-circle text-danger"></i></td><td><i class="fas fa-eye text-muted"></i></td><td><i class="fas fa-minus-circle text-danger"></i></td><td><i class="fas fa-minus-circle text-danger"></i></td></tr>
+              <tr><td class="text-start fw-bold">Finanzas</td><td><i class="fas fa-check-circle text-success"></i></td><td><i class="fas fa-minus-circle text-danger"></i></td><td><i class="fas fa-minus-circle text-danger"></i></td><td><i class="fas fa-minus-circle text-danger"></i></td><td><i class="fas fa-eye text-muted"></i></td><td><i class="fas fa-minus-circle text-danger"></i></td></tr>
+              <tr><td class="text-start fw-bold">Jurídica</td><td><i class="fas fa-check-circle text-success"></i></td><td><i class="fas fa-minus-circle text-danger"></i></td><td><i class="fas fa-minus-circle text-danger"></i></td><td><i class="fas fa-minus-circle text-danger"></i></td><td><i class="fas fa-check-circle text-success"></i></td><td><i class="fas fa-minus-circle text-danger"></i></td></tr>
+              <tr><td class="text-start fw-bold">Dirección</td><td><i class="fas fa-check-circle text-success"></i></td><td><i class="fas fa-minus-circle text-danger"></i></td><td><i class="fas fa-minus-circle text-danger"></i></td><td><i class="fas fa-minus-circle text-danger"></i></td><td><i class="fas fa-minus-circle text-danger"></i></td><td><i class="fas fa-minus-circle text-danger"></i></td></tr>
+            </tbody>
+          </table>
+          <div class="p-2 text-center" style="font-size:11px;color:var(--mk-text-secondary);background:#FAFAFA;"><i class="fas fa-check-circle text-success me-1"></i>Completo <i class="fas fa-eye text-muted mx-2"></i>Solo lectura <i class="fas fa-minus-circle text-danger ms-1 me-1"></i>Sin acceso</div>
+        </div></div>
+      </div>
+    </div>
+  </div>
+  <!-- New User Modal -->
+  <div class="modal fade" id="newUser" tabindex="-1">
+    <div class="modal-dialog"><div class="modal-content">
+      <div class="modal-header" style="background:var(--mk-primary);color:white;"><h5 class="modal-title"><i class="fas fa-user-plus me-2"></i>Registrar Usuario</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <form class="mk-form needs-validation" novalidate>
+          <div class="mb-3"><label class="form-label">Nombre Completo</label><input type="text" class="form-control" required></div>
+          <div class="mb-3"><label class="form-label">Correo Electrónico</label><input type="email" class="form-control" placeholder="usuario@marakame.mx" required></div>
+          <div class="mb-3"><label class="form-label">Rol</label><select class="form-select" required><option value="">Seleccionar...</option><option>Director</option><option>Médico Psiquiatra</option><option>Psicóloga</option><option>Enfermería</option><option>Trabajo Social</option><option>Nutrición</option></select></div>
+          <div class="mb-3"><label class="form-label">Contraseña Temporal</label><input type="password" class="form-control" required></div>
+        </form>
+      </div>
+      <div class="modal-footer"><button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button><button class="btn btn-primary-mk"><i class="fas fa-check me-1"></i>Crear Usuario</button></div>
+    </div></div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/components.js"></script>
+  <script src="../js/app.js"></script>
+  <script>initTableSearch('userSearch','userTable');</script>
+</body>
+</html>

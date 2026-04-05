@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Historia Clínica | Instituto Marakame</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+  <link href="../css/styles.css" rel="stylesheet">
+</head>
+<body>
+  <div id="sidebarContainer"></div>
+  <div class="main-content">
+    <div id="topbarContainer" data-title="Historia Clínica"></div>
+    <div class="page-content">
+      <div class="page-header d-flex justify-content-between align-items-start">
+        <div><h1><i class="fas fa-book-medical me-2" style="color:var(--mk-primary);"></i>Historia Clínica</h1>
+          <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="dashboard.html">Inicio</a></li><li class="breadcrumb-item">Documentos Clínicos</li><li class="breadcrumb-item active">Historia Clínica</li></ol></nav>
+        </div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-outline-secondary"><i class="fas fa-print me-1"></i>Imprimir</button>
+          <button class="btn btn-primary-mk"><i class="fas fa-save me-1"></i>Guardar</button>
+        </div>
+      </div>
+      <!-- Patient Selector -->
+      <div class="content-card mb-4">
+        <div class="card-body">
+          <div class="row g-3 align-items-end">
+            <div class="col-md-5"><label class="form-label" style="font-size:12px;font-weight:600;">PACIENTE</label><select class="form-select"><option value="">Seleccionar paciente...</option><option selected>María López García — MK-2026-045</option><option>Carlos Ruiz Mendoza — MK-2026-044</option><option>Juan Pérez Sánchez — MK-2026-043</option></select></div>
+            <div class="col-md-3"><label class="form-label" style="font-size:12px;font-weight:600;">FECHA ELABORACIÓN</label><input type="date" class="form-control" value="2026-03-26"></div>
+            <div class="col-md-4"><label class="form-label" style="font-size:12px;font-weight:600;">MÉDICO RESPONSABLE</label><input type="text" class="form-control" value="Dr. Ramírez Ortega"></div>
+          </div>
+        </div>
+      </div>
+      <!-- FICHA DE IDENTIFICACIÓN -->
+      <div class="content-card mb-4">
+        <div class="card-header-custom"><h5><i class="fas fa-id-card me-2" style="color:var(--mk-primary);"></i>Ficha de Identificación</h5></div>
+        <div class="card-body">
+          <form class="mk-form">
+            <div class="row g-3">
+              <div class="col-md-4"><label class="form-label">Nombre Completo</label><input type="text" class="form-control" value="María López García"></div>
+              <div class="col-md-2"><label class="form-label">Edad</label><input type="number" class="form-control" value="35"></div>
+              <div class="col-md-2"><label class="form-label">Sexo</label><select class="form-select"><option>Femenino</option><option>Masculino</option></select></div>
+              <div class="col-md-4"><label class="form-label">Fecha de Nacimiento</label><input type="date" class="form-control" value="1990-12-15"></div>
+              <div class="col-md-4"><label class="form-label">Lugar de Nacimiento</label><input type="text" class="form-control" placeholder="Ciudad, Estado"></div>
+              <div class="col-md-4"><label class="form-label">CURP</label><input type="text" class="form-control" value="LOGM901215MNTPRR08"></div>
+              <div class="col-md-4"><label class="form-label">Estado Civil</label><select class="form-select"><option>Soltero(a)</option><option selected>Casado(a)</option><option>Divorciado(a)</option><option>Viudo(a)</option><option>Unión Libre</option></select></div>
+              <div class="col-md-4"><label class="form-label">Ocupación</label><input type="text" class="form-control" placeholder="Profesión u oficio"></div>
+              <div class="col-md-4"><label class="form-label">Escolaridad</label><select class="form-select"><option>Primaria</option><option>Secundaria</option><option>Preparatoria</option><option selected>Licenciatura</option><option>Posgrado</option></select></div>
+              <div class="col-md-4"><label class="form-label">Religión</label><input type="text" class="form-control" placeholder="Opcional"></div>
+              <div class="col-md-6"><label class="form-label">Domicilio</label><input type="text" class="form-control" placeholder="Calle, número, colonia"></div>
+              <div class="col-md-3"><label class="form-label">Teléfono</label><input type="tel" class="form-control" placeholder="(xxx) xxx-xxxx"></div>
+              <div class="col-md-3"><label class="form-label">Teléfono Emergencia</label><input type="tel" class="form-control" placeholder="(xxx) xxx-xxxx"></div>
+              <div class="col-md-4"><label class="form-label">Familiar Responsable</label><input type="text" class="form-control" placeholder="Nombre completo"></div>
+              <div class="col-md-4"><label class="form-label">Parentesco</label><input type="text" class="form-control" placeholder="Relación"></div>
+              <div class="col-md-4"><label class="form-label">Teléfono Familiar</label><input type="tel" class="form-control" placeholder="(xxx) xxx-xxxx"></div>
+            </div>
+          </form>
+        </div>
+      </div>
+      <!-- ANTECEDENTES HEREDO-FAMILIARES -->
+      <div class="content-card mb-4">
+        <div class="card-header-custom" data-bs-toggle="collapse" data-bs-target="#heredoFam" style="cursor:pointer;">
+          <h5><i class="fas fa-people-roof me-2" style="color:var(--mk-accent-dark);"></i>Antecedentes Heredo-Familiares</h5>
+          <i class="fas fa-chevron-down text-muted"></i>
+        </div>
+        <div class="collapse show" id="heredoFam">
+          <div class="card-body"><form class="mk-form">
+            <div class="row g-3">
+              <div class="col-md-6"><label class="form-label">Enfermedades Crónicas Familiares</label><textarea class="form-control" rows="3" placeholder="Diabetes, hipertensión, cardiopatías, cáncer, etc. Especifique parentesco."></textarea></div>
+              <div class="col-md-6"><label class="form-label">Antecedentes Psiquiátricos Familiares</label><textarea class="form-control" rows="3" placeholder="Depresión, esquizofrenia, adicciones, trastorno bipolar, suicidio. Especifique parentesco."></textarea></div>
+              <div class="col-12"><label class="form-label">Observaciones</label><textarea class="form-control" rows="2" placeholder="Otras enfermedades familiares relevantes..."></textarea></div>
+            </div>
+          </form></div>
+        </div>
+      </div>
+      <!-- ANTECEDENTES PERSONALES NO PATOLÓGICOS -->
+      <div class="content-card mb-4">
+        <div class="card-header-custom" data-bs-toggle="collapse" data-bs-target="#noPatol" style="cursor:pointer;">
+          <h5><i class="fas fa-person me-2" style="color:var(--mk-primary);"></i>Antecedentes Personales No Patológicos</h5>
+          <i class="fas fa-chevron-down text-muted"></i>
+        </div>
+        <div class="collapse show" id="noPatol">
+          <div class="card-body"><form class="mk-form">
+            <div class="row g-3">
+              <div class="col-md-4"><label class="form-label">Alimentación</label><select class="form-select"><option>Adecuada</option><option>Deficiente</option><option>Excesiva</option></select></div>
+              <div class="col-md-4"><label class="form-label">Habitación</label><select class="form-select"><option>Adecuada</option><option>Hacinamiento</option><option>No especificado</option></select></div>
+              <div class="col-md-4"><label class="form-label">Higiene Personal</label><select class="form-select"><option>Adecuada</option><option>Regular</option><option>Deficiente</option></select></div>
+              <div class="col-md-4"><label class="form-label">Actividad Física</label><select class="form-select"><option>Sedentario</option><option>Actividad leve</option><option>Actividad moderada</option><option>Actividad intensa</option></select></div>
+              <div class="col-md-4"><label class="form-label">Tabaquismo</label><div class="input-group"><select class="form-select"><option>No</option><option>Sí, activo</option><option>Suspendido</option></select><input type="text" class="form-control" placeholder="Detalles..."></div></div>
+              <div class="col-md-4"><label class="form-label">Alcoholismo</label><div class="input-group"><select class="form-select"><option>No</option><option>Social</option><option>Crónico</option><option>Suspendido</option></select><input type="text" class="form-control" placeholder="Detalles..."></div></div>
+              <div class="col-12"><label class="form-label">Uso de Sustancias</label><textarea class="form-control" rows="3" placeholder="Tipo de sustancia, frecuencia, vía de administración, tiempo de uso, último consumo..."></textarea></div>
+            </div>
+          </form></div>
+        </div>
+      </div>
+      <!-- ANTECEDENTES PERSONALES PATOLÓGICOS -->
+      <div class="content-card mb-4">
+        <div class="card-header-custom" data-bs-toggle="collapse" data-bs-target="#patol" style="cursor:pointer;">
+          <h5><i class="fas fa-notes-medical me-2" style="color:var(--mk-accent);"></i>Antecedentes Personales Patológicos</h5>
+          <i class="fas fa-chevron-down text-muted"></i>
+        </div>
+        <div class="collapse show" id="patol">
+          <div class="card-body"><form class="mk-form">
+            <!-- Enfermedades Crónicas Individuales -->
+            <h6 class="mb-3" style="font-weight:600;"><i class="fas fa-clipboard-list me-1 text-muted"></i> Enfermedades Crónico-Degenerativas</h6>
+            <div class="row g-3 mb-4">
+              <div class="col-md-4"><div class="border rounded p-2"><div class="d-flex justify-content-between align-items-center"><label class="form-check-label fw-bold" style="font-size:13px;">Diabetes</label><select class="form-select form-select-sm" style="width:90px;"><option>No</option><option>Sí</option></select></div><input type="text" class="form-control form-control-sm mt-1" placeholder="Tipo, años de evolución..." style="font-size:12px;"></div></div>
+              <div class="col-md-4"><div class="border rounded p-2"><div class="d-flex justify-content-between align-items-center"><label class="form-check-label fw-bold" style="font-size:13px;">Hipertensión</label><select class="form-select form-select-sm" style="width:90px;"><option>No</option><option>Sí</option></select></div><input type="text" class="form-control form-control-sm mt-1" placeholder="Tratamiento actual..." style="font-size:12px;"></div></div>
+              <div class="col-md-4"><div class="border rounded p-2"><div class="d-flex justify-content-between align-items-center"><label class="form-check-label fw-bold" style="font-size:13px;">Enf. Cardíaca</label><select class="form-select form-select-sm" style="width:90px;"><option>No</option><option>Sí</option></select></div><input type="text" class="form-control form-control-sm mt-1" placeholder="Tipo, detalles..." style="font-size:12px;"></div></div>
+              <div class="col-md-4"><div class="border rounded p-2"><div class="d-flex justify-content-between align-items-center"><label class="form-check-label fw-bold" style="font-size:13px;">Enf. Renal</label><select class="form-select form-select-sm" style="width:90px;"><option>No</option><option>Sí</option></select></div><input type="text" class="form-control form-control-sm mt-1" placeholder="Detalles..." style="font-size:12px;"></div></div>
+              <div class="col-md-4"><div class="border rounded p-2"><div class="d-flex justify-content-between align-items-center"><label class="form-check-label fw-bold" style="font-size:13px;">Enf. Hepática</label><select class="form-select form-select-sm" style="width:90px;"><option>No</option><option>Sí</option></select></div><input type="text" class="form-control form-control-sm mt-1" placeholder="Detalles..." style="font-size:12px;"></div></div>
+              <div class="col-md-4"><div class="border rounded p-2"><div class="d-flex justify-content-between align-items-center"><label class="form-check-label fw-bold" style="font-size:13px;">Enf. Tiroidea</label><select class="form-select form-select-sm" style="width:90px;"><option>No</option><option>Sí</option></select></div><input type="text" class="form-control form-control-sm mt-1" placeholder="Hipo/Hipertiroidismo..." style="font-size:12px;"></div></div>
+              <div class="col-md-4"><div class="border rounded p-2"><div class="d-flex justify-content-between align-items-center"><label class="form-check-label fw-bold" style="font-size:13px;">Epilepsia</label><select class="form-select form-select-sm" style="width:90px;"><option>No</option><option>Sí</option></select></div><input type="text" class="form-control form-control-sm mt-1" placeholder="Tipo, frecuencia crisis..." style="font-size:12px;"></div></div>
+              <div class="col-md-4"><div class="border rounded p-2"><div class="d-flex justify-content-between align-items-center"><label class="form-check-label fw-bold" style="font-size:13px;">VIH/SIDA</label><select class="form-select form-select-sm" style="width:90px;"><option>No</option><option>Sí</option></select></div><input type="text" class="form-control form-control-sm mt-1" placeholder="Tratamiento ARV..." style="font-size:12px;"></div></div>
+              <div class="col-md-4"><div class="border rounded p-2"><div class="d-flex justify-content-between align-items-center"><label class="form-check-label fw-bold" style="font-size:13px;">Hepatitis</label><select class="form-select form-select-sm" style="width:90px;"><option>No</option><option>Sí</option></select></div><input type="text" class="form-control form-control-sm mt-1" placeholder="Tipo A/B/C..." style="font-size:12px;"></div></div>
+              <div class="col-md-4"><div class="border rounded p-2"><div class="d-flex justify-content-between align-items-center"><label class="form-check-label fw-bold" style="font-size:13px;">ETS</label><select class="form-select form-select-sm" style="width:90px;"><option>No</option><option>Sí</option></select></div><input type="text" class="form-control form-control-sm mt-1" placeholder="Tipo, tratamiento..." style="font-size:12px;"></div></div>
+              <div class="col-md-4"><div class="border rounded p-2"><div class="d-flex justify-content-between align-items-center"><label class="form-check-label fw-bold" style="font-size:13px;">Tuberculosis</label><select class="form-select form-select-sm" style="width:90px;"><option>No</option><option>Sí</option></select></div><input type="text" class="form-control form-control-sm mt-1" placeholder="Tratamiento, estado..." style="font-size:12px;"></div></div>
+              <div class="col-md-4"><div class="border rounded p-2"><div class="d-flex justify-content-between align-items-center"><label class="form-check-label fw-bold" style="font-size:13px;">Cáncer</label><select class="form-select form-select-sm" style="width:90px;"><option>No</option><option>Sí</option></select></div><input type="text" class="form-control form-control-sm mt-1" placeholder="Tipo, etapa..." style="font-size:12px;"></div></div>
+            </div>
+            <!-- Otros Antecedentes -->
+            <h6 class="mb-3" style="font-weight:600;"><i class="fas fa-hospital me-1 text-muted"></i> Otros Antecedentes</h6>
+            <div class="row g-3">
+              <div class="col-md-6"><label class="form-label">Enfermedades de la Infancia</label><textarea class="form-control" rows="2" placeholder="Sarampión, varicela, etc..."></textarea></div>
+              <div class="col-md-6"><label class="form-label">Hospitalizaciones Previas</label><textarea class="form-control" rows="2" placeholder="Motivo, fecha, lugar, evolución..."></textarea></div>
+              <div class="col-md-6"><label class="form-label">Cirugías</label><textarea class="form-control" rows="2" placeholder="Tipo de cirugía, fecha, complicaciones..."></textarea></div>
+              <div class="col-md-6"><label class="form-label">Traumatismos</label><textarea class="form-control" rows="2" placeholder="Tipo, fecha, secuelas..."></textarea></div>
+              <div class="col-md-4"><label class="form-label">Alergias</label><input type="text" class="form-control" placeholder="Medicamentos, alimentos, ambientales..."></div>
+              <div class="col-md-4"><label class="form-label">Transfusiones</label><div class="input-group"><select class="form-select"><option>No</option><option>Sí</option></select><input type="text" class="form-control" placeholder="Fecha y motivo..."></div></div>
+              <div class="col-md-4"><label class="form-label">Internamientos Psiquiátricos</label><div class="input-group"><select class="form-select"><option>No</option><option>Sí</option></select><input type="text" class="form-control" placeholder="Cuántos, dónde..."></div></div>
+              <div class="col-12"><label class="form-label">Antecedentes Psiquiátricos Personales</label><textarea class="form-control" rows="2" placeholder="Diagnósticos previos, tratamientos psiquiátricos, intentos de suicidio previos..."></textarea></div>
+            </div>
+          </form></div>
+        </div>
+      </div>
+      <!-- PADECIMIENTO ACTUAL -->
+      <div class="content-card mb-4">
+        <div class="card-header-custom"><h5><i class="fas fa-clipboard-list me-2" style="color:var(--mk-primary);"></i>Padecimiento Actual</h5></div>
+        <div class="card-body"><form class="mk-form">
+          <div class="row g-3">
+            <div class="col-md-4"><label class="form-label">Motivo de Consulta / Ingreso</label><input type="text" class="form-control" placeholder="Motivo principal"></div>
+            <div class="col-md-4"><label class="form-label">Fecha de Inicio</label><input type="date" class="form-control"></div>
+            <div class="col-md-4"><label class="form-label">Referido Por</label><input type="text" class="form-control" placeholder="Familiar, médico, auto-referencia..."></div>
+            <div class="col-12"><label class="form-label">Descripción del Padecimiento Actual</label><textarea class="form-control" rows="5" placeholder="Describa detalladamente el inicio, evolución, sintomatología, tratamientos previos, estado actual..."></textarea></div>
+          </div>
+        </form></div>
+      </div>
+      <!-- EXPLORACIÓN FÍSICA -->
+      <div class="content-card mb-4">
+        <div class="card-header-custom" data-bs-toggle="collapse" data-bs-target="#explFisica" style="cursor:pointer;">
+          <h5><i class="fas fa-heart-pulse me-2" style="color:var(--mk-primary);"></i>Exploración Física</h5>
+          <i class="fas fa-chevron-down text-muted"></i>
+        </div>
+        <div class="collapse show" id="explFisica">
+          <div class="card-body"><form class="mk-form">
+            <div class="row g-3">
+              <div class="col-md-2"><label class="form-label">T.A. (mmHg)</label><input type="text" class="form-control" placeholder="120/80"></div>
+              <div class="col-md-2"><label class="form-label">F.C. (lpm)</label><input type="number" class="form-control" placeholder="72"></div>
+              <div class="col-md-2"><label class="form-label">F.R. (rpm)</label><input type="number" class="form-control" placeholder="18"></div>
+              <div class="col-md-2"><label class="form-label">Temp. (°C)</label><input type="number" class="form-control" step="0.1" placeholder="36.5"></div>
+              <div class="col-md-2"><label class="form-label">Peso (kg)</label><input type="number" class="form-control" step="0.1" placeholder="62"></div>
+              <div class="col-md-2"><label class="form-label">Talla (cm)</label><input type="number" class="form-control" placeholder="165"></div>
+              <div class="col-md-4"><label class="form-label">Cabeza y Cuello</label><textarea class="form-control" rows="2" placeholder="Hallazgos..."></textarea></div>
+              <div class="col-md-4"><label class="form-label">Tórax</label><textarea class="form-control" rows="2" placeholder="Hallazgos..."></textarea></div>
+              <div class="col-md-4"><label class="form-label">Abdomen</label><textarea class="form-control" rows="2" placeholder="Hallazgos..."></textarea></div>
+              <div class="col-md-4"><label class="form-label">Extremidades</label><textarea class="form-control" rows="2" placeholder="Hallazgos..."></textarea></div>
+              <div class="col-md-4"><label class="form-label">Neurológico</label><textarea class="form-control" rows="2" placeholder="Hallazgos..."></textarea></div>
+              <div class="col-md-4"><label class="form-label">Piel y Anexos</label><textarea class="form-control" rows="2" placeholder="Hallazgos..."></textarea></div>
+            </div>
+          </form></div>
+        </div>
+      </div>
+      <!-- EXAMEN MENTAL -->
+      <div class="content-card mb-4">
+        <div class="card-header-custom"><h5><i class="fas fa-brain me-2" style="color:var(--mk-primary);"></i>Examen del Estado Mental</h5></div>
+        <div class="card-body"><form class="mk-form">
+          <div class="row g-3">
+            <div class="col-md-4"><label class="form-label">Apariencia General</label><select class="form-select"><option>Adecuada</option><option>Descuidada</option><option>Extravagante</option></select></div>
+            <div class="col-md-4"><label class="form-label">Actitud</label><select class="form-select"><option>Cooperador</option><option>Hostil</option><option>Indiferente</option><option>Suspicaz</option></select></div>
+            <div class="col-md-4"><label class="form-label">Orientación</label><select class="form-select"><option>Orientado en 3 esferas</option><option>Desorientado en tiempo</option><option>Desorientado en espacio</option><option>Desorientado en persona</option></select></div>
+            <div class="col-md-4"><label class="form-label">Afecto</label><select class="form-select"><option>Eutímico</option><option>Plano</option><option>Expansivo</option><option>Lábil</option><option>Incongruente</option></select></div>
+            <div class="col-md-4"><label class="form-label">Pensamiento</label><select class="form-select"><option>Lógico y coherente</option><option>Tangencial</option><option>Circunstancial</option><option>Disgregado</option><option>Ideas delirantes</option></select></div>
+            <div class="col-md-4"><label class="form-label">Sensopercepción</label><select class="form-select"><option>Sin alteraciones</option><option>Alucinaciones auditivas</option><option>Alucinaciones visuales</option><option>Ilusiones</option></select></div>
+            <div class="col-md-6"><label class="form-label">Juicio y Autocrítica</label><textarea class="form-control" rows="2" placeholder="Evalúe capacidad de juicio..."></textarea></div>
+            <div class="col-md-6"><label class="form-label">Riesgo Suicida</label><div class="input-group"><select class="form-select"><option>Sin riesgo</option><option>Bajo</option><option>Moderado</option><option>Alto</option><option>Inminente</option></select><span class="input-group-text" style="font-size:12px;"><i class="fas fa-exclamation-triangle me-1"></i>Evaluar</span></div></div>
+          </div>
+        </form></div>
+      </div>
+      <!-- DIAGNÓSTICO E IMPRESIÓN -->
+      <div class="content-card mb-4">
+        <div class="card-header-custom"><h5><i class="fas fa-file-medical me-2" style="color:var(--mk-primary);"></i>Diagnóstico e Impresión Clínica</h5></div>
+        <div class="card-body"><form class="mk-form">
+          <div class="row g-3">
+            <div class="col-md-6"><label class="form-label">Diagnóstico Principal (CIE-10)</label><input type="text" class="form-control" placeholder="Código y descripción"></div>
+            <div class="col-md-6"><label class="form-label">Diagnósticos Secundarios</label><input type="text" class="form-control" placeholder="Comorbilidades"></div>
+            <div class="col-12"><label class="form-label">Impresión Clínica</label><textarea class="form-control" rows="3" placeholder="Resumen de impresión diagnóstica..."></textarea></div>
+            <div class="col-12"><label class="form-label">Plan Terapéutico Inicial</label><textarea class="form-control" rows="3" placeholder="Tratamiento farmacológico, psicoterapéutico, y complementario sugerido..."></textarea></div>
+          </div>
+        </form></div>
+      </div>
+      <!-- Action Bar -->
+      <div class="d-flex gap-2 justify-content-end mt-3 mb-4">
+        <button class="btn btn-outline-secondary"><i class="fas fa-print me-1"></i>Imprimir</button>
+        <button class="btn btn-outline-mk"><i class="fas fa-save me-1"></i>Guardar Borrador</button>
+        <button class="btn btn-primary-mk"><i class="fas fa-check me-1"></i>Finalizar Historia Clínica</button>
+      </div>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/components.js"></script>
+  <script src="../js/app.js"></script>
+</body>
+</html>

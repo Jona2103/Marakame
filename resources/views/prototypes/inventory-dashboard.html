@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inventario | AntiGravity - Marakame</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+  <link href="../css/styles.css" rel="stylesheet">
+</head>
+<body>
+  <div id="sidebarContainer"></div>
+  <div class="main-content">
+    <div id="topbarContainer" data-title="Inventario"></div>
+    <div class="page-content">
+      <div class="page-header"><h1>Dashboard de Inventario</h1>
+        <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="dashboard.html">Inicio</a></li><li class="breadcrumb-item">Almacén</li><li class="breadcrumb-item active">Inventario</li></ol></nav>
+      </div>
+      <!-- KPIs -->
+      <div class="row g-3 mb-4">
+        <div class="col-md-3"><div class="kpi-card"><div class="kpi-icon icon-primary"><i class="fas fa-boxes-stacked"></i></div><div class="kpi-value">342</div><div class="kpi-label">Artículos Registrados</div></div></div>
+        <div class="col-md-3"><div class="kpi-card"><div class="kpi-icon icon-danger"><i class="fas fa-triangle-exclamation"></i></div><div class="kpi-value">7</div><div class="kpi-label">Bajo Mínimo</div></div></div>
+        <div class="col-md-3"><div class="kpi-card"><div class="kpi-icon icon-accent"><i class="fas fa-rotate"></i></div><div class="kpi-value">12</div><div class="kpi-label">Punto de Reorden</div></div></div>
+        <div class="col-md-3"><div class="kpi-card"><div class="kpi-icon icon-success"><i class="fas fa-circle-check"></i></div><div class="kpi-value">323</div><div class="kpi-label">Stock Normal</div></div></div>
+      </div>
+      <!-- Alerts -->
+      <div class="content-card mb-4">
+        <div class="card-header-custom"><h5><i class="fas fa-bell me-2 text-danger"></i>Alertas de Stock</h5></div>
+        <div class="card-body">
+          <div class="stock-alert alert-low"><div class="d-flex justify-content-between align-items-center"><div><strong>Clonazepam 2mg — Tabletas</strong><br><small class="text-muted">Stock: 5 | Mínimo: 20 | Reorden: 50</small></div><button class="btn btn-sm btn-danger"><i class="fas fa-cart-plus me-1"></i>Solicitar</button></div></div>
+          <div class="stock-alert alert-low"><div class="d-flex justify-content-between align-items-center"><div><strong>Jeringa 5ml — Descartable</strong><br><small class="text-muted">Stock: 12 | Mínimo: 50 | Reorden: 100</small></div><button class="btn btn-sm btn-danger"><i class="fas fa-cart-plus me-1"></i>Solicitar</button></div></div>
+          <div class="stock-alert alert-reorder"><div class="d-flex justify-content-between align-items-center"><div><strong>Sertralina 50mg — Tabletas</strong><br><small class="text-muted">Stock: 45 | Mínimo: 30 | Reorden: 60</small></div><button class="btn btn-sm btn-warning"><i class="fas fa-cart-plus me-1"></i>Reordenar</button></div></div>
+          <div class="stock-alert alert-reorder"><div class="d-flex justify-content-between align-items-center"><div><strong>Guantes Latex — Caja 100</strong><br><small class="text-muted">Stock: 8 cajas | Mínimo: 5 | Reorden: 15</small></div><button class="btn btn-sm btn-warning"><i class="fas fa-cart-plus me-1"></i>Reordenar</button></div></div>
+        </div>
+      </div>
+      <!-- Charts + Table -->
+      <div class="row g-3">
+        <div class="col-lg-4">
+          <div class="content-card"><div class="card-header-custom"><h5><i class="fas fa-chart-pie me-2 text-muted"></i>Por Categoría</h5></div>
+            <div class="card-body"><div style="height:250px;"><canvas id="categoryChart"></canvas></div></div>
+          </div>
+        </div>
+        <div class="col-lg-8">
+          <div class="content-card">
+            <div class="card-header-custom"><h5><i class="fas fa-list me-2 text-muted"></i>Catálogo</h5>
+              <div class="input-group" style="width:250px;"><span class="input-group-text bg-white"><i class="fas fa-search text-muted"></i></span><input type="text" class="form-control" placeholder="Buscar artículo..." id="invSearch"></div>
+            </div>
+            <div class="card-body p-0"><div class="table-container">
+              <table class="table mk-table mb-0" id="invTable">
+                <thead><tr><th>Código</th><th>Artículo</th><th>Categoría</th><th>Existencias</th><th>Entradas</th><th>Salidas</th><th>Mín</th><th>Estado</th></tr></thead>
+                <tbody>
+                  <tr><td><code>MED-001</code></td><td>Sertralina 50mg</td><td>Medicamentos</td><td>45</td><td class="text-success">+100</td><td class="text-danger">-55</td><td>30</td><td><span class="badge bg-warning text-dark">Reorden</span></td></tr>
+                  <tr><td><code>MED-002</code></td><td>Clonazepam 2mg</td><td>Controlados</td><td class="text-danger fw-bold">5</td><td class="text-success">+50</td><td class="text-danger">-45</td><td>20</td><td><span class="badge bg-danger">Crítico</span></td></tr>
+                  <tr><td><code>MED-003</code></td><td>Naltrexona 50mg</td><td>Medicamentos</td><td>120</td><td class="text-success">+150</td><td class="text-danger">-30</td><td>30</td><td><span class="badge bg-success">Normal</span></td></tr>
+                  <tr><td><code>INS-010</code></td><td>Jeringa 5ml</td><td>Insumos</td><td class="text-danger fw-bold">12</td><td class="text-success">+100</td><td class="text-danger">-88</td><td>50</td><td><span class="badge bg-danger">Crítico</span></td></tr>
+                  <tr><td><code>INS-015</code></td><td>Guantes Latex Caja</td><td>Insumos</td><td>8</td><td class="text-success">+10</td><td class="text-danger">-2</td><td>5</td><td><span class="badge bg-warning text-dark">Reorden</span></td></tr>
+                  <tr><td><code>ALM-020</code></td><td>Toallas desechables</td><td>Limpieza</td><td>200</td><td class="text-success">+250</td><td class="text-danger">-50</td><td>50</td><td><span class="badge bg-success">Normal</span></td></tr>
+                </tbody>
+              </table>
+            </div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="../js/components.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    createDoughnutChart('categoryChart',['Medicamentos','Controlados','Insumos','Limpieza','Oficina'],
+      [148,32,85,52,25],['#1B5E3B','#DC3545','#C17817','#2E86AB','#ADB5BD']);
+    initTableSearch('invSearch','invTable');
+  </script>
+</body>
+</html>

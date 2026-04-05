@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Monitor Signos Vitales | AntiGravity - Marakame</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+  <link href="../css/styles.css" rel="stylesheet">
+</head>
+<body>
+  <div id="sidebarContainer"></div>
+  <div class="main-content">
+    <div id="topbarContainer" data-title="Monitor de Signos Vitales"></div>
+    <div class="page-content">
+      <div class="page-header"><h1>Monitor de Signos Vitales</h1>
+        <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="dashboard.html">Inicio</a></li><li class="breadcrumb-item">Médico</li><li class="breadcrumb-item active">Signos Vitales</li></ol></nav>
+      </div>
+      <!-- Patient Selector -->
+      <div class="content-card mb-4">
+        <div class="card-body d-flex align-items-center gap-3 flex-wrap">
+          <label class="form-label mb-0" style="font-size:12px;font-weight:600;">PACIENTE:</label>
+          <select class="form-select" style="width:300px;"><option selected>María López G. — MK-2026-045</option><option>Carlos Ruiz M. — MK-2026-044</option><option>Juan Pérez S. — MK-2026-043</option></select>
+          <span class="badge bg-danger-subtle text-danger" style="font-size:12px;padding:6px 12px;"><i class="fas fa-clock me-1"></i>Primeras 24h — Monitoreo intensivo</span>
+        </div>
+      </div>
+      <!-- Vital Cards -->
+      <div class="row g-3 mb-4">
+        <div class="col-lg-3 col-md-6">
+          <div class="kpi-card" style="border-left:4px solid #DC3545;">
+            <div class="d-flex justify-content-between align-items-start">
+              <div><div class="kpi-label mb-1">Frecuencia Cardíaca</div><div class="kpi-value" style="color:#DC3545;">72 <small style="font-size:14px;">BPM</small></div></div>
+              <i class="fas fa-heart-pulse fa-lg" style="color:#DC3545;"></i>
+            </div>
+            <div class="mt-2" style="font-size:11px;"><span class="text-success"><i class="fas fa-check-circle"></i> Normal</span> · Rango: 60-100</div>
+          </div>
+        </div>
+        <div class="col-lg-3 col-md-6">
+          <div class="kpi-card" style="border-left:4px solid #0DCAF0;">
+            <div class="d-flex justify-content-between align-items-start">
+              <div><div class="kpi-label mb-1">Presión Arterial</div><div class="kpi-value" style="color:#0DCAF0;">120/80 <small style="font-size:14px;">mmHg</small></div></div>
+              <i class="fas fa-gauge fa-lg" style="color:#0DCAF0;"></i>
+            </div>
+            <div class="mt-2" style="font-size:11px;"><span class="text-success"><i class="fas fa-check-circle"></i> Normal</span> · Rango: 90/60-140/90</div>
+          </div>
+        </div>
+        <div class="col-lg-3 col-md-6">
+          <div class="kpi-card" style="border-left:4px solid var(--mk-accent);">
+            <div class="d-flex justify-content-between align-items-start">
+              <div><div class="kpi-label mb-1">Temperatura</div><div class="kpi-value" style="color:var(--mk-accent);">36.5 <small style="font-size:14px;">°C</small></div></div>
+              <i class="fas fa-temperature-half fa-lg" style="color:var(--mk-accent);"></i>
+            </div>
+            <div class="mt-2" style="font-size:11px;"><span class="text-success"><i class="fas fa-check-circle"></i> Normal</span> · Rango: 36.0-37.5</div>
+          </div>
+        </div>
+        <div class="col-lg-3 col-md-6">
+          <div class="kpi-card" style="border-left:4px solid var(--mk-primary);">
+            <div class="d-flex justify-content-between align-items-start">
+              <div><div class="kpi-label mb-1">Sat. Oxígeno</div><div class="kpi-value" style="color:var(--mk-primary);">97 <small style="font-size:14px;">%</small></div></div>
+              <i class="fas fa-lungs fa-lg" style="color:var(--mk-primary);"></i>
+            </div>
+            <div class="mt-2" style="font-size:11px;"><span class="text-success"><i class="fas fa-check-circle"></i> Normal</span> · Rango: 95-100</div>
+          </div>
+        </div>
+      </div>
+      <!-- Charts -->
+      <div class="row g-3 mb-4">
+        <div class="col-lg-6">
+          <div class="content-card"><div class="card-header-custom"><h5><i class="fas fa-heart-pulse me-2" style="color:#DC3545;"></i>Frecuencia Cardíaca — 24h</h5></div>
+            <div class="card-body"><div style="height:250px;"><canvas id="hrChart"></canvas></div></div>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="content-card"><div class="card-header-custom"><h5><i class="fas fa-gauge me-2" style="color:#0DCAF0;"></i>Presión Arterial — 24h</h5></div>
+            <div class="card-body"><div style="height:250px;"><canvas id="bpChart"></canvas></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="row g-3">
+        <div class="col-lg-6">
+          <div class="content-card"><div class="card-header-custom"><h5><i class="fas fa-temperature-half me-2" style="color:var(--mk-accent);"></i>Temperatura — 24h</h5></div>
+            <div class="card-body"><div style="height:250px;"><canvas id="tempChart"></canvas></div></div>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="content-card">
+            <div class="card-header-custom"><h5><i class="fas fa-table me-2 text-muted"></i>Registro de Lecturas</h5><button class="btn btn-sm btn-primary-mk"><i class="fas fa-plus me-1"></i>Nueva Lectura</button></div>
+            <div class="card-body p-0"><div class="table-container">
+              <table class="table mk-table mb-0">
+                <thead><tr><th>Hora</th><th>PA</th><th>FC</th><th>Temp</th><th>SpO₂</th><th>Enfermero</th></tr></thead>
+                <tbody>
+                  <tr><td>14:00</td><td>120/80</td><td>72</td><td>36.5°</td><td>97%</td><td>Enf. Sánchez</td></tr>
+                  <tr><td>11:00</td><td>118/78</td><td>74</td><td>36.4°</td><td>98%</td><td>Enf. Sánchez</td></tr>
+                  <tr><td>08:00</td><td>122/82</td><td>68</td><td>36.3°</td><td>97%</td><td>Enf. García</td></tr>
+                  <tr style="background:rgba(220,53,69,0.05);"><td>05:00</td><td><span class="text-danger fw-bold">142/95</span></td><td><span class="text-danger fw-bold">110</span></td><td>36.6°</td><td>96%</td><td>Enf. García</td></tr>
+                </tbody>
+              </table>
+            </div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="../js/components.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    const hours = ['05:00','08:00','11:00','14:00'];
+    createLineChart('hrChart', hours, [{label:'BPM',data:[110,68,74,72],borderColor:'#DC3545',backgroundColor:'rgba(220,53,69,0.1)',fill:true}]);
+    createLineChart('bpChart', hours, [{label:'Sistólica',data:[142,122,118,120],borderColor:'#0DCAF0',backgroundColor:'rgba(13,202,240,0.1)',fill:true},{label:'Diastólica',data:[95,82,78,80],borderColor:'#6C757D',backgroundColor:'rgba(108,117,125,0.1)',fill:true}]);
+    createLineChart('tempChart', hours, [{label:'°C',data:[36.6,36.3,36.4,36.5],borderColor:'#C17817',backgroundColor:'rgba(193,120,23,0.1)',fill:true}]);
+  </script>
+</body>
+</html>

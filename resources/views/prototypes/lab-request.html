@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Solicitud de Laboratorio | Instituto Marakame</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+  <link href="../css/styles.css" rel="stylesheet">
+</head>
+<body>
+  <div id="sidebarContainer"></div>
+  <div class="main-content">
+    <div id="topbarContainer" data-title="Solicitud de Laboratorio"></div>
+    <div class="page-content">
+      <div class="page-header d-flex justify-content-between align-items-start">
+        <div><h1><i class="fas fa-flask-vial me-2" style="color:var(--mk-primary);"></i>Solicitud de Laboratorio</h1>
+          <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="dashboard.html">Inicio</a></li><li class="breadcrumb-item">Documentos Clínicos</li><li class="breadcrumb-item active">Solicitud Laboratorio</li></ol></nav>
+        </div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-outline-secondary"><i class="fas fa-print me-1"></i>Imprimir</button>
+          <button class="btn btn-primary-mk"><i class="fas fa-paper-plane me-1"></i>Enviar Solicitud</button>
+        </div>
+      </div>
+      <!-- Patient & Order Info -->
+      <div class="content-card mb-4">
+        <div class="card-body"><form class="mk-form">
+          <div class="row g-3">
+            <div class="col-md-4"><label class="form-label">Paciente</label><select class="form-select"><option selected>María López García — MK-2026-045</option><option>Carlos Ruiz Mendoza — MK-2026-044</option><option>Juan Pérez Sánchez — MK-2026-043</option></select></div>
+            <div class="col-md-2"><label class="form-label">Fecha Solicitud</label><input type="date" class="form-control" value="2026-03-26"></div>
+            <div class="col-md-3"><label class="form-label">Médico Solicitante</label><input type="text" class="form-control" value="Dr. Ramírez Ortega"></div>
+            <div class="col-md-3"><label class="form-label">Urgencia</label><select class="form-select"><option>Rutina</option><option selected>Urgente</option><option>Programado</option></select></div>
+            <div class="col-md-4"><label class="form-label">Diagnóstico Presuntivo</label><input type="text" class="form-control" value="F32.1 Depresión Mayor"></div>
+            <div class="col-md-4"><label class="form-label">Indicaciones Especiales</label><input type="text" class="form-control" placeholder="Ayuno, control de tiempo..."></div>
+            <div class="col-md-4"><label class="form-label">N° de Folio</label><input type="text" class="form-control" value="LAB-2026-0189" readonly style="background:#FAFAFA;"></div>
+          </div>
+        </form></div>
+      </div>
+      <!-- Test Selection -->
+      <div class="content-card mb-4">
+        <div class="card-header-custom"><h5><i class="fas fa-vials me-2" style="color:var(--mk-primary);"></i>Estudios Solicitados</h5></div>
+        <div class="card-body"><form class="mk-form">
+          <!-- Hematología -->
+          <h6 class="mb-3" style="color:var(--mk-primary);font-size:13px;font-weight:700;"><i class="fas fa-droplet me-1"></i>HEMATOLOGÍA</h6>
+          <div class="row g-2 mb-4">
+            <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="bh" checked><label class="form-check-label fw-medium" for="bh">Biometría Hemática Completa</label></div></div>
+            <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="tp"><label class="form-check-label fw-medium" for="tp">Tiempos de Coagulación (TP, TTP)</label></div></div>
+            <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="vsg"><label class="form-check-label fw-medium" for="vsg">VSG</label></div></div>
+            <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="gs"><label class="form-check-label fw-medium" for="gs">Grupo Sanguíneo y Rh</label></div></div>
+            <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="ret"><label class="form-check-label fw-medium" for="ret">Reticulocitos</label></div></div>
+          </div>
+          <!-- Química Sanguínea -->
+          <h6 class="mb-3" style="color:var(--mk-primary);font-size:13px;font-weight:700;"><i class="fas fa-flask me-1"></i>QUÍMICA SANGUÍNEA</h6>
+          <div class="row g-2 mb-4">
+            <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="qs" checked><label class="form-check-label fw-medium" for="qs">Química Sanguínea (6 elem.)</label></div></div>
+            <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="gluc"><label class="form-check-label fw-medium" for="gluc">Glucosa</label></div></div>
+            <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="crea"><label class="form-check-label fw-medium" for="crea">Creatinina</label></div></div>
+            <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="urea"><label class="form-check-label fw-medium" for="urea">Urea / BUN</label></div></div>
+            <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="au"><label class="form-check-label fw-medium" for="au">Ácido Úrico</label></div></div>
+            <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="elect" checked><label class="form-check-label fw-medium" for="elect">Electrolitos Séricos</label></div></div>
+          </div>
+          <!-- Perfil Hepático -->
+          <h6 class="mb-3" style="color:var(--mk-accent-dark);font-size:13px;font-weight:700;"><i class="fas fa-liver me-1"></i>PERFIL HEPÁTICO</h6>
+          <div class="row g-2 mb-4">
+            <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="pfh" checked><label class="form-check-label fw-medium" for="pfh">Perfil Hepático Completo</label></div></div>
+            <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="tgo"><label class="form-check-label fw-medium" for="tgo">TGO / TGP</label></div></div>
+            <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="alb"><label class="form-check-label fw-medium" for="alb">Albúmina</label></div></div>
+          </div>
+          <!-- Perfil Tiroideo -->
+          <h6 class="mb-3" style="color:var(--mk-primary);font-size:13px;font-weight:700;"><i class="fas fa-gears me-1"></i>PERFIL TIROIDEO / HORMONAL</h6>
+          <div class="row g-2 mb-4">
+            <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="tsh" checked><label class="form-check-label fw-medium" for="tsh">TSH</label></div></div>
+            <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="t3"><label class="form-check-label fw-medium" for="t3">T3 Libre</label></div></div>
+            <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="t4" checked><label class="form-check-label fw-medium" for="t4">T4 Libre</label></div></div>
+            <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="prolact"><label class="form-check-label fw-medium" for="prolact">Prolactina</label></div></div>
+            <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="cortisol"><label class="form-check-label fw-medium" for="cortisol">Cortisol</label></div></div>
+          </div>
+          <!-- Uroanálisis -->
+          <h6 class="mb-3" style="color:var(--mk-primary);font-size:13px;font-weight:700;"><i class="fas fa-prescription-bottle me-1"></i>UROANÁLISIS Y TOXICOLOGÍA</h6>
+          <div class="row g-2 mb-4">
+            <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="ego" checked><label class="form-check-label fw-medium" for="ego">EGO (Examen General de Orina)</label></div></div>
+            <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="tox"><label class="form-check-label fw-medium" for="tox">Panel Toxicológico en Orina</label></div></div>
+            <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="doping"><label class="form-check-label fw-medium" for="doping">Antidoping (5 drogas)</label></div></div>
+          </div>
+          <!-- Serología -->
+          <h6 class="mb-3" style="color:var(--mk-accent-dark);font-size:13px;font-weight:700;"><i class="fas fa-virus me-1"></i>SEROLOGÍA / INFECTOLOGÍA</h6>
+          <div class="row g-2 mb-4">
+            <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="vih"><label class="form-check-label fw-medium" for="vih">VIH (ELISA)</label></div></div>
+            <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="vdrl"><label class="form-check-label fw-medium" for="vdrl">VDRL</label></div></div>
+            <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="hep"><label class="form-check-label fw-medium" for="hep">Hepatitis B y C</label></div></div>
+          </div>
+          <!-- Otros -->
+          <div class="row g-3">
+            <div class="col-12"><label class="form-label">Otros Estudios</label><textarea class="form-control" rows="2" placeholder="Especifique otros estudios no listados arriba..."></textarea></div>
+            <div class="col-12"><label class="form-label">Observaciones / Justificación Clínica</label><textarea class="form-control" rows="2" placeholder="Justificación clínica para los estudios solicitados...">Estudios de ingreso para evaluación integral de paciente con diagnóstico de Depresión Mayor. Se solicita perfil tiroideo para descartar causa orgánica.</textarea></div>
+          </div>
+        </form></div>
+      </div>
+      <!-- Firma -->
+      <div class="content-card mb-4">
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-6 offset-md-3 text-center">
+              <div class="p-3 rounded" style="background:var(--mk-bg);"><label class="form-label mb-1">Firma del Médico Solicitante</label><div style="font-family:'Brush Script MT',cursive;font-size:22px;color:var(--mk-primary);">Dr. Ramírez Ortega</div><small class="text-muted">Céd. 12345678</small></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="d-flex gap-2 justify-content-end mb-4">
+        <button class="btn btn-outline-secondary"><i class="fas fa-print me-1"></i>Imprimir Solicitud</button>
+        <button class="btn btn-outline-mk"><i class="fas fa-save me-1"></i>Guardar Borrador</button>
+        <button class="btn btn-primary-mk"><i class="fas fa-paper-plane me-1"></i>Enviar a Laboratorio</button>
+      </div>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/components.js"></script>
+  <script src="../js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Convenios | AntiGravity - Marakame</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+  <link href="../css/styles.css" rel="stylesheet">
+</head>
+<body>
+  <div id="sidebarContainer"></div>
+  <div class="main-content">
+    <div id="topbarContainer" data-title="Convenios y Pagos"></div>
+    <div class="page-content">
+      <div class="page-header d-flex justify-content-between align-items-start">
+        <div><h1>Gestor de Convenios</h1>
+          <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="dashboard.html">Inicio</a></li><li class="breadcrumb-item">Jurídica</li><li class="breadcrumb-item active">Convenios</li></ol></nav>
+        </div>
+        <button class="btn btn-primary-mk"><i class="fas fa-plus me-1"></i>Nuevo Convenio</button>
+      </div>
+      <!-- Summary -->
+      <div class="row g-3 mb-4">
+        <div class="col-md-3"><div class="kpi-card"><div class="kpi-icon icon-primary"><i class="fas fa-handshake"></i></div><div class="kpi-value">14</div><div class="kpi-label">Convenios Activos</div></div></div>
+        <div class="col-md-3"><div class="kpi-card"><div class="kpi-icon icon-success"><i class="fas fa-circle-check"></i></div><div class="kpi-value">$342,000</div><div class="kpi-label">Cobrado Total</div></div></div>
+        <div class="col-md-3"><div class="kpi-card"><div class="kpi-icon icon-danger"><i class="fas fa-clock"></i></div><div class="kpi-value">$128,500</div><div class="kpi-label">Deuda Pendiente</div></div></div>
+        <div class="col-md-3"><div class="kpi-card"><div class="kpi-icon icon-accent"><i class="fas fa-triangle-exclamation"></i></div><div class="kpi-value">3</div><div class="kpi-label">Vencidos</div></div></div>
+      </div>
+      <!-- Agreements Table -->
+      <div class="content-card">
+        <div class="card-header-custom">
+          <h5><i class="fas fa-list me-2 text-muted"></i>Convenios de Pago</h5>
+          <div class="d-flex gap-2">
+            <select class="form-select form-select-sm" style="width:130px;"><option>Todos</option><option>Vigente</option><option>Vencido</option><option>Liquidado</option></select>
+            <div class="input-group" style="width:200px;"><span class="input-group-text bg-white"><i class="fas fa-search text-muted"></i></span><input type="text" class="form-control form-control-sm" placeholder="Buscar..."></div>
+          </div>
+        </div>
+        <div class="card-body p-0"><div class="table-container">
+          <table class="table mk-table mb-0">
+            <thead><tr><th>No. Conv.</th><th>Responsable / Paciente</th><th>Monto Total</th><th>Pagado</th><th>Saldo</th><th>Parcialidades</th><th>Próx. Pago</th><th>Estado</th><th></th></tr></thead>
+            <tbody>
+              <tr><td><code>CONV-014</code></td><td><div><strong style="font-size:13px;">Sr. López Hernández</strong><br><small class="text-muted">Paciente: María López G.</small></div></td><td>$45,000</td><td>$15,000</td><td class="text-danger fw-bold">$30,000</td><td>3 de 9</td><td>1 Abr 2026</td><td><span class="badge badge-status badge-active">Vigente</span></td><td><button class="btn btn-sm btn-outline-mk">Detalle</button></td></tr>
+              <tr><td><code>CONV-013</code></td><td><div><strong style="font-size:13px;">Sra. Ruiz Sánchez</strong><br><small class="text-muted">Paciente: Carlos Ruiz M.</small></div></td><td>$90,000</td><td>$45,000</td><td class="text-danger fw-bold">$45,000</td><td>6 de 12</td><td>5 Abr 2026</td><td><span class="badge badge-status badge-active">Vigente</span></td><td><button class="btn btn-sm btn-outline-mk">Detalle</button></td></tr>
+              <tr style="background:rgba(220,53,69,0.04);"><td><code>CONV-010</code></td><td><div><strong style="font-size:13px;">Sr. Mendoza Ríos</strong><br><small class="text-muted">Paciente: Pedro Mendoza</small></div></td><td>$60,000</td><td>$20,000</td><td class="text-danger fw-bold">$40,000</td><td>4 de 12</td><td><span class="text-danger">15 Mar (vencido)</span></td><td><span class="badge badge-status badge-critical">Vencido</span></td><td><button class="btn btn-sm btn-outline-danger">Atender</button></td></tr>
+              <tr><td><code>CONV-008</code></td><td><div><strong style="font-size:13px;">Sra. Vargas Navarro</strong><br><small class="text-muted">Paciente: Sofía Vargas N.</small></div></td><td>$45,000</td><td>$45,000</td><td>$0</td><td>6 de 6</td><td>N/A</td><td><span class="badge badge-status badge-discharged">Liquidado</span></td><td><button class="btn btn-sm btn-outline-mk">Ver</button></td></tr>
+            </tbody>
+          </table>
+        </div></div>
+      </div>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/components.js"></script>
+  <script src="../js/app.js"></script>
+</body>
+</html>

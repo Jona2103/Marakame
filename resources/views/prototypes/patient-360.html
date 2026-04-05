@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Expediente 360° | AntiGravity - Marakame</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+  <link href="../css/styles.css" rel="stylesheet">
+</head>
+<body>
+  <div id="sidebarContainer"></div>
+  <div class="main-content">
+    <div id="topbarContainer" data-title="Expediente 360°"></div>
+    <div class="page-content">
+      <!-- Patient Header -->
+      <div class="patient-header">
+        <div class="patient-avatar">ML</div>
+        <div class="flex-grow-1">
+          <h4 style="font-weight:700;margin-bottom:2px;">María López García</h4>
+          <div class="d-flex gap-3" style="font-size:13px;opacity:0.85;">
+            <span><i class="fas fa-id-badge me-1"></i>MK-2026-045</span>
+            <span><i class="fas fa-cake-candles me-1"></i>35 años</span>
+            <span><i class="fas fa-venus me-1"></i>Femenino</span>
+            <span><i class="fas fa-calendar me-1"></i>Ingreso: 24 Mar 2026</span>
+          </div>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+          <span class="badge bg-success" style="font-size:12px;padding:6px 14px;">Activa</span>
+          <span class="badge bg-warning text-dark" style="font-size:12px;padding:6px 14px;">Día 1</span>
+          <span class="badge" style="font-size:12px;padding:6px 14px;background:var(--mk-primary);color:white;"><i class="fas fa-bed me-1"></i>Cama 7</span>
+          <span class="badge bg-light text-dark" style="font-size:11px;padding:5px 10px;">Asignó: Enf. García P.</span>
+        </div>
+      </div>
+      <!-- Quick Stats -->
+      <div class="row g-3 mb-4">
+        <div class="col-md-3"><div class="vital-indicator"><div class="vital-icon" style="background:rgba(220,53,69,0.1);color:#DC3545;"><i class="fas fa-heart-pulse"></i></div><div><div class="vital-value">72</div><div class="vital-label">BPM</div></div></div></div>
+        <div class="col-md-3"><div class="vital-indicator"><div class="vital-icon" style="background:rgba(27,94,59,0.1);color:var(--mk-primary);"><i class="fas fa-temperature-half"></i></div><div><div class="vital-value">36.5°</div><div class="vital-label">Temp</div></div></div></div>
+        <div class="col-md-3"><div class="vital-indicator"><div class="vital-icon" style="background:rgba(13,202,240,0.1);color:#0DCAF0;"><i class="fas fa-gauge"></i></div><div><div class="vital-value">120/80</div><div class="vital-label">PA mmHg</div></div></div></div>
+        <div class="col-md-3"><div class="vital-indicator"><div class="vital-icon" style="background:rgba(193,120,23,0.1);color:var(--mk-accent);"><i class="fas fa-weight-scale"></i></div><div><div class="vital-value">62 kg</div><div class="vital-label">Peso</div></div></div></div>
+      </div>
+      <!-- Tabs -->
+      <ul class="nav mk-tabs mb-0" role="tablist" style="border-bottom:1px solid #E9ECEF;">
+        <li class="nav-item"><a class="nav-link active" data-bs-toggle="tab" href="#tabOverview">Resumen</a></li>
+        <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tabHistory">Historial</a></li>
+        <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tabNotes">Notas Clínicas</a></li>
+        <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tabFiles">Archivos</a></li>
+        <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tabTreatment">Tratamiento</a></li>
+      </ul>
+      <div class="tab-content">
+        <!-- Overview -->
+        <div class="tab-pane fade show active" id="tabOverview">
+          <div class="content-card border-top-0" style="border-radius:0 0 12px 12px;">
+            <div class="card-body">
+              <div class="row g-4">
+                <div class="col-md-6">
+                  <h6 style="font-weight:700;margin-bottom:12px;"><i class="fas fa-stethoscope me-2 text-muted"></i>Diagnóstico</h6>
+                  <div class="p-3 rounded" style="background:var(--mk-bg);">
+                    <div style="font-weight:600;">Trastorno Depresivo Mayor (F32.1)</div>
+                    <div class="text-muted" style="font-size:12px;">Diagnóstico primario · Confirmado por Dr. Ramírez</div>
+                  </div>
+                  <div class="p-3 rounded mt-2" style="background:var(--mk-bg);">
+                    <div style="font-weight:600;">Ansiedad Generalizada (F41.1)</div>
+                    <div class="text-muted" style="font-size:12px;">Comorbilidad · En evaluación</div>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <h6 style="font-weight:700;margin-bottom:12px;"><i class="fas fa-pills me-2 text-muted"></i>Medicación Actual</h6>
+                  <div class="p-3 rounded mb-2" style="background:var(--mk-bg);border-left:3px solid var(--mk-primary);">
+                    <div class="d-flex justify-content-between"><strong style="font-size:13px;">Sertralina 50mg</strong><span class="badge bg-success-subtle text-success">Activo</span></div>
+                    <div class="text-muted" style="font-size:12px;">1 tableta cada 24h — Mañana</div>
+                  </div>
+                  <div class="p-3 rounded" style="background:var(--mk-bg);border-left:3px solid var(--mk-accent);">
+                    <div class="d-flex justify-content-between"><strong style="font-size:13px;">Clonazepam 0.5mg</strong><span class="badge bg-warning-subtle text-warning">PRN</span></div>
+                    <div class="text-muted" style="font-size:12px;">Según necesidad — Máx 2/día</div>
+                  </div>
+                </div>
+                <div class="col-12"><h6 style="font-weight:700;margin-bottom:12px;"><i class="fas fa-clipboard me-2 text-muted"></i>Resumen de Ingreso</h6>
+                  <p style="font-size:13px;line-height:1.8;color:var(--mk-text-secondary);">Paciente femenina de 35 años que ingresa de forma voluntaria por cuadro depresivo mayor con ideación suicida pasiva sin plan estructurado. Refiere aislamiento social progresivo, insomnio de conciliación, anhedonia y disminución del apetito. Antecedente de un intento de suicidio hace 2 años. Sin tratamiento farmacológico previo reciente. Se inicia protocolo de evaluación integral las primeras 24 horas.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- History -->
+        <div class="tab-pane fade" id="tabHistory">
+          <div class="content-card border-top-0" style="border-radius:0 0 12px 12px;">
+            <div class="card-body">
+              <div class="timeline">
+                <div class="d-flex gap-3 mb-3 p-3 rounded" style="background:var(--mk-bg);"><div style="width:8px;border-radius:4px;background:var(--mk-primary);flex-shrink:0;"></div><div><div class="d-flex justify-content-between"><strong style="font-size:13px;">Ingreso al Instituto</strong><span class="text-muted" style="font-size:12px;">24 Mar 2026 — 10:30</span></div><p class="text-muted mb-0" style="font-size:12px;">Ingreso voluntario. Protocolo primeras 24h activado.</p></div></div>
+                <div class="d-flex gap-3 mb-3 p-3 rounded" style="background:var(--mk-bg);"><div style="width:8px;border-radius:4px;background:var(--mk-accent);flex-shrink:0;"></div><div><div class="d-flex justify-content-between"><strong style="font-size:13px;">Signos vitales iniciales</strong><span class="text-muted" style="font-size:12px;">24 Mar 2026 — 11:00</span></div><p class="text-muted mb-0" style="font-size:12px;">PA: 120/80, FC: 72, Temp: 36.5°C — Dentro de parámetros normales.</p></div></div>
+                <div class="d-flex gap-3 p-3 rounded" style="background:var(--mk-bg);"><div style="width:8px;border-radius:4px;background:#2E86AB;flex-shrink:0;"></div><div><div class="d-flex justify-content-between"><strong style="font-size:13px;">Evaluación psiquiátrica inicial</strong><span class="text-muted" style="font-size:12px;">24 Mar 2026 — 14:00</span></div><p class="text-muted mb-0" style="font-size:12px;">Diagnóstico: TDM F32.1. Inicio de sertralina 50mg. — Dr. Ramírez</p></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Notes -->
+        <div class="tab-pane fade" id="tabNotes">
+          <div class="content-card border-top-0" style="border-radius:0 0 12px 12px;">
+            <div class="card-body"><p class="text-muted text-center py-4"><i class="fas fa-notes-medical fa-2x mb-2 d-block"></i>Las notas clínicas se registran desde la sección de <a href="therapy-session.html">Sesión Terapia</a></p></div>
+          </div>
+        </div>
+        <!-- Files -->
+        <div class="tab-pane fade" id="tabFiles">
+          <div class="content-card border-top-0" style="border-radius:0 0 12px 12px;">
+            <div class="card-body">
+              <div class="row g-3">
+                <div class="col-md-4"><div class="border rounded p-3 text-center"><i class="fas fa-file-pdf text-danger fa-2x mb-2"></i><div style="font-size:12px;font-weight:600;">Consentimiento_Informado.pdf</div><small class="text-muted">24 Mar 2026</small></div></div>
+                <div class="col-md-4"><div class="border rounded p-3 text-center"><i class="fas fa-file-image text-primary fa-2x mb-2"></i><div style="font-size:12px;font-weight:600;">Lab_Sangre_Inicial.jpg</div><small class="text-muted">24 Mar 2026</small></div></div>
+                <div class="col-md-4"><div class="border rounded p-3 text-center"><i class="fas fa-file-pdf text-danger fa-2x mb-2"></i><div style="font-size:12px;font-weight:600;">Referencia_Medica.pdf</div><small class="text-muted">23 Mar 2026</small></div></div>
+              </div>
+              <button class="btn btn-outline-mk w-100 mt-3"><i class="fas fa-upload me-1"></i>Subir Archivo</button>
+            </div>
+          </div>
+        </div>
+        <!-- Treatment -->
+        <div class="tab-pane fade" id="tabTreatment">
+          <div class="content-card border-top-0" style="border-radius:0 0 12px 12px;">
+            <div class="card-body"><p class="text-muted text-center py-4"><i class="fas fa-bullseye fa-2x mb-2 d-block"></i>El plan de tratamiento se gestiona desde <a href="treatment-plan.html">Plan Tratamiento</a></p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/components.js"></script>
+  <script src="../js/app.js"></script>
+</body>
+</html>

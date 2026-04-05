@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hoja de Enfermería | Instituto Marakame</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+  <link href="../css/styles.css" rel="stylesheet">
+</head>
+<body>
+  <div id="sidebarContainer"></div>
+  <div class="main-content">
+    <div id="topbarContainer" data-title="Hoja de Enfermería"></div>
+    <div class="page-content">
+      <div class="page-header d-flex justify-content-between align-items-start">
+        <div><h1><i class="fas fa-user-nurse me-2" style="color:var(--mk-primary);"></i>Hoja de Enfermería</h1>
+          <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="dashboard.html">Inicio</a></li><li class="breadcrumb-item">Documentos Clínicos</li><li class="breadcrumb-item active">Hoja de Enfermería</li></ol></nav>
+        </div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-outline-secondary"><i class="fas fa-print me-1"></i>Imprimir</button>
+          <button class="btn btn-primary-mk"><i class="fas fa-save me-1"></i>Guardar</button>
+        </div>
+      </div>
+      <!-- Patient & Shift Context -->
+      <div class="content-card mb-4">
+        <div class="card-body">
+          <div class="row g-3 align-items-end">
+            <div class="col-md-4"><label class="form-label" style="font-size:12px;font-weight:600;">PACIENTE</label><select class="form-select"><option value="">Seleccionar paciente...</option><option selected>María López García — MK-2026-045</option><option>Carlos Ruiz Mendoza — MK-2026-044</option><option>Juan Pérez Sánchez — MK-2026-043</option></select></div>
+            <div class="col-md-2"><label class="form-label" style="font-size:12px;font-weight:600;">FECHA</label><input type="date" class="form-control" value="2026-03-26"></div>
+            <div class="col-md-3"><label class="form-label" style="font-size:12px;font-weight:600;">TURNO</label>
+              <div class="shift-selector btn-group w-100" role="group">
+                <input type="radio" class="btn-check" name="shiftNurse" id="sM" checked><label class="btn btn-outline-secondary btn-sm" for="sM">Matutino</label>
+                <input type="radio" class="btn-check" name="shiftNurse" id="sV"><label class="btn btn-outline-secondary btn-sm" for="sV">Vespertino</label>
+                <input type="radio" class="btn-check" name="shiftNurse" id="sN"><label class="btn btn-outline-secondary btn-sm" for="sN">Nocturno</label>
+              </div>
+            </div>
+            <div class="col-md-3"><label class="form-label" style="font-size:12px;font-weight:600;">ENFERMERO(A)</label><input type="text" class="form-control" value="Enf. Sánchez Rodríguez"></div>
+          </div>
+        </div>
+      </div>
+      <!-- Signos Vitales -->
+      <div class="content-card mb-4">
+        <div class="card-header-custom"><h5><i class="fas fa-heart-pulse me-2" style="color:var(--mk-primary);"></i>Signos Vitales</h5></div>
+        <div class="card-body"><form class="mk-form">
+          <div class="row g-3">
+            <div class="col-md-2"><label class="form-label">T.A. (mmHg)</label><input type="text" class="form-control" placeholder="120/80" value="118/76"></div>
+            <div class="col-md-2"><label class="form-label">F.C. (lpm)</label><input type="number" class="form-control" value="74"></div>
+            <div class="col-md-2"><label class="form-label">F.R. (rpm)</label><input type="number" class="form-control" value="17"></div>
+            <div class="col-md-2"><label class="form-label">Temp. (°C)</label><input type="number" class="form-control" step="0.1" value="36.4"></div>
+            <div class="col-md-2"><label class="form-label">Sat O₂ (%)</label><input type="number" class="form-control" value="97"></div>
+            <div class="col-md-2"><label class="form-label">Glucosa (mg/dL)</label><input type="number" class="form-control" placeholder="--"></div>
+            <div class="col-md-2"><label class="form-label">Hora Toma</label><input type="time" class="form-control" value="07:30"></div>
+            <div class="col-md-10"><label class="form-label">Observaciones Signos</label><input type="text" class="form-control" placeholder="Anotaciones sobre signos vitales..."></div>
+          </div>
+        </form></div>
+      </div>
+      <!-- Valoración por Necesidades -->
+      <div class="content-card mb-4">
+        <div class="card-header-custom"><h5><i class="fas fa-clipboard-check me-2" style="color:var(--mk-accent-dark);"></i>Valoración por Necesidades Básicas</h5></div>
+        <div class="card-body"><form class="mk-form">
+          <div class="row g-3">
+            <div class="col-md-4"><label class="form-label">Alimentación / Hidratación</label><select class="form-select"><option>Completa</option><option>Parcial</option><option>Nula</option><option>Asistida</option></select></div>
+            <div class="col-md-4"><label class="form-label">Sueño / Descanso</label><select class="form-select"><option>Adecuado</option><option>Insomnio</option><option>Interrumpido</option><option>Con medicación</option></select></div>
+            <div class="col-md-4"><label class="form-label">Eliminación</label><select class="form-select"><option>Normal</option><option>Estreñimiento</option><option>Diarrea</option><option>Incontinencia</option></select></div>
+            <div class="col-md-4"><label class="form-label">Movilidad</label><select class="form-select"><option>Independiente</option><option>Asistida</option><option>Limitada</option><option>En cama</option></select></div>
+            <div class="col-md-4"><label class="form-label">Higiene Personal</label><select class="form-select"><option>Independiente</option><option>Supervisada</option><option>Asistida</option><option>Total</option></select></div>
+            <div class="col-md-4"><label class="form-label">Estado Emocional</label><select class="form-select"><option>Estable</option><option>Ansioso</option><option>Irritable</option><option>Deprimido</option><option>Agitado</option></select></div>
+          </div>
+        </form></div>
+      </div>
+      <!-- Medicamentos Administrados -->
+      <div class="content-card mb-4">
+        <div class="card-header-custom">
+          <h5><i class="fas fa-pills me-2" style="color:var(--mk-primary);"></i>Medicamentos Administrados</h5>
+          <button class="btn btn-sm btn-outline-mk" id="addMed"><i class="fas fa-plus me-1"></i>Agregar</button>
+        </div>
+        <div class="card-body p-0"><div class="table-container">
+          <table class="table mk-table mb-0">
+            <thead><tr><th>Hora</th><th>Medicamento</th><th>Dosis</th><th>Vía</th><th>Lote</th><th>Observaciones</th><th>Firma</th></tr></thead>
+            <tbody>
+              <tr><td>07:00</td><td>Sertralina</td><td>50mg</td><td>Oral</td><td>SRT-2026-A1</td><td>Sin incidencias</td><td style="font-family:'Brush Script MT',cursive;color:var(--mk-primary);">Enf. Sánchez</td></tr>
+              <tr><td>08:00</td><td>Ácido fólico</td><td>5mg</td><td>Oral</td><td>AF-2026-B3</td><td>Con alimentos</td><td style="font-family:'Brush Script MT',cursive;color:var(--mk-primary);">Enf. Sánchez</td></tr>
+              <tr><td>14:00</td><td>Clonazepam</td><td>0.5mg</td><td>Oral</td><td>CLZ-2026-C2</td><td>PRN ansiedad</td><td>—</td></tr>
+            </tbody>
+          </table>
+        </div></div>
+      </div>
+      <!-- Intervenciones de Enfermería -->
+      <div class="content-card mb-4">
+        <div class="card-header-custom"><h5><i class="fas fa-hand-holding-medical me-2" style="color:var(--mk-primary);"></i>Intervenciones de Enfermería</h5></div>
+        <div class="card-body"><form class="mk-form">
+          <div class="row g-3">
+            <div class="col-12"><label class="form-label">Descripción de Intervenciones</label><textarea class="form-control" rows="4" placeholder="Registre las intervenciones realizadas durante el turno: cuidados directos, acompañamiento, orientación, vigilancia especial...">Se realizó toma de signos vitales a las 07:30, valores dentro de parámetros normales. Se supervisó ingesta de desayuno (completa). Se administró medicación matutina sin incidencias. Paciente participó en sesión grupal de 10:00-11:00. Se mantuvo en observación continua. Estado emocional estable durante el turno.</textarea></div>
+            <div class="col-md-6"><label class="form-label">Incidencias / Eventos</label><textarea class="form-control" rows="2" placeholder="Caídas, crisis, alteraciones conductuales, etc.">Sin incidencias durante el turno.</textarea></div>
+            <div class="col-md-6"><label class="form-label">Plan de Cuidados para Siguiente Turno</label><textarea class="form-control" rows="2" placeholder="Pendientes, cuidados especiales, vigilancia...">Continuar vigilancia de estado emocional. Administrar medicación vespertina a las 16:00.</textarea></div>
+          </div>
+        </form></div>
+      </div>
+      <!-- Firmas -->
+      <div class="content-card mb-4">
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-4 text-center">
+              <div class="p-3 rounded" style="background:var(--mk-bg);"><label class="form-label mb-1">Enfermero(a) que Entrega</label><div style="font-family:'Brush Script MT',cursive;font-size:20px;color:var(--mk-primary);">Enf. Sánchez R.</div><small class="text-muted">Turno Matutino</small></div>
+            </div>
+            <div class="col-md-4 text-center">
+              <div class="p-3 rounded" style="background:var(--mk-bg);"><label class="form-label mb-1">Enfermero(a) que Recibe</label><div style="border-bottom:1px dashed #ccc;min-height:30px;margin:8px 0;"></div><small class="text-muted">Turno Vespertino</small></div>
+            </div>
+            <div class="col-md-4 text-center">
+              <div class="p-3 rounded" style="background:var(--mk-bg);"><label class="form-label mb-1">Supervisora de Enfermería</label><div style="border-bottom:1px dashed #ccc;min-height:30px;margin:8px 0;"></div><small class="text-muted">Vo. Bo.</small></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="d-flex gap-2 justify-content-end mb-4">
+        <button class="btn btn-outline-secondary"><i class="fas fa-print me-1"></i>Imprimir</button>
+        <button class="btn btn-outline-mk"><i class="fas fa-save me-1"></i>Guardar Borrador</button>
+        <button class="btn btn-primary-mk"><i class="fas fa-check me-1"></i>Cerrar Turno</button>
+      </div>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/components.js"></script>
+  <script src="../js/app.js"></script>
+</body>
+</html>

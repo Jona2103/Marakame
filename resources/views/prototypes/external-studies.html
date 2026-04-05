@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Estudios Externos | Instituto Marakame</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+  <link href="../css/styles.css" rel="stylesheet">
+  <style>
+    .upload-zone{border:2px dashed var(--mk-border);border-radius:12px;padding:40px 20px;text-align:center;transition:all .3s;cursor:pointer;background:var(--mk-bg);}
+    .upload-zone:hover,.upload-zone.dragover{border-color:var(--mk-primary);background:rgba(139,26,43,0.04);}
+    .upload-zone i{font-size:40px;color:var(--mk-primary);opacity:.5;margin-bottom:12px;}
+    .upload-zone p{font-size:13px;color:var(--mk-text-secondary);margin:0;}
+    .upload-zone .upload-cta{font-size:14px;font-weight:600;color:var(--mk-primary);margin-bottom:4px;}
+    .file-card{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:10px;background:var(--mk-bg);margin-bottom:8px;transition:all .2s;}
+    .file-card:hover{background:rgba(139,26,43,0.04);}
+    .file-icon{width:42px;height:42px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+    .file-icon.pdf{background:rgba(220,53,69,0.12);color:#DC3545;}
+    .file-icon.img{background:rgba(13,202,240,0.12);color:#0DCAF0;}
+    .file-icon.doc{background:rgba(13,110,253,0.12);color:#0D6EFD;}
+    .file-info{flex:1;min-width:0;}
+    .file-info .name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .file-info .meta{font-size:11px;color:var(--mk-text-secondary);}
+  </style>
+</head>
+<body>
+  <div id="sidebarContainer"></div>
+  <div class="main-content">
+    <div id="topbarContainer" data-title="Estudios Externos"></div>
+    <div class="page-content">
+      <div class="page-header d-flex justify-content-between align-items-start">
+        <div><h1><i class="fas fa-file-medical me-2" style="color:var(--mk-primary);"></i>Carga de Estudios Externos</h1>
+          <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="dashboard.html">Inicio</a></li><li class="breadcrumb-item">Documentos Clínicos</li><li class="breadcrumb-item active">Estudios Externos</li></ol></nav>
+        </div>
+      </div>
+      <!-- Patient Selector -->
+      <div class="content-card mb-4">
+        <div class="card-body">
+          <div class="row g-3 align-items-end">
+            <div class="col-md-5"><label class="form-label" style="font-size:12px;font-weight:600;">PACIENTE</label>
+              <select class="form-select"><option value="">Seleccionar paciente...</option><option selected>María López García — MK-2026-045</option><option>Carlos Ruiz Mendoza — MK-2026-044</option><option>Juan Pérez Sánchez — MK-2026-043</option></select>
+            </div>
+            <div class="col-md-3"><label class="form-label" style="font-size:12px;font-weight:600;">FECHA DE CARGA</label><input type="date" class="form-control" value="2026-03-30"></div>
+            <div class="col-md-4"><label class="form-label" style="font-size:12px;font-weight:600;">CARGADO POR</label><input type="text" class="form-control" value="Dr. Ramírez Ortega"></div>
+          </div>
+        </div>
+      </div>
+      <div class="row g-4">
+        <div class="col-lg-7">
+          <!-- Upload Zone -->
+          <div class="content-card mb-4">
+            <div class="card-header-custom"><h5><i class="fas fa-cloud-arrow-up me-2" style="color:var(--mk-primary);"></i>Subir Estudios</h5></div>
+            <div class="card-body">
+              <div class="upload-zone" id="uploadZone">
+                <i class="fas fa-cloud-arrow-up"></i>
+                <p class="upload-cta">Arrastre archivos aquí o haga clic para seleccionar</p>
+                <p>PDF, JPG, PNG, DICOM — Máximo 25 MB por archivo</p>
+                <input type="file" id="fileInput" multiple accept=".pdf,.jpg,.jpeg,.png,.dcm,.doc,.docx" style="display:none;">
+              </div>
+              <div class="mt-3">
+                <div class="row g-3">
+                  <div class="col-md-6"><label class="form-label">Tipo de Estudio</label>
+                    <select class="form-select" id="studyType">
+                      <option value="" disabled selected>Seleccionar tipo...</option>
+                      <option>Laboratorio — Biometría Hemática</option>
+                      <option>Laboratorio — Química Sanguínea</option>
+                      <option>Laboratorio — Perfil Hepático</option>
+                      <option>Laboratorio — Perfil Tiroideo</option>
+                      <option>Laboratorio — Examen General Orina</option>
+                      <option>Laboratorio — Antidoping</option>
+                      <option>Laboratorio — VIH / VDRL</option>
+                      <option>Imagen — Radiografía</option>
+                      <option>Imagen — Tomografía</option>
+                      <option>Imagen — Resonancia Magnética</option>
+                      <option>Imagen — Ultrasonido</option>
+                      <option>Electrocardiograma (EKG)</option>
+                      <option>Electroencefalograma (EEG)</option>
+                      <option>Valoración Psicológica Externa</option>
+                      <option>Valoración Psiquiátrica Externa</option>
+                      <option>Otro</option>
+                    </select>
+                  </div>
+                  <div class="col-md-6"><label class="form-label">Laboratorio / Institución de Origen</label><input type="text" class="form-control" placeholder="Nombre del laboratorio o institución"></div>
+                  <div class="col-md-4"><label class="form-label">Fecha del Estudio</label><input type="date" class="form-control"></div>
+                  <div class="col-md-4"><label class="form-label">Médico Solicitante</label><input type="text" class="form-control" placeholder="Quien ordenó el estudio"></div>
+                  <div class="col-md-4"><label class="form-label">Prioridad</label>
+                    <select class="form-select"><option>Normal</option><option>Urgente</option><option>Crítico</option></select>
+                  </div>
+                  <div class="col-12"><label class="form-label">Observaciones / Interpretación Inicial</label><textarea class="form-control" rows="2" placeholder="Comentarios sobre los resultados, hallazgos relevantes..."></textarea></div>
+                </div>
+                <div class="mt-3 d-flex gap-2">
+                  <button class="btn btn-primary-mk"><i class="fas fa-upload me-1"></i>Cargar al Expediente</button>
+                  <button class="btn btn-outline-mk">Cargar y Solicitar Interpretación</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-5">
+          <!-- Already Uploaded Files -->
+          <div class="content-card mb-4">
+            <div class="card-header-custom"><h5><i class="fas fa-folder-open me-2 text-muted"></i>Estudios en Expediente</h5>
+              <span class="badge" style="background:var(--mk-primary);color:white;">6 archivos</span>
+            </div>
+            <div class="card-body">
+              <div class="file-card">
+                <div class="file-icon pdf"><i class="fas fa-file-pdf"></i></div>
+                <div class="file-info"><div class="name">BH_MariaLopez_24Mar2026.pdf</div><div class="meta">Laboratorio — Biometría Hemática · Lab. San José · 24 Mar 2026 · 1.2 MB</div></div>
+                <div class="d-flex gap-1"><button class="btn btn-sm btn-outline-secondary" title="Ver"><i class="fas fa-eye"></i></button><button class="btn btn-sm btn-outline-danger" title="Eliminar"><i class="fas fa-trash"></i></button></div>
+              </div>
+              <div class="file-card">
+                <div class="file-icon pdf"><i class="fas fa-file-pdf"></i></div>
+                <div class="file-info"><div class="name">QS_6elementos_24Mar2026.pdf</div><div class="meta">Laboratorio — Química Sanguínea · Lab. San José · 24 Mar 2026 · 890 KB</div></div>
+                <div class="d-flex gap-1"><button class="btn btn-sm btn-outline-secondary"><i class="fas fa-eye"></i></button><button class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i></button></div>
+              </div>
+              <div class="file-card">
+                <div class="file-icon pdf"><i class="fas fa-file-pdf"></i></div>
+                <div class="file-info"><div class="name">PerfilTiroideo_TSH_T4_24Mar.pdf</div><div class="meta">Laboratorio — Perfil Tiroideo · Lab. San José · 24 Mar 2026 · 780 KB</div></div>
+                <div class="d-flex gap-1"><button class="btn btn-sm btn-outline-secondary"><i class="fas fa-eye"></i></button><button class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i></button></div>
+              </div>
+              <div class="file-card">
+                <div class="file-icon img"><i class="fas fa-file-image"></i></div>
+                <div class="file-info"><div class="name">EKG_ingreso_24Mar2026.jpg</div><div class="meta">Electrocardiograma — Marakame · 24 Mar 2026 · 2.4 MB</div></div>
+                <div class="d-flex gap-1"><button class="btn btn-sm btn-outline-secondary"><i class="fas fa-eye"></i></button><button class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i></button></div>
+              </div>
+              <div class="file-card">
+                <div class="file-icon pdf"><i class="fas fa-file-pdf"></i></div>
+                <div class="file-info"><div class="name">PerfilHepatico_completo.pdf</div><div class="meta">Laboratorio — Perfil Hepático · Lab. San José · 24 Mar 2026 · 950 KB</div></div>
+                <div class="d-flex gap-1"><button class="btn btn-sm btn-outline-secondary"><i class="fas fa-eye"></i></button><button class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i></button></div>
+              </div>
+              <div class="file-card">
+                <div class="file-icon doc"><i class="fas fa-file-word"></i></div>
+                <div class="file-info"><div class="name">Valoracion_Psiq_Externa_Previa.docx</div><div class="meta">Valoración Psiquiátrica — Hospital Civil Tepic · 15 Feb 2026 · 340 KB</div></div>
+                <div class="d-flex gap-1"><button class="btn btn-sm btn-outline-secondary"><i class="fas fa-eye"></i></button><button class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i></button></div>
+              </div>
+            </div>
+          </div>
+          <!-- Storage Indicator -->
+          <div class="content-card">
+            <div class="card-header-custom"><h5><i class="fas fa-hard-drive me-2 text-muted"></i>Almacenamiento</h5></div>
+            <div class="card-body">
+              <div class="d-flex justify-content-between mb-1" style="font-size:12px;"><span>Espacio utilizado</span><strong>6.56 MB de 500 MB</strong></div>
+              <div class="progress" style="height:8px;border-radius:4px;"><div class="progress-bar" role="progressbar" style="width:1.3%;background:var(--mk-primary);border-radius:4px;"></div></div>
+              <div class="mt-2 text-muted" style="font-size:11px;">493.44 MB disponibles para este paciente</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/components.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    // Upload zone interaction
+    const zone = document.getElementById('uploadZone');
+    const input = document.getElementById('fileInput');
+    zone.addEventListener('click', () => input.click());
+    zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragover'); });
+    zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+    zone.addEventListener('drop', e => { e.preventDefault(); zone.classList.remove('dragover'); handleFiles(e.dataTransfer.files); });
+    input.addEventListener('change', e => handleFiles(e.target.files));
+    function handleFiles(files) {
+      if(files.length > 0){
+        const names = Array.from(files).map(f => f.name).join(', ');
+        zone.querySelector('.upload-cta').textContent = `${files.length} archivo(s) seleccionado(s)`;
+        zone.querySelector('p:last-of-type').textContent = names;
+        zone.querySelector('i').className = 'fas fa-check-circle';
+        zone.querySelector('i').style.color = '#198754';
+      }
+    }
+  </script>
+</body>
+</html>

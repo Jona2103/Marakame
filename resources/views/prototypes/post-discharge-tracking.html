@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Seguimiento Egresados | Instituto Marakame</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+  <link href="../css/styles.css" rel="stylesheet">
+</head>
+<body>
+  <div id="sidebarContainer"></div>
+  <div class="main-content">
+    <div id="topbarContainer" data-title="Seguimiento de Egresados"></div>
+    <div class="page-content">
+      <div class="page-header d-flex justify-content-between align-items-start">
+        <div><h1><i class="fas fa-phone-flip me-2" style="color:var(--mk-primary);"></i>Seguimiento Post-Egreso</h1>
+          <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="dashboard.html">Inicio</a></li><li class="breadcrumb-item">Clínica</li><li class="breadcrumb-item active">Seguimiento Egresados</li></ol></nav>
+        </div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-outline-mk" data-bs-toggle="modal" data-bs-target="#directoryModal"><i class="fas fa-address-book me-1"></i>Directorio Prof.</button>
+          <button class="btn btn-primary-mk" data-bs-toggle="modal" data-bs-target="#newCallModal"><i class="fas fa-phone-volume me-1"></i>Registrar Llamada</button>
+        </div>
+      </div>
+      <!-- KPIs -->
+      <div class="row g-3 mb-4">
+        <div class="col-md-3"><div class="kpi-card animate-in"><div class="kpi-icon icon-primary"><i class="fas fa-user-check"></i></div><div class="kpi-value">24</div><div class="kpi-label">Egresados en Seguimiento</div></div></div>
+        <div class="col-md-3"><div class="kpi-card animate-in animate-delay-1"><div class="kpi-icon icon-success"><i class="fas fa-phone"></i></div><div class="kpi-value">18</div><div class="kpi-label">Llamadas este Mes</div></div></div>
+        <div class="col-md-3"><div class="kpi-card animate-in animate-delay-2"><div class="kpi-icon icon-accent"><i class="fas fa-calendar-check"></i></div><div class="kpi-value">92%</div><div class="kpi-label">Tasa de Contacto</div></div></div>
+        <div class="col-md-3"><div class="kpi-card animate-in animate-delay-3"><div class="kpi-icon icon-danger"><i class="fas fa-clock"></i></div><div class="kpi-value">3</div><div class="kpi-label">Contactos Vencidos</div></div></div>
+      </div>
+      <!-- Alerts -->
+      <div class="alert border-0 mb-4 d-flex align-items-center gap-3" style="background:rgba(220,53,69,0.08);border-left:4px solid #DC3545 !important;">
+        <i class="fas fa-bell fa-lg" style="color:#DC3545;"></i>
+        <div><strong style="color:#DC3545;">Seguimientos Vencidos</strong>
+          <div style="font-size:13px;" class="mt-1">
+            <span class="me-4"><i class="fas fa-user me-1"></i><strong>Pedro Vega S.</strong> — Última llamada hace <strong class="text-danger">32 días</strong> (programada c/15 días)</span>
+            <span class="me-4"><i class="fas fa-user me-1"></i><strong>Ana Martínez R.</strong> — Última llamada hace <strong class="text-danger">25 días</strong> (programada c/7 días)</span>
+          </div>
+        </div>
+      </div>
+      <div class="row g-4">
+        <div class="col-lg-8">
+          <!-- Tracking List -->
+          <div class="content-card">
+            <div class="card-header-custom">
+              <h5><i class="fas fa-list-check me-2 text-muted"></i>Pacientes Egresados en Seguimiento</h5>
+              <div class="input-group" style="width:250px;"><span class="input-group-text bg-white"><i class="fas fa-search text-muted"></i></span><input type="text" class="form-control" placeholder="Buscar egresado..." id="egressSearch"></div>
+            </div>
+            <div class="card-body p-0"><div class="table-container">
+              <table class="table mk-table mb-0" id="egressTable">
+                <thead><tr><th>Paciente</th><th>Fecha Egreso</th><th>Dx Egreso</th><th>Frecuencia</th><th>Última Llamada</th><th>Próximo Contacto</th><th>Estado</th><th></th></tr></thead>
+                <tbody>
+                  <tr style="background:rgba(220,53,69,0.04);">
+                    <td><strong>Pedro Vega S.</strong><br><small class="text-muted">MK-2026-038</small></td>
+                    <td>22 Feb 2026</td>
+                    <td><small>F10.2 Depend. Alcohol</small></td>
+                    <td>c/15 días</td>
+                    <td><span class="text-danger fw-bold">27 Feb</span></td>
+                    <td><span class="text-danger fw-bold">14 Mar (vencido)</span></td>
+                    <td><span class="badge bg-danger">Vencido</span></td>
+                    <td><button class="btn btn-sm btn-outline-mk" data-bs-toggle="modal" data-bs-target="#callDetailModal"><i class="fas fa-eye"></i></button></td>
+                  </tr>
+                  <tr style="background:rgba(220,53,69,0.04);">
+                    <td><strong>Ana Martínez R.</strong><br><small class="text-muted">MK-2026-035</small></td>
+                    <td>10 Feb 2026</td>
+                    <td><small>F32.1 Dep. Mayor</small></td>
+                    <td>c/7 días</td>
+                    <td><span class="text-danger fw-bold">05 Mar</span></td>
+                    <td><span class="text-danger fw-bold">12 Mar (vencido)</span></td>
+                    <td><span class="badge bg-danger">Vencido</span></td>
+                    <td><button class="btn btn-sm btn-outline-mk"><i class="fas fa-eye"></i></button></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Sofia Vargas N.</strong><br><small class="text-muted">MK-2026-042</small></td>
+                    <td>20 Mar 2026</td>
+                    <td><small>F41.1 Ansiedad Gen.</small></td>
+                    <td>c/7 días</td>
+                    <td>24 Mar</td>
+                    <td>31 Mar</td>
+                    <td><span class="badge bg-warning text-dark">Próximo</span></td>
+                    <td><button class="btn btn-sm btn-outline-mk"><i class="fas fa-eye"></i></button></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Luis Herrera G.</strong><br><small class="text-muted">MK-2026-040</small></td>
+                    <td>15 Mar 2026</td>
+                    <td><small>F19.2 Politoxicomanía</small></td>
+                    <td>c/7 días</td>
+                    <td>23 Mar</td>
+                    <td>30 Mar</td>
+                    <td><span class="badge bg-success">Al día</span></td>
+                    <td><button class="btn btn-sm btn-outline-mk"><i class="fas fa-eye"></i></button></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Carmen Díaz L.</strong><br><small class="text-muted">MK-2026-036</small></td>
+                    <td>12 Feb 2026</td>
+                    <td><small>F33.0 Dep. Recurrente</small></td>
+                    <td>c/30 días</td>
+                    <td>15 Mar</td>
+                    <td>14 Abr</td>
+                    <td><span class="badge bg-success">Al día</span></td>
+                    <td><button class="btn btn-sm btn-outline-mk"><i class="fas fa-eye"></i></button></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Roberto Nava M.</strong><br><small class="text-muted">MK-2026-030</small></td>
+                    <td>05 Ene 2026</td>
+                    <td><small>F10.1 Abuso Alcohol</small></td>
+                    <td>c/30 días</td>
+                    <td>10 Mar</td>
+                    <td>09 Abr</td>
+                    <td><span class="badge bg-success">Al día</span></td>
+                    <td><button class="btn btn-sm btn-outline-mk"><i class="fas fa-eye"></i></button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div></div>
+          </div>
+        </div>
+        <div class="col-lg-4">
+          <!-- Call History Summary -->
+          <div class="content-card mb-3">
+            <div class="card-header-custom"><h5><i class="fas fa-chart-line me-2 text-muted"></i>Llamadas por Mes</h5></div>
+            <div class="card-body"><div style="height:200px;"><canvas id="callsChart"></canvas></div></div>
+          </div>
+          <!-- Recent Calls -->
+          <div class="content-card">
+            <div class="card-header-custom"><h5><i class="fas fa-clock-rotate-left me-2 text-muted"></i>Últimas Llamadas</h5></div>
+            <div class="card-body p-0">
+              <div class="list-group list-group-flush">
+                <div class="list-group-item px-3 py-2">
+                  <div class="d-flex justify-content-between"><strong style="font-size:13px;">Sofia Vargas N.</strong><small class="text-muted">24 Mar</small></div>
+                  <small class="text-muted"><i class="fas fa-phone me-1 text-success"></i>Contestó — 8 min · Refiere estabilidad emocional</small>
+                </div>
+                <div class="list-group-item px-3 py-2">
+                  <div class="d-flex justify-content-between"><strong style="font-size:13px;">Luis Herrera G.</strong><small class="text-muted">23 Mar</small></div>
+                  <small class="text-muted"><i class="fas fa-phone me-1 text-success"></i>Contestó — 12 min · Asistiendo a grupo AA</small>
+                </div>
+                <div class="list-group-item px-3 py-2">
+                  <div class="d-flex justify-content-between"><strong style="font-size:13px;">Carmen Díaz L.</strong><small class="text-muted">15 Mar</small></div>
+                  <small class="text-muted"><i class="fas fa-phone me-1 text-success"></i>Contestó — 6 min · Sin recaídas</small>
+                </div>
+                <div class="list-group-item px-3 py-2">
+                  <div class="d-flex justify-content-between"><strong style="font-size:13px;">Pedro Vega S.</strong><small class="text-muted">27 Feb</small></div>
+                  <small class="text-muted"><i class="fas fa-phone-slash me-1 text-danger"></i>No contestó — Se dejó mensaje de voz</small>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- New Call Modal -->
+  <div class="modal fade" id="newCallModal" tabindex="-1">
+    <div class="modal-dialog modal-lg"><div class="modal-content">
+      <div class="modal-header" style="background:var(--mk-primary);color:white;"><h5 class="modal-title"><i class="fas fa-phone-volume me-2"></i>Registrar Llamada de Seguimiento</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body"><form class="mk-form">
+        <div class="row g-3">
+          <div class="col-md-6"><label class="form-label">Paciente Egresado</label>
+            <select class="form-select" required><option value="" disabled selected>Seleccionar...</option><option>Pedro Vega S. — MK-2026-038</option><option>Ana Martínez R. — MK-2026-035</option><option>Sofia Vargas N. — MK-2026-042</option><option>Luis Herrera G. — MK-2026-040</option><option>Carmen Díaz L. — MK-2026-036</option><option>Roberto Nava M. — MK-2026-030</option></select>
+          </div>
+          <div class="col-md-3"><label class="form-label">Fecha</label><input type="date" class="form-control" required></div>
+          <div class="col-md-3"><label class="form-label">Hora</label><input type="time" class="form-control" required></div>
+          <div class="col-md-4"><label class="form-label">Resultado Llamada</label>
+            <select class="form-select" required><option value="" disabled selected>Seleccionar...</option><option>Contestó</option><option>No contestó</option><option>Buzón de voz</option><option>Número equivocado</option><option>Teléfono apagado</option><option>Contacto con familiar</option></select>
+          </div>
+          <div class="col-md-4"><label class="form-label">Duración (minutos)</label><input type="number" class="form-control" min="0" placeholder="0"></div>
+          <div class="col-md-4"><label class="form-label">Quién Realizó</label>
+            <select class="form-select"><option>Psic. Hernández L.</option><option>Lic. Torres M.</option><option>Dr. Ramírez García</option></select>
+          </div>
+          <div class="col-12"><label class="form-label">Estado General Reportado</label>
+            <div class="d-flex gap-3 flex-wrap">
+              <div class="form-check"><input class="form-check-input" type="radio" name="statusCall" id="st1"><label class="form-check-label" for="st1">😟 En crisis</label></div>
+              <div class="form-check"><input class="form-check-input" type="radio" name="statusCall" id="st2"><label class="form-check-label" for="st2">😕 Inestable</label></div>
+              <div class="form-check"><input class="form-check-input" type="radio" name="statusCall" id="st3" checked><label class="form-check-label" for="st3">😐 Estable</label></div>
+              <div class="form-check"><input class="form-check-input" type="radio" name="statusCall" id="st4"><label class="form-check-label" for="st4">🙂 Mejoría</label></div>
+              <div class="form-check"><input class="form-check-input" type="radio" name="statusCall" id="st5"><label class="form-check-label" for="st5">😊 Muy bien</label></div>
+            </div>
+          </div>
+          <div class="col-12"><hr><h6 class="mb-3"><i class="fas fa-clipboard-check me-1" style="color:var(--mk-primary);"></i> Checklist de Seguimiento</h6></div>
+          <div class="col-md-6">
+            <div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="ck1" checked><label class="form-check-label" for="ck1">¿Continúa medicación?</label></div>
+            <div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="ck2" checked><label class="form-check-label" for="ck2">¿Asiste a terapia externa?</label></div>
+            <div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="ck3"><label class="form-check-label" for="ck3">¿Asiste a grupo de autoayuda?</label></div>
+          </div>
+          <div class="col-md-6">
+            <div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="ck4"><label class="form-check-label" for="ck4">¿Ha presentado recaída?</label></div>
+            <div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="ck5" checked><label class="form-check-label" for="ck5">¿Red de apoyo activa?</label></div>
+            <div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="ck6"><label class="form-check-label" for="ck6">¿Requiere re-internamiento?</label></div>
+          </div>
+          <div class="col-12"><label class="form-label">Resumen de la Llamada</label><textarea class="form-control" rows="3" placeholder="Describa cómo se encuentra el paciente, avances, riesgos identificados..."></textarea></div>
+          <div class="col-md-6"><label class="form-label">Próximo Contacto Programado</label><input type="date" class="form-control"></div>
+          <div class="col-md-6"><label class="form-label">Referir a Profesional Externo</label>
+            <select class="form-select"><option value="">No aplica</option><option>Dr. García — Psiquiatría (Tel: 311-123-4567)</option><option>Psic. López — Clínica (Tel: 311-234-5678)</option><option>AA Grupo Tepic — (Tel: 311-345-6789)</option></select>
+          </div>
+        </div>
+      </form></div>
+      <div class="modal-footer"><button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button><button class="btn btn-primary-mk"><i class="fas fa-save me-1"></i>Guardar Llamada</button></div>
+    </div></div>
+  </div>
+  <!-- Call Detail Modal -->
+  <div class="modal fade" id="callDetailModal" tabindex="-1">
+    <div class="modal-dialog modal-lg"><div class="modal-content">
+      <div class="modal-header" style="background:var(--mk-primary);color:white;"><h5 class="modal-title"><i class="fas fa-user me-2"></i>Pedro Vega S. — Historial de Seguimiento</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="row g-3 mb-4">
+          <div class="col-md-3"><div class="p-3 rounded text-center" style="background:var(--mk-bg);"><div style="font-size:11px;font-weight:600;color:var(--mk-text-secondary);">FOLIO</div><div style="font-size:16px;font-weight:700;color:var(--mk-primary);">MK-2026-038</div></div></div>
+          <div class="col-md-3"><div class="p-3 rounded text-center" style="background:var(--mk-bg);"><div style="font-size:11px;font-weight:600;color:var(--mk-text-secondary);">EGRESO</div><div style="font-size:14px;font-weight:700;">22 Feb 2026</div></div></div>
+          <div class="col-md-3"><div class="p-3 rounded text-center" style="background:var(--mk-bg);"><div style="font-size:11px;font-weight:600;color:var(--mk-text-secondary);">LLAMADAS</div><div style="font-size:16px;font-weight:700;color:var(--mk-primary);">3</div></div></div>
+          <div class="col-md-3"><div class="p-3 rounded text-center" style="background:rgba(220,53,69,0.08);"><div style="font-size:11px;font-weight:600;color:#DC3545;">ESTADO</div><div style="font-size:14px;font-weight:700;color:#DC3545;">Contacto Vencido</div></div></div>
+        </div>
+        <h6 class="mb-3" style="font-weight:600;"><i class="fas fa-list me-1 text-muted"></i> Bitácora de Llamadas</h6>
+        <div class="table-container">
+          <table class="table mk-table mb-0">
+            <thead><tr><th>Fecha</th><th>Hora</th><th>Resultado</th><th>Duración</th><th>Realizó</th><th>Resumen</th></tr></thead>
+            <tbody>
+              <tr><td>27 Feb</td><td>10:30</td><td><span class="badge bg-danger">No contestó</span></td><td>—</td><td>Psic. Hernández</td><td>Se dejó mensaje de voz. Familiar refiere que salió.</td></tr>
+              <tr><td>20 Feb</td><td>11:00</td><td><span class="badge bg-success">Contestó</span></td><td>15 min</td><td>Psic. Hernández</td><td>Paciente estable. Refiere asistir a grupo AA 3 veces por semana. Continúa medicación.</td></tr>
+              <tr><td>08 Feb</td><td>09:45</td><td><span class="badge bg-success">Contestó</span></td><td>10 min</td><td>Lic. Torres</td><td>Paciente recién egresado. Se siente motivado. Red familiar activa. Se programa seguimiento quincenal.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer"><button class="btn btn-outline-mk"><i class="fas fa-print me-1"></i>Imprimir</button><button class="btn btn-primary-mk" data-bs-dismiss="modal"><i class="fas fa-phone-volume me-1"></i>Registrar Nueva Llamada</button></div>
+    </div></div>
+  </div>
+  <!-- Professional Directory Modal -->
+  <div class="modal fade" id="directoryModal" tabindex="-1">
+    <div class="modal-dialog modal-lg"><div class="modal-content">
+      <div class="modal-header" style="background:var(--mk-primary);color:white;"><h5 class="modal-title"><i class="fas fa-address-book me-2"></i>Directorio de Profesionales Externos</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="mb-3"><button class="btn btn-sm btn-outline-mk"><i class="fas fa-plus me-1"></i>Agregar Profesional</button></div>
+        <div class="table-container">
+          <table class="table mk-table mb-0">
+            <thead><tr><th>Nombre</th><th>Especialidad</th><th>Teléfono</th><th>Dirección</th><th>Notas</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Dr. García Muñoz</strong></td><td>Psiquiatría</td><td>311-123-4567</td><td>Av. México 450, Tepic</td><td>Acepta seguro IMSS</td></tr>
+              <tr><td><strong>Psic. López Reyes</strong></td><td>Psicología Clínica</td><td>311-234-5678</td><td>Centro Médico Nay, Cons. 12</td><td>TCC, horarios vespertinos</td></tr>
+              <tr><td><strong>AA Grupo Tepic</strong></td><td>Grupo de Autoayuda</td><td>311-345-6789</td><td>Col. Centro, Tepic</td><td>Lun/Mié/Vie 19:00h</td></tr>
+              <tr><td><strong>Dr. Mendoza P.</strong></td><td>Medicina General</td><td>311-456-7890</td><td>Clínica San José</td><td>Seguimiento farmacológico</td></tr>
+              <tr><td><strong>NA Nayarit</strong></td><td>Grupo de Autoayuda</td><td>311-567-8901</td><td>Col. Lindavista, Tepic</td><td>Mar/Jue/Sáb 20:00h</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer"><button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cerrar</button></div>
+    </div></div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="../js/components.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    createBarChart('callsChart',['Ene','Feb','Mar'],[12,15,18],'#8B1A2B');
+    initTableSearch('egressSearch','egressTable');
+  </script>
+</body>
+</html>
