@@ -17,8 +17,29 @@ return new class extends Migration
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
+            $table->enum('role', [
+                'director',        // Acceso total
+                'doctor',          // Médico Psiquiatra
+                'psychologist',    // Psicóloga Clínica
+                'nurse',           // Enfermería
+                'social_worker',   // Trabajo Social
+                'nutritionist',    // Nutrición
+                'receptionist',    // Recepcionista
+                'finance',         // Finanzas / Nómina
+                'legal',           // Jurídica
+                'admin',           // Administrador Sistema
+            ]);
+            $table->string('professional_license')->nullable(); // Cédula profesional
+            $table->string('specialty')->nullable();
+            $table->string('department')->nullable();
+            $table->enum('status', ['active', 'inactive', 'suspended'])->default('active');
+            $table->string('phone', 20)->nullable();
             $table->rememberToken();
             $table->timestamps();
+            $table->softDeletes();
+
+            $table->index('role');
+            $table->index('status');
         });
 
         Schema::create('password_reset_tokens', function (Blueprint $table) {

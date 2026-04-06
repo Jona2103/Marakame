@@ -30,6 +30,8 @@ class UserFactory extends Factory
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
+            'role' => 'doctor',
+            'status' => 'active',
         ];
     }
 
@@ -41,5 +43,41 @@ class UserFactory extends Factory
         return $this->state(fn (array $attributes) => [
             'email_verified_at' => null,
         ]);
+    }
+
+    /** Director role. */
+    public function director(): static
+    {
+        return $this->state(['role' => 'director']);
+    }
+
+    /** Doctor role. */
+    public function doctor(): static
+    {
+        return $this->state(['role' => 'doctor']);
+    }
+
+    /** Nurse role. */
+    public function nurse(): static
+    {
+        return $this->state(['role' => 'nurse']);
+    }
+
+    /** Psychologist role. */
+    public function psychologist(): static
+    {
+        return $this->state(['role' => 'psychologist']);
+    }
+
+    /** Receptionist role. */
+    public function receptionist(): static
+    {
+        return $this->state(['role' => 'receptionist']);
+    }
+
+    /** Finance role. */
+    public function finance(): static
+    {
+        return $this->state(['role' => 'finance']);
     }
 }
