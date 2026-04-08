@@ -28,33 +28,48 @@ Normas: NOM-028-SSA2, NOM-031-SSA3, NOM-004-SSA3
 ### Instalación
 
 ```bash
-# 1. Clonar repositorio
-git clone <repo-url> marakame && cd marakame
+## 1. Clonar repositorio
+git clone <repo-url> marakame
+cd marakame
 
-# 2. Instalar dependencias
+## 2. Instalar dependencias
 composer install
 npm install
 
-# 3. Configurar entorno
+## 3. Configurar entorno
 cp .env.example .env
 php artisan key:generate
 
-# 4. Configurar base de datos en .env
-# DB_CONNECTION=mysql
-# DB_HOST=127.0.0.1
-# DB_PORT=3306
-# DB_DATABASE=mk_clinical
-# DB_USERNAME=root
-# DB_PASSWORD=
+## 4. Configurar base de datos (SkySQL con SSL)
+Editar el archivo .env y colocar lo siguiente:
 
-# 5. Ejecutar migraciones y seeders
+DB_CONNECTION=mysql
+DB_HOST=serverless-eu-west-2.sysp0000.db1.skysql.com
+DB_PORT=4008
+DB_DATABASE=mk_clinical
+DB_USERNAME=dbpwf17437102
+DB_PASSWORD=EkapS/.N3Q9XaXOi5TVKdM
+
+MYSQL_ATTR_SSL_CA=storage/certs/globalsignrootca.pem
+
+# IMPORTANTE:
+# Tener el archivo globalsignrootca.pem en:
+# storage/certs/globalsignrootca.pem
+
+## 5. Ejecutar migraciones y seeders
 php artisan migrate --seed
 
-# 6. Crear enlace simbólico para uploads
+## 6. Crear enlace simbólico
 php artisan storage:link
 
-# 7. Levantar servidor de desarrollo
-php artisan serve --host=0.0.0.0 --port=8000
+## 7. Compilar frontend
+npm run dev
+
+## 8. Levantar servidor
+php artisan serve
+
+# Abrir en navegador:
+http://127.0.0.1:8000
 ```
 
 ### Estructura de Módulos
