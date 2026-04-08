@@ -141,4 +141,56 @@ return [
         'admin'         => 'Administrador',
     ],
 
+    /*
+    |--------------------------------------------------------------
+    | Sidebar Menu Items
+    |--------------------------------------------------------------
+    | Definición completa de cada ítem de navegación del sidebar.
+    | Cada grupo tiene un 'key' que corresponde a sidebar_sections.
+    | El sidebar recorre estos ítems y solo muestra los permitidos.
+    |
+    | icon: nombre del archivo de imagen en public/images/sidebar/
+    */
+    'sidebar_menu' => [
+        [
+            'key'   => 'principal',
+            'items' => [
+                ['label' => 'Dashboard',  'route' => 'dashboard',      'icon' => 'icon-dashboard.png',  'prefix' => 'dashboard'],
+                ['label' => 'Pacientes',  'route' => 'patients.index', 'icon' => 'icon-pacientes.png',  'prefix' => 'patients'],
+            ],
+        ],
+        [
+            'key'   => 'admisiones',
+            'items' => [
+                ['label' => 'Admisiones', 'route' => 'admissions.index', 'icon' => 'icon-admisiones.png', 'prefix' => 'admissions'],
+            ],
+        ],
+        [
+            'key'   => 'clinica',
+            'items' => [
+                ['label' => 'Sesiones',           'route' => 'sessions.index', 'icon' => 'icon-clinica.png',     'prefix' => 'sessions'],
+                ['label' => 'Planes Tratamiento', 'route' => 'plans.index',    'icon' => 'icon-valoracion.png',  'prefix' => 'plans'],
+                ['label' => 'Notas Evolución',    'route' => 'notes.index',    'icon' => 'icon-documentos.png',  'prefix' => 'notes'],
+            ],
+        ],
+        [
+            'key'   => 'medico',
+            'items' => [
+                ['label' => 'Signos Vitales', 'route' => 'vitals.index', 'icon' => 'icon-medico.png', 'prefix' => 'vitals'],
+            ],
+        ],
+        [
+            'key'   => 'finanzas',
+            'items' => [
+                ['label' => 'Recibos', 'route' => 'receipts.index', 'icon' => 'icon-finanzas.png', 'prefix' => 'receipts'],
+            ],
+        ],
+        [
+            'key'   => 'direccion',
+            'items' => [
+                ['label' => 'Usuarios', 'route' => 'users.index', 'icon' => 'icon-direccion.png', 'prefix' => 'users'],
+            ],
+        ],
+    ],
+
 ];
