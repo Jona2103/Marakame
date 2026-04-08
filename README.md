@@ -62,17 +62,14 @@ php artisan migrate --seed
 ## 6. Crear enlace simbólico
 php artisan storage:link
 
-## 7. Levantar servidor
+## 7. Compilar frontend
+npm run dev
+
+## 8. Levantar servidor
 php artisan serve
 
 # Abrir en navegador:
 http://127.0.0.1:8000
-
-## 8. Compilar frontend
-#IMPORTANTE
-#Correlo en otra terminal
-npm run dev
-
 ```
 
 ### Estructura de Módulos
