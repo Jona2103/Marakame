@@ -56,8 +56,17 @@ MYSQL_ATTR_SSL_CA=storage/certs/globalsignrootca.pem
 # Tener el archivo globalsignrootca.pem en:
 # storage/certs/globalsignrootca.pem
 
-## 5. Ejecutar migraciones y seeders
-php artisan migrate --seed
+## 5.Instala la extensión pdo_mysql:
+
+En Windows, abre tu archivo php.ini y descomenta (quita el ;) la línea:
+extension=pdo_mysql
+
+Guarda el archivo y reinicia tu servidor web o consola.
+Verifica que esté habilitada:
+
+Ejecuta en consola:
+php -m
+y asegúrate de ver pdo_mysql en la lista.
 
 ## 6. Crear enlace simbólico
 php artisan storage:link
