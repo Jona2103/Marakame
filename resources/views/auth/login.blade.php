@@ -1,47 +1,57 @@
-<x-guest-layout>
-    <!-- Session Status -->
-    <x-auth-session-status class="mb-4" :status="session('status')" />
+<x-auth-shell title="Acceso | {{ config('app.name', 'Instituto Marakame') }}" card-max-width="30rem">
+    <img class="logo-tarjeta" src="{{ asset('images/login/logo_marakame.png') }}" alt="Instituto Marakame"
+         onerror="this.style.display='none'">
 
-    <form method="POST" action="{{ route('login') }}">
+    <div class="encabezado-formulario">
+        <h1 class="titulo-formulario">Iniciar sesión</h1>
+        <p class="descripcion-formulario">Ingresa con tu cuenta institucional para acceder al sistema.</p>
+    </div>
+
+    @if (session('status'))
+        <div class="alerta alerta-exito">{{ session('status') }}</div>
+    @endif
+
+    @if ($errors->any())
+        <div class="alerta alerta-error">Verifica tus credenciales e intenta nuevamente.</div>
+    @endif
+
+    <form method="POST" action="{{ route('login') }}" novalidate>
         @csrf
 
-        <!-- Email Address -->
-        <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
+        <div class="campo">
+            <label for="email">Correo institucional</label>
+            <input id="email" type="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="username">
+            @error('email')
+                <div class="error-campo">{{ $message }}</div>
+            @enderror
         </div>
 
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
-
-            <x-text-input id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="current-password" />
-
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
+        <div class="campo">
+            <label for="password">Contrasena</label>
+            <input id="password" type="password" name="password" required autocomplete="current-password">
+            @error('password')
+                <div class="error-campo">{{ $message }}</div>
+            @enderror
         </div>
 
-        <!-- Remember Me -->
-        <div class="block mt-4">
-            <label for="remember_me" class="inline-flex items-center">
-                <input id="remember_me" type="checkbox" class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500" name="remember">
-                <span class="ms-2 text-sm text-gray-600">{{ __('Remember me') }}</span>
+        <div class="fila-opciones">
+            <label class="recordarme" for="remember_me">
+                <input id="remember_me" type="checkbox" name="remember">
+                <span>Recordarme</span>
             </label>
-        </div>
 
-        <div class="flex items-center justify-end mt-4">
             @if (Route::has('password.request'))
-                <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('password.request') }}">
-                    {{ __('Forgot your password?') }}
-                </a>
+                <a class="enlace-texto" href="{{ route('password.request') }}">Olvidaste tu contrasena?</a>
             @endif
-
-            <x-primary-button class="ms-3">
-                {{ __('Log in') }}
-            </x-primary-button>
         </div>
+
+        <button type="submit" class="boton-secundario">Entrar al sistema</button>
+
+        @if (Route::has('register'))
+            <p class="enlace-inferior">
+                No tienes cuenta?
+                <a href="{{ route('register') }}">Solicitar acceso</a>
+            </p>
+        @endif
     </form>
-</x-guest-layout>
+</x-auth-shell>
