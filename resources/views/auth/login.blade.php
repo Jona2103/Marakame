@@ -7,10 +7,10 @@
          onerror="this.style.display='none'">
 
     <div class="encabezado-formulario">
-        <h1 class="titulo-formulario" id="auth-title">{{ $isRegisterMode ? 'Crear cuenta' : 'Iniciar sesion' }}</h1>
+        <h1 class="titulo-formulario" id="auth-title">{{ $isRegisterMode ? 'Crear cuenta' : 'Iniciar sesión' }}</h1>
         <p class="descripcion-formulario" id="auth-description">
             {{ $isRegisterMode
-                ? 'Registra un nuevo usuario para operar en la plataforma clinica del Instituto Marakame.'
+                ? 'Registra un nuevo usuario para operar en la plataforma clínica del Instituto Marakame.'
                 : 'Ingresa con tu cuenta institucional para acceder al sistema.' }}
         </p>
     </div>
@@ -21,7 +21,7 @@
 
     @if ($errors->any())
         <div class="alerta alerta-error">
-            {{ $isRegisterMode ? 'Hay errores en el formulario. Revisa la informacion.' : 'Verifica tus credenciales e intenta nuevamente.' }}
+            {{ $isRegisterMode ? 'Hay errores en el formulario. Revisa la información.' : 'Verifica tus credenciales e intenta nuevamente.' }}
         </div>
     @endif
 
@@ -38,7 +38,7 @@
             </div>
 
             <div class="campo">
-                <label for="login_password">Contrasena</label>
+                <label for="login_password">Contraseña</label>
                 <input id="login_password" type="password" name="password" required autocomplete="current-password">
                 @error('password')
                     <div class="error-campo">{{ $message }}</div>
@@ -52,7 +52,7 @@
                 </label>
 
                 @if (Route::has('password.request'))
-                    <a class="enlace-texto" href="{{ route('password.request') }}">Olvidaste tu contrasena?</a>
+                    <a class="enlace-texto" href="{{ route('password.request') }}">¿Olvidaste tu contraseña?</a>
                 @endif
             </div>
 
@@ -61,7 +61,7 @@
 
         @if (Route::has('register'))
             <p class="enlace-inferior">
-                No tienes cuenta?
+                ¿No tienes cuenta?
                 <a href="{{ route('register') }}" id="open-register">Crear cuenta</a>
             </p>
         @endif
@@ -89,7 +89,7 @@
                 </div>
 
                 <div class="campo">
-                    <label for="register_password">Contrasena</label>
+                    <label for="register_password">Contraseña</label>
                     <input id="register_password" type="password" name="password" required autocomplete="new-password">
                     @error('password')
                         <div class="error-campo">{{ $message }}</div>
@@ -97,7 +97,7 @@
                 </div>
 
                 <div class="campo">
-                    <label for="register_password_confirmation">Confirmar contrasena</label>
+                    <label for="register_password_confirmation">Confirmar contraseña</label>
                     <input id="register_password_confirmation" type="password" name="password_confirmation" required autocomplete="new-password">
                     @error('password_confirmation')
                         <div class="error-campo">{{ $message }}</div>
@@ -109,8 +109,8 @@
         </form>
 
         <p class="enlace-inferior">
-            Ya tienes cuenta?
-            <a href="{{ route('login') }}" id="open-login">Iniciar sesion</a>
+            ¿Ya tienes cuenta?
+            <a href="{{ route('login') }}" id="open-login">Iniciar sesión</a>
         </p>
     </div>
 
@@ -131,9 +131,9 @@
                 const isRegister = mode === 'register';
                 loginPanel.style.display = isRegister ? 'none' : 'block';
                 registerPanel.style.display = isRegister ? 'block' : 'none';
-                authTitle.textContent = isRegister ? 'Crear cuenta' : 'Iniciar sesion';
+                authTitle.textContent = isRegister ? 'Crear cuenta' : 'Iniciar sesión';
                 authDescription.textContent = isRegister
-                    ? 'Registra un nuevo usuario para operar en la plataforma clinica del Instituto Marakame.'
+                    ? 'Registra un nuevo usuario para operar en la plataforma clínica del Instituto Marakame.'
                     : 'Ingresa con tu cuenta institucional para acceder al sistema.';
             };
 
