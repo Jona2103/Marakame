@@ -10,11 +10,16 @@ use App\Http\Controllers\TherapySessionController;
 use App\Http\Controllers\TreatmentPlanController;
 use App\Http\Controllers\UserManagementController;
 use App\Http\Controllers\VitalSignController;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
 // ── Public ───────────────────────────────────────────────
 Route::get('/', function () {
-    return view('welcome');
+    if (Auth::check()) {
+        return redirect()->route('dashboard');
+    }
+
+    return view('auth.login', ['initialMode' => 'login']);
 });
 
 // ── Dashboard (todos los roles autenticados) ─────────────

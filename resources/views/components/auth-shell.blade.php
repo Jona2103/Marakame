@@ -62,7 +62,6 @@
             display: grid;
             grid-template-rows: auto 1fr auto;
             padding: clamp(1.25rem, 3vw, 2.5rem);
-            background: linear-gradient(180deg, rgba(252, 249, 244, 0.98), rgba(246, 243, 238, 0.96));
             position: relative;
             z-index: 2;
         }
@@ -324,15 +323,13 @@
             width: 100%;
             height: 100%;
             object-fit: cover;
-            filter: grayscale(0.2);
         }
 
         .panel-derecho::before {
             content: '';
             position: absolute;
             inset: 0;
-            background: rgba(88, 0, 22, 0.38);
-            mix-blend-mode: multiply;
+            background: rgba(255, 255, 255, 0.35);
             z-index: 1;
         }
 
@@ -340,7 +337,6 @@
             content: '';
             position: absolute;
             inset: 0;
-            background: linear-gradient(to right, rgba(252, 249, 244, 0.95) 0%, transparent 28%);
             z-index: 2;
         }
 
