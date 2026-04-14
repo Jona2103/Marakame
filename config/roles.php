@@ -183,6 +183,7 @@ return [
             'key'   => 'finanzas',
             'items' => [
                 ['label' => 'Recibos', 'route' => 'receipts.index', 'icon' => 'icon-finanzas.png', 'prefix' => 'receipts'],
+                ['label' => 'Nomina', 'route' => 'payroll.index', 'icon' => 'icon-finanzas.png', 'prefix' => 'payroll'],
             ],
         ],
         [
