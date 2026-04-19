@@ -155,41 +155,40 @@ return [
         [
             'key'   => 'principal',
             'items' => [
-                ['label' => 'Dashboard',  'route' => 'dashboard',      'icon' => 'icon-dashboard.png',  'prefix' => 'dashboard'],
-                ['label' => 'Pacientes',  'route' => 'patients.index', 'icon' => 'icon-pacientes.png',  'prefix' => 'patients'],
+                ['label' => 'Inicio', 'route' => 'dashboard', 'icon' => 'icon-dashboard.png', 'prefix' => 'dashboard'],
             ],
         ],
         [
             'key'   => 'admisiones',
             'items' => [
-                ['label' => 'Admisiones', 'route' => 'admissions.index', 'icon' => 'icon-admisiones.png', 'prefix' => 'admissions'],
+                ['label' => 'Pacientes',  'route' => 'ADS.Pacientes.index',  'icon' => 'icon-pacientes.png',  'prefix' => 'ADS.Pacientes'],
+                ['label' => 'Admisiones', 'route' => 'ADS.Admisiones.index', 'icon' => 'icon-admisiones.png', 'prefix' => 'ADS.Admisiones'],
             ],
         ],
         [
             'key'   => 'clinica',
             'items' => [
-                ['label' => 'Sesiones',           'route' => 'sessions.index', 'icon' => 'icon-clinica.png',     'prefix' => 'sessions'],
-                ['label' => 'Planes Tratamiento', 'route' => 'plans.index',    'icon' => 'icon-valoracion.png',  'prefix' => 'plans'],
-                ['label' => 'Notas Evolución',    'route' => 'notes.index',    'icon' => 'icon-documentos.png',  'prefix' => 'notes'],
+                ['label' => 'Sesiones',           'route' => 'CLI.Sesiones.index', 'icon' => 'icon-clinica.png',    'prefix' => 'CLI.Sesiones'],
+                ['label' => 'Planes Tratamiento', 'route' => 'CLI.Planes.index',   'icon' => 'icon-valoracion.png', 'prefix' => 'CLI.Planes'],
+                ['label' => 'Notas Evolución',    'route' => 'CLI.Notas.index',    'icon' => 'icon-documentos.png', 'prefix' => 'CLI.Notas'],
             ],
         ],
         [
             'key'   => 'medico',
             'items' => [
-                ['label' => 'Signos Vitales', 'route' => 'vitals.index', 'icon' => 'icon-medico.png', 'prefix' => 'vitals'],
+                ['label' => 'Signos Vitales', 'route' => 'MED.SignosVitales.index', 'icon' => 'icon-medico.png', 'prefix' => 'MED.SignosVitales'],
             ],
         ],
         [
             'key'   => 'finanzas',
             'items' => [
-                ['label' => 'Recibos', 'route' => 'receipts.index', 'icon' => 'icon-finanzas.png', 'prefix' => 'receipts'],
-                ['label' => 'Nomina', 'route' => 'payroll.index', 'icon' => 'icon-finanzas.png', 'prefix' => 'payroll'],
+                ['label' => 'Recibos', 'route' => 'ADM.Recibos.index', 'icon' => 'icon-finanzas.png', 'prefix' => 'ADM.Recibos'],
             ],
         ],
         [
             'key'   => 'direccion',
             'items' => [
-                ['label' => 'Usuarios', 'route' => 'users.index', 'icon' => 'icon-direccion.png', 'prefix' => 'users'],
+                ['label' => 'Usuarios', 'route' => 'DIR.Usuarios.index', 'icon' => 'icon-direccion.png', 'prefix' => 'DIR.Usuarios'],
             ],
         ],
     ],

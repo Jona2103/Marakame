@@ -1,6 +1,7 @@
 @php
   $user = Auth::user();
   $role = $user->role ?? 'guest';
+  $homeRoute = $user?->homeRoute() ?? 'dashboard';
   $sidebarSections = config('roles.sidebar_sections');
   $sidebarMenu     = config('roles.sidebar_menu');
   $currentRoute    = request()->route()?->getName() ?? '';
@@ -24,8 +25,14 @@
     @foreach($sidebarMenu as $group)
       @if(in_array($role, $sidebarSections[$group['key']] ?? []))
         @foreach($group['items'] as $item)
-          <a href="{{ route($item['route']) }}"
-             class="sidebar-item {{ str_starts_with($currentRoute, $item['prefix']) ? 'active' : '' }}"
+          @php
+            $targetRoute = $item['route'] === 'dashboard' ? $homeRoute : $item['route'];
+            $isActive = $item['route'] === 'dashboard'
+              ? in_array($currentRoute, ['dashboard', $homeRoute], true)
+              : str_starts_with($currentRoute, $item['prefix']);
+          @endphp
+          <a href="{{ route($targetRoute) }}"
+             class="sidebar-item {{ $isActive ? 'active' : '' }}"
              title="{{ $item['label'] }}">
             <span class="sidebar-item-icon">
               <img src="{{ asset('images/sidebar/' . $item['icon']) }}"

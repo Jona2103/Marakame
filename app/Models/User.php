@@ -68,6 +68,18 @@ class User extends Authenticatable
         return $this->role === 'director';
     }
 
+    public function homeRoute(): string
+    {
+        return match($this->role) {
+            'social_worker', 'receptionist' => 'ADS.dashboard',
+            'doctor', 'psychologist'        => 'CLI.dashboard',
+            'nurse', 'nutritionist'         => 'MED.dashboard',
+            'finance'                       => 'ADM.dashboard',
+            'director', 'admin'             => 'DIR.dashboard',
+            default                         => 'dashboard',
+        };
+    }
+
     // ── Relationships ───────────────────────────────────────
 
     public function admissions()
