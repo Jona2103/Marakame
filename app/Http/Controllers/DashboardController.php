@@ -2,49 +2,37 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Admission;
-use App\Models\EvolutionNote;
-use App\Models\Patient;
-use App\Models\Receipt;
-use App\Models\TherapySession;
-use App\Models\VitalSign;
 use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
     /**
-     * Dashboard principal — muestra KPIs adaptados al rol del usuario.
+     * Landing general: solo muestra los accesos permitidos para el rol.
      */
-    public function __invoke(Request $request)
+    public function __invoke(Request $request): View
     {
         $user = $request->user();
+        $sidebarSections = config('roles.sidebar_sections', []);
+        $sidebarMenu = config('roles.sidebar_menu', []);
 
-        $stats = [
-            'active_patients'    => Patient::active()->count(),
-            'total_patients'     => Patient::count(),
-            'leads'              => Patient::leads()->count(),
-            'discharged'         => Patient::discharged()->count(),
-            'active_admissions'  => Admission::active()->count(),
-            'today_sessions'     => TherapySession::today()->count(),
-            'upcoming_sessions'  => TherapySession::upcoming()->take(5)->get(),
-            'pending_receipts'   => Receipt::pending()->count(),
-            'pending_amount'     => Receipt::pending()->sum('amount'),
-            'vital_alerts'       => VitalSign::alerts()->recent(24)->count(),
-            'unsigned_notes'     => EvolutionNote::unsigned()->count(),
-        ];
+        $availableModules = collect($sidebarMenu)
+            ->filter(fn (array $group) => in_array($user->role, $sidebarSections[$group['key']] ?? [], true))
+            ->flatMap(function (array $group) use ($user) {
+                return collect($group['items'])->map(function (array $item) use ($user) {
+                    $routeName = $item['route'] === 'dashboard'
+                        ? $user->homeRoute()
+                        : $item['route'];
 
-        // Últimos 5 pacientes activos
-        $stats['recent_patients'] = Patient::active()
-            ->orderByDesc('updated_at')
-            ->take(5)
-            ->get();
+                    return [
+                        ...$item,
+                        'route_name' => $routeName,
+                    ];
+                });
+            })
+            ->unique('route_name')
+            ->values();
 
-        // Últimas 5 notas de evolución
-        $stats['recent_notes'] = EvolutionNote::with('patient', 'author')
-            ->orderByDesc('note_date')
-            ->take(5)
-            ->get();
-
-        return view('dashboard', compact('stats', 'user'));
+        return view('dashboard', compact('user', 'availableModules'));
     }
 }

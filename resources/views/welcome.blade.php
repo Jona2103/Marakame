@@ -6,7 +6,7 @@
     @if (Route::has('login'))
         <div class="acciones">
             @auth
-                <a href="{{ url('/dashboard') }}" class="boton">Ir al Dashboard</a>
+                <a href="{{ route('dashboard') }}" class="boton">Ir al Dashboard</a>
             @else
                 <a href="{{ route('login') }}" class="boton">Iniciar Sesión</a>
                 @if (Route::has('register'))

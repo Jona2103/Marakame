@@ -26,7 +26,7 @@ class PatientCRUDTest extends TestCase
         Patient::factory()->count(3)->create();
 
         $this->actingAs($this->director)
-            ->get(route('patients.index'))
+            ->get(route('ads.pacientes.index'))
             ->assertOk()
             ->assertViewHas('patients');
     }
@@ -37,7 +37,7 @@ class PatientCRUDTest extends TestCase
         Patient::factory()->create(['first_name' => 'Ana', 'last_name' => 'Martínez']);
 
         $response = $this->actingAs($this->director)
-            ->get(route('patients.index', ['search' => 'Carlos']));
+            ->get(route('ads.pacientes.index', ['search' => 'Carlos']));
 
         $response->assertOk();
         $response->assertSee('Carlos');
@@ -49,7 +49,7 @@ class PatientCRUDTest extends TestCase
         Patient::factory()->lead()->count(3)->create();
 
         $response = $this->actingAs($this->director)
-            ->get(route('patients.index', ['status' => 'lead']));
+            ->get(route('ads.pacientes.index', ['status' => 'lead']));
 
         $response->assertOk();
         $patients = $response->viewData('patients');
@@ -61,7 +61,7 @@ class PatientCRUDTest extends TestCase
     public function test_create_form_renders(): void
     {
         $this->actingAs($this->director)
-            ->get(route('patients.create'))
+            ->get(route('ads.pacientes.create'))
             ->assertOk()
             ->assertSee('Registro de Nuevo Paciente');
     }
@@ -78,7 +78,7 @@ class PatientCRUDTest extends TestCase
         ];
 
         $response = $this->actingAs($this->director)
-            ->post(route('patients.store'), $data);
+            ->post(route('ads.pacientes.store'), $data);
 
         $response->assertRedirect();
         $response->assertSessionHas('success');
@@ -92,14 +92,14 @@ class PatientCRUDTest extends TestCase
     public function test_store_validates_required_fields(): void
     {
         $this->actingAs($this->director)
-            ->post(route('patients.store'), [])
+            ->post(route('ads.pacientes.store'), [])
             ->assertSessionHasErrors(['first_name', 'last_name', 'birth_date', 'gender']);
     }
 
     public function test_store_validates_birth_date_before_today(): void
     {
         $this->actingAs($this->director)
-            ->post(route('patients.store'), [
+            ->post(route('ads.pacientes.store'), [
                 'first_name' => 'Test',
                 'last_name'  => 'User',
                 'birth_date' => now()->addDay()->format('Y-m-d'),
@@ -113,7 +113,7 @@ class PatientCRUDTest extends TestCase
         Patient::factory()->create(['curp' => 'ABCD901234HDFRRL09']);
 
         $this->actingAs($this->director)
-            ->post(route('patients.store'), [
+            ->post(route('ads.pacientes.store'), [
                 'first_name' => 'Test',
                 'last_name'  => 'User',
                 'birth_date' => '1990-01-01',
@@ -130,7 +130,7 @@ class PatientCRUDTest extends TestCase
         $patient = Patient::factory()->create();
 
         $this->actingAs($this->director)
-            ->get(route('patients.show', $patient))
+            ->get(route('ads.pacientes.show', $patient))
             ->assertOk()
             ->assertSee($patient->full_name);
     }
@@ -142,14 +142,14 @@ class PatientCRUDTest extends TestCase
         $patient = Patient::factory()->create(['first_name' => 'Old']);
 
         $this->actingAs($this->director)
-            ->put(route('patients.update', $patient), [
+            ->put(route('ads.pacientes.update', $patient), [
                 'first_name' => 'New',
                 'last_name'  => $patient->last_name,
                 'birth_date' => $patient->birth_date->format('Y-m-d'),
                 'gender'     => $patient->gender,
                 'status'     => 'active',
             ])
-            ->assertRedirect(route('patients.show', $patient));
+            ->assertRedirect(route('ads.pacientes.show', $patient));
 
         $patient->refresh();
         $this->assertEquals('New', $patient->first_name);
@@ -162,8 +162,8 @@ class PatientCRUDTest extends TestCase
         $patient = Patient::factory()->create();
 
         $this->actingAs($this->director)
-            ->delete(route('patients.destroy', $patient))
-            ->assertRedirect(route('patients.index'));
+            ->delete(route('ads.pacientes.destroy', $patient))
+            ->assertRedirect(route('ads.pacientes.index'));
 
         $this->assertSoftDeleted($patient);
     }

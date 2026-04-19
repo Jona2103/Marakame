@@ -34,8 +34,8 @@ class ClinicalComplianceTest extends TestCase
         ]);
 
         $this->actingAs($doctor)
-            ->get(route('notes.edit', $note))
-            ->assertRedirect(route('notes.show', $note))
+            ->get(route('cli.notas.edit', $note))
+            ->assertRedirect(route('cli.notas.show', $note))
             ->assertSessionHas('error');
     }
 
@@ -56,7 +56,7 @@ class ClinicalComplianceTest extends TestCase
         ]);
 
         $this->actingAs($doctor)
-            ->put(route('notes.update', $note), [
+            ->put(route('cli.notas.update', $note), [
                 'content' => 'Tampered content!',
             ])
             ->assertRedirect()
@@ -82,8 +82,8 @@ class ClinicalComplianceTest extends TestCase
         ]);
 
         $this->actingAs($doctor)
-            ->post(route('notes.sign', $note))
-            ->assertRedirect(route('notes.show', $note))
+            ->post(route('cli.notas.sign', $note))
+            ->assertRedirect(route('cli.notas.show', $note))
             ->assertSessionHas('success');
 
         $note->refresh();
@@ -108,7 +108,7 @@ class ClinicalComplianceTest extends TestCase
         ]);
 
         $this->actingAs($doctor2)
-            ->post(route('notes.sign', $note))
+            ->post(route('cli.notas.sign', $note))
             ->assertForbidden();
     }
 
@@ -129,7 +129,7 @@ class ClinicalComplianceTest extends TestCase
         ]);
 
         $this->actingAs($doctor2)
-            ->get(route('notes.edit', $note))
+            ->get(route('cli.notas.edit', $note))
             ->assertForbidden();
     }
 
@@ -155,7 +155,7 @@ class ClinicalComplianceTest extends TestCase
         ]);
 
         $this->actingAs($psych)
-            ->put(route('plans.update', $plan), [
+            ->put(route('cli.planes.update', $plan), [
                 'diagnosis_summary'    => 'Depresión moderada.',
                 'treatment_objectives' => 'Objective updated.',
                 'pharmacological_plan' => 'TAMPERED pharma plan!',
@@ -187,7 +187,7 @@ class ClinicalComplianceTest extends TestCase
         ]);
 
         $this->actingAs($director)
-            ->put(route('plans.update', $plan), [
+            ->put(route('cli.planes.update', $plan), [
                 'diagnosis_summary'    => 'Test.',
                 'treatment_objectives' => 'Test.',
                 'pharmacological_plan' => 'Updated plan.',
@@ -218,7 +218,7 @@ class ClinicalComplianceTest extends TestCase
         ]);
 
         $this->actingAs($director)
-            ->post(route('plans.approve', $plan))
+            ->post(route('cli.planes.approve', $plan))
             ->assertRedirect()
             ->assertSessionHas('success');
 
@@ -243,7 +243,7 @@ class ClinicalComplianceTest extends TestCase
         ]);
 
         $this->actingAs($psych)
-            ->post(route('plans.approve', $plan))
+            ->post(route('cli.planes.approve', $plan))
             ->assertForbidden();
     }
 }
