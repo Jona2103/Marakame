@@ -12,7 +12,7 @@ use App\Http\Controllers\UserManagementController;
 use App\Http\Controllers\VitalSignController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
-
+use App\Http\Controllers\PayrollController;
 // ── Public ───────────────────────────────────────────────
 Route::get('/', function () {
     if (Auth::check()) {
@@ -65,6 +65,7 @@ Route::middleware(['auth', 'module:medical,read'])->group(function () {
 // ── Finanzas ─────────────────────────────────────────────
 Route::middleware(['auth', 'module:finance,read'])->group(function () {
     Route::resource('receipts', ReceiptController::class);
+    Route::resource('payroll', PayrollController::class);
 });
 
 // ── Dirección ────────────────────────────────────────────
