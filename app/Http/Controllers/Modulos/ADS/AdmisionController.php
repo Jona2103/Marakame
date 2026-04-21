@@ -6,24 +6,55 @@ use App\Http\Controllers\Controller;
 use App\Models\Admission;
 use App\Models\Patient;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class AdmisionController extends Controller
 {
+    // ─────────────────────────────────────────────────────────────────
+    // INDEX — muestra registro_llamada (no el modelo Admission antiguo)
+    // ─────────────────────────────────────────────────────────────────
     public function index(Request $request)
     {
-        $query = Admission::with('patient', 'admittedBy');
+        $query = DB::table('registro_llamada as rl')
+            ->leftJoin('solicitante as sol', 'rl.id_solicitante', '=', 'sol.id_solicitante')
+            ->leftJoin('persona as psol', 'sol.id_persona', '=', 'psol.id_persona')
+            ->leftJoin('aspirante as asp', 'rl.id_aspirante', '=', 'asp.id_aspirante')
+            ->leftJoin('persona as pasp', 'asp.id_persona', '=', 'pasp.id_persona')
+            ->select(
+                'rl.id_llamada',
+                'rl.folio',
+                'rl.fecha',
+                'rl.hora',
+                'rl.quien_atendio',
+                'rl.status',
+                'psol.nombre as solicitante_nombre',
+                'pasp.nombre as aspirante_nombre'
+            )
+            ->orderByDesc('rl.fecha');
 
         if ($status = $request->input('status')) {
-            $query->where('status', $status);
-        } else {
-            $query->active();
+            $query->where('rl.status', $status);
         }
 
-        $admissions = $query->orderByDesc('admission_date')->paginate(15);
+        $llamadas = $query->paginate(15);
 
-        return view('modulos.ads.admisiones.index', compact('admissions'));
+        // Determinar cuáles tienen socioeconómico
+        $idsConSocio = DB::table('socioeconomico as se')
+            ->join('solicitante as sol', 'se.id_solicitante', '=', 'sol.id_solicitante')
+            ->join('registro_llamada as rl', 'rl.id_solicitante', '=', 'sol.id_solicitante')
+            ->whereIn('rl.id_llamada', $llamadas->pluck('id_llamada'))
+            ->pluck('rl.id_llamada')
+            ->flip()
+            ->all();
+
+        return view('modulos.ads.admisiones.index', compact('llamadas', 'idsConSocio'));
     }
 
+    // ─────────────────────────────────────────────────────────────────
+    // CREATE — formulario de llamada (secciones 1-4 únicamente)
+    // ─────────────────────────────────────────────────────────────────
     public function create()
     {
         $patients = Patient::whereIn('status', ['scheduled', 'lead'])
@@ -33,39 +64,565 @@ class AdmisionController extends Controller
         return view('modulos.ads.admisiones.create', compact('patients'));
     }
 
+    // ─────────────────────────────────────────────────────────────────
+    // STORE — guarda secciones 1-4 (llamada + personas + solicitante + aspirante)
+    // ─────────────────────────────────────────────────────────────────
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'patient_id'                => 'required|exists:patients,id',
-            'admission_date'            => 'required|date',
-            'admission_type'            => 'required|in:voluntary,involuntary,judicial',
-            'bed_number'                => 'nullable|string|max:10',
-            'admission_reason'          => 'required|string',
-            'belongings_inventory'      => 'nullable|string',
-            'responsible_family_member' => 'nullable|string|max:255',
-            'responsible_relationship'  => 'nullable|string|max:50',
-            'responsible_phone'         => 'nullable|string|max:20',
+        $request->validate([
+            'fecha'                  => 'required|date',
+            'hora'                   => 'required',
+            'quien_atendio'          => 'required|string|max:100',
+            'solicitante_nombre'     => 'required|string|max:150',
+            'solicitante_tel_casa'   => ['nullable', 'regex:/^[0-9]{10}$/'],
+            'solicitante_celular'    => ['nullable', 'regex:/^[0-9]{10}$/'],
+            'tel_contacto'           => ['nullable', 'regex:/^[0-9]{10}$/'],
         ]);
 
-        $user = $request->user();
-        $validated['admitted_by'] = $user->id;
-        $validated['author_role'] = $user->role;
-        $validated['status']      = 'active';
+        DB::beginTransaction();
 
-        $admission = Admission::create($validated);
+        try {
+            $idLlamada            = (string) Str::uuid();
+            $idPersonaSolicitante = (string) Str::uuid();
+            $idSolicitante        = (string) Str::uuid();
+            $idPersonaAspirante   = (string) Str::uuid();
+            $idAspirante          = (string) Str::uuid();
 
-        $admission->patient->update(['status' => 'active']);
+            $anio  = date('Y');
+            $folio = $anio . '-' . str_pad(
+                DB::table('registro_llamada')->whereYear('created_at', $anio)->count() + 1,
+                4, '0', STR_PAD_LEFT
+            );
 
-        return redirect()
-            ->route('ADS.Admisiones.show', $admission)
-            ->with('success', 'Ingreso registrado exitosamente.');
+            // ── 1. Persona del solicitante ─────────────────────────────
+            DB::table('persona')->insert([
+                'id_persona'   => $idPersonaSolicitante,
+                'id_llamada'   => $idLlamada,
+                'nombre'       => $request->solicitante_nombre,
+                'tel_casa'     => $request->solicitante_tel_casa ?? '',
+                'celular'      => $request->solicitante_celular ?? '',
+                'direccion'    => $request->solicitante_direccion ?? '',
+                'lugar'        => $request->solicitante_lugar ?? '',
+                'ocupacion'    => $request->solicitante_ocupacion ?? '',
+                'created_at'   => now(),
+                'updated_at'   => now(),
+            ]);
+
+            // ── 2. Solicitante ─────────────────────────────────────────
+            DB::table('solicitante')->insert([
+                'id_solicitante' => $idSolicitante,
+                'id_persona'     => $idPersonaSolicitante,
+                'created_at'     => now(),
+                'updated_at'     => now(),
+            ]);
+
+            // ── 3. Persona del aspirante ───────────────────────────────
+            DB::table('persona')->insert([
+                'id_persona'   => $idPersonaAspirante,
+                'id_llamada'   => $idLlamada,
+                'nombre'       => $request->paciente_nombre ?? '',
+                'edad'         => $request->paciente_edad ?? null,
+                'estado_civil' => $request->estado_civil ?? '',
+                'tel_contacto' => $request->tel_contacto ?? '',
+                'direccion'    => $request->paciente_direccion ?? '',
+                'escolaridad'  => $request->escolaridad ?? '',
+                'ocupacion'    => $request->ocupacion ?? '',
+                'hijos'        => $request->hijos ?? 0,
+                'created_at'   => now(),
+                'updated_at'   => now(),
+            ]);
+
+            // ── 4. Aspirante ───────────────────────────────────────────
+            DB::table('aspirante')->insert([
+                'id_aspirante'   => $idAspirante,
+                'id_persona'     => $idPersonaAspirante,
+                'id_solicitante' => $idSolicitante,
+                'parentesco'     => json_encode($request->parentesco ?? []),
+                'created_at'     => now(),
+                'updated_at'     => now(),
+            ]);
+
+            // ── 5. Registro de llamada ─────────────────────────────────
+            DB::table('registro_llamada')->insert([
+                'id_llamada'               => $idLlamada,
+                'folio'                    => $folio,
+                'id_solicitante'           => $idSolicitante,
+                'id_aspirante'             => $idAspirante,
+                'fecha'                    => $request->fecha,
+                'hora'                     => $request->hora,
+                'quien_atendio'            => $request->quien_atendio,
+                'f_referencia'             => $request->f_referencia,
+                'f_referencia_otro'        => $request->f_referencia_otro,
+                'sustancias'               => json_encode($request->sustancias ?? []),
+                'sustancias_otro'          => $request->sustancias_otro,
+                'dispuesto_internarse'     => $request->dispuesto_internarse,
+                'se_realizo_intervencion'  => $request->se_realizo_intervencion,
+                'conclusion_intervencion'  => $request->conclusion_intervencion,
+                'ha_estado_tratamiento'    => $request->ha_estado_tratamiento,
+                'donde_tratamiento'        => $request->donde_tratamiento,
+                'posibilidades_economicas' => $request->posibilidades_economicas,
+                'nombre_medico'            => $request->nombre_medico,
+                'llamarle_fecha'           => $request->llamarle_fecha ?: null,
+                'esperar_llamada'          => $request->esperar_llamada ?: null,
+                'esperar_visita'           => $request->esperar_visita ?: null,
+                'posible_ingreso'          => $request->posible_ingreso ?: null,
+                'otro_acuerdo'             => $request->otro_acuerdo,
+                'conclusion_medica'        => $request->conclusion_medica,
+                'created_at'               => now(),
+                'updated_at'               => now(),
+            ]);
+
+            DB::commit();
+
+            return redirect()
+                ->route('ADS.Admisiones.index')
+                ->with('success', "Registro de llamada guardado — folio {$folio}.");
+
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            return back()->withInput()
+                ->withErrors(['error' => 'Error al guardar: ' . $e->getMessage()]);
+        }
     }
 
-    public function show(Admission $admision)
+    // ─────────────────────────────────────────────────────────────────
+    // CREATE SOCIOECONÓMICO — formulario separado para estudio socioec.
+    // ─────────────────────────────────────────────────────────────────
+    public function createSocioeconomico(string $idLlamada)
     {
-        $admision->load('patient', 'admittedBy', 'receipts');
+        $llamada = DB::table('registro_llamada')->where('id_llamada', $idLlamada)->firstOrFail();
 
-        return view('modulos.ads.admisiones.show', ['admission' => $admision]);
+        $solicitante = DB::table('solicitante')
+            ->where('id_solicitante', $llamada->id_solicitante)
+            ->first();
+
+        $personaSolicitante = $solicitante
+            ? DB::table('persona')->where('id_persona', $solicitante->id_persona)->first()
+            : null;
+
+        $aspirante = DB::table('aspirante')
+            ->where('id_aspirante', $llamada->id_aspirante)
+            ->first();
+
+        $personaAspirante = $aspirante
+            ? DB::table('persona')->where('id_persona', $aspirante->id_persona)->first()
+            : null;
+
+        return view('modulos.ads.admisiones.socioeconomico', compact(
+            'llamada', 'solicitante', 'personaSolicitante', 'aspirante', 'personaAspirante'
+        ));
+    }
+
+    // ─────────────────────────────────────────────────────────────────
+    // STORE SOCIOECONÓMICO — guarda estudio socioec. + tablas relacionadas
+    // ─────────────────────────────────────────────────────────────────
+    public function storeSocioeconomico(Request $request, string $idLlamada)
+    {
+        $request->validate([
+            'tel_fijo'              => ['nullable', 'regex:/^[0-9]{10}$/'],
+            'celular_se'            => ['nullable', 'regex:/^[0-9]{10}$/'],
+            'beneficiario_tel_fijo' => ['nullable', 'regex:/^[0-9]{10}$/'],
+            'beneficiario_celular'  => ['nullable', 'regex:/^[0-9]{10}$/'],
+            'cp'                    => ['nullable', 'regex:/^[0-9]{5}$/'],
+        ]);
+
+        
+
+        $llamada = DB::table('registro_llamada')->where('id_llamada', $idLlamada)->firstOrFail();
+        $idSolicitante  = $llamada->id_solicitante;
+        $idSocioeconomico = (string) Str::uuid();
+
+        DB::beginTransaction();
+
+        try {
+            // ── Foto del solicitante ───────────────────────────────────
+            $fotoPath = null;
+            if ($request->hasFile('foto_solicitante')) {
+                $fotoPath = $request->file('foto_solicitante')
+                    ->store('fotos/solicitantes', 'public');
+            }
+
+            // ── Actualizar persona del solicitante con datos ampliados ─
+            $solicitante = DB::table('solicitante')
+                ->where('id_solicitante', $idSolicitante)
+                ->first();
+
+            if ($solicitante) {
+                DB::table('persona')
+                    ->where('id_persona', $solicitante->id_persona)
+                    ->update([
+                        'nombre'           => $request->se_nombre_completo ?? null,
+                        'fecha_nac'        => $request->fecha_nacimiento ?: null,
+                        'edad'             => $request->se_edad ?: null,
+                        'sexo'             => $request->sexo ?: null,
+                        'estado_civil'     => $request->estado_civil_se ?? '',
+                        'telefono'         => $request->tel_fijo ?? '',
+                        'tel_casa'         => $request->tel_fijo ?? '',
+                        'celular'          => $request->celular_se ?? '',
+                        'direccion'        => $request->direccion_calle ?? '',
+                        'lugar_nacimiento' => $request->lugar_nacimiento ?? '',
+                        'escolaridad'      => $request->escolaridad_se ?? '',
+                        'ocupacion'        => $request->ocupacion_se ?? '',
+                        'lugar'            => $request->estado_se ?? '',
+                        'cp'               => $request->cp ?? '',
+                        'updated_at'       => now(),
+                    ]);
+            }
+
+            // ── Actualizar persona del aspirante con datos ampliados ───
+            $aspirante = DB::table('aspirante')
+                ->where('id_aspirante', $llamada->id_aspirante)
+                ->first();
+
+            if ($aspirante) {
+                DB::table('persona')
+                    ->where('id_persona', $aspirante->id_persona)
+                    ->update([
+                        'nombre'           => $request->beneficiario_nombre ?? null,
+                        'fecha_nac'        => $request->beneficiario_fecha_nac ?: null,
+                        'edad'             => $request->beneficiario_edad ?? null,
+                        'sexo'             => $request->beneficiario_sexo ?: null,
+                        'estado_civil'     => $request->beneficiario_estado_civil ?? '',
+                        'tel_contacto'     => $request->beneficiario_tel_fijo ?? '',
+                        'celular'          => $request->beneficiario_celular ?? '',
+                        'direccion'        => $request->beneficiario_direccion ?? '',
+                        'lugar_nacimiento' => $request->beneficiario_lugar_nac ?? '',
+                        'escolaridad'      => $request->beneficiario_escolaridad ?? '',
+                        'ocupacion'        => $request->beneficiario_ocupacion ?? '',
+                        'updated_at'       => now(),
+                    ]);
+            }
+
+            // ── Socioeconómico ─────────────────────────────────────────
+            DB::table('socioeconomico')->insert([
+                'id_socioeconomico'          => $idSocioeconomico,
+                'id_solicitante'             => $idSolicitante,
+                'foto'                       => $fotoPath,
+                'se_fecha'                   => $request->se_fecha,
+                'tarjeta'                    => $request->tarjeta,
+                'referencias_solicitante'    => $request->referencias_solicitante,
+                'empleo_actual'              => $request->empleo_actual,
+                'empresa_labora'             => $request->empresa_labora,
+                'puesto_ocupa'               => $request->puesto_ocupa,
+                'antiguedad'                 => $request->antiguedad,
+                'horario_trabajo'            => $request->horario_trabajo,
+                'dependientes_economicos'    => $request->dependientes_economicos ?? 0,
+                'ingreso_mensual'            => $this->parseMoney($request->ingreso_mensual),
+                'otros_ingresos'             => $this->parseMoney($request->otros_ingresos),
+                'ocupacion_categoria'        => $request->ocupacion_categoria,
+                'conyuge_ocupacion'          => $request->conyuge_ocupacion,
+                'conyuge_empresa'            => $request->conyuge_empresa,
+                'conyuge_antiguedad'         => $request->conyuge_antiguedad,
+                'conyuge_ingreso'            => $this->parseMoney($request->conyuge_ingreso),
+                'otro_aporta'                => $request->otro_aporta,
+                'aportaciones'               => json_encode(
+                    collect($request->aporte_parentesco ?? [])
+                        ->filter()
+                        ->map(fn ($p, $i) => [
+                            'parentesco' => $p,
+                            'cantidad'   => $request->aporte_cantidad[$i] ?? null,
+                        ])->values()->all()
+                ),
+                'ingresos_detalle'           => json_encode([
+                    'solicitante' => $request->ingreso_solicitante,
+                    'esposo_a'    => $request->ingreso_esposo_a,
+                    'hijos_as'    => $request->ingreso_hijos_as,
+                    'otros'       => $request->ingreso_otros,
+                ]),
+                'egresos_detalle'            => json_encode([
+                    'alimentacion'   => $request->egreso_alimentacion,
+                    'renta_o_predio' => $request->egreso_renta_o_predio,
+                    'luz'            => $request->egreso_luz,
+                    'agua'           => $request->egreso_agua,
+                    'combustible'    => $request->egreso_combustible,
+                    'transporte'     => $request->egreso_transporte,
+                    'educacion'      => $request->egreso_educacion,
+                    'telefono'       => $request->egreso_telefono,
+                    'gastos_medicos' => $request->egreso_gastos_medicos,
+                    'esparcimiento'  => $request->egreso_esparcimiento,
+                    'otros'          => $request->egreso_otros,
+                ]),
+                'ingresos_totales'           => $this->parseMoney($request->ingreso_total),
+                'egresos_totales'            => $this->parseMoney($request->egreso_total),
+                'balance_tipo'               => $request->balance_tipo,
+                'tiene_auto'                 => $request->tiene_auto,
+                'cantidad_autos'             => $request->cantidad_autos ?? 0,
+                'auto_categoria'             => $request->auto_categoria,
+                'issste'                     => $request->issste,
+                'imss'                       => $request->imss,
+                'seguro_popular'             => $request->seguro_popular,
+                'consulta_particular'        => $request->consulta_particular,
+                'monto_consultas'            => $this->parseMoney($request->monto_consultas),
+                'otros_salud'                => $request->otros_salud,
+                'miembros_asistencia_medica' => $request->miembros_asistencia_medica,
+                'adiccion_alcoholismo'       => $request->adiccion_alcoholismo,
+                'adiccion_tca_ludopatia'     => $request->adiccion_tca_ludopatia,
+                'adiccion_drogadiccion'      => $request->adiccion_drogadiccion,
+                'adiccion_otros'             => $request->adiccion_otros,
+                'relacion_familiar'          => $request->relacion_familiar,
+                'regimen_vivienda_score'     => $request->regimen_vivienda_score,
+                'tipo_vivienda'              => $request->tipo_vivienda,
+                'espacio_habitaciones'       => $request->espacio_habitaciones,
+                'caracteristicas_vivienda'   => json_encode($request->caracteristicas_vivienda ?? []),
+                'banos'                      => $request->banos,
+                'otros_espacios'             => $request->otros_espacios,
+                'material_piso'              => $request->material_piso,
+                'material_muros'             => $request->material_muros,
+                'material_techo'             => $request->material_techo,
+                'diagnostico_observaciones'  => $request->diagnostico_observaciones,
+                'observaciones_trabajador_social' => $request->observaciones_trabajador_social,
+                'observaciones_visita'       => $request->observaciones_visita,
+                'firma_solicitante_nombre'   => $request->firma_solicitante_nombre,
+                'firma_ts_nombre'            => $request->firma_ts_nombre,
+                'created_at'                 => now(),
+                'updated_at'                 => now(),
+            ]);
+
+            // ── Estructura familiar ────────────────────────────────────
+            foreach ($request->ef_nombre ?? [] as $i => $nombre) {
+                if (empty($nombre)) continue;
+                DB::table('familia')->insert([
+                    'id_familia'        => (string) Str::uuid(),
+                    'id_socioeconomico' => $idSocioeconomico,
+                    'nombre'            => $nombre,
+                    'parentesco'        => $request->ef_parentesco[$i] ?? '',
+                    'edad'              => (int) ($request->ef_edad[$i] ?? 0),
+                    'sexo'              => $request->ef_sexo[$i] ?? 'M',
+                    'estado_civil'      => $request->ef_edo_civil[$i] ?? '',
+                    'ocupacion'         => $request->ef_ocupacion[$i] ?? '',
+                    'created_at'        => now(),
+                    'updated_at'        => now(),
+                ]);
+            }
+
+            // ── Vehículos ──────────────────────────────────────────────
+            for ($i = 1; $i <= 2; $i++) {
+                $marca = $request->input("auto_marca_{$i}");
+                if (empty($marca)) continue;
+                DB::table('vehiculos')->insert([
+                    'id_vehiculo'       => (string) Str::uuid(),
+                    'id_socioeconomico' => $idSocioeconomico,
+                    'marca'             => $marca,
+                    'modelo'            => $request->input("auto_modelo_{$i}") ?? '',
+                    'propietario'       => $request->input("auto_propietario_{$i}") ?? '',
+                    'created_at'        => now(),
+                    'updated_at'        => now(),
+                ]);
+            }
+
+            // ── Referencias personales ─────────────────────────────────
+            foreach ($request->ref_nombre ?? [] as $i => $nombre) {
+                if (empty($nombre)) continue;
+                DB::table('referencias')->insert([
+                    'id_referencia'     => (string) Str::uuid(),
+                    'id_socioeconomico' => $idSocioeconomico,
+                    'nombre'            => $nombre,
+                    'telefono'          => $request->ref_telefono[$i] ?? '',
+                    'relacion'          => $request->ref_relacion[$i] ?? '',
+                    'tiempo_conocerse'  => $request->ref_tiempo[$i] ?? '',
+                    'created_at'        => now(),
+                    'updated_at'        => now(),
+                ]);
+            }
+
+            // ── Alimentación ───────────────────────────────────────────
+            $alimentos = [
+                'Carne de res', 'Carne de pollo', 'Carne de cerdo', 'Pescado',
+                'Leche', 'Cereales', 'Huevo', 'Frutas', 'Verduras',
+                'Leguminosas (Frijol, lentejas, etc.)',
+            ];
+            foreach ($alimentos as $alimento) {
+                $freq = $request->input('alimento_' . Str::slug($alimento, '_'));
+                if (empty($freq)) continue;
+                DB::table('alimentacion')->insert([
+                    'id_alimentacion'   => (string) Str::uuid(),
+                    'id_socioeconomico' => $idSocioeconomico,
+                    'tipo_alimento'     => $alimento,
+                    'frecuencia'        => $freq,
+                    'created_at'        => now(),
+                    'updated_at'        => now(),
+                ]);
+            }
+
+            DB::commit();
+
+            return redirect()
+                ->route('ADS.Admisiones.index')
+                ->with('success', 'Estudio socioeconómico guardado correctamente.');
+
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            return back()->withInput()
+                ->withErrors(['error' => 'Error al guardar: ' . $e->getMessage()]);
+        }
+    }
+
+    // ─────────────────────────────────────────────────────────────────
+    // PDF LLAMADA
+    // ─────────────────────────────────────────────────────────────────
+    public function pdfLlamada(string $idLlamada)
+    {
+        $llamada = DB::table('registro_llamada')->where('id_llamada', $idLlamada)->firstOrFail();
+
+        $solicitante = DB::table('solicitante')
+            ->where('id_solicitante', $llamada->id_solicitante)
+            ->first();
+        $personaSolicitante = $solicitante
+            ? DB::table('persona')->where('id_persona', $solicitante->id_persona)->first()
+            : null;
+
+        $aspirante = DB::table('aspirante')
+            ->where('id_aspirante', $llamada->id_aspirante)
+            ->first();
+        $personaAspirante = $aspirante
+            ? DB::table('persona')->where('id_persona', $aspirante->id_persona)->first()
+            : null;
+
+        $sustancias = json_decode($llamada->sustancias ?? '[]', true);
+
+        $pdf = Pdf::loadView('modulos.ads.admisiones.pdf.llamada', compact(
+            'llamada', 'personaSolicitante', 'personaAspirante', 'aspirante', 'sustancias'
+        ))->setPaper('a4', 'portrait');
+
+        $folio = $llamada->folio ?? $idLlamada;
+        return $pdf->download("llamada-{$folio}.pdf");
+    }
+
+    // ─────────────────────────────────────────────────────────────────
+    // PDF SOCIOECONÓMICO
+    // ─────────────────────────────────────────────────────────────────
+    public function pdfSocioeconomico(string $idLlamada)
+    {
+        $llamada = DB::table('registro_llamada')->where('id_llamada', $idLlamada)->firstOrFail();
+
+        $solicitante = DB::table('solicitante')
+            ->where('id_solicitante', $llamada->id_solicitante)
+            ->firstOrFail();
+
+        $socioeconomico = DB::table('socioeconomico')
+            ->where('id_solicitante', $solicitante->id_solicitante)
+            ->firstOrFail();
+
+        $personaSolicitante = DB::table('persona')
+            ->where('id_persona', $solicitante->id_persona)
+            ->first();
+
+        $aspirante = DB::table('aspirante')
+            ->where('id_aspirante', $llamada->id_aspirante)
+            ->first();
+        $personaAspirante = $aspirante
+            ? DB::table('persona')->where('id_persona', $aspirante->id_persona)->first()
+            : null;
+
+        $familia     = DB::table('familia')->where('id_socioeconomico', $socioeconomico->id_socioeconomico)->get();
+        $vehiculos   = DB::table('vehiculos')->where('id_socioeconomico', $socioeconomico->id_socioeconomico)->get();
+        $referencias = DB::table('referencias')->where('id_socioeconomico', $socioeconomico->id_socioeconomico)->get();
+        $alimentacion = DB::table('alimentacion')->where('id_socioeconomico', $socioeconomico->id_socioeconomico)->get();
+
+        $aportaciones        = json_decode($socioeconomico->aportaciones ?? '[]', true);
+        $ingresos_detalle    = json_decode($socioeconomico->ingresos_detalle ?? '{}', true);
+        $egresos_detalle     = json_decode($socioeconomico->egresos_detalle ?? '{}', true);
+        $caracteristicas_vivienda = json_decode($socioeconomico->caracteristicas_vivienda ?? '[]', true);
+
+        // Foto como base64 para DomPDF
+        $fotoBase64 = null;
+        if (!empty($socioeconomico->foto)) {
+            $fotoPath = storage_path('app/public/' . $socioeconomico->foto);
+            if (file_exists($fotoPath)) {
+                $mime = mime_content_type($fotoPath);
+                $fotoBase64 = 'data:' . $mime . ';base64,' . base64_encode(file_get_contents($fotoPath));
+            }
+        }
+
+        $pdf = Pdf::loadView('modulos.ads.admisiones.pdf.socioeconomico', compact(
+            'llamada', 'socioeconomico', 'personaSolicitante', 'personaAspirante',
+            'familia', 'vehiculos', 'referencias', 'alimentacion',
+            'aportaciones', 'ingresos_detalle', 'egresos_detalle', 'caracteristicas_vivienda',
+            'fotoBase64'
+        ))->setPaper('a4', 'portrait');
+
+        $folio = $llamada->folio ?? $idLlamada;
+        return $pdf->download("socioeconomico-{$folio}.pdf");
+    }
+
+    // ─────────────────────────────────────────────────────────────────
+    // BUSCAR POR NOMBRE (AJAX)
+    // ─────────────────────────────────────────────────────────────────
+    public function buscarPorNombre(Request $request)
+    {
+        $nombre = $request->input('nombre', '');
+
+        $personaAspirante = DB::table('persona')
+            ->where('nombre', 'like', "%{$nombre}%")
+            ->whereExists(fn ($q) =>
+                $q->select(DB::raw(1))
+                  ->from('aspirante')
+                  ->whereColumn('aspirante.id_persona', 'persona.id_persona')
+            )
+            ->first();
+
+        if (!$personaAspirante) {
+            return response()->json([
+                'found'   => false,
+                'message' => 'No se encontró ningún prospecto con ese nombre.',
+            ], 404);
+        }
+
+        $aspirante = DB::table('aspirante')
+            ->where('id_persona', $personaAspirante->id_persona)
+            ->first();
+
+        $llamada = DB::table('registro_llamada')
+            ->where('id_llamada', $personaAspirante->id_llamada)
+            ->first();
+
+        $personaSolicitante = null;
+        if ($aspirante) {
+            $solicitante = DB::table('solicitante')
+                ->where('id_solicitante', $aspirante->id_solicitante)
+                ->first();
+            if ($solicitante) {
+                $personaSolicitante = DB::table('persona')
+                    ->where('id_persona', $solicitante->id_persona)
+                    ->first();
+            }
+        }
+
+        return response()->json([
+            'found'               => true,
+            'persona_aspirante'   => $personaAspirante,
+            'persona_solicitante' => $personaSolicitante,
+            'aspirante'           => $aspirante,
+            'llamada'             => $llamada,
+        ]);
+    }
+
+    // ─────────────────────────────────────────────────────────────────
+    // SHOW / EDIT / UPDATE / DESTROY (mantener compatibilidad)
+    // ─────────────────────────────────────────────────────────────────
+    public function show(string $id)
+    {
+        $llamada = DB::table('registro_llamada')->where('id_llamada', $id)->first();
+        abort_if(!$llamada, 404);
+
+        $solicitante      = DB::table('solicitante')->where('id_solicitante', $llamada->id_solicitante)->first();
+        $personaSolicitante = $solicitante
+            ? DB::table('persona')->where('id_persona', $solicitante->id_persona)->first()
+            : null;
+
+        $aspirante        = DB::table('aspirante')->where('id_aspirante', $llamada->id_aspirante)->first();
+        $personaAspirante = $aspirante
+            ? DB::table('persona')->where('id_persona', $aspirante->id_persona)->first()
+            : null;
+
+        $socioeconomico = $solicitante
+            ? DB::table('socioeconomico')->where('id_solicitante', $solicitante->id_solicitante)->first()
+            : null;
+
+        return view('modulos.ads.admisiones.show', compact(
+            'llamada', 'solicitante', 'personaSolicitante',
+            'aspirante', 'personaAspirante', 'socioeconomico'
+        ));
     }
 
     public function edit(Admission $admision)
@@ -98,9 +655,17 @@ class AdmisionController extends Controller
     public function destroy(Admission $admision)
     {
         $admision->delete();
-
         return redirect()
             ->route('ADS.Admisiones.index')
             ->with('success', 'Registro de admisión eliminado.');
+    }
+
+    // ─────────────────────────────────────────────────────────────────
+    // HELPER
+    // ─────────────────────────────────────────────────────────────────
+    private function parseMoney(?string $value): ?float
+    {
+        if ($value === null || $value === '') return null;
+        return (float) preg_replace('/[^0-9.]/', '', $value);
     }
 }
