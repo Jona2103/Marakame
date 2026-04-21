@@ -3,37 +3,34 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\DB;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
-       Schema::create('pacientes', function (Blueprint $table) {
-    $table->uuid('id_paciente')->primary();
+        Schema::create('pacientes', function (Blueprint $table) {
+            $table->uuid('id_paciente')->primary()->default(DB::raw('(UUID())'));
 
-    $table->uuid('id_aspirante');
+            $table->uuid('id_aspirante');
 
-    $table->date('fecha_de_ingreso');
-    $table->date('fecha_de_egreso');
+            // Al convertirse en paciente sus datos ya están en
+            // persona a través de aspirante → no se duplican
+            $table->date('fecha_de_ingreso')->nullable();
+            $table->date('fecha_de_egreso')->nullable();
+            $table->string('tipo_de_ingreso', 100)->nullable();
+            $table->string('status', 50)->default('activo')
+                  ->comment('activo, egresado, baja');
 
-    $table->string('tipo_de_ingreso');
-    $table->string('status');
+            $table->timestamps();
+            $table->softDeletes();
 
-    $table->timestamp('created_at')->useCurrent();
-
-    $table->foreign('id_aspirante')
-          ->references('id_aspirante')
-          ->on('aspirante')
-          ->cascadeOnDelete();
-});
+            $table->foreign('id_aspirante')
+                  ->references('id_aspirante')->on('aspirante')
+                  ->onDelete('cascade')->onUpdate('cascade');
+        });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('pacientes');

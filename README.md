@@ -75,6 +75,7 @@ php artisan storage:link
 npm run dev
 
 ## 8. Levantar servidor
+php artisan serve
 
 # Abrir en navegador:
 http://127.0.0.1:8000
