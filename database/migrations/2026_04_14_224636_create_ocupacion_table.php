@@ -8,6 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
+        // Evita errores en entornos donde esta tabla ya fue creada manualmente o por un merge previo.
         if (Schema::hasTable('ocupacion')) {
             return;
         }
