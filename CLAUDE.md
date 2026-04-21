@@ -39,26 +39,35 @@ All access control is driven by `config/roles.php` — **no third-party package*
 
 Roles: `director`, `doctor`, `psychologist`, `nurse`, `social_worker`, `nutritionist`, `receptionist`, `finance`, `legal`, `admin`.
 
-Modules: `admissions`, `clinical`, `medical`, `warehouse`, `finance`, `legal`, `management`, `docs`.
+Modules: `admissions`, `clinical`, `medical`, `warehouse`, `finance`, `legal`, `management`, `docs`, `purchases`, `treasury`, `hr`.
 
 When adding a new module, update `config/roles.php` for every role.
 
-### Dual Model Pattern
+### User Model
 
-There are two user models in `app/Models/`:
-- `User.php` — standard Laravel Breeze auth model (original)
-- `Usuarios.php` — newer Spanish-named model added Apr 18 (migration in progress)
+There is a single user model `User.php` — standard Laravel Breeze auth model with RBAC role field. The `Personal.php` model extends user HR data (salary, RFC, IMSS, etc.) via FK to `users`.
 
-Be careful not to conflate the two. The `Usuarios.php` model corresponds to the `usuarios` table from the Apr 14 migrations.
+### Financial Models (Apr 20)
+
+The financial module uses Spanish-named models matching the manual de procedimientos:
+- `Receipt` (extends existing) — Recibos de pago
+- `FacturaGlobal` — Facturación mensual
+- `Requisicion` / `ArticuloRequisicion` — Solicitudes de compra
+- `OrdenCompra` / `ArticuloOrdenCompra` / `Cotizacion` — Órdenes de compra + cotizaciones
+- `RecepcionAlmacen` / `ArticuloRecepcion` — Recepción en almacén + contra-recibos
+- `Inventario` / `MovimientoInventario` — Inventario digital (Kardex)
+- `TransferenciaBancaria` — Transferencias bancarias
+- `Nomina` — Nómina quincenal
 
 ### Migration Sets
 
-Two distinct migration cohorts exist:
+Four distinct migration cohorts exist:
 1. **Apr 5 (English)** — core clinical tables: `patients`, `admissions`, `vital_signs`, `therapy_sessions`, `receipts`, `treatment_plans`, `evolution_notes`, `clinical_documents`, `audit_logs`
 2. **Apr 14 (Spanish)** — occupancy/socioeconomic subsystem: `usuarios`, `dormitorios`, `camas`, `cita_status`, `ocupacion`, `registro_llamada`, `persona`, `solicitante`, `aspirante`, `pacientes`, `citas`, `visitas`
-3. **Apr 18** — `socioeconomicos`
+3. **Apr 18** — `socioeconomicos`, `familias`, `vehiculos`, `referencias`, `alimentaciones`, `personal`
+4. **Apr 20 (Financial)** — `alter_receipts`, `facturas_globales`, `requisiciones`, `articulos_requisicion`, `ordenes_compra`, `articulos_orden_compra`, `cotizaciones`, `recepciones_almacen`, `articulos_recepcion`, `inventario`, `movimientos_inventario`, `transferencias_bancarias`, `nomina`
 
-The Apr 14 set has duplicate migration files (two timestamps for the same tables) — run `migrate:status` to verify state before adding more.
+The Apr 14 set has duplicate migration files (two timestamps for the same tables). The Apr 20 set has corresponding SQL in `database/sql/financial_tables.sql` for manual execution via DBeaver.
 
 ### Routes
 
@@ -76,7 +85,7 @@ Todos los prefijos URL y nombres de rutas usan **MAYÚSCULAS**. Cada módulo cor
 | **ADS** | Departamento de Admisiones | `/ADS/...` | `ADS.*` | `Pacientes`, `Admisiones` |
 | **CLI** | Departamento Clínico | `/CLI/...` | `CLI.*` | `Sesiones`, `Planes`, `Notas` |
 | **MED** | Departamento Médico | `/MED/...` | `MED.*` | `SignosVitales` |
-| **ADM** | Departamento de Administración | `/ADM/...` | `ADM.*` | `Recibos` |
+| **ADM** | Departamento de Administración | `/ADM/...` | `ADM.*` | `Recibos`, `FacturasGlobales`, `Requisiciones`, `OrdenesCompra`, `RecepcionesAlmacen`, `Inventario`, `TransferenciasBancarias`, `Nomina` |
 | **DIR** | Dirección General | `/DIR/...` | `DIR.*` | `Usuarios` |
 
 **Ejemplos de uso:**
@@ -89,6 +98,12 @@ route('CLI.Planes.show', $plan)
 route('CLI.Notas.index')
 route('MED.SignosVitales.create')
 route('ADM.Recibos.index')
+route('ADM.Requisiciones.index')
+route('ADM.OrdenesCompra.show', $orden)
+route('ADM.RecepcionesAlmacen.index')
+route('ADM.Inventario.index')
+route('ADM.TransferenciasBancarias.index')
+route('ADM.Nomina.index')
 route('DIR.Usuarios.edit', $usuario)
 
 // En controllers (redirect)

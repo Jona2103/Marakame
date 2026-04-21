@@ -1,0 +1,85 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+class Requisicion extends Model
+{
+    use SoftDeletes;
+
+    protected $table = 'requisiciones';
+
+    protected $fillable = [
+        'folio_requisicion', 'fecha_solicitud', 'area_solicitante',
+        'numero_consecutivo', 'justificacion',
+        'aprobacion_jefe_area', 'jefe_area_usuario_id', 'jefe_area_aprobado_en',
+        'aprobacion_administracion', 'administracion_usuario_id', 'administracion_aprobado_en',
+        'aprobacion_direccion', 'direccion_usuario_id', 'direccion_aprobado_en',
+        'estatus', 'creado_por',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'fecha_solicitud'          => 'date',
+            'aprobacion_jefe_area'     => 'boolean',
+            'aprobacion_administracion'=> 'boolean',
+            'aprobacion_direccion'     => 'boolean',
+            'jefe_area_aprobado_en'    => 'datetime',
+            'administracion_aprobado_en' => 'datetime',
+            'direccion_aprobado_en'    => 'datetime',
+        ];
+    }
+
+    public function articulos()
+    {
+        return $this->hasMany(ArticuloRequisicion::class, 'requisicion_id');
+    }
+
+    public function jefeArea()
+    {
+        return $this->belongsTo(User::class, 'jefe_area_usuario_id');
+    }
+
+    public function administracion()
+    {
+        return $this->belongsTo(User::class, 'administracion_usuario_id');
+    }
+
+    public function direccion()
+    {
+        return $this->belongsTo(User::class, 'direccion_usuario_id');
+    }
+
+    public function creadoPor()
+    {
+        return $this->belongsTo(User::class, 'creado_por');
+    }
+
+    public function ordenesCompra()
+    {
+        return $this->hasMany(OrdenCompra::class, 'requisicion_id');
+    }
+
+    public function canBeApproved(string $nivel): bool
+    {
+        return match ($nivel) {
+            'jefe_area'      => $this->estatus === 'pendiente_jefe',
+            'administracion' => $this->estatus === 'pendiente_administracion',
+            'direccion'      => $this->estatus === 'pendiente_direccion',
+            default          => false,
+        };
+    }
+
+    public function scopeAprobada($query)
+    {
+        return $query->where('estatus', 'aprobada');
+    }
+
+    public function scopePendiente($query)
+    {
+        return $query->whereIn('estatus', ['pendiente_jefe', 'pendiente_administracion', 'pendiente_direccion']);
+    }
+}

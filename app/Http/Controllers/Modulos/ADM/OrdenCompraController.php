@@ -1,0 +1,169 @@
+<?php
+
+namespace App\Http\Controllers\Modulos\ADM;
+
+use App\Http\Controllers\Controller;
+use App\Models\OrdenCompra;
+use App\Models\ArticuloOrdenCompra;
+use App\Models\Cotizacion;
+use App\Models\Requisicion;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+
+class OrdenCompraController extends Controller
+{
+    public function index(Request $request)
+    {
+        $query = OrdenCompra::with('requisicion', 'creadoPor');
+
+        if ($estatus = $request->input('estatus')) {
+            $query->where('estatus', $estatus);
+        }
+
+        $ordenes = $query->orderByDesc('fecha_orden')->paginate(15);
+
+        return view('modulos.adm.ordenes_compra.index', compact('ordenes'));
+    }
+
+    public function create()
+    {
+        $requisiciones = Requisicion::aprobada()->with('articulos')->orderByDesc('id')->get();
+
+        return view('modulos.adm.ordenes_compra.create', compact('requisiciones'));
+    }
+
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'requisicion_id'   => 'required|exists:requisiciones,id',
+            'proveedor_nombre' => 'required|string|max:255',
+            'proveedor_rfc'    => 'nullable|string|max:13',
+            'es_compra_mayor'  => 'boolean',
+            'justificacion'    => 'required|string',
+            'articulos'              => 'required|array|min:1',
+            'articulos.*.descripcion'=> 'required|string|max:255',
+            'articulos.*.unidad'     => 'required|string|max:50',
+            'articulos.*.cantidad'   => 'required|integer|min:1',
+            'articulos.*.precio'     => 'required|numeric|min:0',
+            'articulos.*.articulo_requisicion_id' => 'nullable|exists:articulos_requisicion,id',
+        ]);
+
+        $requisicion = Requisicion::findOrFail($validated['requisicion_id']);
+        if ($requisicion->estatus !== 'aprobada') {
+            return back()->with('error', 'La requisición no está aprobada.');
+        }
+
+        $anio = now()->year;
+        $last = OrdenCompra::where('folio_orden', 'like', "OC-{$anio}-%")
+            ->orderByDesc('folio_orden')->value('folio_orden');
+        $num   = $last ? ((int) substr($last, -4) + 1) : 1;
+        $folio = sprintf('OC-%d-%04d', $anio, $num);
+
+        $esMayor = $request->boolean('es_compra_mayor');
+
+        $orden = OrdenCompra::create([
+            'folio_orden'      => $folio,
+            'requisicion_id'   => $validated['requisicion_id'],
+            'proveedor_nombre' => $validated['proveedor_nombre'],
+            'proveedor_rfc'    => $validated['proveedor_rfc'] ?? null,
+            'fecha_orden'      => now()->toDateString(),
+            'es_compra_mayor'  => $esMayor,
+            'justificacion'    => $validated['justificacion'],
+            'estatus'          => $esMayor ? 'pendiente_cotizaciones' : 'cotizada',
+            'creado_por'       => $request->user()->id,
+        ]);
+
+        $total = 0;
+        foreach ($validated['articulos'] as $art) {
+            $subtotal = (float) $art['cantidad'] * (float) $art['precio'];
+            ArticuloOrdenCompra::create([
+                'orden_compra_id'         => $orden->id,
+                'articulo_requisicion_id' => $art['articulo_requisicion_id'] ?? null,
+                'descripcion'             => $art['descripcion'],
+                'unidad'                  => $art['unidad'],
+                'cantidad'                => (int) $art['cantidad'],
+                'precio_unitario'         => (float) $art['precio'],
+                'subtotal'                => $subtotal,
+            ]);
+            $total += $subtotal;
+        }
+
+        $orden->update(['monto_total' => $total]);
+
+        return redirect()->route('ADM.OrdenesCompra.show', $orden)
+            ->with('success', "Orden de compra {$folio} creada.");
+    }
+
+    public function show(OrdenCompra $ordenCompra)
+    {
+        $ordenCompra->load('requisicion', 'articulos', 'cotizaciones', 'autorizadoPor', 'creadoPor');
+
+        return view('modulos.adm.ordenes_compra.show', compact('ordenCompra'));
+    }
+
+    public function storeCotizacion(Request $request, OrdenCompra $ordenCompra)
+    {
+        $validated = $request->validate([
+            'proveedor_nombre' => 'required|string|max:255',
+            'proveedor_rfc'    => 'nullable|string|max:13',
+            'monto_total'      => 'required|numeric|min:0.01',
+            'fecha_cotizacion' => 'required|date',
+            'documento'        => 'required|file|mimes:pdf,jpg,jpeg,png|max:5120',
+        ]);
+
+        if ($ordenCompra->cotizaciones()->count() >= 3) {
+            return back()->with('error', 'Ya se adjuntaron 3 cotizaciones.');
+        }
+
+        $path = $request->file('documento')->store("cotizaciones/{$ordenCompra->id}", 'local');
+
+        Cotizacion::create([
+            'orden_compra_id'  => $ordenCompra->id,
+            'proveedor_nombre' => $validated['proveedor_nombre'],
+            'proveedor_rfc'    => $validated['proveedor_rfc'] ?? null,
+            'monto_total'      => $validated['monto_total'],
+            'fecha_cotizacion' => $validated['fecha_cotizacion'],
+            'ruta_documento'   => $path,
+        ]);
+
+        if ($ordenCompra->cotizaciones()->count() >= 3) {
+            $ordenCompra->update(['estatus' => 'cotizada']);
+        }
+
+        return back()->with('success', 'Cotización adjuntada.');
+    }
+
+    public function authorize(Request $request, OrdenCompra $ordenCompra)
+    {
+        // GATE: compras mayores requieren 3 cotizaciones
+        if (!$ordenCompra->hasRequiredQuotations()) {
+            return back()->with('error', 'Las compras mayores requieren al menos 3 cotizaciones adjuntas.');
+        }
+
+        if (!in_array($ordenCompra->estatus, ['cotizada', 'pendiente_cotizaciones'])) {
+            return back()->with('error', 'La orden no está lista para autorización.');
+        }
+
+        $ordenCompra->update([
+            'estatus'       => 'autorizada',
+            'autorizado_por'=> $request->user()->id,
+            'autorizado_en' => now(),
+        ]);
+
+        return back()->with('success', 'Orden de compra autorizada.');
+    }
+
+    public function destroy(OrdenCompra $ordenCompra)
+    {
+        if ($ordenCompra->estatus !== 'borrador') {
+            return back()->with('error', 'Solo se pueden eliminar órdenes en estado borrador.');
+        }
+
+        $ordenCompra->articulos()->delete();
+        $ordenCompra->cotizaciones()->delete();
+        $ordenCompra->delete();
+
+        return redirect()->route('ADM.OrdenesCompra.index')
+            ->with('success', 'Orden de compra eliminada.');
+    }
+}

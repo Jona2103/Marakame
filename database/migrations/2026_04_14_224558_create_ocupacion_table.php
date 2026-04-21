@@ -11,24 +11,15 @@ return new class extends Migration
      */
     public function up(): void
     {
-       Schema::create('ocupacion', function (Blueprint $table) {
-    $table->id('id_ocupacion');
-
-    $table->uuid('id_paciente');
-    $table->unsignedBigInteger('id_cama');
-
-    $table->foreign('id_cama')
-        ->references('id_cama')
-        ->on('camas')
-        ->cascadeOnDelete()
-        ->cascadeOnUpdate();
-
-    $table->foreign('id_paciente')
-        ->references('id_paciente')
-        ->on('pacientes')
-        ->cascadeOnDelete()
-        ->cascadeOnUpdate();
-});
+        Schema::disableForeignKeyConstraints();
+        Schema::create('ocupacion', function (Blueprint $table) {
+            $table->id('id_ocupacion');
+            $table->uuid('id_paciente');
+            $table->unsignedBigInteger('id_cama');
+            $table->foreign('id_cama')->references('id_cama')->on('camas')->cascadeOnDelete()->cascadeOnUpdate();
+            $table->foreign('id_paciente')->references('id_paciente')->on('pacientes')->cascadeOnDelete()->cascadeOnUpdate();
+        });
+        Schema::enableForeignKeyConstraints();
     }
 
     /**

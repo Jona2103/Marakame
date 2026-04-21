@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -12,7 +13,7 @@ return new class extends Migration
     public function up(): void
     {
        Schema::create('socioeconomico', function (Blueprint $table) {
-   uuid('id_socioeconomico')->primary()->default(DB::raw('(UUID())'));
+    $table->uuid('id_socioeconomico')->primary()->default(DB::raw('(UUID())'));
 
             $table->string('foto', 255)->nullable();
             $table->uuid('id_solicitante');

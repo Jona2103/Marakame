@@ -1,0 +1,120 @@
+@extends('layouts.clinical')
+@section('title', 'Nueva Requisición')
+@section('page-title', 'Solicitud de Requisición')
+
+@section('content')
+<div class="page-header">
+  <div>
+    <h1>Nueva Requisición</h1>
+    <nav aria-label="breadcrumb"><ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{{ route('ADM.Requisiciones.index') }}">Requisiciones</a></li>
+      <li class="breadcrumb-item active">Nueva</li>
+    </ol></nav>
+  </div>
+</div>
+
+<form method="POST" action="{{ route('ADM.Requisiciones.store') }}" class="mk-form" id="formRequisicion">
+  @csrf
+  <div class="row g-3">
+    <div class="col-lg-8">
+      <div class="content-card mb-3">
+        <div class="card-header-custom"><h5><i class="fas fa-file-alt me-2 text-muted"></i>Datos Generales</h5></div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Área Solicitante *</label>
+              <select name="area_solicitante" class="form-select @error('area_solicitante') is-invalid @enderror" required>
+                <option value="">Seleccionar área...</option>
+                @foreach($areas as $area)
+                  <option value="{{ $area }}" {{ old('area_solicitante') === $area ? 'selected' : '' }}>{{ $area }}</option>
+                @endforeach
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Fecha</label>
+              <input type="text" class="form-control" value="{{ now()->format('d/m/Y') }}" readonly>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Justificación *</label>
+              <textarea name="justificacion" class="form-control @error('justificacion') is-invalid @enderror" rows="3" required placeholder="Describir la necesidad y uso de los artículos solicitados...">{{ old('justificacion') }}</textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {{-- Artículos --}}
+      <div class="content-card mb-3">
+        <div class="card-header-custom d-flex justify-content-between align-items-center">
+          <h5 class="mb-0"><i class="fas fa-list me-2 text-muted"></i>Artículos Solicitados</h5>
+          <button type="button" class="btn btn-sm btn-outline-mk" id="btnAgregarArticulo"><i class="fas fa-plus me-1"></i>Agregar Artículo</button>
+        </div>
+        <div class="card-body p-0">
+          <table class="table mk-table mb-0" id="tablaArticulos">
+            <thead><tr><th>Descripción *</th><th style="width:120px;">Unidad *</th><th style="width:100px;">Cantidad *</th><th style="width:50px;"></th></tr></thead>
+            <tbody id="articulosBody">
+              <tr class="fila-articulo">
+                <td><input type="text" name="articulos[0][descripcion]" class="form-control form-control-sm" placeholder="Ej: Jabón antibacterial 1L" required></td>
+                <td><input type="text" name="articulos[0][unidad]" class="form-control form-control-sm" placeholder="Piezas" required></td>
+                <td><input type="number" name="articulos[0][cantidad]" class="form-control form-control-sm" min="1" value="1" required></td>
+                <td><button type="button" class="btn btn-sm btn-outline-danger btn-eliminar d-none"><i class="fas fa-trash"></i></button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      {{-- Stepper de aprobación --}}
+      <div class="content-card mb-3">
+        <div class="card-header-custom"><h5><i class="fas fa-tasks me-2 text-muted"></i>Flujo de Aprobación</h5></div>
+        <div class="card-body">
+          <div class="workflow-stepper">
+            <div class="step step-pending"><div class="step-icon">1</div><div class="step-label">Jefe de Área</div></div>
+            <div class="step step-pending"><div class="step-icon">2</div><div class="step-label">Administración</div></div>
+            <div class="step step-pending"><div class="step-icon">3</div><div class="step-label">Dirección</div></div>
+          </div>
+          <p class="text-muted small mt-3 mb-0">Al guardar, la requisición se enviará para aprobación del Jefe de Área.</p>
+        </div>
+      </div>
+      <div class="d-grid gap-2">
+        <button type="submit" class="btn btn-primary-mk btn-lg"><i class="fas fa-paper-plane me-2"></i>Enviar Requisición</button>
+        <a href="{{ route('ADM.Requisiciones.index') }}" class="btn btn-outline-secondary">Cancelar</a>
+      </div>
+    </div>
+  </div>
+</form>
+
+@push('scripts')
+<script>
+let contador = 1;
+document.getElementById('btnAgregarArticulo').addEventListener('click', function() {
+  const tbody = document.getElementById('articulosBody');
+  const row = document.createElement('tr');
+  row.className = 'fila-articulo';
+  row.innerHTML = `
+    <td><input type="text" name="articulos[${contador}][descripcion]" class="form-control form-control-sm" required></td>
+    <td><input type="text" name="articulos[${contador}][unidad]" class="form-control form-control-sm" required></td>
+    <td><input type="number" name="articulos[${contador}][cantidad]" class="form-control form-control-sm" min="1" value="1" required></td>
+    <td><button type="button" class="btn btn-sm btn-outline-danger btn-eliminar"><i class="fas fa-trash"></i></button></td>
+  `;
+  tbody.appendChild(row);
+  contador++;
+  actualizarBotones();
+});
+document.getElementById('articulosBody').addEventListener('click', function(e) {
+  if (e.target.closest('.btn-eliminar')) {
+    e.target.closest('tr').remove();
+    actualizarBotones();
+  }
+});
+function actualizarBotones() {
+  const filas = document.querySelectorAll('.fila-articulo');
+  filas.forEach((f, i) => {
+    const btn = f.querySelector('.btn-eliminar');
+    btn.classList.toggle('d-none', filas.length === 1 && i === 0);
+  });
+}
+</script>
+@endpush
+@endsection
