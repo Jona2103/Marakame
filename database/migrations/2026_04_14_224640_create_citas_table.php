@@ -17,15 +17,15 @@ return new class extends Migration
     $table->string('nombre_de');
     $table->text('motivo');
 
-    $table->uuid('id_paciente');
+    $table->uuid('id_paciente')->nullable();
 
     $table->dateTime('fecha_hora');
-    $table->unsignedBigInteger('status');
+    $table->unsignedBigInteger('status')->default(1);
 
     $table->foreign('id_paciente')
           ->references('id_paciente')
           ->on('pacientes')
-          ->restrictOnDelete()
+          ->nullOnDelete()
           ->cascadeOnUpdate();
 
     $table->foreign('status')

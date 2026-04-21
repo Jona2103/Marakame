@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:api.anthropic.com)",
+      "Bash(xxd)",
+      "Bash(cp \"C:\\\\Users\\\\jona2\\\\.claude\\\\projects\\\\C--Marakame-Marakame\\\\ce1ba459-75bd-4679-8251-aa58628c70ed\\\\tool-results\\\\webfetch-1776669871136-vhkbvl.bin\" /tmp/design.gz)",
+      "Bash(gunzip /tmp/design.gz)",
+      "Read(//tmp/**)",
+      "Bash(mkdir -p /tmp/design_extracted)",
+      "Bash(tar -xf /tmp/design -C /tmp/design_extracted)",
+      "Bash(php artisan *)",
+      "mcp__plugin_claude-mem_mcp-search__get_observations",
+      "mcp__plugin_claude-mem_mcp-search__smart_outline"
+    ]
+  }
+}

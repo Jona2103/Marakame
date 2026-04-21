@@ -21,6 +21,7 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call([
+            CitaStatusSeeder::class,   // 5 estados de cita (sin dependencias)
             UserSeeder::class,         // 10 usuarios (1 por rol)
             PatientSeeder::class,      // 12 pacientes
             AdmissionSeeder::class,    // 7 admisiones (5 activas + 2 cerradas)
