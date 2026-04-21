@@ -163,6 +163,7 @@ return [
             'items' => [
                 ['label' => 'Pacientes',  'route' => 'ADS.Pacientes.index',  'icon' => 'icon-pacientes.png',  'prefix' => 'ADS.Pacientes'],
                 ['label' => 'Admisiones', 'route' => 'ADS.Admisiones.index', 'icon' => 'icon-admisiones.png', 'prefix' => 'ADS.Admisiones'],
+                ['label' => 'Citas',      'route' => 'ADS.Citas.index',      'icon' => 'icon-citas.png',      'prefix' => 'ADS.Citas'],
             ],
         ],
         [
