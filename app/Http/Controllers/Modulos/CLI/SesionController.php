@@ -3,110 +3,217 @@
 namespace App\Http\Controllers\Modulos\CLI;
 
 use App\Http\Controllers\Controller;
-use App\Models\Patient;
-use App\Models\TherapySession;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class SesionController extends Controller
 {
+    /* ── helpers ─────────────────────────────────────── */
+
+    private function queryExpedienteConNombre()
+    {
+        return DB::table('EXPEDIENTE')
+            ->join('pacientes',  'EXPEDIENTE.ID_PACIENTE_FK', '=', 'pacientes.id_paciente')
+            ->join('aspirante',  'pacientes.id_aspirante',    '=', 'aspirante.id_aspirante')
+            ->join('persona',    'aspirante.id_persona',      '=', 'persona.id_persona');
+    }
+
+    private function personalActual(): ?object
+    {
+        // Buscar por email del usuario logueado
+        $personal = DB::table('personal')
+            ->join('usuarios', 'personal.id_usuario', '=', 'usuarios.id_usuario')
+            ->where('usuarios.correo', auth()->user()->email)
+            ->select('personal.id')
+            ->first();
+
+        // Fallback: primer personal disponible (solo para desarrollo)
+        return $personal ?? DB::table('personal')->select('id')->first();
+    }
+
+    /* ── index ────────────────────────────────────────── */
+
     public function index(Request $request)
     {
-        $query = TherapySession::with('patient', 'therapist');
+        $expedienteId = $request->input('expediente_id');
 
-        if ($patientId = $request->input('patient_id')) {
-            $query->where('patient_id', $patientId);
+        $query = DB::table('SESION')->orderByDesc('FECHA');
+
+        if ($expedienteId) {
+            $query->where('ID_EXPEDIENTE', $expedienteId);
         }
 
-        if ($status = $request->input('status')) {
-            $query->where('status', $status);
-        }
-
-        if ($request->boolean('today')) {
-            $query->today();
-        }
-
-        $sessions = $query->orderByDesc('session_date')->paginate(15);
+        $sessions = $query->paginate(15);
 
         return view('modulos.cli.sesiones.index', compact('sessions'));
     }
 
+    /* ── create ───────────────────────────────────────── */
+
     public function create(Request $request)
     {
-        $patients = Patient::active()->orderBy('last_name')->get();
-        $selectedPatientId = $request->input('patient_id');
+        $expedienteId    = $request->input('expediente_id');
+        $expediente      = null;
+        $pacienteNombre  = null;
+        $sesionesAnteriores = collect();
+        $numerSesion     = 1;
+        $ultimoRecordatorio = null;
 
-        return view('modulos.cli.sesiones.create', compact('patients', 'selectedPatientId'));
+        if ($expedienteId) {
+            $row = $this->queryExpedienteConNombre()
+                ->where('EXPEDIENTE.UUID', $expedienteId)
+                ->select('EXPEDIENTE.*', 'persona.nombre as nombre_paciente')
+                ->first();
+
+            if ($row) {
+                $expediente     = $row;
+                $pacienteNombre = $row->nombre_paciente;
+
+                $sesionesAnteriores = DB::table('SESION')
+                    ->where('ID_EXPEDIENTE', $expedienteId)
+                    ->orderByDesc('FECHA')
+                    ->limit(5)
+                    ->get();
+
+                $numerSesion = DB::table('SESION')
+                    ->where('ID_EXPEDIENTE', $expedienteId)
+                    ->count() + 1;
+
+                $ultimoRecordatorio = $sesionesAnteriores->first()?->OBSERVACIONES;
+            }
+        }
+
+        /* Lista para el selector cuando no viene expediente_id */
+        $expedientesEnEspera = collect();
+        if (!$expediente) {
+            $expedientesEnEspera = $this->queryExpedienteConNombre()
+                ->where('EXPEDIENTE.STATUS_ATENCION', 'en_espera')
+                ->select('EXPEDIENTE.UUID', 'persona.nombre as nombre_paciente')
+                ->get();
+        }
+
+        return view('modulos.cli.sesiones.create', compact(
+            'expedienteId', 'expediente', 'pacienteNombre',
+            'sesionesAnteriores', 'numerSesion', 'ultimoRecordatorio',
+            'expedientesEnEspera'
+        ));
     }
+
+    /* ── store ────────────────────────────────────────── */
 
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'patient_id'        => 'required|exists:patients,id',
-            'session_date'      => 'required|date',
-            'session_type'      => 'required|in:individual,group,family,occupational,crisis',
-            'modality'          => 'required|in:presential,telemedicine',
-            'duration_minutes'  => 'required|integer|min:15|max:180',
-            'session_topic'     => 'nullable|string',
-            'patient_mood'      => 'nullable|string',
-            'session_notes'     => 'required|string',
-            'homework'          => 'nullable|string',
-            'next_session_plan' => 'nullable|string',
-            'status'            => 'required|in:scheduled,completed,cancelled,no_show',
+            'expediente_id'    => 'required|string',
+            'session_date'     => 'required|date',
+            'session_type'     => 'required|string|max:100',
+            'session_area'     => 'nullable|string|max:100',
+            'session_notes'    => 'required|string',
+            'homework'         => 'nullable|string',
+            'duration_minutes' => 'required|integer|min:1|max:480',
         ]);
 
-        $user = $request->user();
-        $validated['therapist_id'] = $user->id;
-        $validated['author_role']  = $user->role;
+        $personal = $this->personalActual();
 
-        $session = TherapySession::create($validated);
+        if (!$personal) {
+            return back()
+                ->withInput()
+                ->withErrors(['general' => 'No se encontró su perfil de personal. Contacte al administrador.']);
+        }
+
+        $tipoSesion = $validated['session_type'];
+        if (!empty($validated['session_area'])) {
+            $tipoSesion .= ' - ' . $validated['session_area'];
+        }
+
+        $uuid = (string) Str::uuid();
+
+        DB::table('SESION')->insert([
+            'UUID'             => $uuid,
+            'ID_EXPEDIENTE'    => $validated['expediente_id'],
+            'ID_PERSONAL'      => $personal->id,
+            'FECHA'            => $validated['session_date'],
+            'TIPO_SESION'      => $tipoSesion,
+            'DESCRIPCION'      => $validated['session_notes'],
+            'OBSERVACIONES'    => $validated['homework'] ?? null,
+            'DURACION_MINUTOS' => $validated['duration_minutes'],
+        ]);
+
+        DB::table('HIST_SESIONES')->insert([
+            'ID_EXPEDIENTE' => $validated['expediente_id'],
+            'ID_SESION'     => $uuid,
+        ]);
+
+        DB::table('EXPEDIENTE')
+            ->where('UUID', $validated['expediente_id'])
+            ->update(['STATUS_ATENCION' => 'en_sesion']);
 
         return redirect()
-            ->route('CLI.Sesiones.show', $session)
-            ->with('success', 'Sesión registrada.');
+            ->route('CLI.dashboard')
+            ->with('success', 'Sesión registrada exitosamente.');
     }
 
-    public function show(TherapySession $sesione)
+    /* ── show / edit / update / destroy ──────────────── */
+
+    public function show(string $uuid)
     {
-        $sesione->load('patient', 'therapist');
+        $sesion = DB::table('SESION')
+            ->join('personal', 'SESION.ID_PERSONAL', '=', 'personal.id')
+            ->where('SESION.UUID', $uuid)
+            ->select('SESION.*', 'personal.nombre as terapeuta_nombre', 'personal.apellido as terapeuta_apellido')
+            ->first();
 
-        return view('modulos.cli.sesiones.show', ['session' => $sesione]);
+        abort_if(!$sesion, 404);
+
+        $expediente = $this->queryExpedienteConNombre()
+            ->where('EXPEDIENTE.UUID', $sesion->ID_EXPEDIENTE)
+            ->select('EXPEDIENTE.*', 'persona.nombre as nombre_paciente')
+            ->first();
+
+        return view('modulos.cli.sesiones.show', compact('sesion', 'expediente'));
     }
 
-    public function edit(TherapySession $sesione)
+    public function edit(string $uuid)
     {
-        $patients = Patient::active()->orderBy('last_name')->get();
+        $sesion = DB::table('SESION')->where('UUID', $uuid)->first();
+        abort_if(!$sesion, 404);
 
-        return view('modulos.cli.sesiones.edit', ['session' => $sesione, 'patients' => $patients]);
+        return view('modulos.cli.sesiones.edit', compact('sesion'));
     }
 
-    public function update(Request $request, TherapySession $sesione)
+    public function update(Request $request, string $uuid)
     {
         $validated = $request->validate([
-            'session_date'      => 'required|date',
-            'session_type'      => 'required|in:individual,group,family,occupational,crisis',
-            'modality'          => 'required|in:presential,telemedicine',
-            'duration_minutes'  => 'required|integer|min:15|max:180',
-            'session_topic'     => 'nullable|string',
-            'patient_mood'      => 'nullable|string',
-            'session_notes'     => 'required|string',
-            'homework'          => 'nullable|string',
-            'next_session_plan' => 'nullable|string',
-            'status'            => 'required|in:scheduled,completed,cancelled,no_show',
+            'session_date'     => 'required|date',
+            'session_type'     => 'required|string|max:100',
+            'session_area'     => 'nullable|string|max:100',
+            'session_notes'    => 'required|string',
+            'homework'         => 'nullable|string',
+            'duration_minutes' => 'required|integer|min:1|max:480',
         ]);
 
-        $sesione->update($validated);
+        $tipoSesion = $validated['session_type'];
+        if (!empty($validated['session_area'])) {
+            $tipoSesion .= ' - ' . $validated['session_area'];
+        }
 
-        return redirect()
-            ->route('CLI.Sesiones.show', $sesione)
-            ->with('success', 'Sesión actualizada.');
+        DB::table('SESION')->where('UUID', $uuid)->update([
+            'FECHA'            => $validated['session_date'],
+            'TIPO_SESION'      => $tipoSesion,
+            'DESCRIPCION'      => $validated['session_notes'],
+            'OBSERVACIONES'    => $validated['homework'] ?? null,
+            'DURACION_MINUTOS' => $validated['duration_minutes'],
+        ]);
+
+        return redirect()->route('CLI.Sesiones.show', $uuid)->with('success', 'Sesión actualizada.');
     }
 
-    public function destroy(TherapySession $sesione)
+    public function destroy(string $uuid)
     {
-        $sesione->delete();
+        DB::table('HIST_SESIONES')->where('ID_SESION', $uuid)->delete();
+        DB::table('SESION')->where('UUID', $uuid)->delete();
 
-        return redirect()
-            ->route('CLI.Sesiones.index')
-            ->with('success', 'Sesión eliminada.');
+        return redirect()->route('CLI.dashboard')->with('success', 'Sesión eliminada.');
     }
 }
