@@ -51,10 +51,19 @@ class ModuleDashboardController extends Controller
     {
         return $this->renderModule(
             module: 'ADM',
-            title: 'Finanzas',
-            description: 'Control de recibos y pendientes administrativos.',
+            title: 'Administración',
+            description: 'Finanzas, compras, almacén, nómina y recursos humanos.',
             links: [
-                ['label' => 'Recibos', 'route' => 'ADM.Recibos.index', 'icon' => 'fa-file-invoice-dollar'],
+                ['label' => 'Recibos',                'route' => 'ADM.Recibos.index',                'icon' => 'fa-file-invoice-dollar'],
+                ['label' => 'Facturas Globales',      'route' => 'ADM.FacturasGlobales.index',       'icon' => 'fa-file-alt'],
+                ['label' => 'Requisiciones',          'route' => 'ADM.Requisiciones.index',          'icon' => 'fa-clipboard-list'],
+                ['label' => 'Órdenes de Compra',      'route' => 'ADM.OrdenesCompra.index',          'icon' => 'fa-shopping-cart'],
+                ['label' => 'Recepciones Almacén',    'route' => 'ADM.RecepcionesAlmacen.index',     'icon' => 'fa-boxes'],
+                ['label' => 'Inventario',             'route' => 'ADM.Inventario.index',             'icon' => 'fa-warehouse'],
+                ['label' => 'Transferencias',         'route' => 'ADM.TransferenciasBancarias.index','icon' => 'fa-money-bill-transfer'],
+                ['label' => 'Nómina',                 'route' => 'ADM.Nomina.index',                 'icon' => 'fa-users'],
+                ['label' => 'Personal',               'route' => 'ADM.Personal.index',               'icon' => 'fa-id-badge'],
+                ['label' => 'Proveedores',            'route' => 'ADM.Proveedores.index',            'icon' => 'fa-truck'],
             ],
         );
     }

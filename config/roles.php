@@ -27,6 +27,7 @@ return [
                 'admissions' => 'full', 'clinical' => 'full', 'medical' => 'full',
                 'warehouse'  => 'full', 'finance'  => 'full', 'legal'   => 'full',
                 'management' => 'full', 'docs'     => 'full',
+                'purchases'  => 'full', 'treasury' => 'full', 'hr'      => 'full',
             ],
         ],
         'doctor' => [
@@ -35,6 +36,7 @@ return [
                 'admissions' => 'read', 'clinical' => 'full', 'medical' => 'full',
                 'warehouse'  => 'none', 'finance'  => 'none', 'legal'   => 'none',
                 'management' => 'none', 'docs'     => 'full',
+                'purchases'  => 'none', 'treasury' => 'none', 'hr'      => 'none',
             ],
         ],
         'psychologist' => [
@@ -43,6 +45,7 @@ return [
                 'admissions' => 'read', 'clinical' => 'full', 'medical' => 'read',
                 'warehouse'  => 'none', 'finance'  => 'none', 'legal'   => 'none',
                 'management' => 'none', 'docs'     => 'full',
+                'purchases'  => 'none', 'treasury' => 'none', 'hr'      => 'none',
             ],
         ],
         'nurse' => [
@@ -51,6 +54,7 @@ return [
                 'admissions' => 'none', 'clinical' => 'read', 'medical' => 'full',
                 'warehouse'  => 'read', 'finance'  => 'none', 'legal'   => 'none',
                 'management' => 'none', 'docs'     => 'full',
+                'purchases'  => 'none', 'treasury' => 'none', 'hr'      => 'none',
             ],
         ],
         'social_worker' => [
@@ -59,6 +63,7 @@ return [
                 'admissions' => 'full', 'clinical' => 'read', 'medical' => 'none',
                 'warehouse'  => 'none', 'finance'  => 'read', 'legal'   => 'full',
                 'management' => 'none', 'docs'     => 'read',
+                'purchases'  => 'none', 'treasury' => 'none', 'hr'      => 'none',
             ],
         ],
         'nutritionist' => [
@@ -67,6 +72,7 @@ return [
                 'admissions' => 'none', 'clinical' => 'none', 'medical' => 'full',
                 'warehouse'  => 'none', 'finance'  => 'none', 'legal'   => 'none',
                 'management' => 'none', 'docs'     => 'full',
+                'purchases'  => 'none', 'treasury' => 'none', 'hr'      => 'none',
             ],
         ],
         'receptionist' => [
@@ -75,14 +81,16 @@ return [
                 'admissions' => 'full', 'clinical' => 'none', 'medical' => 'none',
                 'warehouse'  => 'none', 'finance'  => 'read', 'legal'   => 'none',
                 'management' => 'none', 'docs'     => 'none',
+                'purchases'  => 'none', 'treasury' => 'none', 'hr'      => 'none',
             ],
         ],
         'finance' => [
-            'label'   => 'Finanzas',
+            'label'   => 'Recursos Financieros',
             'modules' => [
                 'admissions' => 'read', 'clinical' => 'none', 'medical' => 'none',
                 'warehouse'  => 'full', 'finance'  => 'full', 'legal'   => 'none',
                 'management' => 'none', 'docs'     => 'none',
+                'purchases'  => 'full', 'treasury' => 'full', 'hr'      => 'read',
             ],
         ],
         'legal' => [
@@ -91,6 +99,7 @@ return [
                 'admissions' => 'none', 'clinical' => 'none', 'medical' => 'none',
                 'warehouse'  => 'none', 'finance'  => 'none', 'legal'   => 'full',
                 'management' => 'none', 'docs'     => 'read',
+                'purchases'  => 'none', 'treasury' => 'none', 'hr'      => 'none',
             ],
         ],
         'admin' => [
@@ -99,6 +108,7 @@ return [
                 'admissions' => 'read', 'clinical' => 'read', 'medical' => 'read',
                 'warehouse'  => 'read', 'finance'  => 'read', 'legal'   => 'read',
                 'management' => 'full', 'docs'     => 'read',
+                'purchases'  => 'read', 'treasury' => 'read', 'hr'      => 'read',
             ],
         ],
     ],
@@ -107,26 +117,26 @@ return [
     |--------------------------------------------------------------
     | Sidebar Visibility por Rol
     |--------------------------------------------------------------
-    | Controla qué secciones del sidebar ve cada rol.
-    | Se usa en el layout Blade para mostrar/ocultar secciones.
     */
     'sidebar_sections' => [
-        'principal'   => ['director', 'doctor', 'psychologist', 'nurse', 'social_worker', 'nutritionist', 'receptionist', 'finance', 'legal', 'admin'],
-        'admisiones'  => ['director', 'social_worker', 'receptionist'],
-        'clinica'     => ['director', 'doctor', 'psychologist', 'nurse', 'social_worker'],
-        'medico'      => ['director', 'doctor', 'nurse', 'nutritionist'],
-        'almacen'     => ['director', 'finance'],
-        'finanzas'    => ['director', 'finance', 'social_worker'],
-        'juridica'    => ['director', 'legal', 'social_worker'],
-        'direccion'   => ['director', 'admin'],
-        'docs'        => ['director', 'doctor', 'psychologist', 'nurse', 'nutritionist'],
+        'principal'         => ['director', 'doctor', 'psychologist', 'nurse', 'social_worker', 'nutritionist', 'receptionist', 'finance', 'legal', 'admin'],
+        'admisiones'        => ['director', 'social_worker', 'receptionist'],
+        'clinica'           => ['director', 'doctor', 'psychologist', 'nurse', 'social_worker'],
+        'medico'            => ['director', 'doctor', 'nurse', 'nutritionist'],
+        'finanzas'          => ['director', 'finance', 'social_worker'],
+        'recursos_materiales'=> ['director', 'finance'],
+        'almacen'           => ['director', 'finance'],
+        'tesoreria'         => ['director', 'finance'],
+        'rrhh'              => ['director', 'finance'],
+        'juridica'          => ['director', 'legal', 'social_worker'],
+        'direccion'         => ['director', 'admin'],
+        'docs'              => ['director', 'doctor', 'psychologist', 'nurse', 'nutritionist'],
     ],
 
     /*
     |--------------------------------------------------------------
     | Role Labels (para UI)
     |--------------------------------------------------------------
-    | Mapeo rápido de role => label para display en badges, selects, etc.
     */
     'labels' => [
         'director'      => 'Director General',
@@ -136,7 +146,7 @@ return [
         'social_worker' => 'Trabajo Social',
         'nutritionist'  => 'Nutrición',
         'receptionist'  => 'Recepcionista',
-        'finance'       => 'Finanzas',
+        'finance'       => 'Recursos Financieros',
         'legal'         => 'Jurídica',
         'admin'         => 'Administrador',
     ],
@@ -145,11 +155,6 @@ return [
     |--------------------------------------------------------------
     | Sidebar Menu Items
     |--------------------------------------------------------------
-    | Definición completa de cada ítem de navegación del sidebar.
-    | Cada grupo tiene un 'key' que corresponde a sidebar_sections.
-    | El sidebar recorre estos ítems y solo muestra los permitidos.
-    |
-    | icon: nombre del archivo de imagen en public/images/sidebar/
     */
     'sidebar_menu' => [
         [
@@ -182,7 +187,40 @@ return [
         [
             'key'   => 'finanzas',
             'items' => [
-                ['label' => 'Recibos', 'route' => 'ADM.Recibos.index', 'icon' => 'icon-finanzas.png', 'prefix' => 'ADM.Recibos'],
+                ['label' => 'Recibos',         'route' => 'ADM.Recibos.index',          'icon' => 'icon-finanzas.png',    'prefix' => 'ADM.Recibos'],
+                ['label' => 'Factura Global',  'route' => 'ADM.FacturasGlobales.index', 'icon' => 'icon-finanzas.png',    'prefix' => 'ADM.FacturasGlobales'],
+            ],
+        ],
+        [
+            'key'   => 'recursos_materiales',
+            'items' => [
+                ['label' => 'Requisiciones',  'route' => 'ADM.Requisiciones.index',  'icon' => 'icon-documentos.png', 'prefix' => 'ADM.Requisiciones'],
+                ['label' => 'Órdenes Compra', 'route' => 'ADM.OrdenesCompra.index',  'icon' => 'icon-documentos.png', 'prefix' => 'ADM.OrdenesCompra'],
+            ],
+        ],
+        [
+            'key'   => 'almacen',
+            'items' => [
+                ['label' => 'Recepciones',  'route' => 'ADM.RecepcionesAlmacen.index', 'icon' => 'icon-almacen.png',    'prefix' => 'ADM.RecepcionesAlmacen'],
+                ['label' => 'Inventario',   'route' => 'ADM.Inventario.index',         'icon' => 'icon-almacen.png',    'prefix' => 'ADM.Inventario'],
+            ],
+        ],
+        [
+            'key'   => 'tesoreria',
+            'items' => [
+                ['label' => 'Transferencias', 'route' => 'ADM.TransferenciasBancarias.index', 'icon' => 'icon-finanzas.png', 'prefix' => 'ADM.TransferenciasBancarias'],
+            ],
+        ],
+        [
+            'key'   => 'rrhh',
+            'items' => [
+                ['label' => 'Nómina', 'route' => 'ADM.Nomina.index', 'icon' => 'icon-direccion.png', 'prefix' => 'ADM.Nomina'],
+            ],
+        ],
+        [
+            'key'   => 'juridica',
+            'items' => [
+                // Reservado para módulo jurídico futuro
             ],
         ],
         [
