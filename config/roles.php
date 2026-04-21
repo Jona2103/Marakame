@@ -173,7 +173,6 @@ return [
         [
             'key'   => 'clinica',
             'items' => [
-                ['label' => 'Sesiones',           'route' => 'CLI.Sesiones.index', 'icon' => 'icon-clinica.png',    'prefix' => 'CLI.Sesiones'],
                 ['label' => 'Planes Tratamiento', 'route' => 'CLI.Planes.index',   'icon' => 'icon-valoracion.png', 'prefix' => 'CLI.Planes'],
                 ['label' => 'Notas Evolución',    'route' => 'CLI.Notas.index',    'icon' => 'icon-documentos.png', 'prefix' => 'CLI.Notas'],
             ],
