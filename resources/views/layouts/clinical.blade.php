@@ -21,7 +21,7 @@
     <!-- Top Navbar -->
     <nav class="top-navbar">
       <div class="d-flex align-items-center gap-3">
-        <button class="toggle-btn" onclick="document.querySelector('.sidebar').classList.toggle('collapsed')" id="sidebarToggle">
+        <button class="toggle-btn" id="sidebarToggle">
           <i class="fas fa-bars"></i>
         </button>
         <span class="page-title">@yield('page-title', 'Dashboard')</span>
@@ -89,10 +89,40 @@
   @stack('scripts')
 
   <script>
-    // Sidebar toggle for mobile
-    document.getElementById('sidebarToggle')?.addEventListener('click', function() {
-      document.querySelector('.sidebar').classList.toggle('mobile-open');
-    });
+    (function () {
+      const sidebar  = document.querySelector('.sidebar');
+      const toggleBtn = document.getElementById('sidebarToggle');
+
+      // Overlay para cerrar el sidebar en mobile al hacer click fuera
+      const overlay = document.createElement('div');
+      overlay.id = 'sidebarOverlay';
+      overlay.style.cssText = 'display:none;position:fixed;inset:0;z-index:1049;background:rgba(0,0,0,0.45);';
+      document.body.appendChild(overlay);
+
+      function isMobile() { return window.innerWidth <= 992; }
+
+      function openMobile()  { sidebar.classList.add('mobile-open');  overlay.style.display = 'block'; }
+      function closeMobile() { sidebar.classList.remove('mobile-open'); overlay.style.display = 'none'; }
+
+      toggleBtn?.addEventListener('click', function () {
+        if (isMobile()) {
+          sidebar.classList.contains('mobile-open') ? closeMobile() : openMobile();
+        } else {
+          sidebar.classList.toggle('collapsed');
+        }
+      });
+
+      overlay.addEventListener('click', closeMobile);
+
+      // Al cambiar de tamaño, limpiar clases incorrectas
+      window.addEventListener('resize', function () {
+        if (!isMobile()) {
+          closeMobile();
+        } else {
+          sidebar.classList.remove('collapsed');
+        }
+      });
+    })();
   </script>
 </body>
 </html>
