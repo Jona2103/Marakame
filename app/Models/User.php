@@ -7,16 +7,37 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password', 'role', 'professional_license', 'specialty', 'department', 'status', 'phone'])]
+use Illuminate\Support\Str;
+
+#[Fillable(['id_usuario', 'correo', 'password'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable, SoftDeletes;
+    use HasFactory, Notifiable;
+
+    protected $table = 'usuarios';
+    protected $primaryKey = 'id_usuario';
+    public $incrementing = false;
+    protected $keyType = 'string';
+
+    protected static function boot()
+    {
+        parent::boot();
+        static::creating(function ($model) {
+            if (empty($model->id_usuario)) {
+                $model->id_usuario = (string) Str::uuid();
+            }
+        });
+    }
+
+    public function getAuthPassword()
+    {
+        return $this->password;
+    }
 
     /**
      * Get the attributes that should be cast.
@@ -29,6 +50,32 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    // ── Relationships ───────────────────────────────────────
+
+    public function personal()
+    {
+        return $this->hasOne(Personal::class, 'id_usuario', 'id_usuario');
+    }
+
+    public function getRoleAttribute(): ?string
+    {
+        $puesto = $this->personal?->puesto;
+        
+        return match($puesto) {
+            'Director General', 'Director', 'director' => 'director',
+            'Médico Psiquiatra', 'Médico', 'doctor' => 'doctor',
+            'Psicóloga Clínica', 'Psicólogo', 'psychologist' => 'psychologist',
+            'Enfermería', 'Enfermera', 'Enfermero', 'nurse' => 'nurse',
+            'Trabajo Social', 'Trabajador Social', 'social_worker' => 'social_worker',
+            'Nutrición', 'Nutriólogo', 'Nutrióloga', 'nutritionist' => 'nutritionist',
+            'Recepcionista', 'receptionist' => 'receptionist',
+            'Finanzas', 'Contador', 'finance' => 'finance',
+            'Jurídica', 'Abogado', 'legal' => 'legal',
+            'Sistemas', 'TI', 'admin' => 'admin',
+            default => $puesto,
+        };
     }
 
     // ── Role Helpers ────────────────────────────────────────
@@ -70,17 +117,19 @@ class User extends Authenticatable
 
     public function homeRoute(): string
     {
-        return match($this->role) {
-            'social_worker', 'receptionist' => 'ADS.dashboard',
-            'doctor', 'psychologist'        => 'CLI.dashboard',
-            'nurse', 'nutritionist'         => 'MED.dashboard',
-            'finance'                       => 'ADM.dashboard',
-            'director', 'admin'             => 'DIR.dashboard',
-            default                         => 'dashboard',
+        $areaId = $this->personal?->id_area;
+
+        return match((int) $areaId) {
+            1 => 'DIR.dashboard', // Dirección General
+            2 => 'CLI.dashboard', // Departamento Clínico
+            3 => 'MED.dashboard', // Departamento Médico
+            4 => 'ADS.dashboard', // Departamento de Admisiones
+            5 => 'ADM.dashboard', // Departamento de Administración
+            default => 'dashboard',
         };
     }
 
-    // ── Relationships ───────────────────────────────────────
+    // ── Relationships to other tables (may require DB updates) ──
 
     public function admissions()
     {
