@@ -31,11 +31,13 @@ Route::middleware(['auth'])
             Route::get('Admisiones/{idLlamada}/pdf-socioeconomico', [AdmisionController::class, 'pdfSocioeconomico'])
                 ->name('Admisiones.pdf.socioeconomico');
 
-            // Show con UUID (antes del resource para evitar model binding de Admission)
+            Route::resource('Admisiones', AdmisionController::class)->except(['show']);
+
+            // Show con UUID (después del resource para evitar capturar 'create')
             Route::get('Admisiones/{id}', [AdmisionController::class, 'show'])
                 ->name('Admisiones.show');
 
-            Route::resource('Admisiones', AdmisionController::class)->except(['show']);
+            //Route::resource('Admisiones', AdmisionController::class)->except(['show']);
 
             Route::get('Citas', [CitasController::class, 'index'])->name('Citas.index');
             Route::post('Citas', [CitasController::class, 'store'])->name('Citas.store');
