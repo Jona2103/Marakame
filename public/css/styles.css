@@ -157,8 +157,8 @@ body {
 }
 
 .sidebar-logo-circle {
-  width: 100px;
-  height: 100px;
+  width: 130px;
+  height: 130px;
   border-radius: 50%;
   background: #FFFDF8;
   border: 3px solid var(--mk-accent);
@@ -170,9 +170,9 @@ body {
 }
 
 .sidebar-logo-circle img {
-  width: 90%;
-  height: 90%;
-  object-fit: contain;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .sidebar-logo-fallback {
@@ -263,14 +263,14 @@ body {
 .sidebar-nayarit-badge {
   background: rgba(255,255,255,0.08);
   border-radius: var(--mk-radius);
-  padding: 10px 20px;
+  padding: 12px 24px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .sidebar-nayarit-badge img {
-  max-height: 40px;
+  max-height: 72px;
   width: auto;
   object-fit: contain;
 }
@@ -285,8 +285,8 @@ body {
 }
 
 .sidebar.collapsed .sidebar-logo-circle {
-  width: 40px;
-  height: 40px;
+  width: 46px;
+  height: 46px;
 }
 
 .sidebar.collapsed .sidebar-logo-wrapper {
@@ -307,7 +307,7 @@ body {
 }
 
 .sidebar.collapsed .sidebar-nayarit-badge img {
-  max-height: 24px;
+  max-height: 28px;
 }
 
 /* ---- Main Content ---- */
