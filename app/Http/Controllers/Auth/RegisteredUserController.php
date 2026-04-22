@@ -46,7 +46,7 @@ class RegisteredUserController extends Controller
             'id_usuario' => $user->id_usuario,
             'nombre' => $request->name,
             'apellido' => '',
-            'area' => 'General',
+            'id_area' => 4, // Default ID for Admisiones/Reception
             'puesto' => 'receptionist', // Default role for self-registration
         ]);
 

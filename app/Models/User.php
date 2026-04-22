@@ -117,13 +117,15 @@ class User extends Authenticatable
 
     public function homeRoute(): string
     {
-        return match($this->role) {
-            'social_worker', 'receptionist' => 'ADS.dashboard',
-            'doctor', 'psychologist'        => 'CLI.dashboard',
-            'nurse', 'nutritionist'         => 'MED.dashboard',
-            'finance'                       => 'ADM.dashboard',
-            'director', 'admin'             => 'DIR.dashboard',
-            default                         => 'dashboard',
+        $areaId = $this->personal?->id_area;
+
+        return match((int) $areaId) {
+            1 => 'DIR.dashboard', // Dirección General
+            2 => 'CLI.dashboard', // Departamento Clínico
+            3 => 'MED.dashboard', // Departamento Médico
+            4 => 'ADS.dashboard', // Departamento de Admisiones
+            5 => 'ADM.dashboard', // Departamento de Administración
+            default => 'dashboard',
         };
     }
 
