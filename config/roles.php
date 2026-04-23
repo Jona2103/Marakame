@@ -181,7 +181,13 @@ return [
         [
             'key'   => 'medico',
             'items' => [
-                ['label' => 'Signos Vitales', 'route' => 'MED.SignosVitales.index', 'icon' => 'icon-medico.png', 'prefix' => 'MED.SignosVitales'],
+                ['label' => 'Signos Vitales',     'route' => 'MED.SignosVitales.index',         'icon' => 'icon-medico.png',      'prefix' => 'MED.SignosVitales'],
+                ['label' => 'Valoración Médica',  'route' => 'MED.ValoracionMedica.index',      'icon' => 'icon-valoracion.png',  'prefix' => 'MED.ValoracionMedica'],
+                ['label' => 'Historia Clínica',   'route' => 'MED.HistoriaClinica.index',       'icon' => 'icon-documentos.png',  'prefix' => 'MED.HistoriaClinica'],
+                ['label' => 'Nota de Evolución',  'route' => 'MED.NotaEvolucion.index',         'icon' => 'icon-documentos.png',  'prefix' => 'MED.NotaEvolucion'],
+                ['label' => 'Medicamentos',       'route' => 'MED.MedicamentoControlado.index', 'icon' => 'icon-medico.png',      'prefix' => 'MED.MedicamentoControlado'],
+                ['label' => 'Referencias',        'route' => 'MED.ReferenciaMedica.index',      'icon' => 'icon-documentos.png',  'prefix' => 'MED.ReferenciaMedica'],
+                ['label' => 'Atención Personal',  'route' => 'MED.AtencionPersonal.index',      'icon' => 'icon-medico.png',      'prefix' => 'MED.AtencionPersonal'],
             ],
         ],
         [

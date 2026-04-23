@@ -81,6 +81,26 @@ class Patient extends Model
         return $this->hasMany(VitalSign::class);
     }
 
+    public function valoracionesMedicas()
+    {
+        return $this->hasMany(ValoracionMedica::class);
+    }
+
+    public function latestValoracion()
+    {
+        return $this->hasOne(ValoracionMedica::class)->latestOfMany('fecha_hora');
+    }
+
+    public function historiasClincias()
+    {
+        return $this->hasMany(HistoriaClinica::class);
+    }
+
+    public function latestHistoriaClinica()
+    {
+        return $this->hasOne(HistoriaClinica::class)->latestOfMany('fecha');
+    }
+
     public function latestVitals()
     {
         return $this->hasOne(VitalSign::class)->latestOfMany('recorded_at');
