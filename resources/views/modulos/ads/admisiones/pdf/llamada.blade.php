@@ -147,8 +147,10 @@
       <div class="row">
         <div class="cell label">Tel. contacto</div>
         <div class="cell value">{{ $personaAspirante->tel_contacto ?? '—' }}</div>
+        <div class="cell label">Origen</div>
+        <div class="cell value">{{ $personaAspirante->origen ?? '—' }}</div>
         <div class="cell label">Dirección</div>
-        <div class="cell value" colspan="3">{{ $personaAspirante->direccion ?? '—' }}</div>
+        <div class="cell value">{{ $personaAspirante->direccion ?? '—' }}</div>
       </div>
       <div class="row">
         <div class="cell label">Parentesco con solicitante</div>

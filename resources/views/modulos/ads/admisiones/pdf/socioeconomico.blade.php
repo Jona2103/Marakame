@@ -63,7 +63,7 @@
         <div class="folio-num">{{ $llamada->folio ?? '—' }}</div>
       </div>
       <div style="font-size:8px;color:#888;margin-top:3px;text-align:right;">
-        Fecha: {{ $socioeconomico->se_fecha ? \Carbon\Carbon::parse($socioeconomico->se_fecha)->format('d/m/Y') : '—' }}
+        Fecha de aplicación del estudio socioeconómico: {{ $socioeconomico->se_fecha ? \Carbon\Carbon::parse($socioeconomico->se_fecha)->format('d/m/Y') : '—' }}
       </div>
     </div>
   </div>
@@ -119,6 +119,10 @@
         <div class="cell lbl">Tarjeta</div>
         <div class="cell val">{{ $socioeconomico->tarjeta ?? '—' }}</div>
       </div>
+      <div class="row">
+        <div class="cell lbl">Referencias</div>
+        <div class="cell val" colspan="5">{{ $socioeconomico->referencias_solicitante ?? '—' }}</div>
+      </div>
     </div>
       </div>{{-- cierre tabla-cell datos --}}
     </div>{{-- cierre tabla foto+datos --}}
@@ -153,6 +157,12 @@
       <div class="row">
         <div class="cell lbl">Dirección</div>
         <div class="cell val" colspan="5">{{ $personaAspirante->direccion ?? '—' }}</div>
+      </div>
+      <div class="row">
+        <div class="cell lbl">Tel. fijo</div>
+        <div class="cell val">{{ $personaAspirante->tel_contacto ?? '—' }}</div>
+        <div class="cell lbl">Celular</div>
+        <div class="cell val" colspan="3">{{ $personaAspirante->celular ?? '—' }}</div>
       </div>
     </div>
 
@@ -208,6 +218,14 @@
         <div class="cell val">$ {{ number_format($socioeconomico->conyuge_ingreso ?? 0, 2) }}</div>
         <div class="cell lbl">Empresa cónyuge</div>
         <div class="cell val">{{ $socioeconomico->conyuge_empresa ?? '—' }}</div>
+        <div class="cell lbl">Ocupación cónyuge</div>
+        <div class="cell val">{{ $socioeconomico->conyuge_ocupacion ?? '—' }}</div>
+      </div>
+      <div class="row">
+        <div class="cell lbl">Antigüedad cónyuge</div>
+        <div class="cell val">{{ $socioeconomico->conyuge_antiguedad ?? '—' }}</div>
+        <div class="cell lbl">¿Otro aporta?</div>
+        <div class="cell val">{{ $socioeconomico->otro_aporta === 'si' ? 'Sí' : ($socioeconomico->otro_aporta === 'no' ? 'No' : '—') }}</div>
         <div class="cell lbl">Total ingresos</div>
         <div class="cell val"><strong>$ {{ number_format($socioeconomico->ingresos_totales ?? 0, 2) }}</strong></div>
       </div>
@@ -220,6 +238,37 @@
         <div class="cell val"></div>
       </div>
     </div>
+    {{-- Desglose de ingresos --}}
+    @if(!empty($ingresos_detalle))
+    <div class="section-sub mt2">Desglose de ingresos mensuales</div>
+    <table class="data">
+      <thead><tr><th>Concepto</th><th>Monto</th></tr></thead>
+      <tbody>
+        @foreach(['solicitante'=>'Solicitante','conyuge'=>'Cónyuge','hijos_as'=>'Hijos(as)','otros'=>'Otros'] as $key => $label)
+          @if(!empty($ingresos_detalle[$key]))
+          <tr><td>{{ $label }}</td><td>{{ $ingresos_detalle[$key] }}</td></tr>
+          @endif
+        @endforeach
+      </tbody>
+    </table>
+    @endif
+    {{-- Desglose de egresos --}}
+    @if(!empty($egresos_detalle))
+    <div class="section-sub mt2">Desglose de egresos mensuales</div>
+    <table class="data">
+      <thead><tr><th>Concepto</th><th>Monto</th></tr></thead>
+      <tbody>
+        @php
+          $egresosLabels = ['alimentacion'=>'Alimentación','renta_o_predio'=>'Renta/Predio','luz'=>'Luz','agua'=>'Agua','combustible'=>'Combustible','transporte'=>'Transporte','educacion'=>'Educación','telefono'=>'Teléfono','gastos_medicos'=>'Gastos médicos','esparcimiento'=>'Esparcimiento','otros'=>'Otros'];
+        @endphp
+        @foreach($egresosLabels as $key => $label)
+          @if(!empty($egresos_detalle[$key]))
+          <tr><td>{{ $label }}</td><td>{{ $egresos_detalle[$key] }}</td></tr>
+          @endif
+        @endforeach
+      </tbody>
+    </table>
+    @endif
   </div>
 
   {{-- IV. TRANSPORTE --}}
@@ -251,19 +300,58 @@
   <div class="section">
     <div class="section-title">V. Salud y adicciones</div>
     <div class="grid">
-      <div class="row">
-        <div class="cell lbl">ISSSTE</div><div class="cell val">{{ $socioeconomico->issste ?? '—' }}</div>
-        <div class="cell lbl">IMSS</div><div class="cell val">{{ $socioeconomico->imss ?? '—' }}</div>
-        <div class="cell lbl">Seg. Popular</div><div class="cell val">{{ $socioeconomico->seguro_popular ?? '—' }}</div>
-        <div class="cell lbl">Particular</div><div class="cell val">{{ $socioeconomico->consulta_particular ?? '—' }}</div>
-      </div>
-      <div class="row">
-        <div class="cell lbl">Alcoholismo</div><div class="cell val">{{ $socioeconomico->adiccion_alcoholismo ?? '—' }}</div>
-        <div class="cell lbl">Drogadicción</div><div class="cell val">{{ $socioeconomico->adiccion_drogadiccion ?? '—' }}</div>
-        <div class="cell lbl">TCA/Ludopatía</div><div class="cell val">{{ $socioeconomico->adiccion_tca_ludopatia ?? '—' }}</div>
-        <div class="cell lbl">Otros</div><div class="cell val">{{ $socioeconomico->adiccion_otros ?? '—' }}</div>
-      </div>
     </div>
+    <div class="section-sub mt2">¿Dónde reciben asistencia médica los miembros de su familia?</div>
+    <table class="data" style="margin-top:3px;">
+      <thead>
+        <tr><th>Institución</th><th>¿Cuentan con ella?</th><th>No. familiares</th><th>Monto por consulta</th></tr>
+      </thead>
+      <tbody>
+        @foreach(['issste'=>'ISSSTE','imss'=>'IMSS','seguro_popular'=>'Seguro Popular','consulta_particular'=>'Consulta particular'] as $key => $label)
+        <tr>
+          <td>{{ $label }}</td>
+          <td>{{ $socioeconomico->$key === 'si' ? 'Sí' : ($socioeconomico->$key === 'no' ? 'No' : '—') }}</td>
+          <td>{{ $socioeconomico->{$key.'_miembros'} ?? '—' }}</td>
+          <td>
+            @if($key === 'consulta_particular' && $socioeconomico->monto_consultas)
+              $ {{ number_format($socioeconomico->monto_consultas, 2) }}
+            @else
+              —
+            @endif
+          </td>
+        </tr>
+        @endforeach
+      </tbody>
+    </table>
+    @if($socioeconomico->otros_salud)
+    <div style="padding:3px 5px;border:0.5px solid #ddd;margin-top:2px;font-size:9px;">
+      <strong style="color:#7B1C2E;">Otros servicios:</strong> {{ $socioeconomico->otros_salud }}
+    </div>
+    @endif
+    <div>
+    @php $adicciones = json_decode($socioeconomico->adicciones_detalle ?? '[]', true) ?? []; @endphp
+    @if(count($adicciones))
+    <table class="data" style="margin-top:3px;">
+      <thead>
+        <tr>
+          <th style="width:30%">Tipo</th>
+          <th style="width:25%">Cantidad</th>
+          <th style="width:25%">Frecuencia</th>
+        </tr>
+      </thead>
+      <tbody>
+        @foreach($adicciones as $ad)
+        <tr>
+          <td>{{ $ad['tipo'] ?? '—' }}</td>
+          <td>{{ ($ad['cantidad'] ?? '') !== '' ? $ad['cantidad'].' '.($ad['unidad'] ?? '') : '—' }}</td>
+          <td>{{ $ad['frecuencia_periodo'] ?? '—' }}</td>
+        </tr>
+        @endforeach
+      </tbody>
+    </table>
+    @else
+    <div style="font-size:9px;color:#666;padding:2px 5px;">Sin adicciones registradas.</div>
+    @endif
     @if($socioeconomico->relacion_familiar)
     <div style="padding:3px 5px;border:0.5px solid #ddd;margin-top:2px;font-size:9px;">
       <strong style="color:#7B1C2E;">Relación familiar:</strong> {{ $socioeconomico->relacion_familiar }}
@@ -292,26 +380,38 @@
           {{ $esp[$socioeconomico->espacio_habitaciones ?? ''] ?? '—' }}
         </div>
         <div class="cell lbl">Baños</div>
-        <div class="cell val">{{ $socioeconomico->banos ?? '—' }}</div>
+        <div class="cell val">
+          @if($socioeconomico->banos === 'Otro' && $socioeconomico->banos_otro_especifica)
+            {{ $socioeconomico->banos_otro_especifica }}
+          @else
+            {{ $socioeconomico->banos ?? '—' }}
+          @endif
+        </div>
       </div>
       <div class="row">
         <div class="cell lbl">Piso</div>
         <div class="cell val">
           @php $mat = ['0'=>'Tierra','1'=>'Concreto/Mosaico','2'=>'Otros']; @endphp
-          {{ $mat[$socioeconomico->material_piso ?? ''] ?? '—' }}
+          {{ $socioeconomico->material_piso == 2 && $socioeconomico->material_piso_otro ? $socioeconomico->material_piso_otro : ($mat[(string)($socioeconomico->material_piso ?? '')] ?? '—') }}
         </div>
         <div class="cell lbl">Muros</div>
-        <div class="cell val">{{ $mat[$socioeconomico->material_muros ?? ''] ?? '—' }}</div>
+        <div class="cell val">{{ $socioeconomico->material_muros == 2 && $socioeconomico->material_muros_otro ? $socioeconomico->material_muros_otro : ($mat[(string)($socioeconomico->material_muros ?? '')] ?? '—') }}</div>
         <div class="cell lbl">Techo</div>
         <div class="cell val">
           @php $tec = ['0'=>'Lámina/Cartón','1'=>'Concreto','2'=>'Otros']; @endphp
-          {{ $tec[$socioeconomico->material_techo ?? ''] ?? '—' }}
+          {{ $socioeconomico->material_techo == 2 && $socioeconomico->material_techo_otro ? $socioeconomico->material_techo_otro : ($tec[(string)($socioeconomico->material_techo ?? '')] ?? '—') }}
         </div>
         <div class="cell lbl">Características</div>
         <div class="cell val">
           @foreach($caracteristicas_vivienda as $c)<span class="chip">{{ $c }}</span>@endforeach
         </div>
       </div>
+      @if($socioeconomico->otros_espacios)
+      <div class="row">
+        <div class="cell lbl">Otros espacios</div>
+        <div class="cell val" colspan="7">{{ $socioeconomico->otros_espacios }}</div>
+      </div>
+      @endif
     </div>
   </div>
 

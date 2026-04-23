@@ -74,6 +74,7 @@ class AdmisionController extends Controller
             'hora'                   => 'required',
             'quien_atendio'          => 'required|string|max:100',
             'solicitante_nombre'     => 'required|string|max:150',
+            'f_referencia'           => 'required|string|max:50',
             'solicitante_tel_casa'   => ['nullable', 'regex:/^[0-9]{10}$/'],
             'solicitante_celular'    => ['nullable', 'regex:/^[0-9]{10}$/'],
             'tel_contacto'           => ['nullable', 'regex:/^[0-9]{10}$/'],
@@ -127,6 +128,7 @@ class AdmisionController extends Controller
                 'direccion'    => $request->paciente_direccion ?? '',
                 'escolaridad'  => $request->escolaridad ?? '',
                 'ocupacion'    => $request->ocupacion ?? '',
+                'origen'       => $request->origen ?? '',
                 'hijos'        => $request->hijos ?? 0,
                 'created_at'   => now(),
                 'updated_at'   => now(),
@@ -137,7 +139,8 @@ class AdmisionController extends Controller
                 'id_aspirante'   => $idAspirante,
                 'id_persona'     => $idPersonaAspirante,
                 'id_solicitante' => $idSolicitante,
-                'parentesco'     => json_encode($request->parentesco ?? []),
+                'parentesco'     => json_encode(array_filter([$request->parentesco])),
+                'parentesco_otro'=> $request->parentesco_otro ?? '',
                 'created_at'     => now(),
                 'updated_at'     => now(),
             ]);
@@ -310,22 +313,16 @@ class AdmisionController extends Controller
                 'ingreso_mensual'            => $this->parseMoney($request->ingreso_mensual),
                 'otros_ingresos'             => $this->parseMoney($request->otros_ingresos),
                 'ocupacion_categoria'        => $request->ocupacion_categoria,
-                'conyuge_ocupacion'          => $request->conyuge_ocupacion,
-                'conyuge_empresa'            => $request->conyuge_empresa,
-                'conyuge_antiguedad'         => $request->conyuge_antiguedad,
-                'conyuge_ingreso'            => $this->parseMoney($request->conyuge_ingreso),
+                'conyuge_tiene_empleo'       => $request->conyuge_tiene_empleo,
+                'conyuge_ocupacion'          => $request->conyuge_tiene_empleo === 'si' ? $request->conyuge_ocupacion : null,
+                'conyuge_empresa'            => $request->conyuge_tiene_empleo === 'si' ? $request->conyuge_empresa : null,
+                'conyuge_antiguedad'         => $request->conyuge_tiene_empleo === 'si' ? $request->conyuge_antiguedad : null,
+                'conyuge_ingreso'            => $request->conyuge_tiene_empleo === 'si' ? $this->parseMoney($request->conyuge_ingreso) : null,
                 'otro_aporta'                => $request->otro_aporta,
-                'aportaciones'               => json_encode(
-                    collect($request->aporte_parentesco ?? [])
-                        ->filter()
-                        ->map(fn ($p, $i) => [
-                            'parentesco' => $p,
-                            'cantidad'   => $request->aporte_cantidad[$i] ?? null,
-                        ])->values()->all()
-                ),
+                'aportaciones'               => json_encode([]),
                 'ingresos_detalle'           => json_encode([
                     'solicitante' => $request->ingreso_solicitante,
-                    'esposo_a'    => $request->ingreso_esposo_a,
+                    'conyuge'     => $request->ingreso_conyuge,
                     'hijos_as'    => $request->ingreso_hijos_as,
                     'otros'       => $request->ingreso_otros,
                 ]),
@@ -348,27 +345,41 @@ class AdmisionController extends Controller
                 'tiene_auto'                 => $request->tiene_auto,
                 'cantidad_autos'             => $request->cantidad_autos ?? 0,
                 'auto_categoria'             => $request->auto_categoria,
-                'issste'                     => $request->issste,
-                'imss'                       => $request->imss,
-                'seguro_popular'             => $request->seguro_popular,
-                'consulta_particular'        => $request->consulta_particular,
-                'monto_consultas'            => $this->parseMoney($request->monto_consultas),
-                'otros_salud'                => $request->otros_salud,
-                'miembros_asistencia_medica' => $request->miembros_asistencia_medica,
-                'adiccion_alcoholismo'       => $request->adiccion_alcoholismo,
-                'adiccion_tca_ludopatia'     => $request->adiccion_tca_ludopatia,
-                'adiccion_drogadiccion'      => $request->adiccion_drogadiccion,
-                'adiccion_otros'             => $request->adiccion_otros,
+                'issste'                        => $request->issste,
+                'issste_miembros'               => $request->issste === 'si' ? $request->issste_miembros : null,
+                'imss'                          => $request->imss,
+                'imss_miembros'                 => $request->imss === 'si' ? $request->imss_miembros : null,
+                'seguro_popular'                => $request->seguro_popular,
+                'seguro_popular_miembros'       => $request->seguro_popular === 'si' ? $request->seguro_popular_miembros : null,
+                'consulta_particular'           => $request->consulta_particular,
+                'consulta_particular_miembros'  => $request->consulta_particular === 'si' ? $request->consulta_particular_miembros : null,
+                'monto_consultas'               => $request->consulta_particular === 'si' ? $this->parseMoney($request->monto_consultas) : null,
+                'otros_salud'                   => $request->otros_salud,
+                'miembros_asistencia_medica'    => null,
+                'adicciones_detalle'         => json_encode(
+                    collect($request->adiccion_tipo ?? [])
+                        ->filter()
+                        ->map(fn ($tipo, $i) => [
+                            'tipo'               => $tipo,
+                            'cantidad'           => $request->adiccion_cantidad[$i] ?? null,
+                            'unidad'             => $request->adiccion_unidad[$i] ?? null,
+                            'frecuencia_periodo' => $request->adiccion_frecuencia_periodo[$i] ?? null,
+                        ])->values()->all()
+                ),
                 'relacion_familiar'          => $request->relacion_familiar,
                 'regimen_vivienda_score'     => $request->regimen_vivienda_score,
                 'tipo_vivienda'              => $request->tipo_vivienda,
                 'espacio_habitaciones'       => $request->espacio_habitaciones,
                 'caracteristicas_vivienda'   => json_encode($request->caracteristicas_vivienda ?? []),
                 'banos'                      => $request->banos,
+                'banos_otro_especifica'      => $request->banos_otro_especifica,
                 'otros_espacios'             => $request->otros_espacios,
                 'material_piso'              => $request->material_piso,
+                'material_piso_otro'         => $request->material_piso_otro,
                 'material_muros'             => $request->material_muros,
+                'material_muros_otro'        => $request->material_muros_otro,
                 'material_techo'             => $request->material_techo,
+                'material_techo_otro'        => $request->material_techo_otro,
                 'diagnostico_observaciones'  => $request->diagnostico_observaciones,
                 'observaciones_trabajador_social' => $request->observaciones_trabajador_social,
                 'observaciones_visita'       => $request->observaciones_visita,
@@ -396,15 +407,14 @@ class AdmisionController extends Controller
             }
 
             // ── Vehículos ──────────────────────────────────────────────
-            for ($i = 1; $i <= 2; $i++) {
-                $marca = $request->input("auto_marca_{$i}");
+            foreach ($request->auto_marca ?? [] as $i => $marca) {
                 if (empty($marca)) continue;
                 DB::table('vehiculos')->insert([
                     'id_vehiculo'       => (string) Str::uuid(),
                     'id_socioeconomico' => $idSocioeconomico,
                     'marca'             => $marca,
-                    'modelo'            => $request->input("auto_modelo_{$i}") ?? '',
-                    'propietario'       => $request->input("auto_propietario_{$i}") ?? '',
+                    'modelo'            => $request->auto_modelo[$i] ?? '',
+                    'propietario'       => $request->auto_propietario[$i] ?? '',
                     'created_at'        => now(),
                     'updated_at'        => now(),
                 ]);
@@ -658,6 +668,395 @@ class AdmisionController extends Controller
         return redirect()
             ->route('ADS.Admisiones.index')
             ->with('success', 'Registro de admisión eliminado.');
+    }
+
+    // ─────────────────────────────────────────────────────────────────
+    // EDIT LLAMADA — carga datos existentes en el formulario de llamada
+    // ─────────────────────────────────────────────────────────────────
+    public function editLlamada(string $idLlamada)
+    {
+        $llamada = DB::table('registro_llamada')->where('id_llamada', $idLlamada)->firstOrFail();
+
+        $solicitante = DB::table('solicitante')->where('id_solicitante', $llamada->id_solicitante)->first();
+        $personaSolicitante = $solicitante
+            ? DB::table('persona')->where('id_persona', $solicitante->id_persona)->first()
+            : null;
+
+        $aspirante = DB::table('aspirante')->where('id_aspirante', $llamada->id_aspirante)->first();
+        $personaAspirante = $aspirante
+            ? DB::table('persona')->where('id_persona', $aspirante->id_persona)->first()
+            : null;
+
+        $editMode = true;
+        return view('modulos.ads.admisiones.create', compact(
+            'llamada', 'solicitante', 'personaSolicitante',
+            'aspirante', 'personaAspirante', 'editMode'
+        ));
+    }
+
+    // ─────────────────────────────────────────────────────────────────
+    // UPDATE LLAMADA — guarda cambios del formulario de llamada
+    // ─────────────────────────────────────────────────────────────────
+    public function updateLlamada(Request $request, string $idLlamada)
+    {
+        $request->validate([
+            'fecha'                  => 'required|date',
+            'hora'                   => 'required',
+            'quien_atendio'          => 'required|string|max:100',
+            'solicitante_nombre'     => 'required|string|max:150',
+            'f_referencia'           => 'required|string|max:50',
+            'solicitante_tel_casa'   => ['nullable', 'regex:/^[0-9]{10}$/'],
+            'solicitante_celular'    => ['nullable', 'regex:/^[0-9]{10}$/'],
+            'tel_contacto'           => ['nullable', 'regex:/^[0-9]{10}$/'],
+        ]);
+
+        $llamada = DB::table('registro_llamada')->where('id_llamada', $idLlamada)->firstOrFail();
+        $solicitante = DB::table('solicitante')->where('id_solicitante', $llamada->id_solicitante)->first();
+        $aspirante   = DB::table('aspirante')->where('id_aspirante', $llamada->id_aspirante)->first();
+
+        DB::beginTransaction();
+        try {
+            if ($solicitante) {
+                DB::table('persona')->where('id_persona', $solicitante->id_persona)->update([
+                    'nombre'    => $request->solicitante_nombre,
+                    'tel_casa'  => $request->solicitante_tel_casa ?? '',
+                    'celular'   => $request->solicitante_celular ?? '',
+                    'direccion' => $request->solicitante_direccion ?? '',
+                    'lugar'     => $request->solicitante_lugar ?? '',
+                    'ocupacion' => $request->solicitante_ocupacion ?? '',
+                    'updated_at'=> now(),
+                ]);
+            }
+
+            if ($aspirante) {
+                DB::table('persona')->where('id_persona', $aspirante->id_persona)->update([
+                    'nombre'       => $request->paciente_nombre ?? '',
+                    'edad'         => $request->paciente_edad ?? null,
+                    'estado_civil' => $request->estado_civil ?? '',
+                    'tel_contacto' => $request->tel_contacto ?? '',
+                    'direccion'    => $request->paciente_direccion ?? '',
+                    'escolaridad'  => $request->escolaridad ?? '',
+                    'ocupacion'    => $request->ocupacion ?? '',
+                    'origen'       => $request->origen ?? '',
+                    'hijos'        => $request->hijos ?? 0,
+                    'updated_at'   => now(),
+                ]);
+                DB::table('aspirante')->where('id_aspirante', $llamada->id_aspirante)->update([
+                    'parentesco'      => json_encode(array_filter([$request->parentesco])),
+                    'parentesco_otro' => $request->parentesco_otro ?? '',
+                    'updated_at'      => now(),
+                ]);
+            }
+
+            DB::table('registro_llamada')->where('id_llamada', $idLlamada)->update([
+                'fecha'                    => $request->fecha,
+                'hora'                     => $request->hora,
+                'quien_atendio'            => $request->quien_atendio,
+                'f_referencia'             => $request->f_referencia,
+                'f_referencia_otro'        => $request->f_referencia_otro,
+                'sustancias'               => json_encode($request->sustancias ?? []),
+                'sustancias_otro'          => $request->sustancias_otro,
+                'dispuesto_internarse'     => $request->dispuesto_internarse,
+                'se_realizo_intervencion'  => $request->se_realizo_intervencion,
+                'conclusion_intervencion'  => $request->conclusion_intervencion,
+                'ha_estado_tratamiento'    => $request->ha_estado_tratamiento,
+                'donde_tratamiento'        => $request->donde_tratamiento,
+                'posibilidades_economicas' => $request->posibilidades_economicas,
+                'nombre_medico'            => $request->nombre_medico,
+                'llamarle_fecha'           => $request->llamarle_fecha ?: null,
+                'esperar_llamada'          => $request->esperar_llamada ?: null,
+                'esperar_visita'           => $request->esperar_visita ?: null,
+                'posible_ingreso'          => $request->posible_ingreso ?: null,
+                'otro_acuerdo'             => $request->otro_acuerdo,
+                'conclusion_medica'        => $request->conclusion_medica,
+                'updated_at'               => now(),
+            ]);
+
+            DB::commit();
+            return redirect()->route('ADS.Admisiones.index')
+                ->with('success', "Registro de llamada {$llamada->folio} actualizado correctamente.");
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            return back()->withInput()->withErrors(['error' => 'Error al actualizar: ' . $e->getMessage()]);
+        }
+    }
+
+    // ─────────────────────────────────────────────────────────────────
+    // EDIT SOCIOECONÓMICO — carga datos existentes
+    // ─────────────────────────────────────────────────────────────────
+    public function editSocioeconomico(string $idLlamada)
+    {
+        $llamada = DB::table('registro_llamada')->where('id_llamada', $idLlamada)->firstOrFail();
+
+        $solicitante = DB::table('solicitante')->where('id_solicitante', $llamada->id_solicitante)->first();
+
+        // Si no existe solicitante o no hay socioeconómico, redirigir a crear
+        $socioexiste = $solicitante
+            ? DB::table('socioeconomico')->where('id_solicitante', $solicitante->id_solicitante)->exists()
+            : false;
+
+        if (!$socioexiste) {
+            return redirect()
+                ->route('ADS.Admisiones.socioeconomico.crear', $idLlamada)
+                ->with('info', 'Este registro no tiene estudio socioeconómico aún. Puedes crearlo aquí.');
+        }
+
+        abort_if(!$solicitante, 404);
+        $personaSolicitante = DB::table('persona')->where('id_persona', $solicitante->id_persona)->first();
+
+        $aspirante = DB::table('aspirante')->where('id_aspirante', $llamada->id_aspirante)->first();
+        $personaAspirante = $aspirante
+            ? DB::table('persona')->where('id_persona', $aspirante->id_persona)->first()
+            : null;
+
+        $socioeconomico = DB::table('socioeconomico')
+            ->where('id_solicitante', $solicitante->id_solicitante)
+            ->first();
+
+        $familia     = DB::table('familia')->where('id_socioeconomico', $socioeconomico->id_socioeconomico)->get();
+        $vehiculos   = DB::table('vehiculos')->where('id_socioeconomico', $socioeconomico->id_socioeconomico)->get();
+        $referencias = DB::table('referencias')->where('id_socioeconomico', $socioeconomico->id_socioeconomico)->get();
+        $alimentacion = DB::table('alimentacion')->where('id_socioeconomico', $socioeconomico->id_socioeconomico)->get()
+            ->keyBy('tipo_alimento');
+
+        $editMode = true;
+        return view('modulos.ads.admisiones.socioeconomico', compact(
+            'llamada', 'solicitante', 'personaSolicitante',
+            'aspirante', 'personaAspirante', 'socioeconomico',
+            'familia', 'vehiculos', 'referencias', 'alimentacion', 'editMode'
+        ));
+    }
+
+    // ─────────────────────────────────────────────────────────────────
+    // UPDATE SOCIOECONÓMICO — guarda cambios del estudio socioec.
+    // ─────────────────────────────────────────────────────────────────
+    public function updateSocioeconomico(Request $request, string $idLlamada)
+    {
+        $request->validate([
+            'tel_fijo'              => ['nullable', 'regex:/^[0-9]{10}$/'],
+            'celular_se'            => ['nullable', 'regex:/^[0-9]{10}$/'],
+            'beneficiario_tel_fijo' => ['nullable', 'regex:/^[0-9]{10}$/'],
+            'beneficiario_celular'  => ['nullable', 'regex:/^[0-9]{10}$/'],
+            'cp'                    => ['nullable', 'regex:/^[0-9]{5}$/'],
+        ]);
+
+        $llamada = DB::table('registro_llamada')->where('id_llamada', $idLlamada)->firstOrFail();
+        $idSolicitante = $llamada->id_solicitante;
+
+        $solicitante    = DB::table('solicitante')->where('id_solicitante', $idSolicitante)->firstOrFail();
+        $socioeconomico = DB::table('socioeconomico')->where('id_solicitante', $idSolicitante)->firstOrFail();
+        $idSocioeconomico = $socioeconomico->id_socioeconomico;
+
+        $aspirante = DB::table('aspirante')->where('id_aspirante', $llamada->id_aspirante)->first();
+
+        DB::beginTransaction();
+        try {
+            // Foto (solo actualizar si se sube nueva)
+            $fotoPath = $socioeconomico->foto;
+            if ($request->hasFile('foto_solicitante')) {
+                $fotoPath = $request->file('foto_solicitante')->store('fotos/solicitantes', 'public');
+            }
+
+            // Actualizar persona del solicitante
+            DB::table('persona')->where('id_persona', $solicitante->id_persona)->update([
+                'nombre'           => $request->se_nombre_completo ?? null,
+                'fecha_nac'        => $request->fecha_nacimiento ?: null,
+                'edad'             => $request->se_edad ?: null,
+                'sexo'             => $request->sexo ?: null,
+                'estado_civil'     => $request->estado_civil_se ?? '',
+                'telefono'         => $request->tel_fijo ?? '',
+                'tel_casa'         => $request->tel_fijo ?? '',
+                'celular'          => $request->celular_se ?? '',
+                'direccion'        => $request->direccion_calle ?? '',
+                'lugar_nacimiento' => $request->lugar_nacimiento ?? '',
+                'escolaridad'      => $request->escolaridad_se ?? '',
+                'ocupacion'        => $request->ocupacion_se ?? '',
+                'lugar'            => $request->estado_se ?? '',
+                'cp'               => $request->cp ?? '',
+                'updated_at'       => now(),
+            ]);
+
+            // Actualizar persona del aspirante
+            if ($aspirante) {
+                DB::table('persona')->where('id_persona', $aspirante->id_persona)->update([
+                    'nombre'           => $request->beneficiario_nombre ?? null,
+                    'fecha_nac'        => $request->beneficiario_fecha_nac ?: null,
+                    'edad'             => $request->beneficiario_edad ?? null,
+                    'sexo'             => $request->beneficiario_sexo ?: null,
+                    'estado_civil'     => $request->beneficiario_estado_civil ?? '',
+                    'tel_contacto'     => $request->beneficiario_tel_fijo ?? '',
+                    'celular'          => $request->beneficiario_celular ?? '',
+                    'direccion'        => $request->beneficiario_direccion ?? '',
+                    'lugar_nacimiento' => $request->beneficiario_lugar_nac ?? '',
+                    'escolaridad'      => $request->beneficiario_escolaridad ?? '',
+                    'ocupacion'        => $request->beneficiario_ocupacion ?? '',
+                    'updated_at'       => now(),
+                ]);
+            }
+
+            // Actualizar socioeconómico
+            DB::table('socioeconomico')->where('id_socioeconomico', $idSocioeconomico)->update([
+                'foto'                       => $fotoPath,
+                'se_fecha'                   => $request->se_fecha,
+                'tarjeta'                    => $request->tarjeta,
+                'referencias_solicitante'    => $request->referencias_solicitante,
+                'empleo_actual'              => $request->empleo_actual,
+                'empresa_labora'             => $request->empresa_labora,
+                'puesto_ocupa'               => $request->puesto_ocupa,
+                'antiguedad'                 => $request->antiguedad,
+                'horario_trabajo'            => $request->horario_trabajo,
+                'dependientes_economicos'    => $request->dependientes_economicos ?? 0,
+                'ingreso_mensual'            => $this->parseMoney($request->ingreso_mensual),
+                'otros_ingresos'             => $this->parseMoney($request->otros_ingresos),
+                'ocupacion_categoria'        => $request->ocupacion_categoria,
+                'conyuge_tiene_empleo'       => $request->conyuge_tiene_empleo,
+                'conyuge_ocupacion'          => $request->conyuge_tiene_empleo === 'si' ? $request->conyuge_ocupacion : null,
+                'conyuge_empresa'            => $request->conyuge_tiene_empleo === 'si' ? $request->conyuge_empresa : null,
+                'conyuge_antiguedad'         => $request->conyuge_tiene_empleo === 'si' ? $request->conyuge_antiguedad : null,
+                'conyuge_ingreso'            => $request->conyuge_tiene_empleo === 'si' ? $this->parseMoney($request->conyuge_ingreso) : null,
+                'otro_aporta'                => $request->otro_aporta,
+                'aportaciones'               => json_encode([]),
+                'ingresos_detalle'           => json_encode([
+                    'solicitante' => $request->ingreso_solicitante,
+                    'conyuge'     => $request->ingreso_conyuge,
+                    'hijos_as'    => $request->ingreso_hijos_as,
+                    'otros'       => $request->ingreso_otros,
+                ]),
+                'egresos_detalle'            => json_encode([
+                    'alimentacion'   => $request->egreso_alimentacion,
+                    'renta_o_predio' => $request->egreso_renta_o_predio,
+                    'luz'            => $request->egreso_luz,
+                    'agua'           => $request->egreso_agua,
+                    'combustible'    => $request->egreso_combustible,
+                    'transporte'     => $request->egreso_transporte,
+                    'educacion'      => $request->egreso_educacion,
+                    'telefono'       => $request->egreso_telefono,
+                    'gastos_medicos' => $request->egreso_gastos_medicos,
+                    'esparcimiento'  => $request->egreso_esparcimiento,
+                    'otros'          => $request->egreso_otros,
+                ]),
+                'ingresos_totales'           => $this->parseMoney($request->ingreso_total),
+                'egresos_totales'            => $this->parseMoney($request->egreso_total),
+                'balance_tipo'               => $request->balance_tipo,
+                'tiene_auto'                 => $request->tiene_auto,
+                'cantidad_autos'             => $request->cantidad_autos ?? 0,
+                'auto_categoria'             => $request->auto_categoria,
+                'issste'                        => $request->issste,
+                'issste_miembros'               => $request->issste === 'si' ? $request->issste_miembros : null,
+                'imss'                          => $request->imss,
+                'imss_miembros'                 => $request->imss === 'si' ? $request->imss_miembros : null,
+                'seguro_popular'                => $request->seguro_popular,
+                'seguro_popular_miembros'       => $request->seguro_popular === 'si' ? $request->seguro_popular_miembros : null,
+                'consulta_particular'           => $request->consulta_particular,
+                'consulta_particular_miembros'  => $request->consulta_particular === 'si' ? $request->consulta_particular_miembros : null,
+                'monto_consultas'               => $request->consulta_particular === 'si' ? $this->parseMoney($request->monto_consultas) : null,
+                'otros_salud'                   => $request->otros_salud,
+                'miembros_asistencia_medica'    => null,
+                'adicciones_detalle'         => json_encode(
+                    collect($request->adiccion_tipo ?? [])
+                        ->filter()
+                        ->map(fn ($tipo, $i) => [
+                            'tipo'               => $tipo,
+                            'cantidad'           => $request->adiccion_cantidad[$i] ?? null,
+                            'unidad'             => $request->adiccion_unidad[$i] ?? null,
+                            'frecuencia_periodo' => $request->adiccion_frecuencia_periodo[$i] ?? null,
+                        ])->values()->all()
+                ),
+                'relacion_familiar'          => $request->relacion_familiar,
+                'regimen_vivienda_score'     => $request->regimen_vivienda_score,
+                'tipo_vivienda'              => $request->tipo_vivienda,
+                'espacio_habitaciones'       => $request->espacio_habitaciones,
+                'caracteristicas_vivienda'   => json_encode($request->caracteristicas_vivienda ?? []),
+                'banos'                      => $request->banos,
+                'banos_otro_especifica'      => $request->banos_otro_especifica,
+                'otros_espacios'             => $request->otros_espacios,
+                'material_piso'              => $request->material_piso,
+                'material_piso_otro'         => $request->material_piso_otro,
+                'material_muros'             => $request->material_muros,
+                'material_muros_otro'        => $request->material_muros_otro,
+                'material_techo'             => $request->material_techo,
+                'material_techo_otro'        => $request->material_techo_otro,
+                'diagnostico_observaciones'  => $request->diagnostico_observaciones,
+                'observaciones_trabajador_social' => $request->observaciones_trabajador_social,
+                'observaciones_visita'       => $request->observaciones_visita,
+                'firma_solicitante_nombre'   => $request->firma_solicitante_nombre,
+                'firma_ts_nombre'            => $request->firma_ts_nombre,
+                'updated_at'                 => now(),
+            ]);
+
+            // Reemplazar familia, vehículos, referencias, alimentación
+            DB::table('familia')->where('id_socioeconomico', $idSocioeconomico)->delete();
+            foreach ($request->ef_nombre ?? [] as $i => $nombre) {
+                if (empty($nombre)) continue;
+                DB::table('familia')->insert([
+                    'id_familia'        => (string) Str::uuid(),
+                    'id_socioeconomico' => $idSocioeconomico,
+                    'nombre'            => $nombre,
+                    'parentesco'        => $request->ef_parentesco[$i] ?? '',
+                    'edad'              => (int) ($request->ef_edad[$i] ?? 0),
+                    'sexo'              => $request->ef_sexo[$i] ?? 'M',
+                    'estado_civil'      => $request->ef_edo_civil[$i] ?? '',
+                    'ocupacion'         => $request->ef_ocupacion[$i] ?? '',
+                    'created_at'        => now(),
+                    'updated_at'        => now(),
+                ]);
+            }
+
+            DB::table('vehiculos')->where('id_socioeconomico', $idSocioeconomico)->delete();
+            foreach ($request->auto_marca ?? [] as $i => $marca) {
+                if (empty($marca)) continue;
+                DB::table('vehiculos')->insert([
+                    'id_vehiculo'       => (string) Str::uuid(),
+                    'id_socioeconomico' => $idSocioeconomico,
+                    'marca'             => $marca,
+                    'modelo'            => $request->auto_modelo[$i] ?? '',
+                    'propietario'       => $request->auto_propietario[$i] ?? '',
+                    'created_at'        => now(),
+                    'updated_at'        => now(),
+                ]);
+            }
+
+            DB::table('referencias')->where('id_socioeconomico', $idSocioeconomico)->delete();
+            foreach ($request->ref_nombre ?? [] as $i => $nombre) {
+                if (empty($nombre)) continue;
+                DB::table('referencias')->insert([
+                    'id_referencia'     => (string) Str::uuid(),
+                    'id_socioeconomico' => $idSocioeconomico,
+                    'nombre'            => $nombre,
+                    'telefono'          => $request->ref_telefono[$i] ?? '',
+                    'relacion'          => $request->ref_relacion[$i] ?? '',
+                    'tiempo_conocerse'  => $request->ref_tiempo[$i] ?? '',
+                    'created_at'        => now(),
+                    'updated_at'        => now(),
+                ]);
+            }
+
+            DB::table('alimentacion')->where('id_socioeconomico', $idSocioeconomico)->delete();
+            $alimentos = [
+                'Carne de res', 'Carne de pollo', 'Carne de cerdo', 'Pescado',
+                'Leche', 'Cereales', 'Huevo', 'Frutas', 'Verduras',
+                'Leguminosas (Frijol, lentejas, etc.)',
+            ];
+            foreach ($alimentos as $alimento) {
+                $freq = $request->input('alimento_' . Str::slug($alimento, '_'));
+                if (empty($freq)) continue;
+                DB::table('alimentacion')->insert([
+                    'id_alimentacion'   => (string) Str::uuid(),
+                    'id_socioeconomico' => $idSocioeconomico,
+                    'tipo_alimento'     => $alimento,
+                    'frecuencia'        => $freq,
+                    'created_at'        => now(),
+                    'updated_at'        => now(),
+                ]);
+            }
+
+            DB::commit();
+            return redirect()->route('ADS.Admisiones.index')
+                ->with('success', 'Estudio socioeconómico actualizado correctamente.');
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            return back()->withInput()->withErrors(['error' => 'Error al actualizar: ' . $e->getMessage()]);
+        }
     }
 
     // ─────────────────────────────────────────────────────────────────

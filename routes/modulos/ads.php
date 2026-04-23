@@ -24,6 +24,16 @@ Route::middleware(['auth'])
                 ->name('Admisiones.socioeconomico.crear');
             Route::post('Admisiones/{idLlamada}/socioeconomico', [AdmisionController::class, 'storeSocioeconomico'])
                 ->name('Admisiones.socioeconomico.store');
+            Route::get('Admisiones/{idLlamada}/socioeconomico/editar', [AdmisionController::class, 'editSocioeconomico'])
+                ->name('Admisiones.socioeconomico.editar');
+            Route::put('Admisiones/{idLlamada}/socioeconomico/actualizar', [AdmisionController::class, 'updateSocioeconomico'])
+                ->name('Admisiones.socioeconomico.actualizar');
+
+            // Editar / actualizar registro de llamada
+            Route::get('Admisiones/{idLlamada}/editar', [AdmisionController::class, 'editLlamada'])
+                ->name('Admisiones.editLlamada');
+            Route::put('Admisiones/{idLlamada}/actualizar', [AdmisionController::class, 'updateLlamada'])
+                ->name('Admisiones.updateLlamada');
 
             // Rutas de PDF (deben ir ANTES del resource)
             Route::get('Admisiones/{idLlamada}/pdf-llamada', [AdmisionController::class, 'pdfLlamada'])
@@ -35,7 +45,8 @@ Route::middleware(['auth'])
 
             // Show con UUID (después del resource para evitar capturar 'create')
             Route::get('Admisiones/{id}', [AdmisionController::class, 'show'])
-                ->name('Admisiones.show');
+                ->name('Admisiones.show')
+                ->where('id', '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}');
 
             //Route::resource('Admisiones', AdmisionController::class)->except(['show']);
 

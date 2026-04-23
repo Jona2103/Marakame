@@ -1,5 +1,5 @@
 @extends('layouts.clinical')
-@section('title', 'Nuevo Ingreso')
+@section('title', isset($editMode) && $editMode ? 'Editar Registro de Llamada' : 'Nuevo Ingreso')
 @section('page-title', 'Ingresos y Egresos')
 
 @section('content')
@@ -8,7 +8,7 @@
 <div class="page-header">
   <div class="d-flex justify-content-between align-items-start">
     <div>
-      <h1>Nuevo Ingreso</h1>
+      <h1>{{ isset($editMode) && $editMode ? 'Editar Registro de Llamada' : 'Nuevo Ingreso' }}</h1>
       <nav aria-label="breadcrumb">
         <ol class="breadcrumb">
           <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Inicio</a></li>
@@ -51,8 +51,21 @@
 </script>
 @endif
 
-<form method="POST" action="{{ route('ADS.Admisiones.store') }}" id="admission-form" enctype="multipart/form-data">
+@php
+  $editMode    = $editMode ?? false;
+  $dbLlamada   = $llamada ?? null;
+  $dbSol       = $personaSolicitante ?? null;
+  $dbAsp       = $personaAspirante ?? null;
+  $dbAspirante = $aspirante ?? null;
+  $dbSustancias = $dbLlamada ? (json_decode($dbLlamada->sustancias ?? '[]', true) ?? []) : [];
+  $dbParentesco = $dbAspirante ? (json_decode($dbAspirante->parentesco ?? '[]', true)[0] ?? '') : '';
+@endphp
+
+<form method="POST"
+  action="{{ $editMode ? route('ADS.Admisiones.updateLlamada', $dbLlamada->id_llamada) : route('ADS.Admisiones.store') }}"
+  id="admission-form" enctype="multipart/form-data">
 @csrf
+@if($editMode) @method('PUT') @endif
 
 {{-- ── Alerta de validación de paso ─────────────────────────────── --}}
 <div id="step-alert" class="alert alert-warning mb-3 d-none" role="alert">
@@ -66,7 +79,7 @@
     <div class="d-flex" id="step-nav" style="border-radius:12px;overflow:hidden;">
       @php
         $steps = [
-          ['id'=>'s1','label'=>'1. Llamada'],
+          ['id'=>'s1','label'=>'1. Contacto inicial'],
           ['id'=>'s2','label'=>'2. Prospecto'],
           ['id'=>'s3','label'=>'3. Sustancias'],
           ['id'=>'s4','label'=>'4. Acuerdo'],
@@ -74,19 +87,28 @@
         ];
       @endphp
       @foreach($steps as $i => $step)
-      <button type="button"
-        class="step-btn {{ $i === 0 ? 'active' : '' }} {{ $i === 4 ? 'step-btn-disabled' : '' }}"
-        data-target="{{ $step['id'] }}"
-        {{ $i === 4 ? 'disabled' : '' }}
-        title="{{ $i === 4 ? 'Guarda el registro primero para acceder al estudio socioeconómico' : '' }}"
-        style="flex:1;padding:10px 6px;font-size:12px;border:none;
-               border-right:{{ $i < count($steps)-1 ? '0.5px solid rgba(123,28,46,0.15)' : 'none' }};
-               background:{{ $i === 0 ? 'var(--mk-primary)' : ($i === 4 ? '#f0f0f0' : '#fff') }};
-               color:{{ $i === 0 ? '#fff' : ($i === 4 ? '#aaa' : '#6B5555') }};
-               cursor:{{ $i === 4 ? 'not-allowed' : 'pointer' }};transition:all .15s;
-               font-weight:{{ $i===0?'500':'400' }};">
-        {{ $step['label'] }}
-      </button>
+        @if($i === 4 && $editMode)
+          <a href="{{ route('ADS.Admisiones.socioeconomico.editar', $dbLlamada->id_llamada) }}"
+            style="flex:1;padding:10px 6px;font-size:12px;border:none;text-decoration:none;text-align:center;
+                   border-right:none;
+                   background:#fff;color:#6B5555;transition:all .15s;font-weight:400;display:block;">
+            {{ $step['label'] }}
+          </a>
+        @else
+          <button type="button"
+            class="step-btn {{ $i === 0 ? 'active' : '' }} {{ $i === 4 ? 'step-btn-disabled' : '' }}"
+            data-target="{{ $step['id'] }}"
+            {{ $i === 4 ? 'disabled' : '' }}
+            title="{{ $i === 4 ? 'Guarda el registro primero para acceder al estudio socioeconómico' : '' }}"
+            style="flex:1;padding:10px 6px;font-size:12px;border:none;
+                   border-right:{{ $i < count($steps)-1 ? '0.5px solid rgba(123,28,46,0.15)' : 'none' }};
+                   background:{{ $i === 0 ? 'var(--mk-primary)' : ($i === 4 ? '#f0f0f0' : '#fff') }};
+                   color:{{ $i === 0 ? '#fff' : ($i === 4 ? '#aaa' : '#6B5555') }};
+                   cursor:{{ $i === 4 ? 'not-allowed' : 'pointer' }};transition:all .15s;
+                   font-weight:{{ $i===0?'500':'400' }};">
+            {{ $step['label'] }}
+          </button>
+        @endif
       @endforeach
     </div>
   </div>
@@ -98,55 +120,58 @@
 <div class="form-section" id="s1">
 
   <div class="content-card mb-3">
-    <div class="mk-section-header"><span class="mk-dot"></span>Datos de la llamada</div>
+    <div class="mk-section-header"><span class="mk-dot"></span>Contacto Inicial</div>
     <div class="card-body">
 
       <div class="row g-3">
         <div class="col-md-4">
           <label class="mk-label">Fecha <span class="text-danger">*</span></label>
           <input type="date" name="fecha" id="f-fecha" class="form-control"
-            value="{{ old('fecha', date('Y-m-d')) }}">
+            @if(!$editMode) min="{{ date('Y-m-d') }}" max="{{ date('Y-m-d') }}" @endif
+            value="{{ old('fecha', $dbLlamada->fecha ?? date('Y-m-d')) }}">
         </div>
 
         <div class="col-md-4">
           <label class="mk-label">Hora <span class="text-danger">*</span></label>
           <input type="time" name="hora" id="f-hora" class="form-control"
-            value="{{ old('hora', date('H:i')) }}">
+            value="{{ old('hora', $dbLlamada->hora ?? date('H:i')) }}">
         </div>
 
         <div class="col-md-4">
           <label class="mk-label">Atendió <span class="text-danger">*</span></label>
           <input type="text" name="quien_atendio" id="f-quien_atendio" class="form-control"
             placeholder="Nombre del responsable"
-            value="{{ old('quien_atendio') }}">
+            value="{{ old('quien_atendio', $dbLlamada->quien_atendio ?? auth()->user()->name) }}">
         </div>
       </div>
 
       <hr class="mk-divider">
 
       <label class="mk-label mb-2">Fuente de referencia</label>
-      <div class="d-flex flex-wrap gap-2">
+      <div class="d-flex flex-wrap gap-2" id="fuente-chips">
 
         @foreach(['Internet','Ex paciente','Familiar','Revista','Anuncio','Prof./Salud'] as $fuente)
-        <label class="mk-chip-label">
+        <label class="mk-chip-label fuente-normal">
           <input type="radio" name="f_referencia" value="{{ $fuente }}"
-            {{ old('f_referencia') == $fuente ? 'checked' : '' }} hidden>
+            {{ old('f_referencia', $dbLlamada->f_referencia ?? '') == $fuente ? 'checked' : '' }} hidden>
           <span class="mk-chip">{{ $fuente }}</span>
         </label>
         @endforeach
 
         <label class="mk-chip-label">
-          <input type="radio" name="f_referencia" value="Otro"
-            {{ old('f_referencia') == 'Otro' ? 'checked' : '' }} hidden>
+          <input type="radio" name="f_referencia" value="Otro" id="f-referencia-otro-radio"
+            {{ old('f_referencia', $dbLlamada->f_referencia ?? '') == 'Otro' ? 'checked' : '' }} hidden>
           <span class="mk-chip">Otro</span>
         </label>
 
       </div>
 
-      <input type="text" name="f_referencia_otro"
+      <input type="text" name="f_referencia_otro" id="f-referencia-otro-text"
         class="form-control mt-2"
-        placeholder="Especificar otro..."
-        value="{{ old('f_referencia_otro') }}">
+        placeholder="Especificar cuál fue la referencia..."
+        value="{{ old('f_referencia_otro', $dbLlamada->f_referencia_otro ?? '') }}"
+        style="{{ old('f_referencia', $dbLlamada->f_referencia ?? '') == 'Otro' ? '' : 'display:none' }}"
+        {{ old('f_referencia', $dbLlamada->f_referencia ?? '') == 'Otro' ? '' : 'disabled' }}>
 
       <hr class="mk-divider">
 
@@ -163,46 +188,49 @@
           <label class="mk-label">Nombre completo <span class="text-danger">*</span></label>
           <input type="text" name="solicitante_nombre" id="f-solicitante_nombre" class="form-control"
             placeholder="Nombre del solicitante"
-            value="{{ old('solicitante_nombre') }}">
+            required
+            value="{{ old('solicitante_nombre', $dbSol->nombre ?? '') }}">
         </div>
 
         <div class="col-md-6">
           <label class="mk-label">Lugar</label>
           <input type="text" name="solicitante_lugar" class="form-control"
             placeholder="Ciudad / Estado"
-            value="{{ old('solicitante_lugar') }}">
+            value="{{ old('solicitante_lugar', $dbSol->lugar ?? '') }}">
         </div>
 
         <div class="col-md-5">
           <label class="mk-label">Dirección</label>
           <input type="text" name="solicitante_direccion" class="form-control"
             placeholder="Calle y número"
-            value="{{ old('solicitante_direccion') }}">
+            value="{{ old('solicitante_direccion', $dbSol->direccion ?? '') }}">
         </div>
 
         <div class="col-md-3">
           <label class="mk-label">Tel. casa</label>
-          <input type="tel" name="solicitante_tel_casa" class="form-control"
+          <input type="tel" name="solicitante_tel_casa" class="form-control only-digits"
             placeholder="10 dígitos"
             pattern="[0-9]{10}"
             maxlength="10"
-            value="{{ old('solicitante_tel_casa') }}">
+            inputmode="numeric"
+            value="{{ old('solicitante_tel_casa', $dbSol->tel_casa ?? '') }}">
         </div>
 
         <div class="col-md-4">
           <label class="mk-label">Celular</label>
-          <input type="tel" name="solicitante_celular" class="form-control"
+          <input type="tel" name="solicitante_celular" class="form-control only-digits"
             placeholder="10 dígitos"
             pattern="[0-9]{10}"
             maxlength="10"
-            value="{{ old('solicitante_celular') }}">
+            inputmode="numeric"
+            value="{{ old('solicitante_celular', $dbSol->celular ?? '') }}">
         </div>
 
         <div class="col-12">
           <label class="mk-label">Ocupación</label>
           <input type="text" name="solicitante_ocupacion" class="form-control"
             placeholder="Ocupación del solicitante"
-            value="{{ old('solicitante_ocupacion') }}">
+            value="{{ old('solicitante_ocupacion', $dbSol->ocupacion ?? '') }}">
         </div>
 
       </div>
@@ -228,67 +256,79 @@
     <div class="card-body">
 
       <label class="mk-label mb-2">Parentesco con el solicitante</label>
-      <div class="d-flex flex-wrap gap-2 mb-3">
-        @foreach(['Papá','Mamá','Esposo(a)','Hijo(a)','Tío(a)','Sobrino(a)','Amigo','Primo(a)','Abuelo(a)','El mismo','Otro'] as $p)
+      <div class="d-flex flex-wrap gap-2 mb-2">
+        @foreach(['Papá','Mamá','Esposo(a)','Hijo(a)','Tío(a)','Sobrino(a)','Amigo','Primo(a)','Abuelo(a)','El mismo'] as $p)
         <label class="mk-chip-label">
-          <input type="checkbox" name="parentesco[]" value="{{ $p }}"
-            {{ in_array($p, old('parentesco', [])) ? 'checked' : '' }} hidden>
+          <input type="radio" name="parentesco" value="{{ $p }}"
+            {{ old('parentesco', $dbParentesco) == $p ? 'checked' : '' }} hidden>
           <span class="mk-chip">{{ $p }}</span>
         </label>
         @endforeach
+        <label class="mk-chip-label">
+          <input type="radio" name="parentesco" value="Otro" id="parentesco-otro-radio"
+            {{ old('parentesco', $dbParentesco) == 'Otro' ? 'checked' : '' }} hidden>
+          <span class="mk-chip">Otro</span>
+        </label>
       </div>
 
-
-      <div class="row g-3 mb-3">
-        <div class="col-12">          
-        </div>
-      </div>
+      <input type="text" name="parentesco_otro" id="parentesco-otro-text"
+        class="form-control mb-3"
+        placeholder="Especificar parentesco..."
+        value="{{ old('parentesco_otro', $dbAspirante->parentesco_otro ?? '') }}"
+        style="{{ old('parentesco', $dbParentesco) == 'Otro' ? '' : 'display:none' }}"
+        {{ old('parentesco', $dbParentesco) == 'Otro' ? '' : 'disabled' }}>
 
       <div class="row g-3">
         <div class="col-md-6">
-          <label class="mk-label">Nombre completo </label>
-          <input type="text" name="paciente_nombre" id="f-paciente_nombre" class="form-control" placeholder="Nombre del paciente" value="{{ old('paciente_nombre') }}">
+          <label class="mk-label">Nombre completo <span class="text-danger">*</span></label>
+          <input type="text" name="paciente_nombre" id="f-paciente_nombre" class="form-control" placeholder="Nombre del aspirante" required value="{{ old('paciente_nombre', $dbAsp->nombre ?? '') }}">
         </div>
         <div class="col-md-3">
           <label class="mk-label">Edad</label>
-          <input type="number" name="paciente_edad" class="form-control" placeholder="Años" value="{{ old('paciente_edad') }}">
+          <input type="number" name="paciente_edad" class="form-control" placeholder="Años" value="{{ old('paciente_edad', $dbAsp->edad ?? '') }}">
         </div>
         <div class="col-md-3">
           <label class="mk-label">Hijos</label>
-          <input type="number" name="hijos" class="form-control" placeholder="0" value="{{ old('hijos', 0) }}">
+          <input type="number" name="hijos" class="form-control" placeholder="0" value="{{ old('hijos', $dbAsp->hijos ?? 0) }}">
         </div>
         <div class="col-md-4">
           <label class="mk-label">Estado civil</label>
           <select name="estado_civil" class="form-select">
             <option value="">Selecciona</option>
             @foreach(['Soltero(a)','Casado(a)','Divorciado(a)','Viudo(a)','Unión libre'] as $ec)
-            <option {{ old('estado_civil') === $ec ? 'selected' : '' }}>{{ $ec }}</option>
+            <option {{ old('estado_civil', $dbAsp->estado_civil ?? '') === $ec ? 'selected' : '' }}>{{ $ec }}</option>
             @endforeach
           </select>
         </div>
         <div class="col-md-4">
           <label class="mk-label">Tel. contacto</label>
-          <input type="tel" name="tel_contacto" class="form-control"
+          <input type="tel" name="tel_contacto" class="form-control only-digits"
             placeholder="10 dígitos"
             pattern="[0-9]{10}"
             maxlength="10"
-            value="{{ old('tel_contacto') }}">
+            inputmode="numeric"
+            value="{{ old('tel_contacto', $dbAsp->tel_contacto ?? '') }}">
         </div>
         <div class="col-md-4">
           <label class="mk-label">Escolaridad</label>
-          <input type="text" name="escolaridad" class="form-control" placeholder="Último grado" value="{{ old('escolaridad') }}">
+          <select name="escolaridad" class="form-select">
+            <option value="">-- Seleccionar --</option>
+            @foreach(['No estudió', 'Nivel básico', 'Medio superior', 'Superior'] as $esc)
+              <option value="{{ $esc }}" {{ old('escolaridad', $dbAsp->escolaridad ?? '') === $esc ? 'selected' : '' }}>{{ $esc }}</option>
+            @endforeach
+          </select>
         </div>
         <div class="col-md-6">
           <label class="mk-label">Dirección</label>
-          <input type="text" name="paciente_direccion" class="form-control" placeholder="Calle y número" value="{{ old('paciente_direccion') }}">
+          <input type="text" name="paciente_direccion" class="form-control" placeholder="Calle y número" value="{{ old('paciente_direccion', $dbAsp->direccion ?? '') }}">
         </div>
         <div class="col-md-3">
           <label class="mk-label">Origen</label>
-          <input type="text" name="origen" class="form-control" placeholder="Ciudad / Estado" value="{{ old('origen') }}">
+          <input type="text" name="origen" class="form-control" placeholder="Ciudad / Estado" value="{{ old('origen', $dbAsp->origen ?? '') }}">
         </div>
         <div class="col-md-3">
           <label class="mk-label">Ocupación</label>
-          <input type="text" name="ocupacion" class="form-control" placeholder="Ocupación actual" value="{{ old('ocupacion') }}">
+          <input type="text" name="ocupacion" class="form-control" placeholder="Ocupación actual" value="{{ old('ocupacion', $dbAsp->ocupacion ?? '') }}">
         </div>
       </div>
     </div>
@@ -321,7 +361,7 @@
         ] as $s)
         <label class="mk-chip-label">
           <input type="checkbox" name="sustancias[]" value="{{ $s }}"
-            {{ in_array($s, old('sustancias', [])) ? 'checked' : '' }} hidden>
+            {{ in_array($s, old('sustancias', $dbSustancias)) ? 'checked' : '' }} hidden>
           <span class="mk-chip">{{ $s }}</span>
         </label>
         @endforeach
@@ -333,7 +373,7 @@
         <input type="text" name="sustancias_otro"
           class="form-control"
           placeholder="Especificar otra sustancia..."
-          value="{{ old('sustancias_otro') }}">
+          value="{{ old('sustancias_otro', $dbLlamada->sustancias_otro ?? '') }}">
       </div>
 
       <hr class="mk-divider">
@@ -345,11 +385,11 @@
           <div class="d-flex gap-3">
             <label>
               <input type="radio" name="dispuesto_internarse" value="1"
-                {{ old('dispuesto_internarse') == '1' ? 'checked' : '' }}> Sí
+                {{ old('dispuesto_internarse', $dbLlamada->dispuesto_internarse ?? '') == '1' ? 'checked' : '' }}> Sí
             </label>
             <label>
               <input type="radio" name="dispuesto_internarse" value="0"
-                {{ old('dispuesto_internarse') == '0' ? 'checked' : '' }}> No
+                {{ old('dispuesto_internarse', $dbLlamada->dispuesto_internarse ?? '') == '0' ? 'checked' : '' }}> No
             </label>
           </div>
         </div>
@@ -359,11 +399,11 @@
           <div class="d-flex gap-3">
             <label>
               <input type="radio" name="se_realizo_intervencion" value="1"
-                {{ old('se_realizo_intervencion') == '1' ? 'checked' : '' }}> Sí
+                {{ old('se_realizo_intervencion', $dbLlamada->se_realizo_intervencion ?? '') == '1' ? 'checked' : '' }}> Sí
             </label>
             <label>
               <input type="radio" name="se_realizo_intervencion" value="0"
-                {{ old('se_realizo_intervencion') == '0' ? 'checked' : '' }}> No
+                {{ old('se_realizo_intervencion', $dbLlamada->se_realizo_intervencion ?? '') == '0' ? 'checked' : '' }}> No
             </label>
           </div>
         </div>
@@ -373,11 +413,11 @@
           <div class="d-flex gap-3">
             <label>
               <input type="radio" name="ha_estado_tratamiento" value="1"
-                {{ old('ha_estado_tratamiento') == '1' ? 'checked' : '' }}> Sí
+                {{ old('ha_estado_tratamiento', $dbLlamada->ha_estado_tratamiento ?? '') == '1' ? 'checked' : '' }}> Sí
             </label>
             <label>
               <input type="radio" name="ha_estado_tratamiento" value="0"
-                {{ old('ha_estado_tratamiento') == '0' ? 'checked' : '' }}> No
+                {{ old('ha_estado_tratamiento', $dbLlamada->ha_estado_tratamiento ?? '') == '0' ? 'checked' : '' }}> No
             </label>
           </div>
         </div>
@@ -393,15 +433,16 @@
           <input type="text" name="conclusion_intervencion"
             class="form-control"
             placeholder="Ej. Acepta tratamiento"
-            value="{{ old('conclusion_intervencion') }}">
+            value="{{ old('conclusion_intervencion', $dbLlamada->conclusion_intervencion ?? '') }}">
         </div>
 
         <div class="col-md-6">
-          <label class="mk-label">Dónde</label>
-          <input type="text" name="donde_tratamiento"
+          <label class="mk-label">Dónde (lugar de tratamiento)</label>
+          <input type="text" name="donde_tratamiento" id="f-donde_tratamiento"
             class="form-control"
             placeholder="Lugar del tratamiento"
-            value="{{ old('donde_tratamiento') }}">
+            value="{{ old('donde_tratamiento', $dbLlamada->donde_tratamiento ?? '') }}"
+            {{ old('ha_estado_tratamiento', $dbLlamada->ha_estado_tratamiento ?? '') === '0' ? 'disabled' : '' }}>
         </div>
 
       </div>
@@ -439,7 +480,7 @@
           <input type="text" name="posibilidades_economicas" id="f-posibilidades_economicas"
             class="form-control"
             placeholder="Descripción breve"
-            value="{{ old('posibilidades_economicas') }}">
+            value="{{ old('posibilidades_economicas', $dbLlamada->posibilidades_economicas ?? '') }}">
         </div>
 
         <div class="col-md-6">
@@ -447,7 +488,7 @@
           <input type="text" name="nombre_medico"
             class="form-control"
             placeholder="Dr. / Lic."
-            value="{{ old('nombre_medico') }}">
+            value="{{ old('nombre_medico', $dbLlamada->nombre_medico ?? '') }}">
         </div>
       </div>
 
@@ -460,33 +501,29 @@
         <div class="col-md-3">
           <label class="mk-label">Llamarle</label>
           <input type="date" name="llamarle_fecha"
-            class="form-control"
-            min="{{ date('Y-m-d') }}"
-            value="{{ old('llamarle_fecha') }}">
+            class="form-control acuerdo-fecha"
+            value="{{ old('llamarle_fecha', $dbLlamada->llamarle_fecha ?? '') }}">
         </div>
 
         <div class="col-md-3">
           <label class="mk-label">Esperar llamada</label>
           <input type="date" name="esperar_llamada"
-            class="form-control"
-            min="{{ date('Y-m-d') }}"
-            value="{{ old('esperar_llamada') }}">
+            class="form-control acuerdo-fecha"
+            value="{{ old('esperar_llamada', $dbLlamada->esperar_llamada ?? '') }}">
         </div>
 
         <div class="col-md-3">
           <label class="mk-label">Esperar visita</label>
           <input type="date" name="esperar_visita"
-            class="form-control"
-            min="{{ date('Y-m-d') }}"
-            value="{{ old('esperar_visita') }}">
+            class="form-control acuerdo-fecha"
+            value="{{ old('esperar_visita', $dbLlamada->esperar_visita ?? '') }}">
         </div>
 
         <div class="col-md-3">
           <label class="mk-label">Posible ingreso</label>
           <input type="date" name="posible_ingreso"
-            class="form-control"
-            min="{{ date('Y-m-d') }}"
-            value="{{ old('posible_ingreso') }}">
+            class="form-control acuerdo-fecha"
+            value="{{ old('posible_ingreso', $dbLlamada->posible_ingreso ?? '') }}">
         </div>
 
       </div>
@@ -496,7 +533,7 @@
         <input type="text" name="otro_acuerdo"
           class="form-control"
           placeholder="Especificar"
-          value="{{ old('otro_acuerdo') }}">
+          value="{{ old('otro_acuerdo', $dbLlamada->otro_acuerdo ?? '') }}">
       </div>
 
       <hr class="mk-divider">
@@ -506,7 +543,7 @@
         <textarea name="conclusion_medica"
           class="form-control"
           rows="4"
-          placeholder="Resumen y conclusión del médico...">{{ old('conclusion_medica') }}</textarea>
+          placeholder="Resumen y conclusión del médico...">{{ old('conclusion_medica', $dbLlamada->conclusion_medica ?? '') }}</textarea>
       </div>
 
     </div>
@@ -519,7 +556,7 @@
     </button>
 
     <button type="submit" class="btn btn-success">
-      Guardar registro
+      {{ $editMode ? 'Actualizar registro' : 'Guardar registro' }}
     </button>
 
   </div>
@@ -624,21 +661,23 @@ document.addEventListener('DOMContentLoaded', function () {
     const errors = [];
 
     if (id === 's1') {
-      const fecha     = document.querySelector('[name="fecha"]')?.value?.trim();
-      const hora      = document.querySelector('[name="hora"]')?.value?.trim();
-      const atendio   = document.querySelector('[name="quien_atendio"]')?.value?.trim();
-      const solNombre = document.querySelector('[name="solicitante_nombre"]')?.value?.trim();
-      if (!fecha)     errors.push('Fecha es obligatoria');
-      if (!hora)      errors.push('Hora es obligatoria');
-      if (!atendio)   errors.push('Nombre de quien atendió es obligatorio');
-      if (!solNombre) errors.push('Nombre del solicitante es obligatorio');
+      const fecha       = document.querySelector('[name="fecha"]')?.value?.trim();
+      const hora        = document.querySelector('[name="hora"]')?.value?.trim();
+      const atendio     = document.querySelector('[name="quien_atendio"]')?.value?.trim();
+      const solNombre   = document.querySelector('[name="solicitante_nombre"]')?.value?.trim();
+      const fReferencia = document.querySelector('[name="f_referencia"]:checked');
+      if (!fecha)       errors.push('Fecha es obligatoria');
+      if (!hora)        errors.push('Hora es obligatoria');
+      if (!atendio)     errors.push('Nombre de quien atendió es obligatorio');
+      if (!solNombre)   errors.push('Nombre del solicitante es obligatorio');
+      if (!fReferencia) errors.push('Selecciona la fuente de referencia');
     }
 
     if (id === 's2') {
       const patientId   = document.querySelector('[name="patient_id"]')?.value?.trim();
       const pacNombre   = document.querySelector('[name="paciente_nombre"]')?.value?.trim();
       if (!patientId && !pacNombre) {
-        errors.push('Ingresa el nombre del paciente o selecciona uno existente');
+        errors.push('Ingresa el nombre del aspirante o selecciona uno existente');
       }
     }
 
@@ -717,6 +756,73 @@ document.addEventListener('DOMContentLoaded', function () {
     btn.addEventListener('click', () => showSection(btn.dataset.target, true))
   );
 
+  // ── Fuente de referencia: mostrar texto solo si "Otro" ─────
+  const otroRadio = document.getElementById('f-referencia-otro-radio');
+  const otroText  = document.getElementById('f-referencia-otro-text');
+
+  function actualizarFuente() {
+    const otroSeleccionado = otroRadio?.checked;
+    if (otroText) {
+      otroText.style.display = otroSeleccionado ? '' : 'none';
+      otroText.disabled      = !otroSeleccionado;
+      if (!otroSeleccionado) otroText.value = '';
+    }
+  }
+
+  document.querySelectorAll('[name="f_referencia"]').forEach(r =>
+    r.addEventListener('change', actualizarFuente)
+  );
+  actualizarFuente();
+
+  // ── Parentesco: mostrar texto solo si "Otro" ────────────────
+  const parentescoOtroRadio = document.getElementById('parentesco-otro-radio');
+  const parentescoOtroText  = document.getElementById('parentesco-otro-text');
+
+  function actualizarParentesco() {
+    const esOtro = parentescoOtroRadio?.checked;
+    if (parentescoOtroText) {
+      parentescoOtroText.style.display = esOtro ? '' : 'none';
+      parentescoOtroText.disabled      = !esOtro;
+      if (!esOtro) parentescoOtroText.value = '';
+    }
+  }
+
+  document.querySelectorAll('[name="parentesco"]').forEach(r =>
+    r.addEventListener('change', actualizarParentesco)
+  );
+  actualizarParentesco();
+
+  // ── Ha estado en tratamiento: deshabilitar "Dónde" si No ───
+  const tratRadios  = document.querySelectorAll('[name="ha_estado_tratamiento"]');
+  const dondeCampo  = document.getElementById('f-donde_tratamiento');
+
+  function actualizarTratamiento() {
+    const val = document.querySelector('[name="ha_estado_tratamiento"]:checked')?.value;
+    if (!dondeCampo) return;
+    if (val === '0') {
+      dondeCampo.disabled = true;
+      dondeCampo.value = '';
+      dondeCampo.style.background = '#f5f5f5';
+    } else {
+      dondeCampo.disabled = false;
+      dondeCampo.style.background = '';
+    }
+  }
+
+  tratRadios.forEach(r => r.addEventListener('change', actualizarTratamiento));
+  actualizarTratamiento();
+
+  // ── Fecha: solo hoy ────────────────────────────────────────
+  const fechaInput = document.getElementById('f-fecha');
+  if (fechaInput) {
+    fechaInput.addEventListener('change', function () {
+      const hoy = new Date().toISOString().slice(0, 10);
+      if (this.value !== hoy) {
+        this.value = hoy;
+      }
+    });
+  }
+
   // ── Validación pre-envío ────────────────────────────────────
   document.getElementById('admission-form')?.addEventListener('submit', function (e) {
     const s1Errors = validateSection('s1');
@@ -727,6 +833,52 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   });
 
+});
+
+// Fechas de acuerdo: desde la fecha del registro (o hoy si está vacía) en adelante
+(function() {
+  function getMinAcuerdo() {
+    var fechaRegistro = document.getElementById('f-fecha')?.value;
+    var hoy = new Date().toISOString().slice(0, 10);
+    return (fechaRegistro && fechaRegistro <= hoy) ? fechaRegistro : hoy;
+  }
+
+  function aplicarMinAcuerdo() {
+    var min = getMinAcuerdo();
+    document.querySelectorAll('.acuerdo-fecha').forEach(function(el) {
+      el.min = min;
+      if (el.value && el.value < min) el.value = min;
+    });
+  }
+
+  aplicarMinAcuerdo();
+
+  var campoFecha = document.getElementById('f-fecha');
+  if (campoFecha) {
+    campoFecha.addEventListener('change', aplicarMinAcuerdo);
+  }
+
+  document.querySelectorAll('.acuerdo-fecha').forEach(function(el) {
+    el.addEventListener('change', function() {
+      var min = getMinAcuerdo();
+      if (this.value && this.value < min) this.value = min;
+    });
+  });
+})();
+
+// Validación: solo números en campos de teléfono
+document.querySelectorAll('.only-digits').forEach(function(el) {
+  el.addEventListener('keypress', function(e) {
+    if (!/[0-9]/.test(e.key)) e.preventDefault();
+  });
+  el.addEventListener('input', function() {
+    this.value = this.value.replace(/[^0-9]/g, '');
+  });
+  el.addEventListener('paste', function(e) {
+    e.preventDefault();
+    var text = (e.clipboardData || window.clipboardData).getData('text');
+    this.value = (this.value + text).replace(/[^0-9]/g, '').slice(0, this.maxLength || 999);
+  });
 });
 </script>
 @endpush
