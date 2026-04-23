@@ -91,13 +91,30 @@
                   <i class="fas fa-eye"></i>
                 </a>
 
-                {{-- Socioeconómico --}}
-                <a href="{{ route('ADS.Admisiones.socioeconomico.crear', $llamada->id_llamada) }}"
+                {{-- Editar llamada --}}
+                <a href="{{ route('ADS.Admisiones.editLlamada', $llamada->id_llamada) }}"
                    class="btn btn-sm"
-                   style="background:#0d6efd;color:#fff;font-size:11px;"
-                   title="Estudio socioeconómico">
-                  Socioeconómico
+                   style="background:#6c757d;color:#fff;font-size:11px;"
+                   title="Editar registro de llamada">
+                  <i class="fas fa-edit"></i> Editar
                 </a>
+
+                {{-- Socioeconómico: crear o editar --}}
+                @if(isset($idsConSocio[$llamada->id_llamada]))
+                  <a href="{{ route('ADS.Admisiones.socioeconomico.editar', $llamada->id_llamada) }}"
+                     class="btn btn-sm"
+                     style="background:#0d6efd;color:#fff;font-size:11px;"
+                     title="Editar estudio socioeconómico">
+                    Editar Socioec.
+                  </a>
+                @else
+                  <a href="{{ route('ADS.Admisiones.socioeconomico.crear', $llamada->id_llamada) }}"
+                     class="btn btn-sm"
+                     style="background:#0d6efd;color:#fff;font-size:11px;"
+                     title="Nuevo estudio socioeconómico">
+                    Socioeconómico
+                  </a>
+                @endif
 
                 {{-- PDF Llamada --}}
                 <a href="{{ route('ADS.Admisiones.pdf.llamada', $llamada->id_llamada) }}"
@@ -138,8 +155,10 @@
   </div>
 </div>
 
+@if($llamadas->hasPages())
 <div class="d-flex justify-content-center mt-4">
   {{ $llamadas->withQueryString()->links() }}
 </div>
+@endif
 
 @endsection
