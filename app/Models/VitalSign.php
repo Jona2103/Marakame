@@ -21,6 +21,7 @@ class VitalSign extends Model
         'respiratory_rate',
         'oxygen_saturation',
         'weight',
+        'height',
         'glucose_level',
         'pain_scale',
         'observations',
@@ -33,6 +34,7 @@ class VitalSign extends Model
             'recorded_at'        => 'datetime',
             'temperature'        => 'decimal:1',
             'weight'             => 'decimal:1',
+            'height'             => 'decimal:2',
             'is_alert_triggered' => 'boolean',
         ];
     }

@@ -23,7 +23,7 @@
   {{-- ── Navegación ────────────────────────────────── --}}
   <nav class="sidebar-nav">
     @foreach($sidebarMenu as $group)
-      @if(in_array($role, $sidebarSections[$group['key']] ?? []))
+      @if($group['key'] === 'principal' || in_array($role, $sidebarSections[$group['key']] ?? []))
         @foreach($group['items'] as $item)
           @php
             $targetRoute = $item['route'] === 'dashboard' ? $homeRoute : $item['route'];
