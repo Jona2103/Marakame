@@ -36,31 +36,81 @@
             </div>
             <div class="col-12">
               <label class="form-label">Justificación *</label>
-              <textarea name="justificacion" class="form-control @error('justificacion') is-invalid @enderror" rows="3" required placeholder="Describir la necesidad y uso de los artículos solicitados...">{{ old('justificacion') }}</textarea>
+              <textarea name="justificacion" class="form-control @error('justificacion') is-invalid @enderror"
+                        rows="3" required placeholder="Describir la necesidad y uso de los artículos solicitados...">{{ old('justificacion') }}</textarea>
             </div>
           </div>
         </div>
       </div>
 
-      {{-- Artículos --}}
+      {{-- Artículos con catálogo --}}
       <div class="content-card mb-3">
         <div class="card-header-custom d-flex justify-content-between align-items-center">
           <h5 class="mb-0"><i class="fas fa-list me-2 text-muted"></i>Artículos Solicitados</h5>
-          <button type="button" class="btn btn-sm btn-outline-mk" id="btnAgregarArticulo"><i class="fas fa-plus me-1"></i>Agregar Artículo</button>
+          <div class="d-flex gap-2 align-items-center">
+            <span class="text-muted small">
+              <i class="fas fa-info-circle me-1"></i>Busca en el catálogo o escribe libremente
+            </span>
+            <button type="button" class="btn btn-sm btn-outline-mk" id="btnAgregarArticulo">
+              <i class="fas fa-plus me-1"></i>Agregar Artículo
+            </button>
+          </div>
         </div>
         <div class="card-body p-0">
+          {{-- Catálogo como datalist global --}}
+          <datalist id="catalogoSuministros">
+            @foreach($suministros as $s)
+              <option value="{{ $s->nombre }}" data-id="{{ $s->id }}" data-unidad="{{ $s->unidad }}">
+            @endforeach
+          </datalist>
+
           <table class="table mk-table mb-0" id="tablaArticulos">
-            <thead><tr><th>Descripción *</th><th style="width:120px;">Unidad *</th><th style="width:100px;">Cantidad *</th><th style="width:50px;"></th></tr></thead>
+            <thead>
+              <tr>
+                <th>Descripción / Buscar en catálogo *</th>
+                <th style="width:110px;">Unidad *</th>
+                <th style="width:90px;">Cantidad *</th>
+                <th style="width:40px;"></th>
+              </tr>
+            </thead>
             <tbody id="articulosBody">
               <tr class="fila-articulo">
-                <td><input type="text" name="articulos[0][descripcion]" class="form-control form-control-sm" placeholder="Ej: Jabón antibacterial 1L" required></td>
-                <td><input type="text" name="articulos[0][unidad]" class="form-control form-control-sm" placeholder="Piezas" required></td>
-                <td><input type="number" name="articulos[0][cantidad]" class="form-control form-control-sm" min="1" value="1" required></td>
-                <td><button type="button" class="btn btn-sm btn-outline-danger btn-eliminar d-none"><i class="fas fa-trash"></i></button></td>
+                <td>
+                  <input type="text"
+                         name="articulos[0][descripcion]"
+                         class="form-control form-control-sm campo-descripcion"
+                         list="catalogoSuministros"
+                         placeholder="Escribir o buscar del catálogo..."
+                         autocomplete="off" required>
+                  <input type="hidden" name="articulos[0][suministro_id]" class="campo-suministro-id">
+                </td>
+                <td>
+                  <input type="text" name="articulos[0][unidad]"
+                         class="form-control form-control-sm campo-unidad"
+                         placeholder="Pieza" required>
+                </td>
+                <td>
+                  <input type="number" name="articulos[0][cantidad]"
+                         class="form-control form-control-sm" min="1" value="1" required>
+                </td>
+                <td>
+                  <button type="button" class="btn btn-sm btn-outline-danger btn-eliminar d-none">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </td>
               </tr>
             </tbody>
           </table>
         </div>
+        @if($suministros->isEmpty())
+        <div class="card-footer">
+          <small class="text-muted">
+            <i class="fas fa-exclamation-circle me-1"></i>
+            El catálogo está vacío.
+            <a href="{{ route('ADM.Suministros.create') }}" target="_blank">Agregar artículos</a>
+          </small>
+        </div>
+        @endif
       </div>
     </div>
 
@@ -87,27 +137,80 @@
 
 @push('scripts')
 <script>
+// Mapa de suministros indexados por nombre para búsqueda O(1)
+const suministrosMap = {};
+@foreach($suministros as $s)
+suministrosMap[{{ json_encode($s->nombre) }}] = { id: {{ $s->id }}, unidad: {{ json_encode($s->unidad) }} };
+@endforeach
+
+function initFila(fila) {
+  const inputDesc  = fila.querySelector('.campo-descripcion');
+  const inputId    = fila.querySelector('.campo-suministro-id');
+  const inputUnid  = fila.querySelector('.campo-unidad');
+
+  function resolverCatalogo() {
+    const match = suministrosMap[inputDesc.value.trim()];
+    if (match) {
+      inputId.value   = match.id;
+      inputUnid.value = match.unidad;
+    } else {
+      inputId.value = '';
+    }
+  }
+
+  inputDesc.addEventListener('change', resolverCatalogo);
+  inputDesc.addEventListener('input', function() {
+    // Si el usuario borra lo escrito, limpiar el id vinculado
+    if (!this.value) inputId.value = '';
+  });
+}
+
+// Inicializar primera fila
+document.querySelectorAll('.fila-articulo').forEach(initFila);
+
 let contador = 1;
 document.getElementById('btnAgregarArticulo').addEventListener('click', function() {
   const tbody = document.getElementById('articulosBody');
-  const row = document.createElement('tr');
-  row.className = 'fila-articulo';
-  row.innerHTML = `
-    <td><input type="text" name="articulos[${contador}][descripcion]" class="form-control form-control-sm" required></td>
-    <td><input type="text" name="articulos[${contador}][unidad]" class="form-control form-control-sm" required></td>
-    <td><input type="number" name="articulos[${contador}][cantidad]" class="form-control form-control-sm" min="1" value="1" required></td>
-    <td><button type="button" class="btn btn-sm btn-outline-danger btn-eliminar"><i class="fas fa-trash"></i></button></td>
+  const fila  = document.createElement('tr');
+  fila.className = 'fila-articulo';
+  fila.innerHTML = `
+    <td>
+      <input type="text"
+             name="articulos[${contador}][descripcion]"
+             class="form-control form-control-sm campo-descripcion"
+             list="catalogoSuministros"
+             placeholder="Escribir o buscar del catálogo..."
+             autocomplete="off" required>
+      <input type="hidden" name="articulos[${contador}][suministro_id]" class="campo-suministro-id">
+    </td>
+    <td>
+      <input type="text" name="articulos[${contador}][unidad]"
+             class="form-control form-control-sm campo-unidad"
+             placeholder="Pieza" required>
+    </td>
+    <td>
+      <input type="number" name="articulos[${contador}][cantidad]"
+             class="form-control form-control-sm" min="1" value="1" required>
+    </td>
+    <td>
+      <button type="button" class="btn btn-sm btn-outline-danger btn-eliminar">
+        <i class="fas fa-trash"></i>
+      </button>
+    </td>
   `;
-  tbody.appendChild(row);
+  tbody.appendChild(fila);
+  initFila(fila);
   contador++;
   actualizarBotones();
 });
+
 document.getElementById('articulosBody').addEventListener('click', function(e) {
   if (e.target.closest('.btn-eliminar')) {
     e.target.closest('tr').remove();
     actualizarBotones();
   }
 });
+
 function actualizarBotones() {
   const filas = document.querySelectorAll('.fila-articulo');
   filas.forEach((f, i) => {

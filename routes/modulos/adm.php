@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\Modulos\ADM\ConciliacionController;
 use App\Http\Controllers\Modulos\ADM\FacturaGlobalController;
+use App\Http\Controllers\Modulos\ADM\SuministroController;
 use App\Http\Controllers\Modulos\ADM\InventarioController;
 use App\Http\Controllers\Modulos\ADM\NominaController;
 use App\Http\Controllers\Modulos\ADM\OrdenCompraController;
@@ -21,7 +23,8 @@ Route::middleware(['auth', 'module:finance,read'])
         Route::get('/', [ModuleDashboardController::class, 'adm'])->name('dashboard');
 
         // ── Recursos Financieros ───────────────────────────────────
-        Route::resource('Recibos', ReciboController::class);
+        Route::resource('Recibos', ReciboController::class)
+            ->parameters(['Recibos' => 'recibo']);
         Route::post('Recibos/{recibo}/verificar', [ReciboController::class, 'verify'])
             ->name('Recibos.verify');
 
@@ -59,7 +62,8 @@ Route::middleware(['auth', 'module:finance,read'])
 
         // ── Recursos Humanos ───────────────────────────────────────
         Route::resource('Nomina', NominaController::class)
-            ->except(['edit', 'update']);
+            ->except(['edit', 'update'])
+            ->parameters(['Nomina' => 'nomina']);
         Route::post('Nomina/{nomina}/validar-horas', [NominaController::class, 'validateHours'])
             ->name('Nomina.validateHours');
         Route::post('Nomina/{nomina}/solicitar-subsidio', [NominaController::class, 'requestSubsidy'])
@@ -70,6 +74,24 @@ Route::middleware(['auth', 'module:finance,read'])
             ->name('Nomina.authorizePayment');
         Route::post('Nomina/{nomina}/firmar', [NominaController::class, 'sign'])
             ->name('Nomina.sign');
+
+        // ── Conciliación Bancaria ──────────────────────────────────────
+        Route::get('Conciliacion', [ConciliacionController::class, 'index'])
+            ->name('Conciliacion.index');
+        Route::post('Conciliacion/movimiento', [ConciliacionController::class, 'storeMovimiento'])
+            ->name('Conciliacion.storeMovimiento');
+        Route::post('Conciliacion/movimiento/{movimiento}/conciliar', [ConciliacionController::class, 'match'])
+            ->name('Conciliacion.match');
+        Route::patch('Conciliacion/movimiento/{movimiento}/desconciliar', [ConciliacionController::class, 'unmatch'])
+            ->name('Conciliacion.unmatch');
+        Route::delete('Conciliacion/movimiento/{movimiento}', [ConciliacionController::class, 'destroyMovimiento'])
+            ->name('Conciliacion.destroyMovimiento');
+
+        // ── Catálogo de Suministros ────────────────────────────────
+        Route::resource('Suministros', SuministroController::class)
+            ->parameters(['Suministros' => 'suministro']);
+        Route::patch('Suministros/{suministro}/toggle', [SuministroController::class, 'toggleActivo'])
+            ->name('Suministros.toggleActivo');
 
         // ── Catálogo de Proveedores ────────────────────────────────
         Route::resource('Proveedores', ProveedorController::class)

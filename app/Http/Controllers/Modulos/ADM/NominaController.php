@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Modulos\ADM;
 
 use App\Http\Controllers\Controller;
 use App\Models\Nomina;
+use App\Models\Personal;
 use App\Models\User;
 use Illuminate\Http\Request;
 
@@ -32,7 +33,16 @@ class NominaController extends Controller
     {
         $empleados = User::where('status', 'active')->orderBy('name')->get();
 
-        return view('modulos.adm.nomina.create', compact('empleados'));
+        $personalData = Personal::whereIn('id_usuario', $empleados->pluck('id'))
+            ->get()
+            ->keyBy('id_usuario')
+            ->map(fn($p) => [
+                'area'   => $p->area,
+                'puesto' => $p->puesto,
+                'sueldo' => (float) $p->sueldo,
+            ]);
+
+        return view('modulos.adm.nomina.create', compact('empleados', 'personalData'));
     }
 
     public function store(Request $request)
@@ -63,6 +73,18 @@ class NominaController extends Controller
             ->orderByDesc('folio_nomina')->value('folio_nomina');
         $num   = $last ? ((int) substr($last, -3) + 1) : 1;
         $folio = sprintf('NOM-%d-%02d-%s-%03d', $anio, $mes, $tipo === 'primera_quincena' ? '1Q' : '2Q', $num);
+
+        $exists = Nomina::where('empleado_id', $validated['empleado_id'])
+            ->where('tipo_periodo', $tipo)
+            ->where('anio', $anio)
+            ->where('mes', $mes)
+            ->exists();
+
+        if ($exists) {
+            return back()
+                ->withErrors(['empleado_id' => 'Ya existe una nómina para este empleado en el período seleccionado.'])
+                ->withInput();
+        }
 
         $compensacion     = (float) ($validated['compensacion'] ?? 0);
         $totalPercepciones = (float) $validated['sueldo_bruto'] + $compensacion;

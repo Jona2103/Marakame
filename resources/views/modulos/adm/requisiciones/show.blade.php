@@ -7,7 +7,7 @@
   <div class="d-flex justify-content-between align-items-start">
     <div>
       <h1>{{ $requisicion->folio_requisicion }}</h1>
-      <p class="text-muted small">{{ $requisicion->area_solicitante }} · {{ $requisicion->fecha_solicitud->format('d/m/Y') }}</p>
+      <p class="text-muted small">{{ $requisicion->area_solicitante }} · {{ $requisicion->fecha_solicitud?->format('d/m/Y') ?? '—' }}</p>
     </div>
     <button onclick="window.print()" class="btn btn-outline-secondary btn-sm"><i class="fas fa-print me-1"></i>Imprimir</button>
   </div>
@@ -75,7 +75,7 @@
           <tr><td class="text-muted">Folio:</td><td><strong>{{ $requisicion->folio_requisicion }}</strong></td></tr>
           <tr><td class="text-muted">Área:</td><td>{{ $requisicion->area_solicitante }}</td></tr>
           <tr><td class="text-muted">Consecutivo:</td><td>{{ $requisicion->numero_consecutivo }}</td></tr>
-          <tr><td class="text-muted">Fecha:</td><td>{{ $requisicion->fecha_solicitud->format('d/m/Y') }}</td></tr>
+          <tr><td class="text-muted">Fecha:</td><td>{{ $requisicion->fecha_solicitud?->format('d/m/Y') ?? '—' }}</td></tr>
           <tr><td class="text-muted">Solicitante:</td><td>{{ $requisicion->creadoPor->name }}</td></tr>
         </table>
       </div>

@@ -26,12 +26,12 @@
           <div class="row g-3">
             <div class="col-md-6">
               <label class="form-label">Nombre del Pagador *</label>
-              <input type="text" name="nombre_pagador" class="form-control @error('nombre_pagador') is-invalid @enderror" value="{{ old('nombre_pagador') }}" required>
+              <input type="text" name="nombre_pagador" id="nombrePagador" class="form-control @error('nombre_pagador') is-invalid @enderror" value="{{ old('nombre_pagador') }}" required>
               @error('nombre_pagador')<div class="invalid-feedback">{{ $message }}</div>@enderror
             </div>
             <div class="col-md-6">
               <label class="form-label">Dirección</label>
-              <input type="text" name="direccion_pagador" class="form-control" value="{{ old('direccion_pagador') }}">
+              <input type="text" name="direccion_pagador" id="direccionPagador" class="form-control" value="{{ old('direccion_pagador') }}">
             </div>
             <div class="col-md-3">
               <label class="form-label">C.P.</label>
@@ -43,7 +43,7 @@
             </div>
             <div class="col-md-5">
               <label class="form-label">Teléfono</label>
-              <input type="tel" name="telefono_pagador" class="form-control" value="{{ old('telefono_pagador') }}" maxlength="15">
+              <input type="tel" name="telefono_pagador" id="telefonoPagador" class="form-control" value="{{ old('telefono_pagador') }}" maxlength="15">
             </div>
           </div>
         </div>
@@ -56,10 +56,13 @@
           <div class="row g-3">
             <div class="col-md-8">
               <label class="form-label">Paciente *</label>
-              <select name="patient_id" class="form-select @error('patient_id') is-invalid @enderror" required>
+              <select name="patient_id" id="patientSelect"
+                      class="form-select @error('patient_id') is-invalid @enderror"
+                      data-admision="{{ json_encode($admisionData) }}" required>
                 <option value="">Seleccionar paciente...</option>
                 @foreach($patients as $p)
-                  <option value="{{ $p->id }}" {{ old('patient_id') == $p->id ? 'selected' : '' }}>
+                  <option value="{{ $p->id }}" data-folio="{{ $p->folio }}"
+                          {{ old('patient_id') == $p->id ? 'selected' : '' }}>
                     {{ $p->full_name }}
                   </option>
                 @endforeach
@@ -68,7 +71,8 @@
             </div>
             <div class="col-md-4">
               <label class="form-label">Clave del Paciente</label>
-              <input type="text" name="clave_paciente" class="form-control" value="{{ old('clave_paciente') }}" maxlength="20">
+              <input type="text" name="clave_paciente" id="clavePaciente"
+                     class="form-control" value="{{ old('clave_paciente') }}" maxlength="20">
             </div>
           </div>
         </div>
@@ -100,21 +104,25 @@
               <label class="form-label">Monto Tratamiento</label>
               <div class="input-group">
                 <span class="input-group-text">$</span>
-                <input type="number" name="monto_tratamiento" class="form-control" value="{{ old('monto_tratamiento', 0) }}" step="0.01" min="0">
+                <input type="number" name="monto_tratamiento" id="montoTratamiento"
+                       class="form-control" value="{{ old('monto_tratamiento', 0) }}" step="0.01" min="0">
               </div>
             </div>
             <div class="col-md-4">
               <label class="form-label">Monto Programa Familiar</label>
               <div class="input-group">
                 <span class="input-group-text">$</span>
-                <input type="number" name="monto_programa_familiar" class="form-control" value="{{ old('monto_programa_familiar', 0) }}" step="0.01" min="0">
+                <input type="number" name="monto_programa_familiar" id="montoProgramaFamiliar"
+                       class="form-control" value="{{ old('monto_programa_familiar', 0) }}" step="0.01" min="0">
               </div>
             </div>
             <div class="col-md-4">
               <label class="form-label">Total *</label>
               <div class="input-group">
                 <span class="input-group-text">$</span>
-                <input type="number" name="amount" class="form-control @error('amount') is-invalid @enderror" value="{{ old('amount') }}" step="0.01" min="0.01" required>
+                <input type="number" name="amount" id="amountTotal"
+                       class="form-control @error('amount') is-invalid @enderror"
+                       value="{{ old('amount', 0) }}" step="0.01" min="0.01" required>
               </div>
               @error('amount')<div class="invalid-feedback">{{ $message }}</div>@enderror
             </div>
@@ -188,4 +196,31 @@
     </div>
   </div>
 </form>
+
+@push('scripts')
+<script>
+document.getElementById('patientSelect').addEventListener('change', function () {
+  const opt = this.options[this.selectedIndex];
+  document.getElementById('clavePaciente').value = opt.dataset.folio || '';
+
+  const admData = JSON.parse(this.dataset.admision || '{}');
+  const adm = admData[this.value] || {};
+  if (adm.nombre && !document.getElementById('nombrePagador').value) {
+    document.getElementById('nombrePagador').value = adm.nombre;
+  }
+  if (adm.telefono && !document.getElementById('telefonoPagador').value) {
+    document.getElementById('telefonoPagador').value = adm.telefono;
+  }
+});
+
+function calcTotal() {
+  const t = parseFloat(document.getElementById('montoTratamiento').value) || 0;
+  const f = parseFloat(document.getElementById('montoProgramaFamiliar').value) || 0;
+  document.getElementById('amountTotal').value = (t + f).toFixed(2);
+}
+['montoTratamiento', 'montoProgramaFamiliar'].forEach(id => {
+  document.getElementById(id).addEventListener('input', calcTotal);
+});
+</script>
+@endpush
 @endsection
