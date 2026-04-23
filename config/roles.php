@@ -189,6 +189,7 @@ return [
             'items' => [
                 ['label' => 'Recibos',         'route' => 'ADM.Recibos.index',          'icon' => 'icon-finanzas.png',    'prefix' => 'ADM.Recibos'],
                 ['label' => 'Factura Global',  'route' => 'ADM.FacturasGlobales.index', 'icon' => 'icon-finanzas.png',    'prefix' => 'ADM.FacturasGlobales'],
+                ['label' => 'Conciliación',    'route' => 'ADM.Conciliacion.index',     'icon' => 'icon-finanzas.png',    'prefix' => 'ADM.Conciliacion'],
             ],
         ],
         [
@@ -196,6 +197,7 @@ return [
             'items' => [
                 ['label' => 'Requisiciones',  'route' => 'ADM.Requisiciones.index',  'icon' => 'icon-documentos.png', 'prefix' => 'ADM.Requisiciones'],
                 ['label' => 'Órdenes Compra', 'route' => 'ADM.OrdenesCompra.index',  'icon' => 'icon-documentos.png', 'prefix' => 'ADM.OrdenesCompra'],
+                ['label' => 'Suministros',    'route' => 'ADM.Suministros.index',    'icon' => 'icon-almacen.png',    'prefix' => 'ADM.Suministros'],
             ],
         ],
         [

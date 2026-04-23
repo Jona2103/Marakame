@@ -68,7 +68,7 @@
   <div class="row mb-3">
     <div class="col-6">
       <table class="table table-sm table-borderless mb-0" style="font-size:13px;">
-        <tr><td class="text-muted">Paciente:</td><td><strong>{{ $receipt->patient->full_name }}</strong></td></tr>
+        <tr><td class="text-muted">Paciente:</td><td><strong>{{ $receipt->patient?->full_name ?? '—' }}</strong></td></tr>
         @if($receipt->clave_paciente)
         <tr><td class="text-muted">Clave:</td><td>{{ $receipt->clave_paciente }}</td></tr>
         @endif
@@ -122,7 +122,7 @@
         RECURSOS FINANCIEROS
         <span class="ms-2">{{ $receipt->firma_receptor ? '✓' : '___' }}</span>
       </div>
-      <div style="font-size:11px;color:var(--mk-text-secondary);">{{ $receipt->createdBy->name }}</div>
+      <div style="font-size:11px;color:var(--mk-text-secondary);">{{ $receipt->createdBy?->name ?? '—' }}</div>
     </div>
   </div>
 

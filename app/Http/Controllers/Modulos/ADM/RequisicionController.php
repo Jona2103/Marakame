@@ -3,8 +3,9 @@
 namespace App\Http\Controllers\Modulos\ADM;
 
 use App\Http\Controllers\Controller;
-use App\Models\Requisicion;
 use App\Models\ArticuloRequisicion;
+use App\Models\Requisicion;
+use App\Models\Suministro;
 use Illuminate\Http\Request;
 
 class RequisicionController extends Controller
@@ -26,18 +27,24 @@ class RequisicionController extends Controller
     {
         $areas = ['Almacén', 'Clínico', 'Médico', 'Admisiones', 'Administración', 'Dirección'];
 
-        return view('modulos.adm.requisiciones.create', compact('areas'));
+        $suministros = Suministro::activos()
+            ->orderBy('categoria')
+            ->orderBy('nombre')
+            ->get(['id', 'clave', 'nombre', 'categoria', 'unidad']);
+
+        return view('modulos.adm.requisiciones.create', compact('areas', 'suministros'));
     }
 
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'area_solicitante'       => 'required|string|max:100',
-            'justificacion'          => 'required|string',
-            'articulos'              => 'required|array|min:1',
-            'articulos.*.descripcion'=> 'required|string|max:255',
-            'articulos.*.unidad'     => 'required|string|max:50',
-            'articulos.*.cantidad'   => 'required|integer|min:1',
+            'area_solicitante'          => 'required|string|max:100',
+            'justificacion'             => 'required|string',
+            'articulos'                 => 'required|array|min:1',
+            'articulos.*.descripcion'   => 'required|string|max:255',
+            'articulos.*.unidad'        => 'required|string|max:50',
+            'articulos.*.cantidad'      => 'required|integer|min:1',
+            'articulos.*.suministro_id' => 'nullable|exists:suministros,id',
         ]);
 
         $anio = now()->year;
@@ -61,6 +68,7 @@ class RequisicionController extends Controller
         foreach ($validated['articulos'] as $art) {
             ArticuloRequisicion::create([
                 'requisicion_id'     => $requisicion->id,
+                'suministro_id'      => $art['suministro_id'] ?? null,
                 'descripcion'        => $art['descripcion'],
                 'unidad'             => $art['unidad'],
                 'cantidad_solicitada'=> (int) $art['cantidad'],

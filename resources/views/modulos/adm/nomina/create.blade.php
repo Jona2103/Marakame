@@ -44,9 +44,14 @@
         <div class="card-header-custom"><h5><i class="fas fa-user-tie me-2 text-muted"></i>Empleado</h5></div>
         <div class="card-body">
           <div class="row g-3">
+            @error('empleado_id')
+              <div class="col-12"><div class="alert alert-danger py-2">{{ $message }}</div></div>
+            @enderror
             <div class="col-md-6">
               <label class="form-label">Empleado *</label>
-              <select name="empleado_id" class="form-select @error('empleado_id') is-invalid @enderror" required>
+              <select name="empleado_id" id="empleadoSelect"
+                      class="form-select @error('empleado_id') is-invalid @enderror"
+                      data-personal="{{ json_encode($personalData) }}" required>
                 <option value="">Seleccionar...</option>
                 @foreach($empleados as $emp)
                   <option value="{{ $emp->id }}" {{ old('empleado_id') == $emp->id ? 'selected' : '' }}>{{ $emp->name }}</option>
@@ -66,7 +71,7 @@
             </div>
             <div class="col-md-6">
               <label class="form-label">Departamento *</label>
-              <input type="text" name="departamento" class="form-control" value="{{ old('departamento') }}" required>
+              <input type="text" name="departamento" id="departamento" class="form-control" value="{{ old('departamento') }}" required>
             </div>
             <div class="col-md-3">
               <label class="form-label">Retardos</label>
@@ -160,6 +165,15 @@ function calcNeto() {
 }
 ['sueldoBruto','compensacion','totalDed'].forEach(id => {
   document.getElementById(id).addEventListener('input', calcNeto);
+});
+
+const empleadoSelect = document.getElementById('empleadoSelect');
+empleadoSelect.addEventListener('change', function () {
+  const personal = JSON.parse(this.dataset.personal || '{}');
+  const data = personal[this.value] || {};
+  document.getElementById('departamento').value = data.area || '';
+  document.getElementById('sueldoBruto').value  = data.sueldo ? data.sueldo.toFixed(2) : '0.00';
+  calcNeto();
 });
 </script>
 @endpush

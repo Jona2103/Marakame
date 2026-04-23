@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Modulos\ADM;
 
 use App\Http\Controllers\Controller;
+use App\Models\Admission;
 use App\Models\Patient;
 use App\Models\Receipt;
 use Illuminate\Http\Request;
@@ -34,7 +35,18 @@ class ReciboController extends Controller
         $patients = Patient::whereIn('status', ['active', 'discharged', 'follow_up'])
             ->orderBy('last_name')->get();
 
-        return view('modulos.adm.recibos.create', compact('patients'));
+        $admisionData = Admission::select('patient_id', 'responsible_family_member', 'responsible_phone')
+            ->whereIn('patient_id', $patients->pluck('id'))
+            ->orderByDesc('admission_date')
+            ->get()
+            ->unique('patient_id')
+            ->keyBy('patient_id')
+            ->map(fn($a) => [
+                'nombre'   => $a->responsible_family_member,
+                'telefono' => $a->responsible_phone,
+            ]);
+
+        return view('modulos.adm.recibos.create', compact('patients', 'admisionData'));
     }
 
     public function store(Request $request)
