@@ -10,7 +10,7 @@ use App\Http\Controllers\Modulos\MED\ValoracionMedicaController;
 use App\Http\Controllers\Modulos\ModuleDashboardController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['auth', 'module:medical,read'])
+Route::middleware(['auth', 'permission:medical,read'])
     ->prefix('MED')
     ->name('MED.')
     ->group(function () {

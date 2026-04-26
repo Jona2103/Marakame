@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Helpers\PermissionHelper;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
@@ -19,6 +20,7 @@ class Personal extends Model
         'apellido',
         'id_area',
         'puesto',
+        'rol_clave',
         'telefono',
         'sueldo',
         'fecha_ingreso',
@@ -51,5 +53,19 @@ class Personal extends Model
     public function areaRelation(): BelongsTo
     {
         return $this->belongsTo(Area::class, 'id_area');
+    }
+
+    public function rol(): BelongsTo
+    {
+        return $this->belongsTo(Role::class, 'rol_clave', 'clave');
+    }
+
+    public function getRolConfigAttribute(): array
+    {
+        if (! $this->rol_clave) {
+            return [];
+        }
+
+        return config("roles.roles.{$this->rol_clave}", []);
     }
 }

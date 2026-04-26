@@ -6,7 +6,7 @@ use App\Http\Controllers\Modulos\ADS\PacienteController;
 use App\Http\Controllers\Modulos\ModuleDashboardController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['auth'])
+Route::middleware(['auth', 'permission:admissions,read'])
     ->prefix('ADS')
     ->name('ADS.')
     ->group(function () {
@@ -15,7 +15,7 @@ Route::middleware(['auth'])
         Route::resource('Pacientes', PacienteController::class)
             ->parameters(['Pacientes' => 'paciente']);
 
-        Route::middleware('module:admissions,read')->group(function () {
+        Route::group([], function () {
             // Búsqueda AJAX (debe ir antes del resource para no colisionar)
             Route::get('Admisiones/buscar', [AdmisionController::class, 'buscarPorNombre'])
                 ->name('Admisiones.buscar');
