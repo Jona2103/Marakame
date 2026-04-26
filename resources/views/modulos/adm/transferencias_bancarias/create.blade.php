@@ -28,7 +28,7 @@
             @foreach($recepciones as $r)
               <option value="{{ $r->id }}" {{ old('recepcion_almacen_id', request('recepcion_almacen_id')) == $r->id ? 'selected' : '' }}>
                 {{ $r->folio_contra_recibo }} — {{ $r->proveedor_nombre }} — ${{ number_format((float)$r->monto_factura, 2) }}
-                (Pago: {{ $r->fecha_pago_programada->format('d/m/Y') }})
+                (Pago: {{ $r->fecha_pago_programada?->format('d/m/Y') ?? '—' }})
               </option>
             @endforeach
           </select>

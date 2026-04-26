@@ -12,7 +12,8 @@ Route::middleware(['auth'])
     ->group(function () {
         Route::get('/', [ModuleDashboardController::class, 'ads'])->name('dashboard');
 
-        Route::resource('Pacientes', PacienteController::class);
+        Route::resource('Pacientes', PacienteController::class)
+            ->parameters(['Pacientes' => 'paciente']);
 
         Route::middleware('module:admissions,read')->group(function () {
             // Búsqueda AJAX (debe ir antes del resource para no colisionar)

@@ -75,7 +75,7 @@
       @if($referencia->admission)
       <div class="col-md-4">
         <span class="mk-label">Ingreso vinculado</span>
-        <div>{{ $referencia->admission->admission_date->format('d/m/Y') }} — {{ ucfirst($referencia->admission->status) }}</div>
+        <div>{{ $referencia->admission->admission_date?->format('d/m/Y') ?? '—' }} — {{ ucfirst($referencia->admission->status) }}</div>
       </div>
       @endif
 

@@ -20,16 +20,25 @@ Route::middleware(['auth', 'module:medical,read'])
             ->only(['index', 'create', 'store', 'show']);
 
         Route::resource('ValoracionMedica', ValoracionMedicaController::class)
-            ->only(['index', 'create', 'store', 'show']);
+            ->only(['index', 'create', 'store', 'show'])
+            ->parameters(['ValoracionMedica' => 'valoracion_medica']);
 
         Route::post('ValoracionMedica/{valoracion_medica}/seguimiento', [ValoracionMedicaController::class, 'storeSeguimiento'])
             ->name('ValoracionMedica.seguimiento.store');
 
         Route::resource('HistoriaClinica', HistoriaClinicaController::class)
-            ->only(['index', 'create', 'store', 'show']);
+            ->only(['index', 'create', 'store', 'show', 'edit', 'update'])
+            ->parameters(['HistoriaClinica' => 'historia_clinica']);
+
+        Route::get('HistoriaClinica/{historia_clinica}/pdf', [HistoriaClinicaController::class, 'pdf'])
+            ->name('HistoriaClinica.pdf');
 
         Route::resource('NotaEvolucion', NotaEvolucionController::class)
-            ->only(['index', 'create', 'store', 'show']);
+            ->only(['index', 'create', 'store', 'show'])
+            ->parameters(['NotaEvolucion' => 'nota']);
+
+        Route::get('NotaEvolucion/{nota}/pdf', [NotaEvolucionController::class, 'pdf'])
+            ->name('NotaEvolucion.pdf');
 
         Route::resource('MedicamentoControlado', MedicamentoControladoController::class)
             ->only(['index', 'create', 'store', 'show']);

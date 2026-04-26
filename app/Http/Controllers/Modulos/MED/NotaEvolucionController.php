@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Modulos\MED;
 use App\Http\Controllers\Controller;
 use App\Models\NotaEvolucion;
 use App\Models\Patient;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 
 class NotaEvolucionController extends Controller
@@ -44,7 +45,7 @@ class NotaEvolucionController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'patient_id'              => 'required|exists:patients,id',
+            'patient_id'              => 'required|exists:patients,id,deleted_at,NULL',
             'admission_id'            => 'nullable|exists:admissions,id',
             'fecha'                   => 'required|date',
             'hora'                    => 'required|date_format:H:i',
@@ -66,22 +67,30 @@ class NotaEvolucionController extends Controller
             'proxima_sesion'          => 'nullable|date|after_or_equal:fecha',
         ]);
 
-        $validated['medico_id'] = $request->user()->id;
+        $validated['medico_id'] = $request->user()->id_usuario;
         $validated['no_sesion'] = NotaEvolucion::where('patient_id', $validated['patient_id'])->count() + 1;
 
         $nota = NotaEvolucion::create($validated);
 
         return redirect()
-            ->route('MED.NotaEvolucion.show', $nota)
-            ->with('success', 'Nota de evolución registrada.');
+            ->route('MED.NotaEvolucion.index')
+            ->with('success', 'Nota de evolución registrada correctamente.');
     }
 
-    public function show(NotaEvolucion $nota_evolucion)
+    public function show(NotaEvolucion $nota)
     {
-        $nota_evolucion->load('patient', 'medico', 'admission');
+        $nota->load('patient', 'medico', 'admission');
 
-        return view('modulos.med.nota-evolucion.show', [
-            'nota' => $nota_evolucion,
-        ]);
+        return view('modulos.med.nota-evolucion.show', compact('nota'));
+    }
+
+    public function pdf(NotaEvolucion $nota)
+    {
+        $nota->load('patient', 'medico', 'admission');
+
+        $pdf = Pdf::loadView('modulos.med.nota-evolucion.pdf', compact('nota'))
+            ->setPaper('letter', 'portrait');
+
+        return $pdf->stream('nota_evolucion_sesion_' . $nota->no_sesion . '.pdf');
     }
 }

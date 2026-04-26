@@ -50,14 +50,18 @@
               <span class="sesion-badge">#{{ $nota->no_sesion }}</span>
             </td>
             <td>
-              <div>{{ $nota->fecha->format('d/m/Y') }}</div>
-              <small class="text-muted">{{ \Carbon\Carbon::parse($nota->hora)->format('H:i') }}</small>
+              <div>{{ $nota->fecha?->format('d/m/Y') ?? '—' }}</div>
+              <small class="text-muted">{{ $nota->hora ? \Carbon\Carbon::parse($nota->hora)->format('H:i') : '—' }}</small>
             </td>
             <td>
-              <a href="{{ route('ADS.Pacientes.show', $nota->patient) }}"
-                 style="color:var(--mk-primary);text-decoration:none;">
-                {{ $nota->patient->full_name }}
-              </a>
+              @if($nota->patient)
+                <a href="{{ route('ADS.Pacientes.show', $nota->patient) }}"
+                   style="color:var(--mk-primary);text-decoration:none;">
+                  {{ $nota->patient->full_name }}
+                </a>
+              @else
+                <span class="text-muted">—</span>
+              @endif
             </td>
             <td>{{ $nota->tension_arterial ?? '—' }}</td>
             <td>{{ $nota->frecuencia_cardiaca ? $nota->frecuencia_cardiaca.' bpm' : '—' }}</td>
@@ -73,9 +77,15 @@
               @endif
             </td>
             <td>{{ $nota->medico->name ?? '—' }}</td>
-            <td>
-              <a href="{{ route('MED.NotaEvolucion.show', $nota) }}"
-                 class="btn btn-sm btn-outline-mk">Ver</a>
+            <td class="text-nowrap">
+              <a href="{{ route('MED.NotaEvolucion.show', ['nota' => $nota->id]) }}"
+                 class="btn btn-sm btn-outline-mk me-1" title="Ver nota">
+                <i class="fas fa-eye"></i>
+              </a>
+              <a href="{{ route('MED.NotaEvolucion.pdf', ['nota' => $nota->id]) }}"
+                 target="_blank" class="btn btn-sm btn-outline-mk" title="Generar PDF">
+                <i class="fas fa-file-pdf"></i>
+              </a>
             </td>
           </tr>
           @empty

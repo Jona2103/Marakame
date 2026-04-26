@@ -71,8 +71,14 @@
             </td>
             <td>{{ $hc->medico->name ?? '—' }}</td>
             <td>
-              <a href="{{ route('MED.HistoriaClinica.show', $hc) }}"
-                 class="btn btn-sm btn-outline-mk">Ver</a>
+              <div class="d-flex gap-1">
+                <a href="{{ route('MED.HistoriaClinica.show', $hc) }}"
+                   class="btn btn-sm btn-outline-mk">Ver</a>
+                <a href="{{ route('MED.HistoriaClinica.edit', $hc) }}"
+                   class="btn btn-sm btn-outline-mk"><i class="fas fa-pen"></i></a>
+                <a href="{{ route('MED.HistoriaClinica.pdf', $hc) }}" target="_blank"
+                   class="btn btn-sm btn-outline-mk"><i class="fas fa-file-pdf"></i></a>
+              </div>
             </td>
           </tr>
           @empty

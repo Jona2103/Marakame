@@ -39,7 +39,7 @@
           @forelse($sessions as $s)
           <tr>
             <td>{{ $s->session_date->format('d/m/Y H:i') }}</td>
-            <td><a href="{{ route('ADS.Pacientes.show', $s->patient) }}" style="color:var(--mk-primary);text-decoration:none;">{{ $s->patient->full_name }}</a></td>
+            <td>@if($s->patient)<a href="{{ route('ADS.Pacientes.show', $s->patient) }}" style="color:var(--mk-primary);text-decoration:none;">{{ $s->patient->full_name }}</a>@else<span class="text-muted">—</span>@endif</td>
             <td>{{ ucfirst($s->session_type) }}</td>
             <td>{{ $s->therapist->name ?? '—' }}</td>
             <td>{{ $s->duration_minutes }} min</td>

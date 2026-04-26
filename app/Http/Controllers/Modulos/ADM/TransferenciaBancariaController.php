@@ -81,7 +81,7 @@ class TransferenciaBancariaController extends Controller
         $validated['monto_comision']      = $validated['monto_comision'] ?? 0;
         $validated['factura_validada']    = $request->boolean('factura_validada');
         $validated['cumple_fiscal']       = $request->boolean('cumple_fiscal');
-        $validated['creado_por']          = $request->user()->id;
+        $validated['creado_por']          = $request->user()->id_usuario;
         $validated['estatus']             = 'pendiente_validacion';
 
         $transferencia = TransferenciaBancaria::create($validated);
@@ -112,7 +112,7 @@ class TransferenciaBancariaController extends Controller
 
         $transferenciaBancaria->update([
             'estatus'     => 'validada',
-            'validado_por'=> $request->user()->id,
+            'validado_por'=> $request->user()->id_usuario,
         ]);
 
         return back()->with('success', 'Transferencia validada.');
@@ -126,7 +126,7 @@ class TransferenciaBancariaController extends Controller
 
         $transferenciaBancaria->update([
             'estatus'       => 'autorizada',
-            'autorizado_por'=> $request->user()->id,
+            'autorizado_por'=> $request->user()->id_usuario,
         ]);
 
         return back()->with('success', 'Transferencia autorizada.');

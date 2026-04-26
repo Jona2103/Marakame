@@ -46,7 +46,7 @@
           @forelse($notes as $note)
           <tr>
             <td>{{ $note->note_date->format('d/m/Y H:i') }}</td>
-            <td><a href="{{ route('ADS.Pacientes.show', $note->patient) }}" style="color:var(--mk-primary);text-decoration:none;">{{ $note->patient->full_name }}</a></td>
+            <td>@if($note->patient)<a href="{{ route('ADS.Pacientes.show', $note->patient) }}" style="color:var(--mk-primary);text-decoration:none;">{{ $note->patient->full_name }}</a>@else<span class="text-muted">—</span>@endif</td>
             <td>{{ ucfirst(str_replace('_',' ',$note->note_type)) }}</td>
             <td>{{ $note->author->name }}</td>
             <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ $note->subjective ?? '—' }}</td>

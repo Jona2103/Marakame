@@ -70,7 +70,7 @@ class OrdenCompraController extends Controller
             'es_compra_mayor'  => $esMayor,
             'justificacion'    => $validated['justificacion'],
             'estatus'          => $esMayor ? 'pendiente_cotizaciones' : 'cotizada',
-            'creado_por'       => $request->user()->id,
+            'creado_por'       => $request->user()->id_usuario,
         ]);
 
         $total = 0;
@@ -146,7 +146,7 @@ class OrdenCompraController extends Controller
 
         $ordenCompra->update([
             'estatus'       => 'autorizada',
-            'autorizado_por'=> $request->user()->id,
+            'autorizado_por'=> $request->user()->id_usuario,
             'autorizado_en' => now(),
         ]);
 

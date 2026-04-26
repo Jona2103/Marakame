@@ -48,7 +48,7 @@ class AtencionPersonalController extends Controller
             'tratamiento'            => 'nullable|string',
         ]);
 
-        $validated['medico_id'] = $request->user()->id;
+        $validated['medico_id'] = $request->user()->id_usuario;
 
         $atencion = AtencionPersonal::create($validated);
 

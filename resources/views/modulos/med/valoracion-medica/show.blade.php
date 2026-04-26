@@ -46,15 +46,19 @@
       <div class="col-md-4">
         <span class="mk-label">Paciente</span>
         <div class="fw-semibold">
+          @if($valoracion->patient)
           <a href="{{ route('ADS.Pacientes.show', $valoracion->patient) }}"
              style="color:var(--mk-primary);text-decoration:none;">
             {{ $valoracion->patient->full_name }}
           </a>
+          @else
+            <span class="text-muted">—</span>
+          @endif
         </div>
       </div>
       <div class="col-md-3">
         <span class="mk-label">Fecha y hora</span>
-        <div>{{ $valoracion->fecha_hora->format('d/m/Y H:i') }}</div>
+        <div>{{ $valoracion->fecha_hora?->format('d/m/Y H:i') ?? '—' }}</div>
       </div>
       <div class="col-md-2">
         <span class="mk-label">Tipo</span>
@@ -207,7 +211,7 @@
     <div class="seguimiento-item mb-3 pb-3" style="border-bottom:0.5px solid rgba(123,28,46,0.1);">
       <div class="d-flex justify-content-between mb-1">
         <span style="font-size:12px;font-weight:600;color:var(--mk-primary);">
-          {{ $seg->fecha->format('d/m/Y H:i') }}
+          {{ $seg->fecha?->format('d/m/Y H:i') ?? '—' }}
         </span>
         <span style="font-size:11px;color:#999;">{{ $seg->medico->name ?? '—' }}</span>
       </div>
@@ -218,7 +222,7 @@
     @endforelse
 
     <form method="POST"
-      action="{{ route('MED.ValoracionMedica.seguimiento.store', $valoracion) }}"
+      action="{{ route('MED.ValoracionMedica.seguimiento.store', ['valoracion_medica' => $valoracion->id]) }}"
       class="mt-2">
       @csrf
       <span class="mk-label mb-2">Agregar seguimiento</span>

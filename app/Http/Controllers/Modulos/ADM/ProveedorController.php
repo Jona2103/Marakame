@@ -54,7 +54,7 @@ class ProveedorController extends Controller
             'notas'            => 'nullable|string',
         ]);
 
-        $validated['creado_por'] = $request->user()->id;
+        $validated['creado_por'] = $request->user()->id_usuario;
         $validated['activo'] = true;
 
         $proveedor = Proveedor::create($validated);

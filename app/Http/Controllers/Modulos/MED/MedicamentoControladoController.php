@@ -49,7 +49,7 @@ class MedicamentoControladoController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'patient_id'         => 'required|exists:patients,id',
+            'patient_id'         => 'required|exists:patients,id,deleted_at,NULL',
             'admission_id'       => 'nullable|exists:admissions,id',
             'fecha'              => 'required|date',
             'hora'               => 'required|date_format:H:i',
@@ -64,7 +64,7 @@ class MedicamentoControladoController extends Controller
             'observaciones'      => 'nullable|string',
         ]);
 
-        $validated['registrado_por'] = $request->user()->id;
+        $validated['registrado_por'] = $request->user()->id_usuario;
 
         MedicamentoControlado::create($validated);
 

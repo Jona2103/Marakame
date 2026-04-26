@@ -70,7 +70,7 @@ class ConciliacionController extends Controller
         MovimientoBancario::create(array_merge($validated, [
             'mes'        => $fecha->month,
             'anio'       => $fecha->year,
-            'creado_por' => $request->user()->id,
+            'creado_por' => $request->user()->id_usuario,
         ]));
 
         return redirect()->route('ADM.Conciliacion.index', [
@@ -93,7 +93,7 @@ class ConciliacionController extends Controller
             'receipt_id'     => $receipt->id,
             'conciliado'     => true,
             'conciliado_en'  => now(),
-            'conciliado_por' => $request->user()->id,
+            'conciliado_por' => $request->user()->id_usuario,
         ]);
 
         return redirect()->route('ADM.Conciliacion.index', [

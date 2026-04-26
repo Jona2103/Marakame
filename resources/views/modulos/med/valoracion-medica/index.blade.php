@@ -48,10 +48,12 @@
           <tr>
             <td>{{ $val->fecha_hora->format('d/m/Y H:i') }}</td>
             <td>
+              @if($val->patient)
               <a href="{{ route('ADS.Pacientes.show', $val->patient) }}"
                  style="color:var(--mk-primary);text-decoration:none;">
                 {{ $val->patient->full_name }}
               </a>
+              @else<span class="text-muted">—</span>@endif
             </td>
             <td>
               <span class="badge" style="background:{{ $val->tipo_valoracion === 'presencial' ? 'var(--mk-light)' : '#f0f4ff' }};color:{{ $val->tipo_valoracion === 'presencial' ? 'var(--mk-primary)' : '#3b5bdb' }};font-size:11px;border-radius:12px;padding:3px 10px;">

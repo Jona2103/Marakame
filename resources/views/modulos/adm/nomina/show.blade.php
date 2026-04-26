@@ -68,7 +68,7 @@
         </div>
         <div class="col-6">
           <table class="table table-sm table-borderless mb-0" style="font-size:12px;">
-            <tr><td class="text-muted">Período:</td><td>{{ $nomina->periodo_inicio->format('d/m') }} – {{ $nomina->periodo_fin->format('d/m/Y') }}</td></tr>
+            <tr><td class="text-muted">Período:</td><td>{{ $nomina->periodo_inicio?->format('d/m') ?? '—' }} – {{ $nomina->periodo_fin?->format('d/m/Y') ?? '—' }}</td></tr>
             <tr><td class="text-muted">Retardos:</td><td>{{ $nomina->retardos }}</td></tr>
             <tr><td class="text-muted">Faltas:</td><td>{{ $nomina->faltas }}</td></tr>
           </table>
