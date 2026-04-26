@@ -70,7 +70,7 @@ class RecepcionAlmacenController extends Controller
             'monto_factura'            => $validated['monto_factura'],
             'fecha_recepcion'          => $validated['fecha_recepcion'],
             'fecha_pago_programada'    => $validated['fecha_pago_programada'],
-            'recibido_por'             => $request->user()->id,
+            'recibido_por'             => $request->user()->id_usuario,
             'estatus'                  => 'pendiente',
         ]);
 
@@ -142,7 +142,7 @@ class RecepcionAlmacenController extends Controller
                 'tipo_referencia' => 'RecepcionAlmacen',
                 'referencia_id'   => $recepcionAlmacen->id,
                 'notas'           => "Entrada por recepción {$recepcionAlmacen->folio_recepcion}",
-                'creado_por'      => $request->user()->id,
+                'creado_por'      => $request->user()->id_usuario,
             ]);
 
             $item->increment('stock_actual', $art->cantidad_recibida);

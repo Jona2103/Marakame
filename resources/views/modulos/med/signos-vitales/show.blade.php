@@ -37,10 +37,12 @@
       <div class="col-md-4">
         <span class="mk-label">Paciente</span>
         <div class="fw-semibold">
+          @if($vital->patient)
           <a href="{{ route('ADS.Pacientes.show', $vital->patient) }}"
              style="color:var(--mk-primary);text-decoration:none;">
             {{ $vital->patient->full_name }}
           </a>
+          @else<span class="text-muted">—</span>@endif
         </div>
       </div>
 

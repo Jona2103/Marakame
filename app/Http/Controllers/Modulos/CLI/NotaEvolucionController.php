@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Modulos\CLI;
 
 use App\Http\Controllers\Controller;
+use App\Models\Admission;
 use App\Models\EvolutionNote;
 use App\Models\Patient;
 use Illuminate\Http\Request;
@@ -38,7 +39,15 @@ class NotaEvolucionController extends Controller
 
         $allowedTypes = EvolutionNote::ALLOWED_NOTE_TYPES[$user->role] ?? [];
 
-        return view('modulos.cli.notas.create', compact('patients', 'selectedPatientId', 'allowedTypes'));
+        $admissions = $selectedPatientId
+            ? Admission::where('patient_id', $selectedPatientId)->orderByDesc('admission_date')->get()
+            : collect();
+
+        $nextSesion = $selectedPatientId
+            ? EvolutionNote::where('patient_id', $selectedPatientId)->count() + 1
+            : 1;
+
+        return view('modulos.med.nota-evolucion.create', compact('patients', 'selectedPatientId', 'allowedTypes', 'admissions', 'nextSesion'));
     }
 
     public function store(Request $request)
@@ -47,7 +56,7 @@ class NotaEvolucionController extends Controller
         $allowedTypes = EvolutionNote::ALLOWED_NOTE_TYPES[$user->role] ?? [];
 
         $validated = $request->validate([
-            'patient_id' => 'required|exists:patients,id',
+            'patient_id' => 'required|exists:patients,id,deleted_at,NULL',
             'note_date'  => 'required|date',
             'note_type'  => 'required|in:' . implode(',', $allowedTypes),
             'subjective' => 'nullable|string',
@@ -63,15 +72,13 @@ class NotaEvolucionController extends Controller
         $note = EvolutionNote::create($validated);
 
         return redirect()
-            ->route('CLI.Notas.show', $note)
+            ->route('CLI.Notas.index', ['patient_id' => $note->patient_id])
             ->with('success', 'Nota de evolución registrada.');
     }
 
     public function show(EvolutionNote $nota)
     {
-        $nota->load('patient', 'author');
-
-        return view('modulos.cli.notas.show', ['note' => $nota]);
+        return redirect()->route('MED.NotaEvolucion.index', ['patient_id' => $nota->patient_id]);
     }
 
     public function edit(EvolutionNote $nota)
@@ -87,7 +94,7 @@ class NotaEvolucionController extends Controller
             abort(403, 'Solo el autor puede editar esta nota.');
         }
 
-        return view('modulos.cli.notas.edit', ['note' => $nota]);
+        return view('modulos.med.nota-evolucion.edit', ['note' => $nota]);
     }
 
     public function update(Request $request, EvolutionNote $nota)

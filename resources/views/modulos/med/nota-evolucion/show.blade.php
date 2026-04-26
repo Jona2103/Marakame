@@ -29,21 +29,25 @@
       <div class="col-md-4">
         <span class="mk-label">Paciente</span>
         <div class="fw-semibold">
-          <a href="{{ route('ADS.Pacientes.show', $nota->patient) }}"
-             style="color:var(--mk-primary);text-decoration:none;">
-            {{ $nota->patient->full_name }}
-          </a>
+          @if($nota->patient)
+            <a href="{{ route('ADS.Pacientes.show', $nota->patient) }}"
+               style="color:var(--mk-primary);text-decoration:none;">
+              {{ $nota->patient->full_name }}
+            </a>
+          @else
+            <span class="text-muted">—</span>
+          @endif
         </div>
       </div>
 
       <div class="col-md-2">
         <span class="mk-label">Fecha</span>
-        <div>{{ $nota->fecha->format('d/m/Y') }}</div>
+        <div>{{ $nota->fecha?->format('d/m/Y') ?? '—' }}</div>
       </div>
 
       <div class="col-md-2">
         <span class="mk-label">Hora</span>
-        <div>{{ \Carbon\Carbon::parse($nota->hora)->format('H:i') }}</div>
+        <div>{{ $nota->hora ? \Carbon\Carbon::parse($nota->hora)->format('H:i') : '—' }}</div>
       </div>
 
       <div class="col-md-4">
@@ -58,7 +62,7 @@
       @if($nota->admission)
       <div class="col-md-4">
         <span class="mk-label">Ingreso vinculado</span>
-        <div>{{ $nota->admission->admission_date->format('d/m/Y') }} — {{ ucfirst($nota->admission->status) }}</div>
+        <div>{{ $nota->admission->admission_date?->format('d/m/Y') ?? '—' }} — {{ ucfirst($nota->admission->status) }}</div>
       </div>
       @endif
 
@@ -146,6 +150,10 @@
   <a href="{{ route('MED.NotaEvolucion.create', ['patient_id' => $nota->patient_id]) }}"
      class="btn btn-primary-mk">
     <i class="fas fa-plus me-2"></i>Nueva nota
+  </a>
+  <a href="{{ route('MED.NotaEvolucion.pdf', ['nota' => $nota->id]) }}"
+     target="_blank" class="btn btn-outline-mk ms-auto">
+    <i class="fas fa-file-pdf me-2"></i>Generar PDF
   </a>
 </div>
 

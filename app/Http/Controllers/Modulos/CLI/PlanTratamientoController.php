@@ -41,7 +41,7 @@ class PlanTratamientoController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'patient_id'           => 'required|exists:patients,id',
+            'patient_id'           => 'required|exists:patients,id,deleted_at,NULL',
             'plan_date'            => 'required|date',
             'diagnosis_summary'    => 'required|string',
             'treatment_objectives' => 'required|string',

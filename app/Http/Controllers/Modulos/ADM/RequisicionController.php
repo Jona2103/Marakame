@@ -62,7 +62,7 @@ class RequisicionController extends Controller
             'numero_consecutivo' => $consecutive,
             'justificacion'      => $validated['justificacion'],
             'estatus'            => 'pendiente_jefe',
-            'creado_por'         => $request->user()->id,
+            'creado_por'         => $request->user()->id_usuario,
         ]);
 
         foreach ($validated['articulos'] as $art) {
@@ -92,7 +92,7 @@ class RequisicionController extends Controller
             return back()->with('error', 'La requisición no está en el estado correcto para esta aprobación.');
         }
 
-        $user = $request->user()->id;
+        $user = $request->user()->id_usuario;
         $now  = now();
 
         $updates = match ($nivel) {

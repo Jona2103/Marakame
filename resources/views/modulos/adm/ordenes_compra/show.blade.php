@@ -119,7 +119,7 @@
           <tr><td class="text-muted">Fecha:</td><td>{{ $ordenCompra->fecha_orden->format('d/m/Y') }}</td></tr>
           @if($ordenCompra->autorizadoPor)
           <tr><td class="text-muted">Autorizado por:</td><td>{{ $ordenCompra->autorizadoPor->name }}</td></tr>
-          <tr><td class="text-muted">Autorizado el:</td><td>{{ $ordenCompra->autorizado_en->format('d/m/Y') }}</td></tr>
+          <tr><td class="text-muted">Autorizado el:</td><td>{{ $ordenCompra->autorizado_en?->format('d/m/Y') ?? '—' }}</td></tr>
           @endif
         </table>
       </div>

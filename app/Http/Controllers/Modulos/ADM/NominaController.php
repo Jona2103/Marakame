@@ -114,7 +114,7 @@ class NominaController extends Controller
             'retardos'             => $validated['retardos'] ?? 0,
             'faltas'               => $validated['faltas'] ?? 0,
             'estatus'              => 'borrador',
-            'creado_por'           => $request->user()->id,
+            'creado_por'           => $request->user()->id_usuario,
         ]);
 
         return redirect()->route('ADM.Nomina.index')
@@ -185,7 +185,7 @@ class NominaController extends Controller
 
         $nomina->update([
             'pago_autorizado' => true,
-            'autorizado_por'  => $request->user()->id,
+            'autorizado_por'  => $request->user()->id_usuario,
             'estatus'         => 'autorizado',
         ]);
 

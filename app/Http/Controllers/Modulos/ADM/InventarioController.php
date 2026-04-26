@@ -61,7 +61,7 @@ class InventarioController extends Controller
                 'tipo_movimiento' => 'entrada',
                 'cantidad'        => $validated['stock_actual'],
                 'notas'           => 'Stock inicial',
-                'creado_por'      => $request->user()->id,
+                'creado_por'      => $request->user()->id_usuario,
             ]);
         }
 
@@ -118,7 +118,7 @@ class InventarioController extends Controller
             'tipo_movimiento' => $validated['tipo_movimiento'],
             'cantidad'        => $validated['cantidad'],
             'notas'           => $validated['notas'] ?? null,
-            'creado_por'      => $request->user()->id,
+            'creado_por'      => $request->user()->id_usuario,
         ]);
 
         $delta = match ($validated['tipo_movimiento']) {

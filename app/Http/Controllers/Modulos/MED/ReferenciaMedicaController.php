@@ -49,7 +49,7 @@ class ReferenciaMedicaController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'patient_id'               => 'required|exists:patients,id',
+            'patient_id'               => 'required|exists:patients,id,deleted_at,NULL',
             'admission_id'             => 'nullable|exists:admissions,id',
             'cedula_profesional'       => 'nullable|string|max:30',
             'tipo'                     => 'required|in:referencia,contrarreferencia',
@@ -66,7 +66,7 @@ class ReferenciaMedicaController extends Controller
             'observaciones'            => 'nullable|string',
         ]);
 
-        $validated['medico_id']   = $request->user()->id;
+        $validated['medico_id']   = $request->user()->id_usuario;
         $validated['es_urgencia'] = $request->boolean('es_urgencia');
 
         $referencia = ReferenciaMedica::create($validated);

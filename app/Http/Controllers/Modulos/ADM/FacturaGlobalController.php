@@ -58,7 +58,7 @@ class FacturaGlobalController extends Controller
             'recibo_inicio_id' => $validated['recibo_inicio_id'],
             'recibo_fin_id'    => $validated['recibo_fin_id'],
             'cantidad_recibos' => $recibos->count(),
-            'creado_por'       => $request->user()->id,
+            'creado_por'       => $request->user()->id_usuario,
             'estatus'          => 'borrador',
         ]);
 

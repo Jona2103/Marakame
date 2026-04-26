@@ -22,7 +22,7 @@
           @forelse($vitalSigns as $vs)
           <tr class="{{ $vs->is_alert_triggered ? 'table-danger' : '' }}">
             <td>{{ $vs->recorded_at->format('d/m H:i') }}</td>
-            <td><a href="{{ route('ADS.Pacientes.show', $vs->patient) }}" style="color:var(--mk-primary);text-decoration:none;">{{ $vs->patient->full_name }}</a></td>
+            <td>@if($vs->patient)<a href="{{ route('ADS.Pacientes.show', $vs->patient) }}" style="color:var(--mk-primary);text-decoration:none;">{{ $vs->patient->full_name }}</a>@else<span class="text-muted">—</span>@endif</td>
             <td>{{ $vs->temperature }}°C</td>
             <td>{{ $vs->blood_pressure ?? '—' }}</td>
             <td>{{ $vs->heart_rate }} bpm</td>

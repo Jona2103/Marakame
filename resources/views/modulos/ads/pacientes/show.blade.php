@@ -76,7 +76,7 @@
           <div class="card-body">
             <table class="table table-sm mb-0" style="font-size:13px;">
               <tr><td class="text-muted" style="width:40%;">Cama</td><td><strong>{{ $patient->activeAdmission->bed_number }}</strong></td></tr>
-              <tr><td class="text-muted">Ingreso</td><td>{{ $patient->activeAdmission->admission_date->format('d/m/Y') }}</td></tr>
+              <tr><td class="text-muted">Ingreso</td><td>{{ $patient->activeAdmission->admission_date?->format('d/m/Y') ?? '—' }}</td></tr>
               <tr><td class="text-muted">Días Estancia</td><td>{{ $patient->activeAdmission->stay_days }} días</td></tr>
               <tr><td class="text-muted">Tipo</td><td>{{ ucfirst($patient->activeAdmission->admission_type) }}</td></tr>
             </table>

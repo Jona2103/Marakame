@@ -52,7 +52,7 @@ class ReciboController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'patient_id'              => 'required|exists:patients,id',
+            'patient_id'              => 'required|exists:patients,id,deleted_at,NULL',
             'admission_id'            => 'nullable|exists:admissions,id',
             'nombre_pagador'          => 'required|string|max:255',
             'direccion_pagador'       => 'nullable|string|max:255',
@@ -165,7 +165,7 @@ class ReciboController extends Controller
         }
 
         $recibo->update([
-            'verificado_por' => $request->user()->id,
+            'verificado_por' => $request->user()->id_usuario,
             'verificado_en'  => now(),
         ]);
 

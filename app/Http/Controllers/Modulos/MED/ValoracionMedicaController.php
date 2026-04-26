@@ -38,7 +38,7 @@ class ValoracionMedicaController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'patient_id'             => 'required|exists:patients,id',
+            'patient_id'             => 'required|exists:patients,id,deleted_at,NULL',
             'fecha_hora'             => 'required|date',
             'tipo_valoracion'        => 'required|in:presencial,telefonica',
             'cedula_profesional'     => 'nullable|string|max:30',
@@ -94,7 +94,7 @@ class ValoracionMedicaController extends Controller
             $validated['examen_memoria'],     $validated['examen_cognicion']
         );
 
-        $validated['medico_id']    = $request->user()->id;
+        $validated['medico_id']    = $request->user()->id_usuario;
         $validated['examen_mental'] = $examenMental;
         $validated['apto']          = $request->filled('apto') ? (bool) $request->input('apto') : null;
 
@@ -122,7 +122,7 @@ class ValoracionMedicaController extends Controller
         ]);
 
         $validated['valoracion_id'] = $valoracion_medica->id;
-        $validated['medico_id']     = $request->user()->id;
+        $validated['medico_id']     = $request->user()->id_usuario;
 
         SeguimientoValoracion::create($validated);
 

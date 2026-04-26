@@ -129,7 +129,7 @@
   @if($receipt->verificado_por)
   <div class="mt-3 p-2 d-print-none" style="background:#d1fae5;border-radius:6px;font-size:12px;">
     <i class="fas fa-check-circle text-success me-1"></i>
-    Verificado por <strong>{{ $receipt->verificadoPor->name }}</strong> el {{ $receipt->verificado_en->format('d/m/Y H:i') }}
+    Verificado por <strong>{{ $receipt->verificadoPor->name }}</strong> el {{ $receipt->verificado_en?->format('d/m/Y H:i') ?? '—' }}
   </div>
   @endif
 </div>

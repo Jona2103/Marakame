@@ -43,7 +43,7 @@
         <tbody>
           @forelse($plans as $plan)
           <tr>
-            <td><a href="{{ route('ADS.Pacientes.show', $plan->patient) }}" style="color:var(--mk-primary);text-decoration:none;">{{ $plan->patient->full_name }}</a></td>
+            <td>@if($plan->patient)<a href="{{ route('ADS.Pacientes.show', $plan->patient) }}" style="color:var(--mk-primary);text-decoration:none;">{{ $plan->patient->full_name }}</a>@else<span class="text-muted">—</span>@endif</td>
             <td>{{ $plan->plan_date->format('d/m/Y') }}</td>
             <td>{{ $plan->estimated_stay_days ?? '—' }} días</td>
             <td>{{ $plan->createdBy->name ?? '—' }}</td>
