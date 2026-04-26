@@ -6,7 +6,7 @@ use App\Http\Controllers\Modulos\CLI\SesionController;
 use App\Http\Controllers\Modulos\ModuleDashboardController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['auth', 'module:clinical,read'])
+Route::middleware(['auth', 'permission:clinical,read'])
     ->prefix('CLI')
     ->name('CLI.')
     ->group(function () {
