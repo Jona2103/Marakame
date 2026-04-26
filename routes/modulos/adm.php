@@ -55,7 +55,7 @@ Route::middleware(['auth', 'module:finance,read'])
             ->name('Inventario.movimiento.store');
 
         // ── Personal / RRHH ───────────────────────────────────────
-        Route::resource('Personal', PersonalController::class);
+        Route::resource('Personal', PersonalController::class)->parameters(['Personal' => 'personal'])->except(['destroy']);
 
         // ── Recursos Humanos ───────────────────────────────────────
         Route::resource('Nomina', NominaController::class)

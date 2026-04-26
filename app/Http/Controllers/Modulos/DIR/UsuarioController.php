@@ -12,20 +12,27 @@ class UsuarioController extends Controller
 {
     public function index(Request $request)
     {
-        $query = User::query();
+        $query = User::with('personal');
 
         if ($role = $request->input('role')) {
-            $query->where('role', $role);
+            // Note: Since role is dynamic based on personal.puesto, filtering by role requires whereHas
+            $query->whereHas('personal', function ($q) use ($role) {
+                // Approximate reverse mapping or just query where puesto is not null
+                // To keep it simple, we can filter in memory or map role to puestos
+                $q->where('puesto', $role); // simplified, assuming input role matches puesto roughly
+            });
         }
 
         if ($search = $request->input('search')) {
             $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('email', 'like', "%{$search}%");
+                $q->whereHas('personal', function ($qPersonal) use ($search) {
+                    $qPersonal->where('nombre', 'like', "%{$search}%")
+                              ->orWhere('apellido', 'like', "%{$search}%");
+                })->orWhere('correo', 'like', "%{$search}%");
             });
         }
 
-        $users = $query->orderBy('name')->paginate(15);
+        $users = $query->paginate(15);
         $roleLabels = config('roles.labels');
 
         return view('modulos.dir.usuarios.index', compact('users', 'roleLabels'));
@@ -42,19 +49,25 @@ class UsuarioController extends Controller
     {
         $validated = $request->validate([
             'name'                 => 'required|string|max:255',
-            'email'                => 'required|email|unique:users,email',
+            'email'                => 'required|email|unique:usuarios,correo',
             'password'             => 'required|string|min:8|confirmed',
-            'role'                 => 'required|in:' . implode(',', array_keys(config('roles.labels'))),
-            'professional_license' => 'nullable|string|max:255',
-            'specialty'            => 'nullable|string|max:255',
-            'department'           => 'nullable|string|max:255',
+            'role'                 => 'required|string',
             'phone'                => 'nullable|string|max:20',
         ]);
 
-        $validated['password'] = Hash::make($validated['password']);
-        $validated['status']   = 'active';
+        $user = User::create([
+            'correo'   => $validated['email'],
+            'password' => Hash::make($validated['password']),
+        ]);
 
-        User::create($validated);
+        \App\Models\Personal::create([
+            'id_usuario' => $user->id_usuario,
+            'nombre'     => $validated['name'],
+            'apellido'   => '',
+            'id_area'    => 1, // Default area or from request
+            'puesto'     => $validated['role'],
+            'telefono'   => $validated['phone'],
+        ]);
 
         return redirect()
             ->route('DIR.Usuarios.index')
@@ -77,21 +90,27 @@ class UsuarioController extends Controller
     {
         $validated = $request->validate([
             'name'                 => 'required|string|max:255',
-            'email'                => ['required', 'email', Rule::unique('users')->ignore($usuario->id)],
-            'role'                 => 'required|in:' . implode(',', array_keys(config('roles.labels'))),
-            'professional_license' => 'nullable|string|max:255',
-            'specialty'            => 'nullable|string|max:255',
-            'department'           => 'nullable|string|max:255',
+            'email'                => ['required', 'email', Rule::unique('usuarios', 'correo')->ignore($usuario->id_usuario, 'id_usuario')],
+            'role'                 => 'required|string',
             'phone'                => 'nullable|string|max:20',
-            'status'               => 'required|in:active,inactive,suspended',
+        ]);
+
+        $usuario->update([
+            'correo' => $validated['email']
         ]);
 
         if ($request->filled('password')) {
             $request->validate(['password' => 'string|min:8|confirmed']);
-            $validated['password'] = Hash::make($request->input('password'));
+            $usuario->update(['password' => Hash::make($request->input('password'))]);
         }
 
-        $usuario->update($validated);
+        if ($usuario->personal) {
+            $usuario->personal->update([
+                'nombre' => $validated['name'],
+                'puesto' => $validated['role'],
+                'telefono' => $validated['phone'],
+            ]);
+        }
 
         return redirect()
             ->route('DIR.Usuarios.show', $usuario)
