@@ -7,14 +7,14 @@
   <div class="d-flex justify-content-between align-items-start">
     <div>
       <h1>{{ $personal->nombre }} {{ $personal->apellido }}</h1>
-      <p class="text-muted small">{{ $personal->puesto }} · {{ $personal->area }}</p>
+      <p class="text-muted small">{{ $personal->puesto }} · {{ $personal->areaRelation?->nombre ?? 'Sin Área' }}</p>
       <nav aria-label="breadcrumb"><ol class="breadcrumb">
         <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Inicio</a></li>
         <li class="breadcrumb-item"><a href="{{ route('ADM.Personal.index') }}">Personal</a></li>
         <li class="breadcrumb-item active">{{ $personal->nombre }}</li>
       </ol></nav>
     </div>
-    <a href="{{ route('ADM.Personal.edit', $personal) }}" class="btn btn-outline-secondary"><i class="fas fa-pen me-2"></i>Editar</a>
+    <a href="{{ route('ADM.Personal.edit', $personal->id) }}" class="btn btn-outline-secondary"><i class="fas fa-pen me-2"></i>Editar</a>
   </div>
 </div>
 
@@ -41,7 +41,7 @@
       <div class="card-header-custom"><h5><i class="fas fa-building me-2 text-muted"></i>Datos Laborales</h5></div>
       <div class="card-body">
         <table class="table table-sm table-borderless mb-0">
-          <tr><td class="text-muted" width="40%">Área</td><td>{{ $personal->area }}</td></tr>
+          <tr><td class="text-muted" width="40%">Área</td><td>{{ $personal->areaRelation?->nombre ?? 'Sin Área' }}</td></tr>
           <tr><td class="text-muted">Puesto</td><td>{{ $personal->puesto }}</td></tr>
           <tr><td class="text-muted">Sueldo mensual</td><td><strong style="color:var(--mk-primary);">${{ number_format((float)$personal->sueldo, 2) }}</strong></td></tr>
           <tr><td class="text-muted">Quincena referencia</td><td>${{ number_format((float)$personal->sueldo / 2, 2) }}</td></tr>
@@ -56,8 +56,7 @@
       <div class="card-body">
         @if($personal->usuario)
           <table class="table table-sm table-borderless mb-0">
-            <tr><td class="text-muted" width="20%">Nombre</td><td>{{ $personal->usuario->name }}</td></tr>
-            <tr><td class="text-muted">Email</td><td>{{ $personal->usuario->email }}</td></tr>
+            <tr><td class="text-muted" width="20%">Email/Correo</td><td>{{ $personal->usuario->correo }}</td></tr>
             <tr><td class="text-muted">Rol</td><td><span class="badge badge-status badge-active">{{ $personal->usuario->role }}</span></td></tr>
           </table>
         @else

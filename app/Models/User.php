@@ -78,6 +78,38 @@ class User extends Authenticatable
         };
     }
 
+    // ── Legacy Compatibility Accessors ──────────────────────
+
+    public function getNameAttribute(): string
+    {
+        return trim(($this->personal?->nombre ?? '') . ' ' . ($this->personal?->apellido ?? ''));
+    }
+
+    public function getEmailAttribute(): string
+    {
+        return $this->correo ?? '';
+    }
+
+    public function getDepartmentAttribute(): ?string
+    {
+        return $this->personal?->areaRelation?->nombre ?? 'N/A';
+    }
+
+    public function getStatusAttribute(): string
+    {
+        return 'active';
+    }
+
+    public function getProfessionalLicenseAttribute(): ?string
+    {
+        return null;
+    }
+
+    public function getSpecialtyAttribute(): ?string
+    {
+        return null;
+    }
+
     // ── Role Helpers ────────────────────────────────────────
 
     /**

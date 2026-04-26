@@ -140,7 +140,7 @@ return [
     */
     'labels' => [
         'director'      => 'Director General',
-        'doctor'        => 'Médico Psiquiatra',
+        'doctor'        => 'Médico',
         'psychologist'  => 'Psicóloga Clínica',
         'nurse'         => 'Enfermería',
         'social_worker' => 'Trabajo Social',
@@ -223,6 +223,7 @@ return [
             'key'   => 'rrhh',
             'items' => [
                 ['label' => 'Nómina', 'route' => 'ADM.Nomina.index', 'icon' => 'icon-direccion.png', 'prefix' => 'ADM.Nomina'],
+                ['label' => 'Personal', 'route' => 'ADM.Personal.index', 'icon' => 'icon-pacientes.png', 'prefix' => 'ADM.Personal'],
             ],
         ],
         [

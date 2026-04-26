@@ -17,18 +17,20 @@ class Personal extends Model
         'id_usuario',
         'nombre',
         'apellido',
-        'area',
+        'id_area',
         'puesto',
         'telefono',
         'sueldo',
         'fecha_ingreso',
         'rfc',
         'reg_pat_imss',
+        'activo',
     ];
 
     protected $casts = [
         'fecha_ingreso' => 'date',
         'sueldo'        => 'decimal:2',
+        'activo'        => 'boolean',
     ];
 
     protected static function boot()
@@ -44,5 +46,10 @@ class Personal extends Model
     public function usuario(): BelongsTo
     {
         return $this->belongsTo(User::class, 'id_usuario', 'id_usuario');
+    }
+
+    public function areaRelation(): BelongsTo
+    {
+        return $this->belongsTo(Area::class, 'id_area');
     }
 }
