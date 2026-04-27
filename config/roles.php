@@ -39,7 +39,7 @@ return [
                 'purchases'  => 'none', 'treasury' => 'none', 'hr'      => 'none',
             ],
         ],
-        'psychologist' => [
+        'psicologo' => [
             'label'   => 'Psicóloga Clínica',
             'modules' => [
                 'admissions' => 'read', 'clinical' => 'full', 'medical' => 'read',
@@ -121,7 +121,7 @@ return [
     'sidebar_sections' => [
         'principal'         => ['director', 'doctor', 'psychologist', 'nurse', 'social_worker', 'nutritionist', 'receptionist', 'finance', 'legal', 'admin'],
         'admisiones'        => ['director', 'social_worker', 'receptionist'],
-        'clinica'           => ['director', 'doctor', 'psychologist', 'nurse', 'social_worker'],
+        'clinica'           => ['director', 'doctor', 'psicologo', 'nurse', 'social_worker'],
         'medico'            => ['director', 'doctor', 'nurse', 'nutritionist'],
         'finanzas'          => ['director', 'finance', 'social_worker'],
         'recursos_materiales'=> ['director', 'finance'],
@@ -174,8 +174,9 @@ return [
         [
             'key'   => 'clinica',
             'items' => [
-                ['label' => 'Planes Tratamiento', 'route' => 'CLI.Planes.index',   'icon' => 'icon-valoracion.png', 'prefix' => 'CLI.Planes'],
-                ['label' => 'Notas Evolución',    'route' => 'CLI.Notas.index',    'icon' => 'icon-documentos.png', 'prefix' => 'CLI.Notas'],
+                ['label' => 'Expediente Clínico', 'route' => 'CLI.Expedientes.index', 'icon' => 'icon-documentos.png', 'prefix' => 'CLI.Expedientes'],
+                ['label' => 'Planes Tratamiento', 'route' => 'CLI.Planes.index',      'icon' => 'icon-valoracion.png', 'prefix' => 'CLI.Planes'],
+                ['label' => 'Notas Evolución',    'route' => 'CLI.Notas.index',       'icon' => 'icon-documentos.png', 'prefix' => 'CLI.Notas'],
             ],
         ],
         [
