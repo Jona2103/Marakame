@@ -195,9 +195,10 @@
               @else
                 <button class="btn btn-sm btn-outline-mk me-1">Ver Resultados</button>
               @endif
-              <button class="btn btn-sm btn-outline-secondary">
+              <a href="{{ route('CLI.Expedientes.show', $p['id']) }}"
+                 class="btn btn-sm btn-outline-secondary">
                 <i class="fas fa-eye"></i>
-              </button>
+              </a>
             </td>
           </tr>
           @empty

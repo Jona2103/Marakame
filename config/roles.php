@@ -39,7 +39,7 @@ return [
                 'purchases'  => 'none', 'treasury' => 'none', 'hr'      => 'none',
             ],
         ],
-        'psychologist' => [
+        'psicologo' => [
             'label'   => 'Psicóloga Clínica',
             'modules' => [
                 'admissions' => 'read', 'clinical' => 'full', 'medical' => 'read',
@@ -477,8 +477,9 @@ return [
         [
             'key'   => 'clinica',
             'items' => [
-                ['label' => 'Planes Tratamiento', 'route' => 'CLI.Planes.index',   'icon' => 'icon-valoracion.png', 'prefix' => 'CLI.Planes'],
-                ['label' => 'Notas Evolución',    'route' => 'CLI.Notas.index',    'icon' => 'icon-documentos.png', 'prefix' => 'CLI.Notas'],
+                ['label' => 'Expediente Clínico', 'route' => 'CLI.Expedientes.index', 'icon' => 'icon-documentos.png', 'prefix' => 'CLI.Expedientes'],
+                ['label' => 'Planes Tratamiento', 'route' => 'CLI.Planes.index',      'icon' => 'icon-valoracion.png', 'prefix' => 'CLI.Planes'],
+                ['label' => 'Notas Evolución',    'route' => 'CLI.Notas.index',       'icon' => 'icon-documentos.png', 'prefix' => 'CLI.Notas'],
             ],
         ],
         [

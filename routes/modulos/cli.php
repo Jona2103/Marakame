@@ -1,7 +1,9 @@
 <?php
 
+use App\Http\Controllers\Modulos\CLI\ExpedienteController;
 use App\Http\Controllers\Modulos\CLI\NotaEvolucionController;
 use App\Http\Controllers\Modulos\CLI\PlanTratamientoController;
+use App\Http\Controllers\Modulos\CLI\RecetaController;
 use App\Http\Controllers\Modulos\CLI\SesionController;
 use App\Http\Controllers\Modulos\ModuleDashboardController;
 use Illuminate\Support\Facades\Route;
@@ -11,6 +13,9 @@ Route::middleware(['auth', 'permission:clinical,read'])
     ->name('CLI.')
     ->group(function () {
         Route::get('/', [ModuleDashboardController::class, 'cli'])->name('dashboard');
+
+        Route::resource('Expedientes', ExpedienteController::class)->only(['index', 'show']);
+        Route::resource('Recetas', RecetaController::class)->only(['create', 'store', 'destroy']);
 
         Route::resource('Sesiones', SesionController::class);
 
