@@ -76,7 +76,7 @@
           <tr><td class="text-muted">Área:</td><td>{{ $requisicion->area_solicitante }}</td></tr>
           <tr><td class="text-muted">Consecutivo:</td><td>{{ $requisicion->numero_consecutivo }}</td></tr>
           <tr><td class="text-muted">Fecha:</td><td>{{ $requisicion->fecha_solicitud?->format('d/m/Y') ?? '—' }}</td></tr>
-          <tr><td class="text-muted">Solicitante:</td><td>{{ $requisicion->creadoPor->name }}</td></tr>
+          <tr><td class="text-muted">Solicitante:</td><td>{{ $requisicion->creadoPor->name ?? '—' }}</td></tr>
         </table>
       </div>
     </div>

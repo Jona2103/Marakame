@@ -24,7 +24,7 @@ class AtencionPersonalController extends Controller
 
     public function create(Request $request)
     {
-        $empleados = User::orderBy('name')->get();
+        $empleados = User::with('personal')->get()->sortBy('name');
 
         return view('modulos.med.atencion-personal.create', compact('empleados'));
     }

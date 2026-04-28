@@ -3,7 +3,7 @@
 @endphp
 
 <x-auth-shell title="Acceso | {{ config('app.name', 'Instituto Marakame') }}" card-max-width="34rem">
-    <img class="logo-tarjeta" src="{{ asset('images/login/logo_marakame.png') }}" alt="Instituto Marakame"
+    <img class="logo-tarjeta" src="{{ asset('images/logos/logo_marakame.png') }}" alt="Instituto Marakame"
          onerror="this.style.display='none'">
 
     <div class="encabezado-formulario">
