@@ -180,7 +180,7 @@ return [
         'medico' => [
             'label'   => 'Médico',
             'modules' => [
-                'admissions' => 'read',  'clinical' => 'full',  'medical' => 'full',
+                'clinical' => 'full',  'medical' => 'full',
                 'warehouse'  => 'none',  'finance'  => 'none',  'legal'   => 'none',
                 'management' => 'none',  'docs'     => 'full',
                 'purchases'  => 'none',  'treasury' => 'none',  'hr'      => 'none',
@@ -344,10 +344,9 @@ return [
         'admisiones' => [
             'director', 'social_worker', 'receptionist',
             // nuevos
-            'jefe_clinico', 'consejero_asignado', 'terapeuta_post', 'encargada_familia',
-            'terapeuta_grupo', 'jefe_medico', 'medico', 'jefa_admisiones',
+            'consejero_asignado', 'encargada_familia',
+            'jefa_admisiones',
             'asesora', 'encargada_prevencion', 'recepcion', 'director_admin',
-            'jefa_administracion',
         ],
         'clinica' => [
             'director', 'doctor', 'psychologist', 'nurse', 'social_worker',
@@ -365,7 +364,7 @@ return [
         'finanzas' => [
             'director', 'finance', 'social_worker',
             // nuevos
-            'jefa_admisiones', 'asesora', 'recepcion', 'director_admin',
+            'jefa_admisiones', 'asesora', 'director_admin',
             'jefa_administracion', 'asistente_contable', 'encargada_rh',
             'encargada_materiales',
         ],

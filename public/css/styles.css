@@ -279,35 +279,9 @@ body {
   padding: 4px 8px;
 }
 
-/* ── Sidebar Collapsed State ── */
+/* ── Sidebar Collapsed State (completely hidden) ── */
 .sidebar.collapsed {
-  width: var(--mk-sidebar-collapsed);
-}
-
-.sidebar.collapsed .sidebar-logo-circle {
-  width: 46px;
-  height: 46px;
-}
-
-.sidebar.collapsed .sidebar-logo-wrapper {
-  padding: 16px 8px 12px;
-}
-
-.sidebar.collapsed .sidebar-item-label {
-  display: none;
-}
-
-.sidebar.collapsed .sidebar-item {
-  justify-content: center;
-  padding: 12px 8px;
-}
-
-.sidebar.collapsed .sidebar-nayarit-badge {
-  padding: 6px 8px;
-}
-
-.sidebar.collapsed .sidebar-nayarit-badge img {
-  max-height: 28px;
+  transform: translateX(-100%);
 }
 
 /* ---- Main Content ---- */
@@ -318,7 +292,7 @@ body {
 }
 
 .sidebar.collapsed ~ .main-content {
-  margin-left: var(--mk-sidebar-collapsed);
+  margin-left: 0;
 }
 
 /* Top Navbar */
