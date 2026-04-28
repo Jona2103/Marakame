@@ -64,7 +64,7 @@
           <th style="width:80px;">Unidad</th>
           <th class="text-end" style="width:110px;">Precio Ref.</th>
           <th style="width:70px;">Estado</th>
-          <th style="width:90px;"></th>
+          <th style="width:80px;text-align:center;">Acciones</th>
         </tr>
       </thead>
       <tbody>
@@ -94,14 +94,13 @@
               </span>
             </td>
             <td>
-              <div class="d-flex gap-1">
-                <a href="{{ route('ADM.Suministros.edit', $s) }}" class="btn btn-outline-mk btn-sm" title="Editar">
+              <div class="act-row">
+                <a href="{{ route('ADM.Suministros.edit', $s) }}" class="act-btn ab-edit" title="Editar">
                   <i class="fas fa-pen"></i>
                 </a>
-                <form method="POST" action="{{ route('ADM.Suministros.toggleActivo', $s) }}">
+                <form method="POST" action="{{ route('ADM.Suministros.toggleActivo', $s) }}" style="display:contents;">
                   @csrf @method('PATCH')
-                  <button type="submit" class="btn btn-outline-secondary btn-sm"
-                          title="{{ $s->activo ? 'Desactivar' : 'Activar' }}">
+                  <button type="submit" class="act-btn" title="{{ $s->activo ? 'Desactivar' : 'Activar' }}" style="background:transparent;">
                     <i class="fas fa-{{ $s->activo ? 'eye-slash' : 'eye' }}"></i>
                   </button>
                 </form>
@@ -117,3 +116,18 @@
   <div class="card-footer">{{ $suministros->links() }}</div>
 </div>
 @endsection
+
+@push('styles')
+<style>
+  .act-row { display: flex; gap: 4px; opacity: .45; transition: opacity .15s; justify-content: center; }
+  tr:hover .act-row { opacity: 1; }
+  .act-btn {
+    width: 30px; height: 30px; border-radius: 8px; background: transparent;
+    border: 1px solid #E2E2E2; display: inline-flex; align-items: center;
+    justify-content: center; color: var(--mk-text-secondary); cursor: pointer;
+    transition: all .15s; text-decoration: none; font-size: 12px; flex-shrink: 0;
+  }
+  .act-btn:hover         { border-color: var(--mk-primary); color: var(--mk-primary); background: rgba(139,26,43,.05); }
+  .act-btn.ab-edit:hover { border-color: #6c757d; color: #6c757d; background: rgba(108,117,125,.06); }
+</style>
+@endpush

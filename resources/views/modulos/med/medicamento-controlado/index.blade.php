@@ -73,7 +73,7 @@
             <th>Cantidad</th>
             <th>Vía</th>
             <th>Autorizó / Administró</th>
-            <th></th>
+            <th style="width:70px;text-align:center;">Acciones</th>
           </tr>
         </thead>
         <tbody>
@@ -116,8 +116,10 @@
               @endif
             </td>
             <td>
-              <a href="{{ route('MED.MedicamentoControlado.show', $reg) }}"
-                 class="btn btn-sm btn-outline-mk">Ver</a>
+              <div class="act-row">
+                <a href="{{ route('MED.MedicamentoControlado.show', $reg) }}"
+                   class="act-btn" title="Ver detalle"><i class="fas fa-eye"></i></a>
+              </div>
             </td>
           </tr>
           @empty
@@ -167,5 +169,14 @@
     border-color: var(--mk-primary) !important;
     box-shadow: 0 0 0 3px rgba(123,28,46,0.12) !important;
   }
+  .act-row { display: flex; gap: 4px; opacity: .45; transition: opacity .15s; justify-content: center; }
+  tr:hover .act-row { opacity: 1; }
+  .act-btn {
+    width: 30px; height: 30px; border-radius: 8px; background: transparent;
+    border: 1px solid #E2E2E2; display: inline-flex; align-items: center;
+    justify-content: center; color: var(--mk-text-secondary); cursor: pointer;
+    transition: all .15s; text-decoration: none; font-size: 12px; flex-shrink: 0;
+  }
+  .act-btn:hover { border-color: var(--mk-primary); color: var(--mk-primary); background: rgba(139,26,43,.05); }
 </style>
 @endpush

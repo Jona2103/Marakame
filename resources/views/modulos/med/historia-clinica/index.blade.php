@@ -36,7 +36,7 @@
             <th>Admisión</th>
             <th>Diagnóstico principal</th>
             <th>Médico</th>
-            <th></th>
+            <th style="width:110px;text-align:center;">Acciones</th>
           </tr>
         </thead>
         <tbody>
@@ -71,13 +71,13 @@
             </td>
             <td>{{ $hc->medico->name ?? '—' }}</td>
             <td>
-              <div class="d-flex gap-1">
+              <div class="act-row">
                 <a href="{{ route('MED.HistoriaClinica.show', $hc) }}"
-                   class="btn btn-sm btn-outline-mk">Ver</a>
+                   class="act-btn" title="Ver historia clínica"><i class="fas fa-eye"></i></a>
                 <a href="{{ route('MED.HistoriaClinica.edit', $hc) }}"
-                   class="btn btn-sm btn-outline-mk"><i class="fas fa-pen"></i></a>
+                   class="act-btn ab-edit" title="Editar"><i class="fas fa-pen"></i></a>
                 <a href="{{ route('MED.HistoriaClinica.pdf', $hc) }}" target="_blank"
-                   class="btn btn-sm btn-outline-mk"><i class="fas fa-file-pdf"></i></a>
+                   class="act-btn ab-pdf" title="Descargar PDF"><i class="fas fa-file-pdf"></i></a>
               </div>
             </td>
           </tr>
@@ -100,11 +100,16 @@
 
 @push('styles')
 <style>
-  .mk-table { border-collapse: separate; border-spacing: 0; }
-  .mk-table th, .mk-table td {
-    border: 0.5px solid rgba(123,28,46,0.1);
-    padding: 6px 10px; vertical-align: middle; font-size: 13px;
+  .act-row { display: flex; gap: 4px; opacity: .45; transition: opacity .15s; justify-content: center; }
+  tr:hover .act-row { opacity: 1; }
+  .act-btn {
+    width: 30px; height: 30px; border-radius: 8px; background: transparent;
+    border: 1px solid #E2E2E2; display: inline-flex; align-items: center;
+    justify-content: center; color: var(--mk-text-secondary); cursor: pointer;
+    transition: all .15s; text-decoration: none; font-size: 12px; flex-shrink: 0;
   }
-  .mk-table thead th { border-bottom: 1px solid rgba(123,28,46,0.2); }
+  .act-btn:hover         { border-color: var(--mk-primary); color: var(--mk-primary); background: rgba(139,26,43,.05); }
+  .act-btn.ab-edit:hover { border-color: #6c757d; color: #6c757d; background: rgba(108,117,125,.06); }
+  .act-btn.ab-pdf:hover  { border-color: #dc3545; color: #dc3545; background: rgba(220,53,69,.05); }
 </style>
 @endpush

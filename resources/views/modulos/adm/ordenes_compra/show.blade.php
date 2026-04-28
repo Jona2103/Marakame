@@ -7,7 +7,7 @@
   <div class="d-flex justify-content-between align-items-start">
     <div>
       <h1>{{ $ordenCompra->folio_orden }}</h1>
-      <p class="text-muted small">{{ $ordenCompra->proveedor_nombre }} · {{ $ordenCompra->fecha_orden->format('d/m/Y') }}</p>
+      <p class="text-muted small">{{ $ordenCompra->proveedor_nombre }} · {{ $ordenCompra->fecha_orden?->format('d/m/Y') ?? '—' }}</p>
     </div>
     <button onclick="window.print()" class="btn btn-outline-secondary btn-sm"><i class="fas fa-print me-1"></i>Imprimir</button>
   </div>
@@ -111,12 +111,20 @@
       <div class="card-body">
         <table class="table table-sm table-borderless mb-0" style="font-size:13px;">
           <tr><td class="text-muted">Folio:</td><td><strong>{{ $ordenCompra->folio_orden }}</strong></td></tr>
-          <tr><td class="text-muted">Requisición:</td><td><a href="{{ route('ADM.Requisiciones.show', $ordenCompra->requisicion_id) }}">{{ $ordenCompra->requisicion->folio_requisicion }}</a></td></tr>
+          <tr><td class="text-muted">Requisición:</td><td>
+            @if($ordenCompra->requisicion_id)
+              <a href="{{ route('ADM.Requisiciones.show', $ordenCompra->requisicion_id) }}" style="color:var(--mk-primary);text-decoration:none;">
+                {{ $ordenCompra->requisicion->folio_requisicion ?? $ordenCompra->requisicion_id }}
+              </a>
+            @else
+              <span class="text-muted">—</span>
+            @endif
+          </td></tr>
           <tr><td class="text-muted">Proveedor:</td><td>{{ $ordenCompra->proveedor_nombre }}</td></tr>
           @if($ordenCompra->proveedor_rfc)
           <tr><td class="text-muted">RFC:</td><td>{{ $ordenCompra->proveedor_rfc }}</td></tr>
           @endif
-          <tr><td class="text-muted">Fecha:</td><td>{{ $ordenCompra->fecha_orden->format('d/m/Y') }}</td></tr>
+          <tr><td class="text-muted">Fecha:</td><td>{{ $ordenCompra->fecha_orden?->format('d/m/Y') ?? '—' }}</td></tr>
           @if($ordenCompra->autorizadoPor)
           <tr><td class="text-muted">Autorizado por:</td><td>{{ $ordenCompra->autorizadoPor->name }}</td></tr>
           <tr><td class="text-muted">Autorizado el:</td><td>{{ $ordenCompra->autorizado_en?->format('d/m/Y') ?? '—' }}</td></tr>
