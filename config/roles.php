@@ -470,7 +470,9 @@ return [
         [
             'key'   => 'direccion',
             'items' => [
-                ['label' => 'Usuarios', 'route' => 'DIR.Usuarios.index', 'icon' => 'icon-direccion.png', 'prefix' => 'DIR.Usuarios'],
+                ['label' => 'Dashboard', 'route' => 'DIR.dashboard',      'icon' => 'icon-dashboard.png', 'prefix' => 'DIR.dashboard'],
+                ['label' => 'Usuarios',  'route' => 'DIR.Usuarios.index', 'icon' => 'icon-direccion.png', 'prefix' => 'DIR.Usuarios'],
+                ['label' => 'Auditoría', 'route' => 'DIR.logs.index',     'icon' => 'icon-documentos.png', 'prefix' => 'DIR.logs'],
             ],
         ],
     ],
