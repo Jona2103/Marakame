@@ -1,5 +1,5 @@
 <x-auth-shell title="Registro | {{ config('app.name', 'Instituto Marakame') }}" card-max-width="34rem">
-    <img class="logo-tarjeta" src="{{ asset('images/login/logo_marakame.png') }}" alt="Instituto Marakame"
+    <img class="logo-tarjeta" src="{{ asset('images/logo/logo_marakame.png') }}" alt="Instituto Marakame"
          onerror="this.style.display='none'">
 
     <div class="encabezado-formulario">

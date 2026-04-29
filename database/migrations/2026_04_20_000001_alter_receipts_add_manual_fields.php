@@ -9,28 +9,38 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('receipts', function (Blueprint $table) {
-            // Datos del pagador (formato oficial Marakame)
-            $table->string('nombre_pagador')->nullable()->after('notes');
-            $table->string('direccion_pagador')->nullable()->after('nombre_pagador');
-            $table->string('cp_pagador', 5)->nullable()->after('direccion_pagador');
-            $table->string('rfc_pagador', 13)->nullable()->after('cp_pagador');
-            $table->string('telefono_pagador', 15)->nullable()->after('rfc_pagador');
-            // Datos del paciente
-            $table->string('clave_paciente')->nullable()->after('telefono_pagador');
-            // Desglose de concepto (tratamiento + programa familiar)
-            $table->decimal('monto_tratamiento', 12, 2)->default(0)->after('clave_paciente');
-            $table->decimal('monto_programa_familiar', 12, 2)->default(0)->after('monto_tratamiento');
-            $table->enum('tipo_pago', ['tratamiento', 'programa_familiar', 'ambos'])->default('tratamiento')->after('monto_programa_familiar');
-            $table->string('importe_con_letra')->nullable()->after('tipo_pago');
-            // Firmas (confirmación digital)
-            $table->boolean('firma_pagador')->default(false)->after('importe_con_letra');
-            $table->boolean('firma_receptor')->default(false)->after('firma_pagador');
-            // Verificación por Recursos Financieros
-            $table->foreignId('verificado_por')->nullable()->constrained('users')->nullOnDelete()->after('firma_receptor');
-            $table->datetime('verificado_en')->nullable()->after('verificado_por');
-            // Depósito bancario
-            $table->date('fecha_deposito_banco')->nullable()->after('verificado_en');
-            $table->string('referencia_deposito_banco')->nullable()->after('fecha_deposito_banco');
+            if (!Schema::hasColumn('receipts', 'nombre_pagador'))
+                $table->string('nombre_pagador')->nullable()->after('notes');
+            if (!Schema::hasColumn('receipts', 'direccion_pagador'))
+                $table->string('direccion_pagador')->nullable()->after('nombre_pagador');
+            if (!Schema::hasColumn('receipts', 'cp_pagador'))
+                $table->string('cp_pagador', 5)->nullable()->after('direccion_pagador');
+            if (!Schema::hasColumn('receipts', 'rfc_pagador'))
+                $table->string('rfc_pagador', 13)->nullable()->after('cp_pagador');
+            if (!Schema::hasColumn('receipts', 'telefono_pagador'))
+                $table->string('telefono_pagador', 15)->nullable()->after('rfc_pagador');
+            if (!Schema::hasColumn('receipts', 'clave_paciente'))
+                $table->string('clave_paciente')->nullable()->after('telefono_pagador');
+            if (!Schema::hasColumn('receipts', 'monto_tratamiento'))
+                $table->decimal('monto_tratamiento', 12, 2)->default(0)->after('clave_paciente');
+            if (!Schema::hasColumn('receipts', 'monto_programa_familiar'))
+                $table->decimal('monto_programa_familiar', 12, 2)->default(0)->after('monto_tratamiento');
+            if (!Schema::hasColumn('receipts', 'tipo_pago'))
+                $table->enum('tipo_pago', ['tratamiento', 'programa_familiar', 'ambos'])->default('tratamiento')->after('monto_programa_familiar');
+            if (!Schema::hasColumn('receipts', 'importe_con_letra'))
+                $table->string('importe_con_letra')->nullable()->after('tipo_pago');
+            if (!Schema::hasColumn('receipts', 'firma_pagador'))
+                $table->boolean('firma_pagador')->default(false)->after('importe_con_letra');
+            if (!Schema::hasColumn('receipts', 'firma_receptor'))
+                $table->boolean('firma_receptor')->default(false)->after('firma_pagador');
+            if (!Schema::hasColumn('receipts', 'verificado_por'))
+                $table->foreignId('verificado_por')->nullable()->constrained('users')->nullOnDelete()->after('firma_receptor');
+            if (!Schema::hasColumn('receipts', 'verificado_en'))
+                $table->datetime('verificado_en')->nullable()->after('verificado_por');
+            if (!Schema::hasColumn('receipts', 'fecha_deposito_banco'))
+                $table->date('fecha_deposito_banco')->nullable()->after('verificado_en');
+            if (!Schema::hasColumn('receipts', 'referencia_deposito_banco'))
+                $table->string('referencia_deposito_banco')->nullable()->after('fecha_deposito_banco');
         });
     }
 
