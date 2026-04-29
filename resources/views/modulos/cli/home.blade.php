@@ -49,6 +49,16 @@
 
   tr[data-estado] { transition: opacity 0.2s; }
   tr.hidden-row { display: none; }
+
+  .fase-badge {
+    display: inline-block; padding: 2px 8px; border-radius: 8px;
+    font-size: 10px; font-weight: 700; letter-spacing: .3px;
+  }
+  .fase-1 { background: rgba(232,83,74,.12);  color: #E8534A; }
+  .fase-2 { background: rgba(245,159,11,.12); color: #D97706; }
+  .fase-3 { background: rgba(59,130,246,.12); color: #2563EB; }
+  .fase-4 { background: rgba(34,197,94,.12);  color: #16A34A; }
+  .fase-5 { background: rgba(168,85,247,.12); color: #9333EA; }
 </style>
 @endpush
 
@@ -120,12 +130,12 @@
     <div class="kpi-card animate-in animate-delay-3">
       <div class="d-flex justify-content-between align-items-start mb-3">
         <div class="kpi-icon icon-success">
-          <i class="fas fa-right-from-bracket"></i>
+          <i class="fas fa-user-tie"></i>
         </div>
-        <span style="font-size:10px;font-weight:700;letter-spacing:0.8px;color:var(--mk-success);">ADMIN</span>
+        <span style="font-size:10px;font-weight:700;letter-spacing:0.8px;color:var(--mk-success);">STAFF</span>
       </div>
-      <div class="kpi-value">{{ str_pad($altasPendientes ?? 4, 2, '0', STR_PAD_LEFT) }}</div>
-      <div class="kpi-label">Altas Pendientes</div>
+      <div class="kpi-value">{{ str_pad($totalTerapeutas ?? 0, 2, '0', STR_PAD_LEFT) }}</div>
+      <div class="kpi-label">Terapeutas</div>
     </div>
   </div>
 
@@ -152,8 +162,8 @@
         <thead>
           <tr>
             <th>PACIENTE</th>
-            <th>ORIGEN</th>
-            <th>TIEMPO DE ESPERA</th>
+            <th>DÍA / FASE</th>
+            <th>TERAPEUTA</th>
             <th>ESTADO</th>
             <th class="text-end">ACCIONES</th>
           </tr>
@@ -161,6 +171,7 @@
         <tbody id="tablaBody">
 
           @forelse($pacientesLista ?? [] as $p)
+          @php $terapeuta = ($terapeutasAsignados ?? collect())->get($p['id']); @endphp
           <tr data-estado="{{ $p['estado_slug'] }}">
             <td>
               <div class="d-flex align-items-center gap-3">
@@ -171,10 +182,35 @@
                 </div>
               </div>
             </td>
-            <td>{{ $p['origen'] }}</td>
             <td>
-              <i class="fas fa-clock me-1" style="color:var(--mk-text-secondary);font-size:12px;"></i>
-              {{ $p['tiempo_espera'] }}
+              @if($p['dias_tratamiento'])
+                <span class="fase-badge fase-{{ $p['fase'] ?? 1 }}">
+                  DÍA {{ $p['dias_tratamiento'] }}
+                </span>
+              @else
+                <span style="font-size:12px;color:var(--mk-text-secondary);">—</span>
+              @endif
+            </td>
+            <td style="min-width:200px;">
+              <form method="POST"
+                    action="{{ route('CLI.Expedientes.asignar', $p['id']) }}"
+                    class="d-flex align-items-center gap-1">
+                @csrf
+                <select name="terapeuta_id"
+                        class="form-select form-select-sm"
+                        style="font-size:11px;max-width:140px;"
+                        onchange="this.form.submit()">
+                  <option value="">
+                    {{ $terapeuta ? $terapeuta->nombre . ' ' . ($terapeuta->apellido ?? '') : '— Sin asignar —' }}
+                  </option>
+                  @foreach($todoPersonal ?? [] as $tp)
+                    <option value="{{ $tp->id }}"
+                      {{ $terapeuta && $terapeuta->personal_id == $tp->id ? 'selected' : '' }}>
+                      {{ $tp->nombre }} {{ $tp->apellido ?? '' }}
+                    </option>
+                  @endforeach
+                </select>
+              </form>
             </td>
             <td>
               @if($p['estado_slug'] === 'en_espera')
@@ -186,18 +222,9 @@
               @endif
             </td>
             <td class="text-end">
-              @if($p['estado_slug'] === 'en_espera')
-                <a href="{{ route('CLI.Sesiones.create', ['expediente_id' => $p['id']]) }}"
-                   class="btn btn-sm btn-primary-mk me-1">Iniciar Sesión</a>
-              @elseif($p['estado_slug'] === 'en_sesion')
-                <a href="{{ route('CLI.Sesiones.create', ['expediente_id' => $p['id']]) }}"
-                   class="btn btn-sm btn-outline-secondary me-1">Continuar</a>
-              @else
-                <button class="btn btn-sm btn-outline-mk me-1">Ver Resultados</button>
-              @endif
               <a href="{{ route('CLI.Expedientes.show', $p['id']) }}"
-                 class="btn btn-sm btn-outline-secondary">
-                <i class="fas fa-eye"></i>
+                 class="btn btn-sm btn-primary-mk">
+                <i class="fas fa-folder-open me-1"></i>Ver Expediente
               </a>
             </td>
           </tr>

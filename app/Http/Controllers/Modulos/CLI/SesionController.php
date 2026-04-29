@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Modulos\CLI;
 
 use App\Http\Controllers\Controller;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -53,12 +54,13 @@ class SesionController extends Controller
 
     public function create(Request $request)
     {
-        $expedienteId    = $request->input('expediente_id');
-        $expediente      = null;
-        $pacienteNombre  = null;
+        $expedienteId       = $request->input('expediente_id');
+        $tab                = $request->input('tab');
+        $expediente         = null;
+        $pacienteNombre     = null;
         $sesionesAnteriores = collect();
-        $numerSesion     = 1;
-        $ultimoRecordatorio = null;
+        $numerSesion        = 1;
+        $ultimoObjetivo     = null;
 
         if ($expedienteId) {
             $row = $this->queryExpedienteConNombre()
@@ -72,31 +74,32 @@ class SesionController extends Controller
 
                 $sesionesAnteriores = DB::table('SESION')
                     ->where('ID_EXPEDIENTE', $expedienteId)
+                    ->where('TIPO_SESION', '!=', 'Asignación Terapéutica')
                     ->orderByDesc('FECHA')
                     ->limit(5)
                     ->get();
 
                 $numerSesion = DB::table('SESION')
                     ->where('ID_EXPEDIENTE', $expedienteId)
+                    ->where('TIPO_SESION', '!=', 'Asignación Terapéutica')
                     ->count() + 1;
 
-                $ultimoRecordatorio = $sesionesAnteriores->first()?->OBSERVACIONES;
+                $ultimoObjetivo = $sesionesAnteriores->first()?->OBSERVACIONES;
             }
         }
 
-        /* Lista para el selector cuando no viene expediente_id */
         $expedientesEnEspera = collect();
         if (!$expediente) {
             $expedientesEnEspera = $this->queryExpedienteConNombre()
-                ->where('EXPEDIENTE.STATUS_ATENCION', 'en_espera')
+                ->whereIn('EXPEDIENTE.STATUS_ATENCION', ['en_espera', 'en_sesion'])
                 ->select('EXPEDIENTE.UUID', 'persona.nombre as nombre_paciente')
                 ->get();
         }
 
         return view('modulos.cli.sesiones.create', compact(
             'expedienteId', 'expediente', 'pacienteNombre',
-            'sesionesAnteriores', 'numerSesion', 'ultimoRecordatorio',
-            'expedientesEnEspera'
+            'sesionesAnteriores', 'numerSesion', 'ultimoObjetivo',
+            'expedientesEnEspera', 'tab'
         ));
     }
 
@@ -107,25 +110,32 @@ class SesionController extends Controller
         $validated = $request->validate([
             'expediente_id'    => 'required|string',
             'session_date'     => 'required|date',
+            'tab'              => 'nullable|string|max:100',
             'session_type'     => 'required|string|max:100',
-            'session_area'     => 'nullable|string|max:100',
             'session_notes'    => 'required|string',
-            'homework'         => 'nullable|string',
+            'objetivo'         => 'nullable|string|max:500',
             'duration_minutes' => 'required|integer|min:1|max:480',
         ]);
 
+        // Enforce 08:00–16:00 session window
+        $dt   = Carbon::parse($validated['session_date']);
+        $hour = (int) $dt->format('H');
+        if ($hour < 8 || $hour >= 16) {
+            return back()->withInput()->withErrors([
+                'session_date' => 'Las sesiones solo pueden registrarse entre 08:00 y 16:00.',
+            ]);
+        }
+
         $personal = $this->personalActual();
-
         if (!$personal) {
-            return back()
-                ->withInput()
-                ->withErrors(['general' => 'No se encontró su perfil de personal. Contacte al administrador.']);
+            return back()->withInput()->withErrors([
+                'general' => 'No se encontró su perfil de personal. Contacte al administrador.',
+            ]);
         }
 
-        $tipoSesion = $validated['session_type'];
-        if (!empty($validated['session_area'])) {
-            $tipoSesion .= ' - ' . $validated['session_area'];
-        }
+        $tipoSesion = !empty($validated['tab'])
+            ? $validated['tab'] . ' — ' . $validated['session_type']
+            : $validated['session_type'];
 
         $uuid = (string) Str::uuid();
 
@@ -136,7 +146,7 @@ class SesionController extends Controller
             'FECHA'            => $validated['session_date'],
             'TIPO_SESION'      => $tipoSesion,
             'DESCRIPCION'      => $validated['session_notes'],
-            'OBSERVACIONES'    => $validated['homework'] ?? null,
+            'OBSERVACIONES'    => $validated['objetivo'] ?? null,
             'DURACION_MINUTOS' => $validated['duration_minutes'],
         ]);
 
@@ -150,7 +160,7 @@ class SesionController extends Controller
             ->update(['STATUS_ATENCION' => 'en_sesion']);
 
         return redirect()
-            ->route('CLI.dashboard')
+            ->route('CLI.Expedientes.show', $validated['expediente_id'])
             ->with('success', 'Sesión registrada exitosamente.');
     }
 

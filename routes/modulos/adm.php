@@ -47,7 +47,8 @@ Route::middleware(['auth'])
         // ── Recursos Materiales (compras + almacén) ────────────────
         Route::middleware('permission:warehouse,read')->group(function () {
             Route::resource('Requisiciones', RequisicionController::class)
-                ->except(['edit', 'update']);
+                ->except(['edit', 'update'])
+                ->parameters(['Requisiciones' => 'requisicion']);
             Route::post('Requisiciones/{requisicion}/aprobar/{nivel}', [RequisicionController::class, 'approve'])
                 ->name('Requisiciones.approve');
             Route::post('Requisiciones/{requisicion}/rechazar', [RequisicionController::class, 'reject'])
