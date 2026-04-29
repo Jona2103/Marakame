@@ -24,10 +24,10 @@ return [
         'director' => [
             'label'   => 'Director General',
             'modules' => [
-                'admissions' => 'full', 'clinical' => 'full', 'medical' => 'full',
-                'warehouse'  => 'full', 'finance'  => 'full', 'legal'   => 'full',
-                'management' => 'full', 'docs'     => 'full',
-                'purchases'  => 'full', 'treasury' => 'full', 'hr'      => 'full',
+                'admissions' => 'read', 'clinical' => 'read', 'medical' => 'read',
+                'warehouse'  => 'read', 'finance'  => 'read', 'legal'   => 'none',
+                'management' => 'read', 'docs'     => 'read',
+                'purchases'  => 'read', 'treasury' => 'read', 'hr'      => 'read',
             ],
         ],
         'doctor' => [
@@ -105,10 +105,10 @@ return [
         'admin' => [
             'label'   => 'Administrador Sistema',
             'modules' => [
-                'admissions' => 'read', 'clinical' => 'read', 'medical' => 'read',
-                'warehouse'  => 'read', 'finance'  => 'read', 'legal'   => 'read',
-                'management' => 'full', 'docs'     => 'read',
-                'purchases'  => 'read', 'treasury' => 'read', 'hr'      => 'read',
+                'admissions' => 'full', 'clinical' => 'full', 'medical' => 'full',
+                'warehouse'  => 'full', 'finance'  => 'full', 'legal'   => 'full',
+                'management' => 'full', 'docs'     => 'full',
+                'purchases'  => 'full', 'treasury' => 'full', 'hr'      => 'full',
             ],
         ],
 
@@ -532,7 +532,9 @@ return [
         [
             'key'   => 'direccion',
             'items' => [
-                ['label' => 'Usuarios', 'route' => 'DIR.Usuarios.index', 'icon' => 'icon-direccion.png', 'prefix' => 'DIR.Usuarios'],
+                ['label' => 'Dashboard', 'route' => 'DIR.dashboard',      'icon' => 'icon-dashboard.png', 'prefix' => 'DIR.dashboard'],
+                ['label' => 'Usuarios',  'route' => 'DIR.Usuarios.index', 'icon' => 'icon-direccion.png', 'prefix' => 'DIR.Usuarios'],
+                ['label' => 'Auditoría', 'route' => 'DIR.logs.index',     'icon' => 'icon-documentos.png', 'prefix' => 'DIR.logs'],
             ],
         ],
     ],

@@ -11,6 +11,7 @@ use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
+
 class ModuleDashboardController extends Controller
 {
     public function ads(): View
@@ -259,17 +260,7 @@ class ModuleDashboardController extends Controller
         );
     }
 
-    public function dir(): View
-    {
-        return $this->renderModule(
-            module: 'DIR',
-            title: 'Dirección',
-            description: 'Administración de usuarios y supervisión operativa.',
-            links: [
-                ['label' => 'Usuarios', 'route' => 'DIR.Usuarios.index', 'icon' => 'fa-users-gear'],
-            ],
-        );
-    }
+
 
     private function renderModule(string $module, string $title, string $description, array $links): View
     {
