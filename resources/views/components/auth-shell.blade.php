@@ -408,7 +408,7 @@
 <body>
     <section class="panel-izquierdo">
         <div class="marca-superior">
-            <img class="escudo-marca-superior" src="{{ asset('images/logos/escudo_sinfondo.png') }}"
+            <img class="escudo-marca-superior" src="{{ asset('images/logo/escudo_sinfondo.png') }}"
                 alt="Instituto Marakame">
         </div>
 

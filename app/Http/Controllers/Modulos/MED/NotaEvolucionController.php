@@ -18,6 +18,13 @@ class NotaEvolucionController extends Controller
             $query->where('patient_id', $patientId);
         }
 
+        if ($buscar = $request->input('buscar')) {
+            $query->whereHas('patient', function ($q) use ($buscar) {
+                $q->where('first_name', 'like', "%{$buscar}%")
+                  ->orWhere('last_name', 'like', "%{$buscar}%");
+            });
+        }
+
         $notas = $query->orderByDesc('fecha')->orderByDesc('hora')->paginate(25);
 
         return view('modulos.med.nota-evolucion.index', compact('notas'));
