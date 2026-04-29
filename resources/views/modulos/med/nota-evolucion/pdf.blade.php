@@ -48,16 +48,24 @@
 </head>
 <body>
 
+@php
+  $logoMK  = 'file://' . public_path('images/logos/logo_marakame.png');
+  $escudo  = 'file://' . public_path('images/logos/escudo_nay.png');
+@endphp
 {{-- ── Encabezado ──────────────────────────────────────────────── --}}
 <div class="header">
-  <div class="header-top">
-    <div>
+  <div style="display:table;width:100%;">
+    <div style="display:table-cell;vertical-align:middle;width:14%;">
+      <img src="{{ $logoMK }}" style="height:48px;background:#fff;">
+    </div>
+    <div style="display:table-cell;vertical-align:middle;text-align:center;">
       <div class="inst-name">Instituto Marakame</div>
       <div class="inst-sub">Tratamiento de Adicciones · Departamento Médico</div>
+      <div class="doc-title" style="text-align:center;margin-top:3px;">Nota de Evolución Médica</div>
+      <div class="doc-folio" style="text-align:center;">Sesión #{{ $nota->no_sesion ?? '—' }} &nbsp;|&nbsp; Folio {{ $nota->id }}</div>
     </div>
-    <div>
-      <div class="doc-title">Nota de Evolución Médica</div>
-      <div class="doc-folio">Sesión #{{ $nota->no_sesion ?? '—' }} &nbsp;|&nbsp; Folio {{ $nota->id }}</div>
+    <div style="display:table-cell;vertical-align:middle;text-align:right;width:14%;">
+      <img src="{{ $escudo }}" style="height:48px;background:#fff;">
     </div>
   </div>
 </div>

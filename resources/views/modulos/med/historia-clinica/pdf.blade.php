@@ -59,17 +59,21 @@
 </head>
 <body>
 
+@php
+  $logoMK = 'file://' . public_path('images/logos/logo_marakame.png');
+  $escudo = 'file://' . public_path('images/logos/escudo_nay.png');
+@endphp
 {{-- ── CABECERA ─────────────────────────────────────────────────────────── --}}
 <div class="hdr">
   <div class="hdr-logo">
-    <div style="font-size:12px;font-weight:700;color:#7b1c2e;">Instituto Marakame</div>
-    <div style="font-size:7.5px;color:#888;">Tratamiento de Adicciones</div>
+    <img src="{{ $logoMK }}" style="height:50px;background:#fff;">
   </div>
   <div class="hdr-titulo">
     <h1>HISTORIA CLÍNICA</h1>
     <p>NOM-004-SSA3-2012 &nbsp;·&nbsp; NOM-028-SSA2-2009</p>
   </div>
-  <div class="hdr-datos">
+  <div class="hdr-datos" style="text-align:right;">
+    <img src="{{ $escudo }}" style="height:50px;background:#fff;margin-bottom:3px;"><br>
     <p><strong>Fecha:</strong> {{ $historia->fecha->format('d/m/Y H:i') }}</p>
     <p><strong>Exp. #:</strong> {{ $historia->id }}</p>
     <p><strong>Médico:</strong> {{ $historia->medico->name ?? '—' }}</p>

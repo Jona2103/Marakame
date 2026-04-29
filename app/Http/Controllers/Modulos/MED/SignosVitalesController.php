@@ -53,7 +53,7 @@ class SignosVitalesController extends Controller
         ]);
 
         $user = $request->user();
-        $validated['recorded_by'] = $user->id;
+        $validated['recorded_by'] = $user->getKey();
         $validated['author_role'] = $user->role;
         $validated['is_alert_triggered'] = $this->checkAlerts($validated);
 
