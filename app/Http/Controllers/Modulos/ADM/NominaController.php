@@ -31,9 +31,9 @@ class NominaController extends Controller
 
     public function create()
     {
-        $empleados = User::where('status', 'active')->orderBy('name')->get();
+        $empleados = User::with('personal')->get()->sortBy('name');
 
-        $personalData = Personal::whereIn('id_usuario', $empleados->pluck('id'))
+        $personalData = Personal::whereIn('id_usuario', $empleados->pluck('id_usuario'))
             ->get()
             ->keyBy('id_usuario')
             ->map(fn($p) => [

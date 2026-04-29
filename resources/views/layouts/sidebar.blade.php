@@ -51,7 +51,7 @@
   {{-- ── Footer: Logo Nayarit ──────────────────────── --}}
   <div class="sidebar-footer-logo">
     <div class="sidebar-nayarit-badge">
-      <img src="{{ asset('images/login/escudo_nay.png') }}"
+      <img src="{{ asset('images/logos/escudo_nay.png') }}"
            alt="Gobierno de Nayarit"
            onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
       <span class="sidebar-nayarit-fallback" style="display:none;font-size:20px;color:var(--mk-accent);text-align:center;">

@@ -212,3 +212,18 @@ tr.highlight-row:hover { background:rgba(249,115,22,.08) !important; }
 </div>
 
 @endsection
+
+@push('styles')
+<style>
+  .act-row { display: flex; gap: 4px; opacity: .45; transition: opacity .15s; justify-content: center; }
+  tr:hover .act-row { opacity: 1; }
+  .act-btn {
+    width: 30px; height: 30px; border-radius: 8px; background: transparent;
+    border: 1px solid #E2E2E2; display: inline-flex; align-items: center;
+    justify-content: center; color: var(--mk-text-secondary); cursor: pointer;
+    transition: all .15s; text-decoration: none; font-size: 12px; flex-shrink: 0;
+  }
+  .act-btn:hover { border-color: var(--mk-primary); color: var(--mk-primary); background: rgba(139,26,43,.05); }
+  .cell-folio { font-size: 13px; font-weight: 700; color: var(--mk-primary); letter-spacing: .3px; }
+</style>
+@endpush

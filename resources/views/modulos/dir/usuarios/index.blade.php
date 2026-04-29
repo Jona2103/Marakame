@@ -3,68 +3,169 @@
 @section('page-title', 'Gestión de Usuarios')
 
 @section('content')
-<div class="page-header">
-  <div class="d-flex justify-content-between align-items-start">
-    <div>
-      <h1>Gestión de Usuarios</h1>
-      <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Inicio</a></li><li class="breadcrumb-item active">Usuarios</li></ol></nav>
-    </div>
-    <a href="{{ route('DIR.Usuarios.create') }}" class="btn btn-primary-mk"><i class="fas fa-plus me-2"></i>Nuevo Usuario</a>
+<div class="page-header d-flex justify-content-between align-items-end mb-4">
+  <div>
+    <h1 class="fw-bold mb-1" style="color: var(--mk-primary-dark); letter-spacing: -0.5px;">Gestión de Usuarios</h1>
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item"><a href="{{ route('dashboard') }}" class="text-decoration-none" style="color: var(--mk-accent);">Inicio</a></li>
+        <li class="breadcrumb-item active text-muted">Usuarios</li>
+      </ol>
+    </nav>
   </div>
+  <a href="{{ route('DIR.Usuarios.create') }}" class="btn btn-primary-mk shadow-sm px-4 rounded-pill">
+    <i class="fas fa-plus me-2"></i>Nuevo Usuario
+  </a>
 </div>
 
-<div class="content-card mb-3">
-  <div class="card-body py-3">
-    <form method="GET" class="row g-2 align-items-end">
-      <div class="col-md-4">
-        <div class="input-group">
-          <span class="input-group-text"><i class="fas fa-search"></i></span>
-          <input type="text" name="search" class="form-control" placeholder="Buscar por nombre o email..." value="{{ request('search') }}">
+@if(session('success'))
+<div class="alert alert-success alert-dismissible fade show shadow-sm border-0" role="alert" style="border-left: 4px solid var(--mk-success) !important; background: rgba(25,135,84,0.05);">
+  <i class="fas fa-check-circle me-2 text-success"></i>{{ session('success') }}
+  <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+</div>
+@endif
+
+<!-- Filters -->
+<div class="card border-0 shadow-sm mb-4" style="border-radius: var(--mk-radius-lg); overflow: hidden;">
+  <div class="card-body p-4 bg-white">
+    <form method="GET" class="row gx-3 gy-2 align-items-end">
+      <div class="col-md-5 col-sm-12">
+        <label class="form-label text-uppercase fw-bold text-muted" style="font-size: 0.75rem; letter-spacing: 0.5px;"><i class="fas fa-search me-1"></i> Buscar</label>
+        <div class="input-group" style="height: 42px;">
+          <input type="text" name="search" class="form-control shadow-none border-light bg-light" placeholder="Buscar por nombre o email..." value="{{ request('search') }}" style="border-radius: 8px 0 0 8px;">
+          <button type="submit" class="btn btn-primary-mk shadow-sm" style="border-radius: 0 8px 8px 0;"><i class="fas fa-search"></i></button>
         </div>
       </div>
-      <div class="col-md-3">
-        <select name="role" class="form-select">
+      <div class="col-md-4 col-sm-8 mt-3 mt-md-0">
+        <label class="form-label text-uppercase fw-bold text-muted" style="font-size: 0.75rem; letter-spacing: 0.5px;"><i class="fas fa-filter me-1"></i> Filtrar por rol</label>
+        <select name="role" class="form-select shadow-none border-light bg-light" style="height: 42px; border-radius: 8px;" onchange="this.form.submit()">
           <option value="">Todos los roles</option>
           @foreach($roleLabels as $key => $label)
             <option value="{{ $key }}" {{ request('role') === $key ? 'selected' : '' }}>{{ $label }}</option>
           @endforeach
         </select>
       </div>
-      <div class="col-md-2"><button type="submit" class="btn btn-outline-mk w-100">Filtrar</button></div>
+      <div class="col-auto mt-3 mt-md-0">
+        <a href="{{ route('DIR.Usuarios.index') }}" class="btn btn-light shadow-sm d-flex align-items-center justify-content-center" style="height: 42px; border-radius: 8px; color: var(--mk-text-secondary); padding: 0 1rem;">
+          <i class="fas fa-eraser me-2"></i> Limpiar
+        </a>
+      </div>
     </form>
   </div>
 </div>
 
-<div class="content-card">
-  <div class="card-body p-0">
-    <div class="table-container">
-      <table class="table mk-table mb-0">
-        <thead><tr><th>Usuario</th><th>Email</th><th>Rol</th><th>Departamento</th><th>Cédula</th><th>Estado</th><th class="text-end">Acciones</th></tr></thead>
-        <tbody>
-          @forelse($users as $u)
-          <tr>
-            <td>
-              <div class="d-flex align-items-center gap-2">
-                <div class="user-avatar" style="width:32px;height:32px;font-size:11px;background:linear-gradient(135deg,var(--mk-primary-light),var(--mk-accent));">{{ strtoupper(substr($u->name, 0, 2)) }}</div>
-                <strong>{{ $u->name }}</strong>
+<!-- Catalog Table -->
+<div class="card border-0 shadow-sm" style="border-radius: var(--mk-radius-lg); overflow: hidden; background: #fff;">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0 mk-table">
+      <thead style="background: rgba(var(--mk-primary-rgb), 0.05);">
+        <tr>
+          <th class="py-3 px-4 text-uppercase text-muted fw-bold" style="font-size: 0.75rem; letter-spacing: 0.5px; border-bottom: 2px solid var(--mk-primary-light);">Usuario</th>
+          <th class="py-3 px-4 text-uppercase text-muted fw-bold" style="font-size: 0.75rem; letter-spacing: 0.5px; border-bottom: 2px solid var(--mk-primary-light);">Rol y Departamento</th>
+          <th class="py-3 px-4 text-uppercase text-muted fw-bold" style="font-size: 0.75rem; letter-spacing: 0.5px; border-bottom: 2px solid var(--mk-primary-light);">Cédula</th>
+          <th class="py-3 px-4 text-uppercase text-muted fw-bold text-center" style="font-size: 0.75rem; letter-spacing: 0.5px; border-bottom: 2px solid var(--mk-primary-light);">Estatus</th>
+          <th class="py-3 px-4 text-uppercase text-muted fw-bold text-end" style="font-size: 0.75rem; letter-spacing: 0.5px; border-bottom: 2px solid var(--mk-primary-light);">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @forelse($users as $u)
+        <tr style="transition: all 0.2s ease;">
+          <td class="py-3 px-4">
+            <div class="d-flex align-items-center">
+              <div class="avatar-circle me-3 d-flex align-items-center justify-content-center text-white fw-bold shadow-sm" 
+                   style="width: 45px; height: 45px; border-radius: 50%; background: linear-gradient(135deg, var(--mk-primary-light), var(--mk-primary-dark)); font-size: 1rem; flex-shrink: 0;">
+                {{ Str::upper(substr($u->name, 0, 2)) }}
               </div>
-            </td>
-            <td>{{ $u->email }}</td>
-            <td><span class="badge bg-primary-subtle text-primary">{{ $roleLabels[$u->role] ?? $u->role }}</span></td>
-            <td>{{ $u->department ?? '—' }}</td>
-            <td>{{ $u->professional_license ?? '—' }}</td>
-            <td><span class="badge badge-status {{ $u->status === 'active' ? 'badge-active' : 'badge-critical' }}">{{ ucfirst($u->status) }}</span></td>
-            <td class="text-end">
-              <a href="{{ route('DIR.Usuarios.edit', $u) }}" class="btn btn-sm btn-outline-mk"><i class="fas fa-pen"></i></a>
-            </td>
-          </tr>
-          @empty
-          <tr><td colspan="7" class="text-center py-4 text-muted">Sin usuarios.</td></tr>
-          @endforelse
-        </tbody>
-      </table>
-    </div>
+              <div>
+                <h6 class="mb-0 fw-bold text-dark">{{ $u->name }}</h6>
+                <small class="text-muted"><i class="fas fa-envelope me-1"></i>{{ $u->email }}</small>
+              </div>
+            </div>
+          </td>
+          <td class="py-3 px-4">
+            <div class="mb-1">
+              <span class="badge" style="background: rgba(var(--mk-accent-rgb), 0.15); color: var(--mk-accent-dark);">
+                <i class="fas fa-user-tag me-1"></i> {{ $roleLabels[$u->role] ?? $u->role }}
+              </span>
+            </div>
+            <small class="text-dark fw-medium">{{ $u->department ?? 'Sin departamento' }}</small>
+          </td>
+          <td class="py-3 px-4">
+            <div class="text-dark font-monospace mb-1" style="font-size: 0.9rem;">{{ $u->professional_license ?? 'N/A' }}</div>
+          </td>
+          <td class="py-3 px-4 text-center">
+            @if($u->status === 'active')
+              <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-2 py-1 rounded-pill">
+                <i class="fas fa-check-circle me-1"></i>Activo
+              </span>
+            @else
+              <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 px-2 py-1 rounded-pill">
+                <i class="fas fa-times-circle me-1"></i>Inactivo
+              </span>
+            @endif
+          </td>
+          <td class="py-3 px-4 text-end">
+            <div class="btn-group shadow-sm" role="group">
+              <a href="{{ route('DIR.Usuarios.edit', $u) }}" class="btn btn-light btn-sm text-secondary" title="Editar">
+                <i class="fas fa-pen"></i>
+              </a>
+            </div>
+          </td>
+        </tr>
+        @empty
+        <tr>
+          <td colspan="5" class="text-center py-5">
+            <div class="d-inline-flex align-items-center justify-content-center bg-light rounded-circle mb-3" style="width: 80px; height: 80px;">
+              <i class="fas fa-users-slash text-muted fa-2x"></i>
+            </div>
+            <h5 class="text-dark fw-bold">Sin registros de usuarios</h5>
+            <p class="text-muted mb-4">No se encontraron usuarios que coincidan con los filtros.</p>
+            <a href="{{ route('DIR.Usuarios.create') }}" class="btn btn-primary-mk shadow-sm rounded-pill px-4">
+              <i class="fas fa-plus me-2"></i>Registrar el primero
+            </a>
+          </td>
+        </tr>
+        @endforelse
+      </tbody>
+    </table>
   </div>
 </div>
-<div class="d-flex justify-content-center mt-4">{{ $users->withQueryString()->links() }}</div>
+
+<div class="d-flex justify-content-center mt-5 mb-4">
+  {{ $users->withQueryString()->links() }}
+</div>
+
+<style>
+  .card-hover-effect:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.08) !important;
+  }
+  .hover-bg-light {
+    transition: background-color 0.2s ease;
+  }
+  .hover-bg-light:hover {
+    background-color: rgba(0,0,0,0.04);
+  }
+  .page-item.active .page-link {
+    background-color: var(--mk-primary);
+    border-color: var(--mk-primary);
+  }
+  .page-link {
+    color: var(--mk-primary);
+  }
+  .page-link:hover {
+    color: var(--mk-primary-dark);
+  }
+  
+  /* Additional responsiveness and aesthetic tweaks */
+  .icon-box {
+    transition: all 0.2s ease;
+  }
+  .card-hover-effect:hover .icon-box {
+    background-color: rgba(var(--mk-primary-rgb), 0.1) !important;
+  }
+  .card-hover-effect:hover .icon-box i {
+    color: var(--mk-primary) !important;
+  }
+</style>
 @endsection
