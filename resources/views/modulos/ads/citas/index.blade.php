@@ -574,7 +574,7 @@
        style="display:none;background:rgba(0,0,0,.45);z-index:1055;position:fixed;inset:0;overflow-y:auto"
        tabindex="-1" @click.self="modalNuevaCita = false">
     <div class="modal-dialog modal-dialog-centered" style="max-width:520px">
-      <div class="modal-content" style="border-radius:var(--mk-radius-lg);overflow:hidden;border:0">
+      <div class="modal-content" style="border-radius:var(--mk-radius-lg);overflow:hidden;border:0; background:#fff">
         <div style="background:linear-gradient(135deg,var(--mk-primary-dark),var(--mk-primary));padding:18px 20px;color:#fff">
           <div class="d-flex align-items-center justify-content-between">
             <h5 style="font-weight:700;font-size:17px;margin:0">
