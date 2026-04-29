@@ -34,7 +34,7 @@
   <div class="card-body p-0">
     <div class="table-container">
       <table class="table mk-table mb-0">
-        <thead><tr><th>Fecha/Hora</th><th>Paciente</th><th>Tipo</th><th>Terapeuta</th><th>Duración</th><th>Estado</th><th class="text-end">Acciones</th></tr></thead>
+        <thead><tr><th>Fecha/Hora</th><th>Paciente</th><th>Tipo</th><th>Terapeuta</th><th>Duración</th><th>Estado</th><th style="width:80px;text-align:center;">Acciones</th></tr></thead>
         <tbody>
           @forelse($sessions as $s)
           <tr>
@@ -51,9 +51,11 @@
                 @default<span class="badge badge-status badge-critical">{{ ucfirst($s->status) }}</span>
               @endswitch
             </td>
-            <td class="text-end">
-              <a href="{{ route('CLI.Sesiones.show', $s) }}" class="btn btn-sm btn-outline-mk"><i class="fas fa-eye"></i></a>
-              <a href="{{ route('CLI.Sesiones.edit', $s) }}" class="btn btn-sm btn-outline-secondary"><i class="fas fa-pen"></i></a>
+            <td>
+              <div class="act-row">
+                <a href="{{ route('CLI.Sesiones.show', $s) }}" class="act-btn" title="Ver sesión"><i class="fas fa-eye"></i></a>
+                <a href="{{ route('CLI.Sesiones.edit', $s) }}" class="act-btn ab-edit" title="Editar"><i class="fas fa-pen"></i></a>
+              </div>
             </td>
           </tr>
           @empty
@@ -66,3 +68,18 @@
 </div>
 <div class="d-flex justify-content-center mt-4">{{ $sessions->withQueryString()->links() }}</div>
 @endsection
+
+@push('styles')
+<style>
+  .act-row { display: flex; gap: 4px; opacity: .45; transition: opacity .15s; justify-content: center; }
+  tr:hover .act-row { opacity: 1; }
+  .act-btn {
+    width: 30px; height: 30px; border-radius: 8px; background: transparent;
+    border: 1px solid #E2E2E2; display: inline-flex; align-items: center;
+    justify-content: center; color: var(--mk-text-secondary); cursor: pointer;
+    transition: all .15s; text-decoration: none; font-size: 12px; flex-shrink: 0;
+  }
+  .act-btn:hover         { border-color: var(--mk-primary); color: var(--mk-primary); background: rgba(139,26,43,.05); }
+  .act-btn.ab-edit:hover { border-color: #6c757d; color: #6c757d; background: rgba(108,117,125,.06); }
+</style>
+@endpush

@@ -4,122 +4,210 @@
 
 @push('styles')
 <style>
-  /* ── Header del paciente ──────────────────────────── */
-  .patient-header {
-    background: var(--mk-primary);
-    border-radius: 16px;
-    padding: 28px 32px;
-    color: #fff;
-    margin-bottom: 24px;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
-  }
-  .patient-avatar-lg {
-    width: 72px; height: 72px; border-radius: 50%;
-    background: rgba(255,255,255,0.18);
-    color: #fff;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 24px; font-weight: 700; flex-shrink: 0;
-    border: 2px solid rgba(255,255,255,0.3);
-  }
-  .patient-name { font-size: 28px; font-weight: 700; line-height: 1.2; margin-bottom: 6px; }
-  .id-badge {
-    display: inline-block;
-    background: rgba(255,255,255,0.2);
-    border: 1px solid rgba(255,255,255,0.35);
-    color: #fff;
-    font-size: 11px; font-weight: 700; letter-spacing: 0.6px;
-    padding: 4px 12px; border-radius: 20px;
-    backdrop-filter: blur(4px);
-  }
-  .patient-meta-item { text-align: center; }
-  .patient-meta-label {
-    font-size: 10px; font-weight: 700; letter-spacing: 0.8px;
-    opacity: 0.7; text-transform: uppercase; display: block; margin-bottom: 4px;
-  }
-  .patient-meta-value { font-size: 15px; font-weight: 600; }
-  .meta-divider { width: 1px; background: rgba(255,255,255,0.25); height: 36px; }
-  .estado-badge {
-    display: inline-block;
-    padding: 4px 14px; border-radius: 20px;
-    font-size: 12px; font-weight: 600;
-    background: rgba(255,255,255,0.18);
-    border: 1px solid rgba(255,255,255,0.3);
-  }
-  .estado-alerta { background: rgba(220,53,69,0.3); border-color: rgba(220,53,69,0.5); }
+/* ── Patient header ─────────────────────────────── */
+.patient-header {
+  background: var(--mk-primary); border-radius: 16px;
+  padding: 24px 28px; color: #fff; margin-bottom: 20px;
+  box-shadow: 0 4px 20px rgba(0,0,0,.15);
+}
+.patient-avatar-lg {
+  width: 64px; height: 64px; border-radius: 50%;
+  background: rgba(255,255,255,.18); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; font-weight: 700; flex-shrink: 0;
+  border: 2px solid rgba(255,255,255,.3);
+}
+.patient-name { font-size: 22px; font-weight: 700; line-height: 1.2; margin-bottom: 4px; }
+.id-badge {
+  display: inline-block; background: rgba(255,255,255,.2);
+  border: 1px solid rgba(255,255,255,.35); color: #fff;
+  font-size: 11px; font-weight: 700; letter-spacing: .6px;
+  padding: 3px 10px; border-radius: 20px;
+}
+.id-badge-ext { background: rgba(168,85,247,.5) !important; border-color: rgba(168,85,247,.7) !important; }
+.patient-meta-label { font-size: 10px; font-weight: 700; letter-spacing: .8px; opacity: .7; text-transform: uppercase; display: block; margin-bottom: 3px; }
+.patient-meta-value { font-size: 14px; font-weight: 600; }
+.meta-divider { width: 1px; background: rgba(255,255,255,.25); height: 32px; }
+.estado-badge {
+  display: inline-block; padding: 3px 12px; border-radius: 20px;
+  font-size: 12px; font-weight: 600;
+  background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.3);
+}
 
-  /* ── Diagnóstico cards ────────────────────────────── */
-  .dx-card {
-    border: 1px solid #EEE;
-    border-radius: 12px;
-    padding: 16px 18px;
-    position: relative;
-    overflow: hidden;
-    flex: 1;
-    min-width: 0;
-  }
-  .dx-card::before {
-    content: '';
-    position: absolute; left: 0; top: 0; bottom: 0;
-    width: 4px;
-    background: var(--mk-primary);
-    border-radius: 4px 0 0 4px;
-  }
-  .dx-card.secondary::before { background: var(--mk-accent); }
-  .dx-card-title { font-weight: 700; font-size: 14px; color: var(--mk-text); margin-bottom: 4px; }
-  .dx-card-sub { font-size: 12px; color: var(--mk-text-secondary); margin-bottom: 10px; line-height: 1.5; }
-  .dx-cie { font-size: 11px; font-weight: 600; letter-spacing: 0.5px; padding: 3px 10px; border-radius: 10px; }
-  .dx-cie-primary { background: rgba(var(--mk-primary-rgb), 0.1); color: var(--mk-primary); }
-  .dx-cie-secondary { background: rgba(var(--mk-accent-rgb, 180,120,60), 0.12); color: var(--mk-accent); }
+/* ── Full calendar ───────────────────────────────── */
+.cal-wrapper {
+  background: #fff; border: 1px solid #E5E5E5; border-radius: 16px;
+  padding: 22px 26px; margin-bottom: 24px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.04);
+}
+.cal-top-bar {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 20px; flex-wrap: wrap; gap: 12px;
+}
+.cal-top-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.cal-top-title {
+  font-size: 13px; font-weight: 700; letter-spacing: .4px;
+  text-transform: uppercase; color: var(--mk-text-secondary);
+}
+.cal-top-badge {
+  font-size: 14px; font-weight: 800; color: var(--mk-primary);
+  background: rgba(var(--mk-primary-rgb),.08); padding: 4px 14px; border-radius: 20px;
+}
+.cal-top-badge.extended { color: #9333EA; background: rgba(147,51,234,.08); }
+.btn-extender {
+  display: flex; align-items: center; gap: 6px;
+  padding: 7px 16px; border-radius: 8px; font-size: 12px; font-weight: 600;
+  cursor: pointer; transition: all .15s; border: 1.5px solid;
+}
+.btn-extender-add {
+  background: transparent; color: var(--mk-primary);
+  border-color: rgba(var(--mk-primary-rgb),.4);
+}
+.btn-extender-add:hover { background: rgba(var(--mk-primary-rgb),.06); }
+.btn-extender-rem {
+  background: transparent; color: #9333EA; border-color: rgba(147,51,234,.4);
+}
+.btn-extender-rem:hover { background: rgba(147,51,234,.06); }
 
-  /* ── Medicación table ─────────────────────────────── */
-  .med-table td { font-size: 13px; vertical-align: middle; padding: 10px 14px; }
-  .med-name { font-weight: 600; font-size: 13px; }
-  .med-type { font-size: 11px; color: var(--mk-text-secondary); }
-  .badge-activo { background: rgba(25,135,84,0.12); color: #198754; font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 10px; }
-  .badge-prn    { background: rgba(var(--mk-accent-rgb,180,120,60),0.12); color: var(--mk-accent); font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 10px; }
+/* 3 columns fixed on desktop */
+.cal-months-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px; margin-bottom: 20px;
+}
+@media (max-width: 992px) { .cal-months-grid { grid-template-columns: repeat(2,1fr); } }
+@media (max-width: 576px)  { .cal-months-grid { grid-template-columns: 1fr; } }
 
-  /* ── Acciones Rápidas ─────────────────────────────── */
-  .accion-btn {
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 8px; padding: 16px 10px;
-    background: var(--mk-primary);
-    border: none; border-radius: 12px;
-    color: #fff; font-size: 11px; font-weight: 700;
-    letter-spacing: 0.4px; text-transform: uppercase;
-    cursor: pointer; transition: var(--mk-transition);
-    text-decoration: none; width: 100%;
-  }
-  .accion-btn:hover { opacity: 0.85; color: #fff; transform: translateY(-1px); }
-  .accion-btn i { font-size: 18px; }
+.cal-month-card {
+  border: 1px solid #EBEBEB; border-radius: 14px; padding: 18px 14px;
+  background: #FAFAFA;
+}
+.cal-month-name {
+  text-align: center; font-size: 12px; font-weight: 800; letter-spacing: .8px;
+  color: var(--mk-primary); text-transform: uppercase; margin-bottom: 14px;
+}
+.cal-month-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 3px; }
+.cal-hdr {
+  text-align: center; font-size: 10px; font-weight: 700;
+  color: var(--mk-text-secondary); padding: 5px 0; letter-spacing: .3px;
+}
+.cal-cell {
+  aspect-ratio: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  border-radius: 8px; font-size: 12px; font-weight: 500;
+  color: var(--mk-text); position: relative; cursor: default;
+  transition: transform .1s, box-shadow .1s; min-width: 0;
+}
+.cal-cell:hover:not(:empty) { transform: scale(1.1); z-index: 2; box-shadow: 0 3px 10px rgba(0,0,0,.12); }
+.cal-cell.weekend { color: var(--mk-text-secondary); }
+.cal-cell.out-of-treatment { opacity: .25; }
+.cal-cell.is-today .cal-num-wrap {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: #16A34A; color: #fff; display: flex;
+  align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 800;
+}
+.cal-num-wrap { font-size: 12px; font-weight: 600; line-height: 1; }
+.cal-dots {
+  display: flex; gap: 2px; flex-wrap: wrap; justify-content: center;
+  position: absolute; bottom: 3px; left: 0; right: 0; padding: 0 3px;
+}
+.cal-ev-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+/* Phase backgrounds */
+.ph-bg-1 { background: rgba(232,83,74,.14); }
+.ph-bg-2 { background: rgba(215,119,6,.14); }
+.ph-bg-3 { background: rgba(37,99,235,.14); }
+.ph-bg-4 { background: rgba(22,163,74,.14); }
+.ph-bg-5 { background: rgba(147,51,234,.14); }
+.ph-bg-6 { background: rgba(147,51,234,.06); outline: 1px dashed rgba(147,51,234,.3); }
+/* Legend */
+.cal-legend { display: flex; flex-wrap: wrap; gap: 8px 18px; padding-top: 14px; border-top: 1px solid #F0F0F0; }
+.legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--mk-text-secondary); }
+.legend-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+.legend-sq  { width: 14px; height: 10px; border-radius: 3px; flex-shrink: 0; }
 
-  /* ── Evolución timeline ───────────────────────────── */
-  .evo-item { position: relative; padding-left: 28px; padding-bottom: 20px; }
-  .evo-item:last-child { padding-bottom: 0; }
-  .evo-item::before {
-    content: '';
-    position: absolute; left: 7px; top: 20px; bottom: 0;
-    width: 2px; background: #EEE;
-  }
-  .evo-item:last-child::before { display: none; }
-  .evo-dot {
-    position: absolute; left: 0; top: 4px;
-    width: 16px; height: 16px; border-radius: 50%;
-    background: var(--mk-primary);
-    border: 2px solid #fff;
-    box-shadow: 0 0 0 2px rgba(var(--mk-primary-rgb), 0.25);
-    display: flex; align-items: center; justify-content: center;
-  }
-  .evo-dot i { font-size: 7px; color: #fff; }
-  .evo-date { font-size: 10px; font-weight: 700; letter-spacing: 0.4px; color: var(--mk-text-secondary); text-transform: uppercase; }
-  .evo-title { font-size: 13px; font-weight: 600; color: var(--mk-text); margin: 2px 0; }
-  .evo-desc { font-size: 12px; color: var(--mk-text-secondary); line-height: 1.4; }
+/* ── Clinical tabs ──────────────────────────────── */
+.tab-nav {
+  display: flex; gap: 2px; padding: 6px;
+  background: #F5F5F5; border-radius: 10px; overflow-x: auto;
+}
+.tab-btn {
+  flex: 1; min-width: 0; padding: 9px 10px;
+  background: transparent; border: none; border-radius: 8px;
+  font-size: 12px; font-weight: 600; color: var(--mk-text-secondary);
+  cursor: pointer; transition: all .15s; white-space: nowrap;
+  display: flex; align-items: center; justify-content: center; gap: 5px;
+}
+.tab-btn:hover { background: rgba(255,255,255,.7); color: var(--mk-text); }
+.tab-btn.active { background: #fff; color: var(--mk-primary); box-shadow: 0 1px 4px rgba(0,0,0,.1); }
+.tab-count {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 18px; height: 18px; border-radius: 50%;
+  background: rgba(var(--mk-primary-rgb),.1);
+  color: var(--mk-primary); font-size: 10px; font-weight: 700;
+}
+.tab-btn.active .tab-count { background: var(--mk-primary); color: #fff; }
+.tab-pane { display: none; }
+.tab-pane.active { display: block; }
 
-  /* ── Empty states ─────────────────────────────────── */
-  .empty-state-sm {
-    text-align: center; padding: 28px 16px;
-    color: var(--mk-text-secondary); font-size: 13px;
-  }
-  .empty-state-sm i { font-size: 28px; color: #DEE2E6; display: block; margin-bottom: 10px; }
+/* ── Session rows ───────────────────────────────── */
+.session-row {
+  display: grid; grid-template-columns: 80px 1fr 110px 55px 44px;
+  align-items: start; gap: 10px; padding: 13px 20px;
+  border-bottom: 1px solid #F5F5F5; transition: background .1s;
+}
+.session-row:last-child { border-bottom: none; }
+.session-row:hover { background: #FAFAFA; }
+.session-date-col { font-size: 11px; font-weight: 700; color: var(--mk-text-secondary); text-transform: uppercase; line-height: 1.5; }
+.session-main-col { min-width: 0; }
+.session-tipo { font-size: 12px; font-weight: 700; color: var(--mk-primary); margin-bottom: 2px; }
+.session-objetivo { font-size: 12px; color: var(--mk-text); margin-bottom: 2px; }
+.session-desc { font-size: 11px; color: var(--mk-text-secondary); line-height: 1.5; }
+.session-terapeuta { font-size: 11px; color: var(--mk-text-secondary); line-height: 1.5; }
+.session-dur { font-size: 11px; color: var(--mk-text-secondary); text-align: right; }
+.session-actions { text-align: right; }
+.empty-tab { text-align: center; padding: 40px 16px; color: var(--mk-text-secondary); font-size: 13px; }
+.empty-tab i { font-size: 28px; color: #DEE2E6; display: block; margin-bottom: 10px; }
+
+/* ── KPI mini grid (Resumen) ────────────────────── */
+.kpi-mini-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.kpi-mini {
+  background: #F7F7F7; border-radius: 10px; padding: 12px 10px;
+  text-align: center; border: 1px solid #EFEFEF;
+}
+.kpi-mini-val { font-size: 20px; font-weight: 800; color: var(--mk-text); line-height: 1; margin-bottom: 3px; }
+.kpi-mini-lbl { font-size: 9px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: var(--mk-text-secondary); }
+
+/* ── Therapist card ─────────────────────────────── */
+.therapist-avatar {
+  width: 42px; height: 42px; border-radius: 50%;
+  background: rgba(var(--mk-primary-rgb),.1);
+  color: var(--mk-primary); font-size: 14px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+
+/* ── Action buttons ─────────────────────────────── */
+.accion-btn {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 16px; border-radius: 10px; font-size: 13px; font-weight: 600;
+  text-decoration: none; cursor: pointer; transition: all .15s;
+  border: 1.5px solid; width: 100%; text-align: left;
+}
+.accion-btn-primary {
+  background: var(--mk-primary); color: #fff; border-color: var(--mk-primary);
+}
+.accion-btn-primary:hover { opacity: .88; color: #fff; }
+.accion-btn-outline {
+  background: transparent; color: var(--mk-text); border-color: #E5E5E5;
+}
+.accion-btn-outline:hover { border-color: var(--mk-primary); color: var(--mk-primary); background: rgba(var(--mk-primary-rgb),.04); }
+.accion-btn i { font-size: 16px; width: 20px; text-align: center; flex-shrink: 0; }
+
+/* Print */
+@media print {
+  .no-print { display: none !important; }
+  .patient-header { background: #333 !important; -webkit-print-color-adjust: exact; }
+}
 </style>
 @endpush
 
@@ -136,10 +224,27 @@
     : ($expediente->FECHA_APERTURA ? \Carbon\Carbon::parse($expediente->FECHA_APERTURA)->format('d M Y') : '—');
   $estadoMap = ['en_espera' => 'En Evaluación', 'en_sesion' => 'En Tratamiento', 'completado' => 'Alta Completada'];
   $estadoLabel = $estadoMap[$expediente->STATUS_ATENCION] ?? $expediente->STATUS_ATENCION;
+
+  // Build calendar events map
+  $tabEventColors = [
+    'Psicología'   => '#9333EA',
+    'Consejería'   => '#2563EB',
+    'Familia'      => '#16A34A',
+    'Evaluaciones' => '#D97706',
+    'Seguimiento'  => '#0D9488',
+  ];
+  $calEvents = [];
+  foreach ($tabNames as $_tab) {
+    foreach ($sesionesTab[$_tab] as $_s) {
+      $_d = \Carbon\Carbon::parse($_s->FECHA)->format('Y-m-d');
+      $calEvents[$_d][] = ['tab' => $_tab, 'color' => $tabEventColors[$_tab]];
+    }
+  }
+  $diasActuales = $diasTratamiento ? min($diasTratamiento, $maxDiasTratamiento) : null;
 @endphp
 
-{{-- ── Breadcrumb ── --}}
-<div class="page-header" style="padding-bottom: 0;">
+{{-- Breadcrumb --}}
+<div class="page-header no-print" style="padding-bottom:0;">
   <nav style="font-size:12px;color:var(--mk-text-secondary);">
     <a href="{{ route('CLI.dashboard') }}" style="color:var(--mk-text-secondary);text-decoration:none;">Dashboard</a>
     <span class="mx-2">›</span>
@@ -149,325 +254,461 @@
   </nav>
 </div>
 
-{{-- ── Header del Paciente ── --}}
+@if(session('success'))
+<div class="alert alert-success mt-3" style="border-radius:10px;font-size:13px;">
+  <i class="fas fa-check-circle me-2"></i>{{ session('success') }}
+</div>
+@endif
+
+{{-- ── Patient Header ── --}}
 <div class="patient-header mt-3">
-  <div class="d-flex align-items-start gap-4 flex-wrap">
-
+  <div class="d-flex align-items-center gap-4 flex-wrap">
     <div class="patient-avatar-lg">{{ $iniciales ?: 'XX' }}</div>
-
     <div class="flex-grow-1">
       <div class="d-flex align-items-center gap-3 flex-wrap mb-2">
         <div class="patient-name">{{ $expediente->nombre }}</div>
-        <span class="id-badge">ID: {{ $clave }}</span>
+        <span class="id-badge">{{ $clave }}</span>
+        @if($diasActuales)
+          <span class="id-badge {{ $extendido ? 'id-badge-ext' : '' }}">
+            DÍA {{ $diasActuales }} / {{ $maxDiasTratamiento }}
+            @if($extendido) · EXTENDIDO @endif
+          </span>
+        @endif
       </div>
-
-      <div class="d-flex align-items-center gap-4 flex-wrap mt-3">
-        <div class="patient-meta-item">
+      <div class="d-flex align-items-center gap-4 flex-wrap">
+        <div>
           <span class="patient-meta-label">Edad</span>
           <span class="patient-meta-value">{{ $expediente->edad ? $expediente->edad . ' años' : '—' }}</span>
         </div>
         <div class="meta-divider"></div>
-        <div class="patient-meta-item">
+        <div>
           <span class="patient-meta-label">Sexo</span>
           <span class="patient-meta-value">{{ $expediente->sexo === 'M' ? 'Masculino' : ($expediente->sexo === 'F' ? 'Femenino' : '—') }}</span>
         </div>
         <div class="meta-divider"></div>
-        <div class="patient-meta-item">
-          <span class="patient-meta-label">Fecha Ingreso</span>
+        <div>
+          <span class="patient-meta-label">Ingreso</span>
           <span class="patient-meta-value">{{ $fechaIngreso }}</span>
         </div>
         <div class="meta-divider"></div>
-        <div class="patient-meta-item">
+        <div>
           <span class="patient-meta-label">Estado</span>
-          <span class="estado-badge {{ $expediente->STATUS_ATENCION === 'completado' ? '' : ($expediente->STATUS_ATENCION === 'en_espera' ? 'estado-alerta' : '') }}">
-            {{ $estadoLabel }}
-          </span>
+          <span class="estado-badge">{{ $estadoLabel }}</span>
         </div>
-        @if($expediente->lugar)
+        @if($expediente->ORIGEN)
         <div class="meta-divider"></div>
-        <div class="patient-meta-item">
-          <span class="patient-meta-label">Procedencia</span>
-          <span class="patient-meta-value" style="font-size:13px;">{{ $expediente->lugar }}</span>
+        <div>
+          <span class="patient-meta-label">Origen</span>
+          <span class="patient-meta-value" style="font-size:13px;">{{ $expediente->ORIGEN }}</span>
         </div>
         @endif
       </div>
     </div>
-
-    <div class="text-end" style="opacity:0.8;font-size:12px;">
-      <div style="font-weight:700;">{{ $totalSesiones }}</div>
+    <div class="no-print text-end" style="opacity:.8;font-size:12px;line-height:1.6;">
+      <div style="font-size:22px;font-weight:800;">{{ $totalSesiones }}</div>
       <div>sesiones</div>
     </div>
-
   </div>
 </div>
 
-{{-- ── Cuerpo principal 8/4 ── --}}
+{{-- ── Full Monthly Calendar ── --}}
+<div class="cal-wrapper animate-in">
+  <div class="cal-top-bar">
+    <div class="cal-top-left">
+      <span class="cal-top-title">
+        <i class="fas fa-calendar-days me-2" style="color:var(--mk-primary);"></i>
+        Cronograma Marakame
+      </span>
+      @if($diasActuales)
+        <span class="cal-top-badge {{ $extendido ? 'extended' : '' }}">
+          Día {{ $diasActuales }} de {{ $maxDiasTratamiento }}
+        </span>
+      @endif
+    </div>
+    {{-- Extender / Reducir button --}}
+    <div class="no-print">
+      <form method="POST" action="{{ route('CLI.Expedientes.extender', $expediente->UUID) }}">
+        @csrf
+        @if($extendido)
+          <button type="submit" class="btn-extender btn-extender-rem">
+            <i class="fas fa-compress-alt"></i>
+            Reducir a 35 días
+          </button>
+        @else
+          <button type="submit" class="btn-extender btn-extender-add">
+            <i class="fas fa-expand-alt"></i>
+            Extender a 45 días
+          </button>
+        @endif
+      </form>
+    </div>
+  </div>
+
+  {{-- Calendar months rendered by JS --}}
+  <div class="cal-months-grid" id="fullCalendar"></div>
+
+  {{-- Legend --}}
+  <div class="cal-legend">
+    <div class="legend-item"><div class="legend-sq" style="background:rgba(232,83,74,.2);border:1px solid #E8534A;"></div>Ingreso (1-5)</div>
+    <div class="legend-item"><div class="legend-sq" style="background:rgba(215,119,6,.2);border:1px solid #D97706;"></div>Historia Clínica (6-10)</div>
+    <div class="legend-item"><div class="legend-sq" style="background:rgba(37,99,235,.2);border:1px solid #2563EB;"></div>Evaluaciones (11-20)</div>
+    <div class="legend-item"><div class="legend-sq" style="background:rgba(22,163,74,.2);border:1px solid #16A34A;"></div>Habilidades (21-28)</div>
+    <div class="legend-item"><div class="legend-sq" style="background:rgba(147,51,234,.2);border:1px solid #9333EA;"></div>Egreso (29-{{ $maxDiasTratamiento }})</div>
+    <span style="width:1px;background:#E5E5E5;height:14px;flex-shrink:0;align-self:center;"></span>
+    <div class="legend-item"><div class="legend-dot" style="background:#16A34A;"></div>Hoy</div>
+    @foreach($tabEventColors as $_t => $_c)
+      <div class="legend-item"><div class="legend-dot" style="background:{{ $_c }};"></div>{{ $_t }}</div>
+    @endforeach
+  </div>
+</div>
+
+{{-- ── Content: Tabs + Sidebar ── --}}
 <div class="row g-4">
 
-  {{-- ══ Columna izquierda ══ --}}
+  {{-- ══ Clinical Tabs (left 8) ══ --}}
   <div class="col-lg-8">
+    <div class="content-card animate-in" style="overflow:hidden;">
 
-    {{-- Diagnóstico / Área de Atención --}}
+      {{-- Tab nav --}}
+      <div style="padding:16px 16px 0;">
+        <div class="tab-nav" id="clinicalTabNav">
+          @foreach($tabNames as $tab)
+            @php $count = $sesionesTab[$tab]->count(); @endphp
+            <button class="tab-btn {{ $loop->first ? 'active' : '' }}"
+                    data-target="tab-{{ Str::slug($tab) }}"
+                    onclick="switchTab(this)">
+              {{ $tab }}
+              <span class="tab-count">{{ $count }}</span>
+            </button>
+          @endforeach
+        </div>
+      </div>
+
+      {{-- Tab panes --}}
+      @foreach($tabNames as $tab)
+        @php $sesiones = $sesionesTab[$tab]; $slug = Str::slug($tab); @endphp
+        <div id="tab-{{ $slug }}" class="tab-pane {{ $loop->first ? 'active' : '' }}">
+
+          {{-- Pane header --}}
+          <div class="d-flex justify-content-between align-items-center px-4 py-3"
+               style="border-bottom:1px solid #F0F0F0;border-top:1px solid #F0F0F0;margin-top:12px;">
+            <span style="font-size:12px;font-weight:600;color:var(--mk-text-secondary);">
+              {{ $sesiones->count() }} sesión(es) registrada(s)
+            </span>
+            <a href="{{ route('CLI.Sesiones.create', ['expediente_id' => $expediente->UUID, 'tab' => $tab]) }}"
+               class="btn btn-sm btn-primary-mk no-print">
+              <i class="fas fa-plus me-1"></i>Nueva Sesión
+            </a>
+          </div>
+
+          {{-- Session list --}}
+          @forelse($sesiones as $s)
+            @php
+              $partes      = explode(' — ', $s->TIPO_SESION, 2);
+              $tipoLabel   = $partes[1] ?? $partes[0];
+              $fechaSesion = \Carbon\Carbon::parse($s->FECHA);
+            @endphp
+            <div class="session-row">
+              <div class="session-date-col">
+                {{ $fechaSesion->format('d M Y') }}<br>
+                <span style="opacity:.65;font-weight:500;">{{ $fechaSesion->format('H:i') }}</span>
+              </div>
+              <div class="session-main-col">
+                <div class="session-tipo">{{ $tipoLabel ?: 'Sesión' }}</div>
+                @if($s->OBSERVACIONES)
+                  <div class="session-objetivo">
+                    <i class="fas fa-bullseye me-1" style="font-size:9px;color:var(--mk-text-secondary);"></i>
+                    {{ \Illuminate\Support\Str::limit($s->OBSERVACIONES, 100) }}
+                  </div>
+                @endif
+                @if($s->DESCRIPCION)
+                  <div class="session-desc">{{ \Illuminate\Support\Str::limit($s->DESCRIPCION, 140) }}</div>
+                @endif
+              </div>
+              <div class="session-terapeuta">
+                @if($s->terapeuta_nombre)
+                  <i class="fas fa-user-circle me-1" style="font-size:10px;"></i>
+                  {{ $s->terapeuta_nombre }} {{ $s->terapeuta_apellido ?? '' }}
+                @else
+                  <span style="opacity:.4;">—</span>
+                @endif
+              </div>
+              <div class="session-dur">
+                @if($s->DURACION_MINUTOS)
+                  {{ $s->DURACION_MINUTOS }} min
+                @endif
+              </div>
+              <div class="session-actions no-print">
+                <a href="{{ route('CLI.Sesiones.show', $s->sesion_uuid) }}"
+                   class="btn btn-sm btn-outline-secondary" title="Ver sesión">
+                  <i class="fas fa-eye"></i>
+                </a>
+              </div>
+            </div>
+          @empty
+            <div class="empty-tab">
+              <i class="fas fa-file-medical-alt"></i>
+              Sin sesiones de <strong>{{ $tab }}</strong> registradas.
+              <div class="mt-3 no-print">
+                <a href="{{ route('CLI.Sesiones.create', ['expediente_id' => $expediente->UUID, 'tab' => $tab]) }}"
+                   class="btn btn-sm btn-primary-mk">
+                  <i class="fas fa-plus me-1"></i>Registrar primera sesión
+                </a>
+              </div>
+            </div>
+          @endforelse
+
+        </div>
+      @endforeach
+
+    </div>
+  </div>{{-- /col-lg-8 --}}
+
+  {{-- ══ Sidebar (right 4) ══ --}}
+  <div class="col-lg-4">
+
+    {{-- KPI Resumen --}}
     <div class="content-card animate-in mb-4">
       <div class="card-header-custom">
         <h5 class="mb-0">
-          <i class="fas fa-stethoscope me-2" style="color:var(--mk-primary);"></i>
-          Diagnóstico Principal
+          <i class="fas fa-chart-bar me-2" style="color:var(--mk-primary);"></i>
+          Resumen del Expediente
         </h5>
-        <a href="{{ route('CLI.Planes.create') }}?patient={{ $expediente->id_paciente }}"
-           class="btn btn-sm btn-outline-mk" style="font-size:12px;">
-          <i class="fas fa-plus me-1"></i>Plan de Tratamiento
-        </a>
       </div>
       <div class="card-body">
-        @if($tiposSesion->count() > 0)
-          <div class="d-flex gap-3 flex-wrap">
-            @foreach($tiposSesion as $i => $tipo)
-              @php
-                $partes = explode(' - ', $tipo->TIPO_SESION, 2);
-                $tipoNombre = $partes[0] ?? $tipo->TIPO_SESION;
-                $tipoArea   = $partes[1] ?? null;
-              @endphp
-              <div class="dx-card {{ $i > 0 ? 'secondary' : '' }}">
-                <div class="dx-card-title">{{ $tipoNombre }}</div>
-                <div class="dx-card-sub">
-                  {{ $tipoArea ? 'Área: ' . $tipoArea . ' · ' : '' }}{{ $tipo->total }} sesión(es) registrada(s)
-                </div>
-                <span class="dx-cie {{ $i > 0 ? 'dx-cie-secondary' : 'dx-cie-primary' }}">
-                  {{ $tipo->total }} sesiones
-                </span>
-              </div>
-            @endforeach
+        <div class="kpi-mini-grid mb-3">
+          <div class="kpi-mini">
+            <div class="kpi-mini-val">{{ $totalSesiones }}</div>
+            <div class="kpi-mini-lbl">Total Sesiones</div>
           </div>
-          <p class="mb-0 mt-3" style="font-size:12px;color:var(--mk-text-secondary);">
-            <i class="fas fa-info-circle me-1"></i>
-            Para registrar diagnósticos formales con código CIE-10, crea un
-            <a href="{{ route('CLI.Planes.create') }}" style="color:var(--mk-primary);">Plan de Tratamiento</a>.
-          </p>
-        @else
-          <div class="empty-state-sm">
-            <i class="fas fa-clipboard-list"></i>
-            Sin diagnóstico formal registrado.<br>
-            <a href="{{ route('CLI.Planes.create') }}" class="btn btn-sm btn-primary-mk mt-3">
-              <i class="fas fa-plus me-1"></i>Crear Plan de Tratamiento
-            </a>
+          <div class="kpi-mini">
+            <div class="kpi-mini-val" style="color:{{ $extendido ? '#9333EA' : 'var(--mk-primary)' }};">
+              {{ $diasActuales ?? '—' }}/{{ $maxDiasTratamiento }}
+            </div>
+            <div class="kpi-mini-lbl">Día Tratamiento</div>
+          </div>
+          @foreach($tabNames as $tab)
+            @php $cnt = $sesionesTab[$tab]->count(); @endphp
+            <div class="kpi-mini">
+              <div class="kpi-mini-val" style="font-size:18px;">{{ $cnt }}</div>
+              <div class="kpi-mini-lbl">{{ $tab }}</div>
+            </div>
+          @endforeach
+        </div>
+        @if($expediente->FECHA_APERTURA)
+          <div style="font-size:11px;color:var(--mk-text-secondary);text-align:center;border-top:1px solid #F0F0F0;padding-top:10px;">
+            <i class="fas fa-calendar me-1"></i>
+            Apertura: {{ \Carbon\Carbon::parse($expediente->FECHA_APERTURA)->format('d M Y') }}
           </div>
         @endif
       </div>
     </div>
 
-    {{-- Medicación Actual --}}
+    {{-- Terapeuta Asignado --}}
     <div class="content-card animate-in animate-delay-1 mb-4">
       <div class="card-header-custom">
         <h5 class="mb-0">
-          <i class="fas fa-pills me-2" style="color:var(--mk-primary);"></i>
-          Medicación Actual
-        </h5>
-        <a href="{{ route('CLI.Recetas.create', ['expediente_id' => $expediente->UUID]) }}"
-           class="btn btn-sm btn-primary-mk" style="font-size:12px;">
-          <i class="fas fa-plus me-1"></i>Recetar
-        </a>
-      </div>
-      <div class="card-body p-0">
-        @if(isset($recetas) && $recetas->count() > 0)
-          <table class="table mk-table mb-0">
-            <thead>
-              <tr>
-                <th>FÁRMACO</th>
-                <th>DOSIS / FRECUENCIA</th>
-                <th>VÍA</th>
-                <th>ESTADO</th>
-                <th class="text-end">ACCIÓN</th>
-              </tr>
-            </thead>
-            <tbody>
-              @foreach($recetas as $rec)
-              <tr style="{{ $rec->detalle_estado === 'suspendido' ? 'opacity:.5;' : '' }}">
-                <td>
-                  <div class="med-name">{{ $rec->medicamento }}</div>
-                  @if($rec->presentacion)
-                    <div class="med-type">{{ $rec->presentacion }}</div>
-                  @endif
-                </td>
-                <td style="font-size:13px;">
-                  {{ $rec->dosis }}<br>
-                  <span style="color:var(--mk-text-secondary);font-size:12px;">{{ $rec->frecuencia }}</span>
-                </td>
-                <td style="font-size:12px;color:var(--mk-text-secondary);">{{ $rec->via_admin }}</td>
-                <td>
-                  @if($rec->detalle_estado === 'activo')
-                    <span class="badge-activo">ACTIVO</span>
-                  @else
-                    <span style="font-size:11px;font-weight:600;color:#6c757d;">SUSPENDIDO</span>
-                  @endif
-                </td>
-                <td class="text-end">
-                  @if($rec->detalle_estado === 'activo')
-                    <form method="POST"
-                          action="{{ route('CLI.Recetas.destroy', $rec->detalle_id) }}"
-                          onsubmit="return confirm('¿Suspender este medicamento?')"
-                          style="display:inline;">
-                      @csrf @method('DELETE')
-                      <button type="submit" class="btn btn-sm btn-outline-secondary" title="Suspender">
-                        <i class="fas fa-ban"></i>
-                      </button>
-                    </form>
-                  @endif
-                </td>
-              </tr>
-              @endforeach
-            </tbody>
-          </table>
-        @else
-          <div class="empty-state-sm">
-            <i class="fas fa-pills"></i>
-            Sin medicación registrada.<br>
-            <a href="{{ route('CLI.Recetas.create', ['expediente_id' => $expediente->UUID]) }}"
-               class="btn btn-sm btn-primary-mk mt-3">
-              <i class="fas fa-plus me-1"></i>Agregar medicamento
-            </a>
-          </div>
-        @endif
-      </div>
-    </div>
-
-    {{-- Resumen de Ingreso --}}
-    <div class="content-card animate-in animate-delay-2">
-      <div class="card-header-custom">
-        <h5 class="mb-0">
-          <i class="fas fa-file-medical me-2" style="color:var(--mk-primary);"></i>
-          Resumen de Ingreso Clínico
+          <i class="fas fa-user-tie me-2" style="color:var(--mk-primary);"></i>
+          Terapeuta Asignado
         </h5>
       </div>
       <div class="card-body">
-        <div class="row g-3 mb-3">
-          <div class="col-sm-4">
-            <div style="font-size:11px;font-weight:700;letter-spacing:0.5px;color:var(--mk-text-secondary);text-transform:uppercase;margin-bottom:4px;">Origen</div>
-            <div style="font-size:14px;font-weight:600;">{{ $expediente->ORIGEN ?? '—' }}</div>
-          </div>
-          <div class="col-sm-4">
-            <div style="font-size:11px;font-weight:700;letter-spacing:0.5px;color:var(--mk-text-secondary);text-transform:uppercase;margin-bottom:4px;">Tipo de Ingreso</div>
-            <div style="font-size:14px;font-weight:600;">{{ $expediente->tipo_de_ingreso ?? '—' }}</div>
-          </div>
-          <div class="col-sm-4">
-            <div style="font-size:11px;font-weight:700;letter-spacing:0.5px;color:var(--mk-text-secondary);text-transform:uppercase;margin-bottom:4px;">Tiempo de espera inicial</div>
-            <div style="font-size:14px;font-weight:600;">{{ $expediente->TIEMPO_ESPERA_MIN ? $expediente->TIEMPO_ESPERA_MIN . ' min' : '—' }}</div>
-          </div>
-        </div>
-        @if($sesiones->count() > 0)
-          @php $primera = $sesiones->last(); @endphp
-          <div style="background:#FAFAFA;border-radius:10px;padding:16px;border:1px solid #EEE;font-size:13px;color:var(--mk-text);line-height:1.6;">
-            <div style="font-size:11px;font-weight:700;color:var(--mk-text-secondary);letter-spacing:0.4px;text-transform:uppercase;margin-bottom:6px;">
-              Nota de primera sesión · {{ \Carbon\Carbon::parse($primera->FECHA)->format('d M Y') }}
+        @if($terapeutaAsignado)
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <div class="therapist-avatar">
+              {{ mb_strtoupper(mb_substr($terapeutaAsignado->nombre, 0, 1)) }}{{ mb_strtoupper(mb_substr($terapeutaAsignado->apellido ?? '', 0, 1)) }}
             </div>
-            "{{ Str::limit($primera->DESCRIPCION, 280) }}"
+            <div>
+              <div style="font-size:14px;font-weight:700;">{{ $terapeutaAsignado->nombre }} {{ $terapeutaAsignado->apellido ?? '' }}</div>
+              <div style="font-size:11px;color:var(--mk-text-secondary);">Terapeuta del caso</div>
+            </div>
           </div>
         @else
-          <p style="font-size:13px;color:var(--mk-text-secondary);" class="mb-0">
-            <i class="fas fa-info-circle me-1"></i>
-            El resumen clínico se generará al registrar la primera sesión.
+          <p style="font-size:13px;color:var(--mk-text-secondary);" class="mb-3">
+            <i class="fas fa-user-slash me-1"></i> Sin terapeuta asignado.
           </p>
+        @endif
+
+        @if(in_array(auth()->user()->role ?? '', ['jefe_clinico', 'director', 'psicologo']))
+        <form method="POST" action="{{ route('CLI.Expedientes.asignar', $expediente->UUID) }}" class="no-print">
+          @csrf
+          <select name="terapeuta_id" class="form-select form-select-sm mb-2">
+            <option value="">— Cambiar terapeuta —</option>
+            @foreach($todoPersonal as $p)
+              <option value="{{ $p->id }}" {{ $terapeutaAsignado && $terapeutaAsignado->id == $p->id ? 'selected' : '' }}>
+                {{ $p->nombre }} {{ $p->apellido ?? '' }}
+              </option>
+            @endforeach
+          </select>
+          <button type="submit" class="btn btn-sm btn-outline-mk w-100">
+            <i class="fas fa-user-check me-1"></i>Asignar
+          </button>
+        </form>
         @endif
       </div>
     </div>
 
-  </div>{{-- /col-lg-8 --}}
-
-  {{-- ══ Columna derecha ══ --}}
-  <div class="col-lg-4">
-
     {{-- Acciones Rápidas --}}
-    <div class="content-card animate-in mb-4">
+    <div class="content-card animate-in animate-delay-2 no-print">
       <div class="card-header-custom">
         <h5 class="mb-0">
           <i class="fas fa-bolt me-2" style="color:var(--mk-primary);"></i>
-          Acciones Rápidas
+          Acciones
         </h5>
       </div>
-      <div class="card-body">
-        <div class="row g-2">
-          <div class="col-6">
-            <a href="{{ route('CLI.Sesiones.create', ['expediente_id' => $expediente->UUID]) }}"
-               class="accion-btn">
-              <i class="fas fa-pen-to-square"></i>
-              NOTA RÁPIDA
-            </a>
-          </div>
-          <div class="col-6">
-            <a href="{{ route('CLI.Notas.create') }}?patient={{ $expediente->id_paciente }}"
-               class="accion-btn" style="background:var(--mk-accent, #8B6914);">
-              <i class="fas fa-paperclip"></i>
-              ADJUNTAR
-            </a>
-          </div>
-          <div class="col-6">
-            <a href="{{ route('CLI.Recetas.create', ['expediente_id' => $expediente->UUID]) }}"
-               class="accion-btn" style="background:var(--mk-accent, #8B6914);">
-              <i class="fas fa-prescription-bottle-medical"></i>
-              RECETAR
-            </a>
-          </div>
-          <div class="col-6">
-            <button class="accion-btn" style="background:#555;" onclick="window.print()">
-              <i class="fas fa-print"></i>
-              IMPRIMIR
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    {{-- Evolución Reciente --}}
-    <div class="content-card animate-in animate-delay-1">
-      <div class="card-header-custom">
-        <h5 class="mb-0">
-          <i class="fas fa-clock-rotate-left me-2" style="color:var(--mk-primary);"></i>
-          Evolución Reciente
-        </h5>
-        @if($totalSesiones > 5)
-          <a href="{{ route('CLI.Sesiones.index', ['expediente_id' => $expediente->UUID]) }}"
-             style="font-size:12px;color:var(--mk-primary);text-decoration:none;font-weight:600;">
-            Ver historial
-          </a>
-        @endif
-      </div>
-      <div class="card-body">
-        @forelse($sesiones as $ses)
-          @php
-            $fecha = \Carbon\Carbon::parse($ses->FECHA);
-            $isHoy = $fecha->isToday();
-            $label = $isHoy ? 'HOY, ' . $fecha->format('g:i A') : $fecha->format('d M Y, g:i A');
-          @endphp
-          <div class="evo-item">
-            <div class="evo-dot">
-              <i class="fas fa-circle" style="font-size:4px;"></i>
-            </div>
-            <div class="evo-date">{{ strtoupper($label) }}</div>
-            <div class="evo-title">{{ $ses->TIPO_SESION ?? 'Sesión Clínica' }}</div>
-            @if($ses->DESCRIPCION)
-              <div class="evo-desc">{{ Str::limit($ses->DESCRIPCION, 80) }}</div>
-            @endif
-          </div>
-        @empty
-          <div class="empty-state-sm">
-            <i class="fas fa-history"></i>
-            Sin sesiones registradas aún.
-          </div>
-        @endforelse
-      </div>
-
-      @if($sesiones->count() > 0)
-      <div class="px-4 pb-3 text-end">
+      <div class="card-body d-grid gap-2">
         <a href="{{ route('CLI.Sesiones.create', ['expediente_id' => $expediente->UUID]) }}"
-           class="btn btn-sm btn-primary-mk">
-          <i class="fas fa-plus me-1"></i>Nueva Sesión
+           class="accion-btn accion-btn-primary">
+          <i class="fas fa-pen-to-square"></i>
+          <span>Nueva Sesión</span>
         </a>
+        <a href="{{ route('CLI.Planes.create') }}?patient={{ $expediente->id_paciente }}"
+           class="accion-btn accion-btn-outline">
+          <i class="fas fa-clipboard-list" style="color:var(--mk-primary);"></i>
+          <span>Plan de Tratamiento</span>
+        </a>
+        <a href="{{ route('CLI.Sesiones.index', ['expediente_id' => $expediente->UUID]) }}"
+           class="accion-btn accion-btn-outline">
+          <i class="fas fa-list-ul" style="color:var(--mk-primary);"></i>
+          <span>Historial de Sesiones</span>
+        </a>
+        <button class="accion-btn accion-btn-outline" onclick="window.print()">
+          <i class="fas fa-print" style="color:#555;"></i>
+          <span>Imprimir Expediente</span>
+        </button>
       </div>
-      @endif
     </div>
 
   </div>{{-- /col-lg-4 --}}
-
-</div>{{-- /row --}}
+</div>
 
 @endsection
+
+@push('scripts')
+<script>
+/* ── Clinical tab switcher ── */
+function switchTab(btn) {
+  document.querySelectorAll('#clinicalTabNav .tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const target = btn.dataset.target;
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  document.getElementById(target)?.classList.add('active');
+}
+
+/* ── Full monthly calendar renderer ── */
+(function () {
+  const FECHA_APERTURA = '{{ $fechaApertura ? $fechaApertura->format("Y-m-d") : "" }}';
+  const TODAY          = '{{ now()->format("Y-m-d") }}';
+  const EVENTS         = @json($calEvents);
+  const MAX_DIAS       = {{ $maxDiasTratamiento }};
+
+  const PHASE_BG = { 1:'ph-bg-1', 2:'ph-bg-2', 3:'ph-bg-3', 4:'ph-bg-4', 5:'ph-bg-5', 6:'ph-bg-6' };
+  const MONTH_NAMES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio',
+                       'Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  const DAY_HEADERS = ['D','L','M','M','J','V','S'];
+
+  function toLocal(str) {
+    const [y, m, d] = str.split('-').map(Number);
+    return new Date(y, m - 1, d);
+  }
+
+  function getPhase(dateStr) {
+    if (!FECHA_APERTURA) return null;
+    const start = toLocal(FECHA_APERTURA);
+    const dt    = toLocal(dateStr);
+    const diff  = Math.round((dt - start) / 86400000) + 1;
+    if (diff < 1 || diff > MAX_DIAS) return null;
+    if (diff <= 5)  return 1;
+    if (diff <= 10) return 2;
+    if (diff <= 20) return 3;
+    if (diff <= 28) return 4;
+    if (diff <= 35) return 5;
+    return 6; // Extended days (36-45)
+  }
+
+  function renderMonth(year, month) {
+    const firstDay  = new Date(year, month, 1).getDay();
+    const totalDays = new Date(year, month + 1, 0).getDate();
+    const title     = `${MONTH_NAMES[month].toUpperCase()} ${year}`;
+
+    let html = `<div class="cal-month-name">${title}</div><div class="cal-month-grid">`;
+    DAY_HEADERS.forEach(h => { html += `<div class="cal-hdr">${h}</div>`; });
+    for (let i = 0; i < firstDay; i++) { html += `<div class="cal-cell"></div>`; }
+
+    for (let day = 1; day <= totalDays; day++) {
+      const dateStr = `${year}-${String(month+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+      const isToday = dateStr === TODAY;
+      const phase   = getPhase(dateStr);
+      const evs     = EVENTS[dateStr] || [];
+      const dow     = new Date(year, month, day).getDay();
+      const isWkend = dow === 0 || dow === 6;
+
+      let cls = 'cal-cell';
+      if (isToday)           cls += ' is-today';
+      if (isWkend && !isToday) cls += ' weekend';
+      if (!phase && !isToday)  cls += ' out-of-treatment';
+      if (phase)               cls += ' ' + PHASE_BG[phase];
+
+      const numHtml = isToday
+        ? `<div class="cal-num-wrap"><span>${day}</span></div>`
+        : `<div class="cal-num-wrap">${day}</div>`;
+
+      let dotsHtml = '';
+      if (evs.length) {
+        const maxDots = Math.min(evs.length, 5);
+        dotsHtml = '<div class="cal-dots">';
+        for (let e = 0; e < maxDots; e++) {
+          dotsHtml += `<span class="cal-ev-dot" style="background:${evs[e].color};" title="${evs[e].tab}"></span>`;
+        }
+        if (evs.length > 5) {
+          dotsHtml += `<span class="cal-ev-dot" style="background:#999;"></span>`;
+        }
+        dotsHtml += '</div>';
+      }
+
+      const tip = [
+        dateStr,
+        phase ? `Fase ${phase}${phase === 6 ? ' (Extendido)' : ''}` : null,
+        evs.length ? evs.map(e => e.tab).join(', ') : null,
+      ].filter(Boolean).join(' · ');
+
+      html += `<div class="${cls}" title="${tip}">${numHtml}${dotsHtml}</div>`;
+    }
+
+    html += '</div>';
+    return `<div class="cal-month-card">${html}</div>`;
+  }
+
+  function buildCalendar() {
+    const container = document.getElementById('fullCalendar');
+    if (!container) return;
+
+    const start  = FECHA_APERTURA ? toLocal(FECHA_APERTURA) : toLocal(TODAY);
+    const end    = new Date(start);
+    end.setDate(end.getDate() + MAX_DIAS + 6); // +6 buffer to show end of month
+
+    const months = [];
+    let cur = new Date(start.getFullYear(), start.getMonth(), 1);
+    const endM = new Date(end.getFullYear(), end.getMonth(), 1);
+    while (cur <= endM) {
+      months.push({ y: cur.getFullYear(), m: cur.getMonth() });
+      cur.setMonth(cur.getMonth() + 1);
+    }
+    if (months.length < 2) {
+      const last = months[months.length - 1];
+      months.push({ y: last.y, m: last.m + 1 });
+    }
+    // Pad to multiple of 3 for clean grid
+    while (months.length % 3 !== 0) {
+      const last = months[months.length - 1];
+      const next = new Date(last.y, last.m + 1, 1);
+      months.push({ y: next.getFullYear(), m: next.getMonth() });
+    }
+
+    container.innerHTML = months.map(({ y, m }) => renderMonth(y, m)).join('');
+  }
+
+  buildCalendar();
+})();
+</script>
+@endpush

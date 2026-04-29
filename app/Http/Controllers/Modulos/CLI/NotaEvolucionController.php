@@ -66,7 +66,7 @@ class NotaEvolucionController extends Controller
             'content'    => 'required|string',
         ]);
 
-        $validated['author_id']   = $user->id;
+        $validated["author_id"]   = $user->getKey();
         $validated['author_role'] = $user->role;
 
         $note = EvolutionNote::create($validated);
@@ -90,7 +90,7 @@ class NotaEvolucionController extends Controller
         }
 
         $user = request()->user();
-        if ($user->id !== $nota->author_id && !$user->isDirector()) {
+        if ($user->getKey() !== $nota->author_id && !$user->isDirector()) {
             abort(403, 'Solo el autor puede editar esta nota.');
         }
 
@@ -122,7 +122,7 @@ class NotaEvolucionController extends Controller
     {
         $user = request()->user();
 
-        if ($user->id !== $nota->author_id && !$user->isDirector()) {
+        if ($user->getKey() !== $nota->author_id && !$user->isDirector()) {
             abort(403, 'Solo el autor puede firmar esta nota.');
         }
 

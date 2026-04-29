@@ -20,19 +20,21 @@
   <div class="card-body p-0">
     <div class="table-container">
       <table class="table mk-table mb-0">
-        <thead><tr><th>Folio</th><th>Período</th><th>Recibos</th><th>Monto Total</th><th>CFDI</th><th>Estado</th><th>Fecha</th><th class="text-end">Acciones</th></tr></thead>
+        <thead><tr><th>Folio</th><th>Período</th><th>Recibos</th><th>Monto Total</th><th>CFDI</th><th>Estado</th><th>Fecha</th><th style="width:70px;text-align:center;">Acciones</th></tr></thead>
         <tbody>
           @forelse($facturas as $f)
           <tr>
-            <td><strong style="color:var(--mk-primary);">{{ $f->folio_factura }}</strong></td>
+            <td><span class="cell-folio">{{ $f->folio_factura }}</span></td>
             <td>{{ $f->nombre_mes }} {{ $f->anio_cubierto }}</td>
             <td>{{ $f->cantidad_recibos }}</td>
             <td><strong>${{ number_format((float)$f->monto_total, 2) }}</strong></td>
             <td>{{ $f->uuid_cfdi ? '<span class="badge bg-success">Con CFDI</span>' : '<span class="badge bg-secondary">Sin CFDI</span>' }}</td>
             <td><span class="badge badge-status {{ $f->estatus === 'emitida' ? 'badge-active' : 'badge-pending' }}">{{ ucfirst($f->estatus) }}</span></td>
             <td>{{ $f->fecha_emision->format('d/m/Y') }}</td>
-            <td class="text-end">
-              <a href="{{ route('ADM.FacturasGlobales.show', $f) }}" class="btn btn-sm btn-outline-mk"><i class="fas fa-eye"></i></a>
+            <td>
+              <div class="act-row">
+                <a href="{{ route('ADM.FacturasGlobales.show', $f) }}" class="act-btn" title="Ver detalle"><i class="fas fa-eye"></i></a>
+              </div>
             </td>
           </tr>
           @empty
@@ -45,3 +47,18 @@
 </div>
 <div class="d-flex justify-content-center mt-4">{{ $facturas->links() }}</div>
 @endsection
+
+@push('styles')
+<style>
+  .act-row { display: flex; gap: 4px; opacity: .45; transition: opacity .15s; justify-content: center; }
+  tr:hover .act-row { opacity: 1; }
+  .act-btn {
+    width: 30px; height: 30px; border-radius: 8px; background: transparent;
+    border: 1px solid #E2E2E2; display: inline-flex; align-items: center;
+    justify-content: center; color: var(--mk-text-secondary); cursor: pointer;
+    transition: all .15s; text-decoration: none; font-size: 12px; flex-shrink: 0;
+  }
+  .act-btn:hover { border-color: var(--mk-primary); color: var(--mk-primary); background: rgba(139,26,43,.05); }
+  .cell-folio { font-size: 13px; font-weight: 700; color: var(--mk-primary); letter-spacing: .3px; }
+</style>
+@endpush
