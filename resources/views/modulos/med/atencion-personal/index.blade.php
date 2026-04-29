@@ -40,7 +40,7 @@
             <th>Motivo</th>
             <th>Diagnóstico</th>
             <th>Médico</th>
-            <th></th>
+            <th style="width:70px;text-align:center;">Acciones</th>
           </tr>
         </thead>
         <tbody>
@@ -60,8 +60,10 @@
             </td>
             <td>{{ $at->medico->name ?? '—' }}</td>
             <td>
-              <a href="{{ route('MED.AtencionPersonal.show', $at) }}"
-                 class="btn btn-sm btn-outline-mk">Ver</a>
+              <div class="act-row">
+                <a href="{{ route('MED.AtencionPersonal.show', $at) }}"
+                   class="act-btn" title="Ver detalle"><i class="fas fa-eye"></i></a>
+              </div>
             </td>
           </tr>
           @empty
@@ -83,11 +85,14 @@
 
 @push('styles')
 <style>
-  .mk-table { border-collapse: separate; border-spacing: 0; }
-  .mk-table th, .mk-table td {
-    border: 0.5px solid rgba(123,28,46,0.1);
-    padding: 6px 10px; vertical-align: middle; font-size: 13px;
+  .act-row { display: flex; gap: 4px; opacity: .45; transition: opacity .15s; justify-content: center; }
+  tr:hover .act-row { opacity: 1; }
+  .act-btn {
+    width: 30px; height: 30px; border-radius: 8px; background: transparent;
+    border: 1px solid #E2E2E2; display: inline-flex; align-items: center;
+    justify-content: center; color: var(--mk-text-secondary); cursor: pointer;
+    transition: all .15s; text-decoration: none; font-size: 12px; flex-shrink: 0;
   }
-  .mk-table thead th { border-bottom: 1px solid rgba(123,28,46,0.2); }
+  .act-btn:hover { border-color: var(--mk-primary); color: var(--mk-primary); background: rgba(139,26,43,.05); }
 </style>
 @endpush

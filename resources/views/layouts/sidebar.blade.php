@@ -1,10 +1,12 @@
 @php
   $user = Auth::user();
-  $role = $user->role ?? 'guest';
   $homeRoute = $user?->homeRoute() ?? 'dashboard';
-  $sidebarSections = config('roles.sidebar_sections');
-  $sidebarMenu     = config('roles.sidebar_menu');
-  $currentRoute    = request()->route()?->getName() ?? '';
+  $sidebarMenu = config('roles.sidebar_menu');
+  $currentRoute = request()->route()?->getName() ?? '';
+
+  // Usa rol_clave (nuevo RBAC) con fallback al rol legacy derivado de puesto
+  $rolClave        = $user?->personal?->rol_clave ?? $user?->role ?? 'guest';
+  $allowedSections = \App\Helpers\PermissionHelper::sidebarSections($rolClave);
 @endphp
 
 <aside class="sidebar" id="mainSidebar">
@@ -23,7 +25,7 @@
   {{-- ── Navegación ────────────────────────────────── --}}
   <nav class="sidebar-nav">
     @foreach($sidebarMenu as $group)
-      @if($group['key'] === 'principal' || in_array($role, $sidebarSections[$group['key']] ?? []))
+      @if($group['key'] === 'principal' || in_array($group['key'], $allowedSections))
         @foreach($group['items'] as $item)
           @php
             $targetRoute = $item['route'] === 'dashboard' ? $homeRoute : $item['route'];
@@ -49,7 +51,7 @@
   {{-- ── Footer: Logo Nayarit ──────────────────────── --}}
   <div class="sidebar-footer-logo">
     <div class="sidebar-nayarit-badge">
-      <img src="{{ asset('images/login/escudo_nay.png') }}"
+      <img src="{{ asset('images/logos/escudo_nay.png') }}"
            alt="Gobierno de Nayarit"
            onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
       <span class="sidebar-nayarit-fallback" style="display:none;font-size:20px;color:var(--mk-accent);text-align:center;">

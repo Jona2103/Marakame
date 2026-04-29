@@ -3,13 +3,13 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Helpers\PermissionHelper;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-
 use Illuminate\Support\Str;
 
 #[Fillable(['id_usuario', 'correo', 'password'])]
@@ -78,6 +78,38 @@ class User extends Authenticatable
         };
     }
 
+    // ── Legacy Compatibility Accessors ──────────────────────
+
+    public function getNameAttribute(): string
+    {
+        return trim(($this->personal?->nombre ?? '') . ' ' . ($this->personal?->apellido ?? ''));
+    }
+
+    public function getEmailAttribute(): string
+    {
+        return $this->correo ?? '';
+    }
+
+    public function getDepartmentAttribute(): ?string
+    {
+        return $this->personal?->areaRelation?->nombre ?? 'N/A';
+    }
+
+    public function getStatusAttribute(): string
+    {
+        return 'active';
+    }
+
+    public function getProfessionalLicenseAttribute(): ?string
+    {
+        return null;
+    }
+
+    public function getSpecialtyAttribute(): ?string
+    {
+        return null;
+    }
+
     // ── Role Helpers ────────────────────────────────────────
 
     /**
@@ -107,12 +139,18 @@ class User extends Authenticatable
         ]);
     }
 
-    /**
-     * Check if user is director (full access).
-     */
     public function isDirector(): bool
     {
         return $this->role === 'director';
+    }
+
+    /**
+     * Verifica permisos usando el nuevo RBAC basado en rol_clave.
+     */
+    public function hasPermission(string $modulo, string $nivel = 'read'): bool
+    {
+        $rolClave = $this->personal?->rol_clave ?? '';
+        return PermissionHelper::can($rolClave, $modulo, $nivel);
     }
 
     public function homeRoute(): string

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Helpers\PermissionHelper;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
@@ -17,18 +18,21 @@ class Personal extends Model
         'id_usuario',
         'nombre',
         'apellido',
-        'area',
+        'id_area',
         'puesto',
+        'rol_clave',
         'telefono',
         'sueldo',
         'fecha_ingreso',
         'rfc',
         'reg_pat_imss',
+        'activo',
     ];
 
     protected $casts = [
         'fecha_ingreso' => 'date',
         'sueldo'        => 'decimal:2',
+        'activo'        => 'boolean',
     ];
 
     protected static function boot()
@@ -44,5 +48,24 @@ class Personal extends Model
     public function usuario(): BelongsTo
     {
         return $this->belongsTo(User::class, 'id_usuario', 'id_usuario');
+    }
+
+    public function areaRelation(): BelongsTo
+    {
+        return $this->belongsTo(Area::class, 'id_area');
+    }
+
+    public function rol(): BelongsTo
+    {
+        return $this->belongsTo(Role::class, 'rol_clave', 'clave');
+    }
+
+    public function getRolConfigAttribute(): array
+    {
+        if (! $this->rol_clave) {
+            return [];
+        }
+
+        return config("roles.roles.{$this->rol_clave}", []);
     }
 }

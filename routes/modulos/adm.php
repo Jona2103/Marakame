@@ -15,7 +15,7 @@ use App\Http\Controllers\Modulos\ADM\TransferenciaBancariaController;
 use App\Http\Controllers\Modulos\ModuleDashboardController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['auth', 'module:finance,read'])
+Route::middleware(['auth'])
     ->prefix('ADM')
     ->name('ADM.')
     ->group(function () {
@@ -23,87 +23,93 @@ Route::middleware(['auth', 'module:finance,read'])
         Route::get('/', [ModuleDashboardController::class, 'adm'])->name('dashboard');
 
         // ── Recursos Financieros ───────────────────────────────────
-        Route::resource('Recibos', ReciboController::class)
-            ->parameters(['Recibos' => 'recibo']);
-        Route::post('Recibos/{recibo}/verificar', [ReciboController::class, 'verify'])
-            ->name('Recibos.verify');
+        Route::middleware('permission:finance,read')->group(function () {
+            Route::resource('Recibos', ReciboController::class)
+                ->parameters(['Recibos' => 'recibo']);
+            Route::post('Recibos/{recibo}/verificar', [ReciboController::class, 'verify'])
+                ->name('Recibos.verify');
 
-        Route::resource('FacturasGlobales', FacturaGlobalController::class)
-            ->except(['edit', 'update']);
+            Route::resource('FacturasGlobales', FacturaGlobalController::class)
+                ->except(['edit', 'update']);
 
-        // ── Recursos Materiales ────────────────────────────────────
-        Route::resource('Requisiciones', RequisicionController::class)
-            ->except(['edit', 'update']);
-        Route::post('Requisiciones/{requisicion}/aprobar/{nivel}', [RequisicionController::class, 'approve'])
-            ->name('Requisiciones.approve');
-        Route::post('Requisiciones/{requisicion}/rechazar', [RequisicionController::class, 'reject'])
-            ->name('Requisiciones.reject');
+            Route::get('Conciliacion', [ConciliacionController::class, 'index'])
+                ->name('Conciliacion.index');
+            Route::post('Conciliacion/movimiento', [ConciliacionController::class, 'storeMovimiento'])
+                ->name('Conciliacion.storeMovimiento');
+            Route::post('Conciliacion/movimiento/{movimiento}/conciliar', [ConciliacionController::class, 'match'])
+                ->name('Conciliacion.match');
+            Route::patch('Conciliacion/movimiento/{movimiento}/desconciliar', [ConciliacionController::class, 'unmatch'])
+                ->name('Conciliacion.unmatch');
+            Route::delete('Conciliacion/movimiento/{movimiento}', [ConciliacionController::class, 'destroyMovimiento'])
+                ->name('Conciliacion.destroyMovimiento');
+        });
 
-        Route::resource('OrdenesCompra', OrdenCompraController::class)
-            ->except(['edit', 'update']);
-        Route::post('OrdenesCompra/{ordenCompra}/cotizacion', [OrdenCompraController::class, 'storeCotizacion'])
-            ->name('OrdenesCompra.cotizacion.store');
-        Route::post('OrdenesCompra/{ordenCompra}/autorizar', [OrdenCompraController::class, 'authorize'])
-            ->name('OrdenesCompra.authorize');
+        // ── Recursos Materiales (compras + almacén) ────────────────
+        Route::middleware('permission:warehouse,read')->group(function () {
+            Route::resource('Requisiciones', RequisicionController::class)
+                ->except(['edit', 'update']);
+            Route::post('Requisiciones/{requisicion}/aprobar/{nivel}', [RequisicionController::class, 'approve'])
+                ->name('Requisiciones.approve');
+            Route::post('Requisiciones/{requisicion}/rechazar', [RequisicionController::class, 'reject'])
+                ->name('Requisiciones.reject');
 
-        Route::resource('RecepcionesAlmacen', RecepcionAlmacenController::class)
-            ->except(['edit', 'update', 'destroy']);
-        Route::post('RecepcionesAlmacen/{recepcionAlmacen}/aceptar', [RecepcionAlmacenController::class, 'accept'])
-            ->name('RecepcionesAlmacen.accept');
-        Route::post('RecepcionesAlmacen/{recepcionAlmacen}/rechazar', [RecepcionAlmacenController::class, 'reject'])
-            ->name('RecepcionesAlmacen.reject');
+            Route::resource('OrdenesCompra', OrdenCompraController::class)
+                ->except(['edit', 'update']);
+            Route::post('OrdenesCompra/{ordenCompra}/cotizacion', [OrdenCompraController::class, 'storeCotizacion'])
+                ->name('OrdenesCompra.cotizacion.store');
+            Route::post('OrdenesCompra/{ordenCompra}/autorizar', [OrdenCompraController::class, 'authorize'])
+                ->name('OrdenesCompra.authorize');
 
-        Route::resource('Inventario', InventarioController::class);
-        Route::post('Inventario/{inventario}/movimiento', [InventarioController::class, 'storeMovimiento'])
-            ->name('Inventario.movimiento.store');
+            Route::resource('Suministros', SuministroController::class)
+                ->parameters(['Suministros' => 'suministro']);
+            Route::patch('Suministros/{suministro}/toggle', [SuministroController::class, 'toggleActivo'])
+                ->name('Suministros.toggleActivo');
 
-        // ── Personal / RRHH ───────────────────────────────────────
-        Route::resource('Personal', PersonalController::class);
+            Route::resource('Proveedores', ProveedorController::class)
+                ->parameters(['Proveedores' => 'proveedor']);
 
-        // ── Recursos Humanos ───────────────────────────────────────
-        Route::resource('Nomina', NominaController::class)
-            ->except(['edit', 'update'])
-            ->parameters(['Nomina' => 'nomina']);
-        Route::post('Nomina/{nomina}/validar-horas', [NominaController::class, 'validateHours'])
-            ->name('Nomina.validateHours');
-        Route::post('Nomina/{nomina}/solicitar-subsidio', [NominaController::class, 'requestSubsidy'])
-            ->name('Nomina.requestSubsidy');
-        Route::post('Nomina/{nomina}/confirmar-subsidio', [NominaController::class, 'confirmSubsidy'])
-            ->name('Nomina.confirmSubsidy');
-        Route::post('Nomina/{nomina}/autorizar-pago', [NominaController::class, 'authorizePayment'])
-            ->name('Nomina.authorizePayment');
-        Route::post('Nomina/{nomina}/firmar', [NominaController::class, 'sign'])
-            ->name('Nomina.sign');
+            Route::resource('RecepcionesAlmacen', RecepcionAlmacenController::class)
+                ->except(['edit', 'update', 'destroy']);
+            Route::post('RecepcionesAlmacen/{recepcionAlmacen}/aceptar', [RecepcionAlmacenController::class, 'accept'])
+                ->name('RecepcionesAlmacen.accept');
+            Route::post('RecepcionesAlmacen/{recepcionAlmacen}/rechazar', [RecepcionAlmacenController::class, 'reject'])
+                ->name('RecepcionesAlmacen.reject');
 
-        // ── Conciliación Bancaria ──────────────────────────────────────
-        Route::get('Conciliacion', [ConciliacionController::class, 'index'])
-            ->name('Conciliacion.index');
-        Route::post('Conciliacion/movimiento', [ConciliacionController::class, 'storeMovimiento'])
-            ->name('Conciliacion.storeMovimiento');
-        Route::post('Conciliacion/movimiento/{movimiento}/conciliar', [ConciliacionController::class, 'match'])
-            ->name('Conciliacion.match');
-        Route::patch('Conciliacion/movimiento/{movimiento}/desconciliar', [ConciliacionController::class, 'unmatch'])
-            ->name('Conciliacion.unmatch');
-        Route::delete('Conciliacion/movimiento/{movimiento}', [ConciliacionController::class, 'destroyMovimiento'])
-            ->name('Conciliacion.destroyMovimiento');
-
-        // ── Catálogo de Suministros ────────────────────────────────
-        Route::resource('Suministros', SuministroController::class)
-            ->parameters(['Suministros' => 'suministro']);
-        Route::patch('Suministros/{suministro}/toggle', [SuministroController::class, 'toggleActivo'])
-            ->name('Suministros.toggleActivo');
-
-        // ── Catálogo de Proveedores ────────────────────────────────
-        Route::resource('Proveedores', ProveedorController::class)
-            ->parameters(['Proveedores' => 'proveedor']);
+            Route::resource('Inventario', InventarioController::class);
+            Route::post('Inventario/{inventario}/movimiento', [InventarioController::class, 'storeMovimiento'])
+                ->name('Inventario.movimiento.store');
+        });
 
         // ── Tesorería ──────────────────────────────────────────────
-        Route::resource('TransferenciasBancarias', TransferenciaBancariaController::class)
-            ->except(['edit', 'update']);
-        Route::post('TransferenciasBancarias/{transferenciaBancaria}/validar', [TransferenciaBancariaController::class, 'validate'])
-            ->name('TransferenciasBancarias.validate');
-        Route::post('TransferenciasBancarias/{transferenciaBancaria}/autorizar', [TransferenciaBancariaController::class, 'authorize'])
-            ->name('TransferenciasBancarias.authorize');
-        Route::post('TransferenciasBancarias/{transferenciaBancaria}/ejecutar', [TransferenciaBancariaController::class, 'execute'])
-            ->name('TransferenciasBancarias.execute');
+        Route::middleware('permission:treasury,read')->group(function () {
+            Route::resource('TransferenciasBancarias', TransferenciaBancariaController::class)
+                ->except(['edit', 'update']);
+            Route::post('TransferenciasBancarias/{transferenciaBancaria}/validar', [TransferenciaBancariaController::class, 'validate'])
+                ->name('TransferenciasBancarias.validate');
+            Route::post('TransferenciasBancarias/{transferenciaBancaria}/autorizar', [TransferenciaBancariaController::class, 'authorize'])
+                ->name('TransferenciasBancarias.authorize');
+            Route::post('TransferenciasBancarias/{transferenciaBancaria}/ejecutar', [TransferenciaBancariaController::class, 'execute'])
+                ->name('TransferenciasBancarias.execute');
+        });
+
+        // ── Recursos Humanos ───────────────────────────────────────
+        Route::middleware('permission:hr,read')->group(function () {
+            Route::resource('Personal', PersonalController::class)
+                ->parameters(['Personal' => 'personal'])
+                ->except(['destroy']);
+
+            Route::resource('Nomina', NominaController::class)
+                ->except(['edit', 'update'])
+                ->parameters(['Nomina' => 'nomina']);
+            Route::post('Nomina/{nomina}/validar-horas', [NominaController::class, 'validateHours'])
+                ->name('Nomina.validateHours');
+            Route::post('Nomina/{nomina}/solicitar-subsidio', [NominaController::class, 'requestSubsidy'])
+                ->name('Nomina.requestSubsidy');
+            Route::post('Nomina/{nomina}/confirmar-subsidio', [NominaController::class, 'confirmSubsidy'])
+                ->name('Nomina.confirmSubsidy');
+            Route::post('Nomina/{nomina}/autorizar-pago', [NominaController::class, 'authorizePayment'])
+                ->name('Nomina.authorizePayment');
+            Route::post('Nomina/{nomina}/firmar', [NominaController::class, 'sign'])
+                ->name('Nomina.sign');
+        });
     });

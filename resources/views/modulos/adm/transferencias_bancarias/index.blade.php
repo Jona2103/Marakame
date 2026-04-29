@@ -14,7 +14,7 @@
   <div class="card-body p-0">
     <div class="table-container">
       <table class="table mk-table mb-0">
-        <thead><tr><th>Folio</th><th>Beneficiario</th><th>RFC Ben.</th><th>CLABE</th><th>Monto</th><th>Fecha</th><th>Expediente</th><th>Estado</th><th class="text-end">Acciones</th></tr></thead>
+        <thead><tr><th>Folio</th><th>Beneficiario</th><th>RFC Ben.</th><th>CLABE</th><th>Monto</th><th>Fecha</th><th>Expediente</th><th>Estado</th><th style="width:70px;text-align:center;">Acciones</th></tr></thead>
         <tbody>
           @forelse($transferencias as $t)
           @php
@@ -22,7 +22,7 @@
             $etiquetas = ['pendiente_validacion'=>'Pend. Validación','validada'=>'Validada','autorizada'=>'Autorizada','transferida'=>'Transferida','rechazada'=>'Rechazada'];
           @endphp
           <tr>
-            <td><strong style="color:var(--mk-primary);">{{ $t->folio_transferencia }}</strong></td>
+            <td><span class="cell-folio">{{ $t->folio_transferencia }}</span></td>
             <td>{{ $t->razon_social_beneficiario }}</td>
             <td><code>{{ $t->rfc_beneficiario }}</code></td>
             <td><code>{{ substr($t->clabe_beneficiario, 0, 6) }}...{{ substr($t->clabe_beneficiario, -4) }}</code></td>
@@ -35,8 +35,10 @@
               </span>
             </td>
             <td><span class="badge badge-status {{ $colores[$t->estatus] ?? 'badge-pending' }}">{{ $etiquetas[$t->estatus] ?? $t->estatus }}</span></td>
-            <td class="text-end">
-              <a href="{{ route('ADM.TransferenciasBancarias.show', $t) }}" class="btn btn-sm btn-outline-mk"><i class="fas fa-eye"></i></a>
+            <td>
+              <div class="act-row">
+                <a href="{{ route('ADM.TransferenciasBancarias.show', $t) }}" class="act-btn" title="Ver detalle"><i class="fas fa-eye"></i></a>
+              </div>
             </td>
           </tr>
           @empty
@@ -49,3 +51,18 @@
 </div>
 <div class="d-flex justify-content-center mt-4">{{ $transferencias->links() }}</div>
 @endsection
+
+@push('styles')
+<style>
+  .act-row { display: flex; gap: 4px; opacity: .45; transition: opacity .15s; justify-content: center; }
+  tr:hover .act-row { opacity: 1; }
+  .act-btn {
+    width: 30px; height: 30px; border-radius: 8px; background: transparent;
+    border: 1px solid #E2E2E2; display: inline-flex; align-items: center;
+    justify-content: center; color: var(--mk-text-secondary); cursor: pointer;
+    transition: all .15s; text-decoration: none; font-size: 12px; flex-shrink: 0;
+  }
+  .act-btn:hover { border-color: var(--mk-primary); color: var(--mk-primary); background: rgba(139,26,43,.05); }
+  .cell-folio { font-size: 13px; font-weight: 700; color: var(--mk-primary); letter-spacing: .3px; }
+</style>
+@endpush

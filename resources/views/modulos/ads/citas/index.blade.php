@@ -10,52 +10,10 @@
   --cit-danger:  #B6364A;
 }
 
-/* ── Wixárika stripe ── */
-.wx-stripe {
-  height: 3px;
-  background: repeating-linear-gradient(90deg,
-    var(--mk-primary) 0 8px, var(--mk-accent) 8px 16px,
-    var(--mk-accent-light) 16px 24px, var(--mk-primary-dark) 24px 32px);
-  margin: 0 -24px 20px;
-}
-.wx-diamond {
-  display: inline-block; width: 6px; height: 6px;
-  background: var(--mk-accent); transform: rotate(45deg);
-  margin: 0 6px; vertical-align: middle;
-}
-
 /* ── KPI left-border accents ── */
 .kpi-card.kp-primary { border-left: 3px solid var(--mk-primary); }
 .kpi-card.kp-success { border-left: 3px solid var(--cit-success); }
 .kpi-card.kp-warning { border-left: 3px solid var(--cit-warning); }
-
-/* ── Page tabs ── */
-.cit-tabs { display: flex; gap: 2px; border-bottom: 1px solid #F0F0F0; margin-bottom: 20px; }
-.cit-tab {
-  padding: 10px 16px; font-size: 13px; font-weight: 500;
-  color: var(--mk-text-secondary); cursor: pointer;
-  border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px;
-  transition: all .15s; display: flex; align-items: center; gap: 8px;
-  background: transparent;
-}
-.cit-tab:hover { color: var(--mk-primary); }
-.cit-tab.active { color: var(--mk-primary-dark); border-bottom-color: var(--mk-primary); font-weight: 600; }
-.cit-tab .count {
-  font-size: 10px; font-weight: 700; background: var(--mk-bg);
-  color: var(--mk-text-secondary); padding: 2px 7px; border-radius: 10px;
-}
-.cit-tab.active .count { background: rgba(139,26,43,.1); color: var(--mk-primary); }
-
-/* ── Search bar ── */
-.cit-search {
-  display: flex; align-items: center; gap: 8px;
-  background: var(--mk-bg); border: 1px solid #DEE2E6;
-  border-radius: var(--mk-radius); padding: 8px 12px; min-width: 210px;
-}
-.cit-search input {
-  border: 0; background: transparent; outline: 0;
-  font-size: 13px; flex: 1; font-family: inherit; color: var(--mk-text);
-}
 
 /* ── Main layout grid ── */
 .cal-grid { display: grid; grid-template-columns: 290px 1fr; gap: 14px; align-items: flex-start; }
@@ -91,6 +49,8 @@
   background: var(--mk-primary); color: #fff; font-weight: 700;
   border-color: var(--mk-primary); box-shadow: 0 4px 10px rgba(139,26,43,.3);
 }
+.mini-cal-day.past:not(.today):not(.selected) { opacity: .4; }
+.mini-cal-day.past:not(.today):not(.selected):hover { background: transparent; border-color: transparent; }
 .dot-row { display: flex; gap: 2px; margin-top: 3px; min-height: 4px; }
 .dot-row .dot { width: 4px; height: 4px; border-radius: 50%; }
 .d-agendada { background: var(--mk-primary); }
@@ -287,55 +247,6 @@
     <input type="hidden" name="status" :value="statusFormValue">
   </form>
 
-  {{-- ── Page Header ── --}}
-  <div class="page-header">
-    <div class="wx-stripe"></div>
-    <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
-      <div>
-        <nav aria-label="breadcrumb">
-          <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Inicio</a></li>
-            <li class="breadcrumb-item"><a href="{{ route('ADS.dashboard') }}">Admisiones</a></li>
-            <li class="breadcrumb-item active">Agenda de Citas</li>
-          </ol>
-        </nav>
-        <h1>Agenda de Citas <span class="wx-diamond"></span></h1>
-        <p class="mb-0" style="color:var(--mk-text-secondary);font-size:13px;margin-top:2px;">
-          Coordina valoraciones, consultas y sesiones terapéuticas del Instituto Marakame.
-        </p>
-      </div>
-      <div class="d-flex gap-2 align-items-center flex-wrap">
-        <div class="cit-search">
-          <i class="fas fa-search" style="color:var(--mk-text-secondary);font-size:13px;"></i>
-          <input type="text" placeholder="Buscar paciente, cita…" x-model="busqueda">
-        </div>
-        <button class="btn btn-outline-mk position-relative" title="Notificaciones">
-          <i class="fas fa-bell"></i>
-          <span class="notification-dot"></span>
-        </button>
-        <button class="btn btn-primary-mk" @click="modalNuevaCita = true" type="button">
-          <i class="fas fa-plus me-2"></i>Nueva cita
-        </button>
-      </div>
-    </div>
-    <div class="cit-tabs mt-3">
-      <button class="cit-tab active" type="button">
-        <i class="fas fa-calendar-alt"></i>Calendario
-        <span class="count" x-text="citasSemana.length"></span>
-      </button>
-      <button class="cit-tab" type="button">
-        <i class="fas fa-user-md"></i>Por profesional
-      </button>
-      <button class="cit-tab" type="button">
-        <i class="fas fa-file-alt"></i>Lista de espera
-        <span class="count">—</span>
-      </button>
-      <button class="cit-tab" type="button">
-        <i class="fas fa-chart-line"></i>Reportes
-      </button>
-    </div>
-  </div>
-
   {{-- ── KPI Cards ── --}}
   <div class="row g-3 mb-4">
     <div class="col-6 col-xl-3">
@@ -383,6 +294,19 @@
     </div>
   </div>
 
+    {{-- ── Page Header ── --}}
+  <div class="page-header">
+    <div class="d-flex justify-content-end align-items-center flex-wrap gap-3">
+      <div class="d-flex gap-2 align-items-center flex-wrap">
+        <button class="btn btn-primary-mk" @click="!isPastDate && (modalNuevaCita = true)" type="button"
+          :disabled="isPastDate"
+          :title="isPastDate ? 'No se pueden agendar citas en fechas pasadas' : 'Agendar nueva cita'">
+          <i class="fas fa-plus me-2"></i>Nueva cita
+        </button>
+      </div>
+    </div>
+  </div>
+
   {{-- ── Main grid ── --}}
   <div class="cal-grid" :class="{ 'has-detail': citaSeleccionada }">
 
@@ -409,7 +333,7 @@
         <div class="mini-cal-days">
           <template x-for="cell in calCells()">
             <div class="mini-cal-day"
-              :class="{ 'other': cell.other, 'today': cell.dateStr === hoy, 'selected': cell.dateStr === selectedDate }"
+              :class="{ 'other': cell.other, 'today': cell.dateStr === hoy, 'selected': cell.dateStr === selectedDate, 'past': cell.past }"
               @click="seleccionarFecha(cell.dateStr)">
               <span x-text="cell.d"></span>
               <div class="dot-row">
@@ -493,9 +417,6 @@
             <i class="fas fa-calendar-times"></i>
             <h4>Sin citas agendadas</h4>
             <p style="font-size:12px;">No hay citas programadas para este día.</p>
-            <button class="btn btn-primary-mk mt-2" @click="modalNuevaCita = true" type="button">
-              <i class="fas fa-plus me-2"></i>Agendar cita
-            </button>
           </div>
         </template>
 
@@ -504,7 +425,7 @@
             <template x-for="h in HOURS">
               <div class="tl-row">
                 <div class="tl-hour"><span x-text="fmt12h(h)"></span></div>
-                <div class="tl-slot" :class="{ 'empty': citasEnHora(h).length === 0 }" @click="citasEnHora(h).length === 0 && (modalNuevaCita = true)">
+                <div class="tl-slot" :class="{ 'empty': citasEnHora(h).length === 0 }" @click="citasEnHora(h).length === 0 && !isPastDate && (modalNuevaCita = true)">
                   <div class="add-ghost">
                     <i class="fas fa-plus" style="font-size:10px;"></i>Agendar en este horario
                   </div>
@@ -581,7 +502,13 @@
           </div>
 
           <div class="detail-actions">
-            <template x-if="citaSeleccionada.status === 'agendada'">
+            <template x-if="citaSeleccionada.fecha < hoy">
+              <div style="grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:10px 12px;background:rgba(0,0,0,.04);border-radius:var(--mk-radius);color:var(--mk-text-secondary);font-size:12px;font-weight:600;">
+                <i class="fas fa-lock" style="color:var(--mk-text-light);font-size:14px;"></i>
+                Cita en fecha pasada — solo lectura
+              </div>
+            </template>
+            <template x-if="citaSeleccionada.fecha >= hoy && citaSeleccionada.status === 'agendada'">
               <div style="display:contents">
                 <button class="btn btn-primary-mk" type="button" @click="submitStatus(2)">
                   <i class="fas fa-check me-1"></i>Marcar asistida
@@ -594,7 +521,7 @@
                 </button>
               </div>
             </template>
-            <template x-if="citaSeleccionada.status === 'terminada'">
+            <template x-if="citaSeleccionada.fecha >= hoy && citaSeleccionada.status === 'terminada'">
               <div style="display:contents">
                 <button class="btn btn-primary-mk wide" type="button">
                   <i class="fas fa-file-medical me-1"></i>Ver nota clínica
@@ -604,12 +531,12 @@
                 </button>
               </div>
             </template>
-            <template x-if="citaSeleccionada.status === 'cancelada'">
+            <template x-if="citaSeleccionada.fecha >= hoy && citaSeleccionada.status === 'cancelada'">
               <button class="btn btn-primary-mk wide" type="button" @click="submitStatus(1)">
                 <i class="fas fa-redo me-1"></i>Reagendar
               </button>
             </template>
-            <template x-if="citaSeleccionada.status === 'reprogramada'">
+            <template x-if="citaSeleccionada.fecha >= hoy && citaSeleccionada.status === 'reprogramada'">
               <div style="display:contents">
                 <button class="btn btn-primary-mk" type="button" @click="submitStatus(1)">
                   <i class="fas fa-check me-1"></i>Confirmar
@@ -619,7 +546,7 @@
                 </button>
               </div>
             </template>
-            <template x-if="citaSeleccionada.status === 'noasistio'">
+            <template x-if="citaSeleccionada.fecha >= hoy && citaSeleccionada.status === 'noasistio'">
               <div style="display:contents">
                 <button class="btn btn-primary-mk wide" type="button" @click="submitStatus(5)">
                   <i class="fas fa-phone me-1"></i>Contactar paciente
@@ -805,6 +732,8 @@ function citasApp(citas, hoy, anio, mes, citasBaseUrl) {
         .reduce((sum, c) => sum + this.durMin(c.start, c.end), 0);
     },
 
+    get isPastDate() { return this.selectedDate < this.hoy; },
+
     seleccionarFecha(dateStr) { this.selectedDate = dateStr; this.selectedId = null; },
     seleccionarCita(id) { this.selectedId = this.selectedId === id ? null : id; },
 
@@ -833,7 +762,7 @@ function citasApp(citas, hoy, anio, mes, citasBaseUrl) {
         const statusSet = {};
         dayCitas.forEach(c => { statusSet[c.status] = true; });
         const dots = ['agendada','terminada','cancelada','reprogramada','noasistio'].filter(s => statusSet[s]).slice(0, 3);
-        cells.push({ d, other: false, dateStr, dots });
+        cells.push({ d, other: false, dateStr, dots, past: dateStr < this.hoy });
       }
       let extra = 1;
       while (cells.length < 42) {
