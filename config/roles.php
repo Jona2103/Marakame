@@ -118,7 +118,7 @@ return [
             'label'   => 'Jefe Clínico',
             'modules' => [
                 'admissions' => 'read',  'clinical' => 'full',  'medical' => 'read',
-                'warehouse'  => 'none',  'finance'  => 'none',  'legal'   => 'none',
+                'warehouse'  => 'full',  'finance'  => 'none',  'legal'   => 'none',
                 'management' => 'none',  'docs'     => 'full',
                 'purchases'  => 'none',  'treasury' => 'none',  'hr'      => 'none',
             ],
@@ -329,18 +329,73 @@ return [
     |--------------------------------------------------------------
     */
     'sidebar_sections' => [
-        'principal'         => ['director', 'doctor', 'psychologist', 'nurse', 'social_worker', 'nutritionist', 'receptionist', 'finance', 'legal', 'admin'],
-        'admisiones'        => ['director', 'social_worker', 'receptionist'],
-        'clinica'           => ['director', 'doctor', 'psicologo', 'nurse', 'social_worker'],
-        'medico'            => ['director', 'doctor', 'nurse', 'nutritionist'],
-        'finanzas'          => ['director', 'finance', 'social_worker'],
-        'recursos_materiales'=> ['director', 'finance'],
-        'almacen'           => ['director', 'finance'],
-        'tesoreria'         => ['director', 'finance'],
-        'rrhh'              => ['director', 'finance'],
-        'juridica'          => ['director', 'legal', 'social_worker'],
-        'direccion'         => ['director', 'admin'],
-        'docs'              => ['director', 'doctor', 'psychologist', 'nurse', 'nutritionist'],
+        'principal' => [
+            'director', 'doctor', 'psychologist', 'nurse', 'social_worker', 'nutritionist',
+            'receptionist', 'finance', 'legal', 'admin',
+            'jefe_clinico', 'consejero_asignado', 'coterapeuta', 'terapeuta_post',
+            'encargada_familia', 'terapeuta_grupo', 'jefe_medico', 'medico',
+            'nutriologo', 'enfermero', 'jefa_admisiones', 'asesora',
+            'encargada_prevencion', 'recepcion', 'director_admin', 'jefa_administracion',
+            'asistente_contable', 'asistente_direccion', 'encargada_rh',
+            'encargada_materiales', 'unidad_juridica', 'unidad_transparencia',
+            'encargado_difusion',
+        ],
+        'admisiones' => [
+            'director', 'social_worker', 'receptionist',
+            'consejero_asignado', 'encargada_familia', 'jefa_admisiones',
+            'asesora', 'encargada_prevencion', 'recepcion', 'director_admin',
+        ],
+        'clinica' => [
+            'director', 'doctor', 'psicologo', 'nurse', 'social_worker',
+            'jefe_clinico', 'consejero_asignado', 'coterapeuta', 'terapeuta_post',
+            'encargada_familia', 'terapeuta_grupo', 'jefe_medico', 'medico',
+            'enfermero', 'director_admin', 'jefa_administracion',
+        ],
+        'medico' => [
+            'director', 'doctor', 'nurse', 'nutritionist',
+            'jefe_medico', 'medico', 'nutriologo', 'enfermero', 'coterapeuta',
+            'terapeuta_grupo', 'director_admin', 'jefa_administracion',
+        ],
+        'finanzas' => [
+            'director', 'finance', 'social_worker',
+            'jefa_admisiones', 'asesora', 'director_admin',
+            'jefa_administracion', 'asistente_contable', 'encargada_rh', 'encargada_materiales',
+        ],
+        'recursos_materiales' => [
+            'director', 'finance',
+            'jefe_clinico', 'director_admin', 'jefa_administracion',
+            'asistente_contable', 'encargada_materiales',
+        ],
+        'almacen' => [
+            'director', 'finance',
+            'enfermero', 'director_admin', 'jefa_administracion', 'encargada_materiales',
+        ],
+        'tesoreria' => [
+            'director', 'finance',
+            'director_admin', 'jefa_administracion', 'asistente_contable',
+        ],
+        'rrhh' => [
+            'director', 'finance',
+            'director_admin', 'jefa_administracion', 'encargada_rh',
+        ],
+        'juridica' => [
+            'director', 'legal', 'social_worker',
+            'unidad_juridica', 'unidad_transparencia', 'director_admin', 'jefa_administracion',
+        ],
+        'direccion' => [
+            'director', 'admin',
+            'director_admin', 'jefa_administracion', 'asistente_direccion',
+            'encargada_rh', 'unidad_transparencia',
+        ],
+        'docs' => [
+            'director', 'doctor', 'psychologist', 'nurse', 'nutritionist',
+            'jefe_clinico', 'consejero_asignado', 'coterapeuta', 'terapeuta_post',
+            'encargada_familia', 'terapeuta_grupo', 'jefe_medico', 'medico',
+            'nutriologo', 'enfermero', 'jefa_admisiones', 'encargada_prevencion',
+            'unidad_juridica', 'unidad_transparencia', 'asistente_direccion',
+            'director_admin', 'jefa_administracion', 'encargado_difusion',
+        ],
+        'requisiciones_cli' => ['jefe_clinico'],
     ],
 
     /*
@@ -459,6 +514,12 @@ return [
             'items' => [
                 ['label' => 'Nómina', 'route' => 'ADM.Nomina.index', 'icon' => 'icon-direccion.png', 'prefix' => 'ADM.Nomina'],
                 ['label' => 'Personal', 'route' => 'ADM.Personal.index', 'icon' => 'icon-pacientes.png', 'prefix' => 'ADM.Personal'],
+            ],
+        ],
+        [
+            'key'   => 'requisiciones_cli',
+            'items' => [
+                ['label' => 'Mis Requisiciones', 'route' => 'CLI.Requisiciones.index',  'icon' => 'icon-documentos.png', 'prefix' => 'CLI.Requisiciones'],
             ],
         ],
         [

@@ -18,9 +18,17 @@ class RequisicionController extends Controller
             $query->where('estatus', $estatus);
         }
 
-        $requisiciones = $query->orderByDesc('fecha_solicitud')->paginate(15);
+        $requisiciones = $query->orderByDesc('fecha_solicitud')->paginate(20);
 
-        return view('modulos.adm.requisiciones.index', compact('requisiciones'));
+        // Conteos para KPI
+        $pendientes = Requisicion::whereIn('estatus', ['pendiente_jefe', 'pendiente_administracion', 'pendiente_direccion'])->count();
+        $aprobadas  = Requisicion::where('estatus', 'aprobada')->count();
+        $rechazadas = Requisicion::where('estatus', 'rechazada')->count();
+        $total      = Requisicion::count();
+
+        return view('modulos.adm.requisiciones.index', compact(
+            'requisiciones', 'pendientes', 'aprobadas', 'rechazadas', 'total'
+        ));
     }
 
     public function create()
@@ -67,11 +75,11 @@ class RequisicionController extends Controller
 
         foreach ($validated['articulos'] as $art) {
             ArticuloRequisicion::create([
-                'requisicion_id'     => $requisicion->id,
-                'suministro_id'      => $art['suministro_id'] ?? null,
-                'descripcion'        => $art['descripcion'],
-                'unidad'             => $art['unidad'],
-                'cantidad_solicitada'=> (int) $art['cantidad'],
+                'requisicion_id'      => $requisicion->id,
+                'suministro_id'       => $art['suministro_id'] ?? null,
+                'descripcion'         => $art['descripcion'],
+                'unidad'              => $art['unidad'],
+                'cantidad_solicitada' => (int) $art['cantidad'],
             ]);
         }
 
@@ -81,7 +89,7 @@ class RequisicionController extends Controller
 
     public function show(Requisicion $requisicion)
     {
-        $requisicion->load('articulos', 'jefeArea', 'administracion', 'direccion', 'creadoPor');
+        $requisicion->load('articulos.suministro', 'jefeArea', 'administracion', 'direccion', 'creadoPor');
 
         return view('modulos.adm.requisiciones.show', compact('requisicion'));
     }
@@ -92,25 +100,23 @@ class RequisicionController extends Controller
             return back()->with('error', 'La requisición no está en el estado correcto para esta aprobación.');
         }
 
-        $user = $request->user()->id_usuario;
-        $now  = now();
+        $now = now();
 
+        // *_usuario_id son bigint FK legacy; el sistema usa UUID (tabla usuarios),
+        // se omiten para evitar error de tipo. Booleanos + timestamps son suficientes.
         $updates = match ($nivel) {
             'jefe_area' => [
                 'aprobacion_jefe_area'  => true,
-                'jefe_area_usuario_id'  => $user,
                 'jefe_area_aprobado_en' => $now,
                 'estatus'               => 'pendiente_administracion',
             ],
             'administracion' => [
                 'aprobacion_administracion'  => true,
-                'administracion_usuario_id'  => $user,
                 'administracion_aprobado_en' => $now,
                 'estatus'                    => 'pendiente_direccion',
             ],
             'direccion' => [
                 'aprobacion_direccion'  => true,
-                'direccion_usuario_id'  => $user,
                 'direccion_aprobado_en' => $now,
                 'estatus'               => 'aprobada',
             ],
@@ -123,11 +129,24 @@ class RequisicionController extends Controller
 
         $requisicion->update($updates);
 
+        // Guardar cantidades aprobadas por artículo (paso administracion)
+        if ($nivel === 'administracion' && $request->has('cantidades')) {
+            foreach ($request->input('cantidades', []) as $artId => $cant) {
+                ArticuloRequisicion::where('id', $artId)
+                    ->where('requisicion_id', $requisicion->id)
+                    ->update(['cantidad_aprobada' => max(0, (int) $cant)]);
+            }
+        }
+
         return back()->with('success', 'Aprobación registrada correctamente.');
     }
 
     public function reject(Request $request, Requisicion $requisicion)
     {
+        if (!in_array($requisicion->estatus, ['pendiente_jefe', 'pendiente_administracion', 'pendiente_direccion'])) {
+            return back()->with('error', 'Esta requisición ya no puede ser rechazada.');
+        }
+
         $requisicion->update(['estatus' => 'rechazada']);
 
         return back()->with('success', 'Requisición rechazada.');
