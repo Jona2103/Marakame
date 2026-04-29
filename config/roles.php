@@ -24,10 +24,10 @@ return [
         'director' => [
             'label'   => 'Director General',
             'modules' => [
-                'admissions' => 'full', 'clinical' => 'full', 'medical' => 'full',
-                'warehouse'  => 'full', 'finance'  => 'full', 'legal'   => 'full',
-                'management' => 'full', 'docs'     => 'full',
-                'purchases'  => 'full', 'treasury' => 'full', 'hr'      => 'full',
+                'admissions' => 'read', 'clinical' => 'read', 'medical' => 'read',
+                'warehouse'  => 'read', 'finance'  => 'read', 'legal'   => 'none',
+                'management' => 'read', 'docs'     => 'read',
+                'purchases'  => 'read', 'treasury' => 'read', 'hr'      => 'read',
             ],
         ],
         'doctor' => [
@@ -105,10 +105,10 @@ return [
         'admin' => [
             'label'   => 'Administrador Sistema',
             'modules' => [
-                'admissions' => 'read', 'clinical' => 'read', 'medical' => 'read',
-                'warehouse'  => 'read', 'finance'  => 'read', 'legal'   => 'read',
-                'management' => 'full', 'docs'     => 'read',
-                'purchases'  => 'read', 'treasury' => 'read', 'hr'      => 'read',
+                'admissions' => 'full', 'clinical' => 'full', 'medical' => 'full',
+                'warehouse'  => 'full', 'finance'  => 'full', 'legal'   => 'full',
+                'management' => 'full', 'docs'     => 'full',
+                'purchases'  => 'full', 'treasury' => 'full', 'hr'      => 'full',
             ],
         ],
 
@@ -330,17 +330,16 @@ return [
     */
     'sidebar_sections' => [
         'principal'         => ['director', 'doctor', 'psychologist', 'nurse', 'social_worker', 'nutritionist', 'receptionist', 'finance', 'legal', 'admin'],
-        'admisiones'        => ['director', 'social_worker', 'receptionist'],
-        'clinica'           => ['director', 'doctor', 'psicologo', 'nurse', 'social_worker'],
-        'medico'            => ['director', 'doctor', 'nurse', 'nutritionist'],
-        'finanzas'          => ['director', 'finance', 'social_worker'],
+        'admisiones'        => ['social_worker', 'receptionist'],
+        'clinica'           => ['doctor', 'psicologo', 'nurse', 'social_worker'],
+        'medico'            => ['doctor', 'nurse', 'nutritionist'],
+        'finanzas'          => ['finance', 'social_worker'],
         'recursos_materiales'=> ['director', 'finance'],
-        'almacen'           => ['director', 'finance'],
+        'almacen'           => ['finance'],
         'tesoreria'         => ['director', 'finance'],
         'rrhh'              => ['director', 'finance'],
-        'juridica'          => ['director', 'legal', 'social_worker'],
         'direccion'         => ['director', 'admin'],
-        'docs'              => ['director', 'doctor', 'psychologist', 'nurse', 'nutritionist'],
+        'docs'              => ['doctor', 'psychologist', 'nurse', 'nutritionist'],
     ],
 
     /*
@@ -461,12 +460,7 @@ return [
                 ['label' => 'Personal', 'route' => 'ADM.Personal.index', 'icon' => 'icon-pacientes.png', 'prefix' => 'ADM.Personal'],
             ],
         ],
-        [
-            'key'   => 'juridica',
-            'items' => [
-                // Reservado para módulo jurídico futuro
-            ],
-        ],
+
         [
             'key'   => 'direccion',
             'items' => [

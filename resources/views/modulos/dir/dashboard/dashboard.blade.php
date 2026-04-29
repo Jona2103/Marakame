@@ -63,7 +63,7 @@
 .dir-kpi .ksub { font-size: 11px; color: var(--mk-text-light); margin-top: 4px; }
 
 /* ── Logs & Audits ── */
-.logs-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
+.logs-grid { display: block; }
 .activity-item { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid #F0F0F0; }
 .activity-item:last-child { border-bottom: 0; }
 .act-icon { width: 32px; height: 32px; border-radius: 50%; background: #F8F9FA; display: flex; align-items: center; justify-content: center; color: var(--mk-text-secondary); font-size: 12px; flex-shrink: 0; }
@@ -329,19 +329,6 @@
         @empty
           <p class="text-muted text-center py-3">No hay actividad reciente.</p>
         @endforelse
-      </div>
-    </div>
-
-    <div class="content-card">
-      <div class="card-header-custom">
-        <h5><i class="fas fa-landmark me-2"></i> Transparencia PNT</h5>
-      </div>
-      <div class="card-body text-center py-4">
-        <div class="mb-3" style="font-size: 48px; color: var(--mk-warning);"><i class="fas fa-folder-open"></i></div>
-        <h3 class="mb-1">0</h3>
-        <p class="text-muted" style="font-size: 13px;">Solicitudes PNT Pendientes</p>
-        <button class="btn btn-sm btn-outline-secondary mt-2" disabled>Responder Solicitudes</button>
-        <p class="mt-3 text-muted" style="font-size: 11px;">*Módulo de enlace PNT en desarrollo.</p>
       </div>
     </div>
   </div>
