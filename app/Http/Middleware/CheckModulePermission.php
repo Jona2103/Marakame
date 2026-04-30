@@ -20,7 +20,7 @@ class CheckModulePermission
     public function handle(Request $request, Closure $next, string $modulo, string $nivel = 'read'): Response
     {
         $user    = $request->user();
-        $rolClave = $user?->personal?->rol_clave ?? '';
+        $rolClave = $user?->personal?->rol_clave ?? $user?->role ?? '';
 
         if (! $user) {
             abort(403, 'Sin acceso a este módulo.');

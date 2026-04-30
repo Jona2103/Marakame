@@ -28,6 +28,7 @@ return [
                 'warehouse'  => 'read', 'finance'  => 'read', 'legal'   => 'none',
                 'management' => 'read', 'docs'     => 'read',
                 'purchases'  => 'read', 'treasury' => 'read', 'hr'      => 'read',
+                'statistics' => 'read',
             ],
         ],
         'doctor' => [
@@ -37,6 +38,7 @@ return [
                 'warehouse'  => 'none', 'finance'  => 'none', 'legal'   => 'none',
                 'management' => 'none', 'docs'     => 'full',
                 'purchases'  => 'none', 'treasury' => 'none', 'hr'      => 'none',
+                'statistics' => 'none',
             ],
         ],
         'psicologo' => [
@@ -46,6 +48,7 @@ return [
                 'warehouse'  => 'none', 'finance'  => 'none', 'legal'   => 'none',
                 'management' => 'none', 'docs'     => 'full',
                 'purchases'  => 'none', 'treasury' => 'none', 'hr'      => 'none',
+                'statistics' => 'none',
             ],
         ],
         'nurse' => [
@@ -55,15 +58,17 @@ return [
                 'warehouse'  => 'read', 'finance'  => 'none', 'legal'   => 'none',
                 'management' => 'none', 'docs'     => 'full',
                 'purchases'  => 'none', 'treasury' => 'none', 'hr'      => 'none',
+                'statistics' => 'none',
             ],
         ],
         'social_worker' => [
             'label'   => 'Trabajo Social',
             'modules' => [
-                'admissions' => 'full', 'clinical' => 'read', 'medical' => 'none',
-                'warehouse'  => 'none', 'finance'  => 'read', 'legal'   => 'full',
-                'management' => 'none', 'docs'     => 'read',
+                'admissions' => 'full', 'clinical' => 'none', 'medical' => 'none',
+                'warehouse'  => 'none', 'finance'  => 'none', 'legal'   => 'none',
+                'management' => 'none', 'docs'     => 'none',
                 'purchases'  => 'none', 'treasury' => 'none', 'hr'      => 'none',
+                'statistics' => 'none',
             ],
         ],
         'nutritionist' => [
@@ -73,15 +78,17 @@ return [
                 'warehouse'  => 'none', 'finance'  => 'none', 'legal'   => 'none',
                 'management' => 'none', 'docs'     => 'full',
                 'purchases'  => 'none', 'treasury' => 'none', 'hr'      => 'none',
+                'statistics' => 'none',
             ],
         ],
         'receptionist' => [
             'label'   => 'Recepcionista',
             'modules' => [
                 'admissions' => 'full', 'clinical' => 'none', 'medical' => 'none',
-                'warehouse'  => 'none', 'finance'  => 'read', 'legal'   => 'none',
+                'warehouse'  => 'none', 'finance'  => 'none', 'legal'   => 'none',
                 'management' => 'none', 'docs'     => 'none',
                 'purchases'  => 'none', 'treasury' => 'none', 'hr'      => 'none',
+                'statistics' => 'none',
             ],
         ],
         'finance' => [
@@ -91,6 +98,7 @@ return [
                 'warehouse'  => 'full', 'finance'  => 'full', 'legal'   => 'none',
                 'management' => 'none', 'docs'     => 'none',
                 'purchases'  => 'full', 'treasury' => 'full', 'hr'      => 'read',
+                'statistics' => 'none',
             ],
         ],
         'legal' => [
@@ -100,6 +108,7 @@ return [
                 'warehouse'  => 'none', 'finance'  => 'none', 'legal'   => 'full',
                 'management' => 'none', 'docs'     => 'read',
                 'purchases'  => 'none', 'treasury' => 'none', 'hr'      => 'none',
+                'statistics' => 'none',
             ],
         ],
         'admin' => [
@@ -109,6 +118,7 @@ return [
                 'warehouse'  => 'full', 'finance'  => 'full', 'legal'   => 'full',
                 'management' => 'full', 'docs'     => 'full',
                 'purchases'  => 'full', 'treasury' => 'full', 'hr'      => 'full',
+                'statistics' => 'full',
             ],
         ],
 
@@ -121,6 +131,7 @@ return [
                 'warehouse'  => 'full',  'finance'  => 'none',  'legal'   => 'none',
                 'management' => 'none',  'docs'     => 'full',
                 'purchases'  => 'none',  'treasury' => 'none',  'hr'      => 'none',
+                'statistics' => 'none',
             ],
         ],
         'consejero_asignado' => [
@@ -130,6 +141,7 @@ return [
                 'warehouse'  => 'none',  'finance'  => 'none',  'legal'   => 'none',
                 'management' => 'none',  'docs'     => 'full',
                 'purchases'  => 'none',  'treasury' => 'none',  'hr'      => 'none',
+                'statistics' => 'none',
             ],
         ],
         'coterapeuta' => [
@@ -139,6 +151,7 @@ return [
                 'warehouse'  => 'none',  'finance'  => 'none',  'legal'   => 'none',
                 'management' => 'none',  'docs'     => 'full',
                 'purchases'  => 'none',  'treasury' => 'none',  'hr'      => 'none',
+                'statistics' => 'none',
             ],
         ],
         'terapeuta_post' => [
@@ -148,6 +161,7 @@ return [
                 'warehouse'  => 'none',  'finance'  => 'none',  'legal'   => 'none',
                 'management' => 'none',  'docs'     => 'full',
                 'purchases'  => 'none',  'treasury' => 'none',  'hr'      => 'none',
+                'statistics' => 'none',
             ],
         ],
         'encargada_familia' => [
@@ -157,6 +171,7 @@ return [
                 'warehouse'  => 'none',  'finance'  => 'none',  'legal'   => 'none',
                 'management' => 'none',  'docs'     => 'full',
                 'purchases'  => 'none',  'treasury' => 'none',  'hr'      => 'none',
+                'statistics' => 'none',
             ],
         ],
         'terapeuta_grupo' => [
@@ -166,6 +181,7 @@ return [
                 'warehouse'  => 'none',  'finance'  => 'none',  'legal'   => 'none',
                 'management' => 'none',  'docs'     => 'full',
                 'purchases'  => 'none',  'treasury' => 'none',  'hr'      => 'none',
+                'statistics' => 'none',
             ],
         ],
         'jefe_medico' => [
@@ -175,6 +191,7 @@ return [
                 'warehouse'  => 'none',  'finance'  => 'none',  'legal'   => 'none',
                 'management' => 'none',  'docs'     => 'full',
                 'purchases'  => 'none',  'treasury' => 'none',  'hr'      => 'none',
+                'statistics' => 'none',
             ],
         ],
         'medico' => [
@@ -184,6 +201,7 @@ return [
                 'warehouse'  => 'none',  'finance'  => 'none',  'legal'   => 'none',
                 'management' => 'none',  'docs'     => 'full',
                 'purchases'  => 'none',  'treasury' => 'none',  'hr'      => 'none',
+                'statistics' => 'none',
             ],
         ],
         'nutriologo' => [
@@ -193,6 +211,7 @@ return [
                 'warehouse'  => 'none',  'finance'  => 'none',  'legal'   => 'none',
                 'management' => 'none',  'docs'     => 'full',
                 'purchases'  => 'none',  'treasury' => 'none',  'hr'      => 'none',
+                'statistics' => 'none',
             ],
         ],
         'enfermero' => [
@@ -202,24 +221,27 @@ return [
                 'warehouse'  => 'read',  'finance'  => 'none',  'legal'   => 'none',
                 'management' => 'none',  'docs'     => 'full',
                 'purchases'  => 'none',  'treasury' => 'none',  'hr'      => 'none',
+                'statistics' => 'none',
             ],
         ],
         'jefa_admisiones' => [
             'label'   => 'Jefa de Admisiones',
             'modules' => [
                 'admissions' => 'full',  'clinical' => 'none',  'medical' => 'none',
-                'warehouse'  => 'none',  'finance'  => 'read',  'legal'   => 'none',
-                'management' => 'none',  'docs'     => 'full',
+                'warehouse'  => 'none',  'finance'  => 'none',  'legal'   => 'none',
+                'management' => 'none',  'docs'     => 'none',
                 'purchases'  => 'none',  'treasury' => 'none',  'hr'      => 'none',
+                'statistics' => 'full',
             ],
         ],
         'asesora' => [
             'label'   => 'Asesora',
             'modules' => [
                 'admissions' => 'full',  'clinical' => 'none',  'medical' => 'none',
-                'warehouse'  => 'none',  'finance'  => 'read',  'legal'   => 'none',
+                'warehouse'  => 'none',  'finance'  => 'none',  'legal'   => 'none',
                 'management' => 'none',  'docs'     => 'none',
                 'purchases'  => 'none',  'treasury' => 'none',  'hr'      => 'none',
+                'statistics' => 'none',
             ],
         ],
         'encargada_prevencion' => [
@@ -229,15 +251,17 @@ return [
                 'warehouse'  => 'none',  'finance'  => 'none',  'legal'   => 'none',
                 'management' => 'none',  'docs'     => 'read',
                 'purchases'  => 'none',  'treasury' => 'none',  'hr'      => 'none',
+                'statistics' => 'none',
             ],
         ],
         'recepcion' => [
             'label'   => 'Recepción',
             'modules' => [
                 'admissions' => 'full',  'clinical' => 'none',  'medical' => 'none',
-                'warehouse'  => 'none',  'finance'  => 'read',  'legal'   => 'none',
+                'warehouse'  => 'none',  'finance'  => 'none',  'legal'   => 'none',
                 'management' => 'none',  'docs'     => 'none',
                 'purchases'  => 'none',  'treasury' => 'none',  'hr'      => 'none',
+                'statistics' => 'none',
             ],
         ],
         'director_admin' => [
@@ -247,6 +271,7 @@ return [
                 'warehouse'  => 'full',  'finance'  => 'full',  'legal'   => 'full',
                 'management' => 'full',  'docs'     => 'full',
                 'purchases'  => 'full',  'treasury' => 'full',  'hr'      => 'full',
+                'statistics' => 'full',
             ],
         ],
         'jefa_administracion' => [
@@ -256,6 +281,7 @@ return [
                 'warehouse'  => 'read',  'finance'  => 'full',  'legal'   => 'read',
                 'management' => 'full',  'docs'     => 'read',
                 'purchases'  => 'full',  'treasury' => 'read',  'hr'      => 'full',
+                'statistics' => 'none',
             ],
         ],
         'asistente_contable' => [
@@ -265,6 +291,7 @@ return [
                 'warehouse'  => 'none',  'finance'  => 'read',  'legal'   => 'none',
                 'management' => 'none',  'docs'     => 'none',
                 'purchases'  => 'read',  'treasury' => 'read',  'hr'      => 'none',
+                'statistics' => 'none',
             ],
         ],
         'asistente_direccion' => [
@@ -274,6 +301,7 @@ return [
                 'warehouse'  => 'none',  'finance'  => 'none',  'legal'   => 'none',
                 'management' => 'read',  'docs'     => 'read',
                 'purchases'  => 'none',  'treasury' => 'none',  'hr'      => 'none',
+                'statistics' => 'none',
             ],
         ],
         'encargada_rh' => [
@@ -283,6 +311,7 @@ return [
                 'warehouse'  => 'none',  'finance'  => 'read',  'legal'   => 'none',
                 'management' => 'read',  'docs'     => 'none',
                 'purchases'  => 'none',  'treasury' => 'none',  'hr'      => 'full',
+                'statistics' => 'none',
             ],
         ],
         'encargada_materiales' => [
@@ -292,6 +321,7 @@ return [
                 'warehouse'  => 'full',  'finance'  => 'read',  'legal'   => 'none',
                 'management' => 'none',  'docs'     => 'none',
                 'purchases'  => 'full',  'treasury' => 'none',  'hr'      => 'none',
+                'statistics' => 'none',
             ],
         ],
         'unidad_juridica' => [
@@ -301,6 +331,7 @@ return [
                 'warehouse'  => 'none',  'finance'  => 'none',  'legal'   => 'full',
                 'management' => 'none',  'docs'     => 'full',
                 'purchases'  => 'none',  'treasury' => 'none',  'hr'      => 'none',
+                'statistics' => 'none',
             ],
         ],
         'unidad_transparencia' => [
@@ -310,6 +341,7 @@ return [
                 'warehouse'  => 'none',  'finance'  => 'none',  'legal'   => 'read',
                 'management' => 'read',  'docs'     => 'read',
                 'purchases'  => 'none',  'treasury' => 'none',  'hr'      => 'none',
+                'statistics' => 'none',
             ],
         ],
         'encargado_difusion' => [
@@ -319,6 +351,7 @@ return [
                 'warehouse'  => 'none',  'finance'  => 'none',  'legal'   => 'none',
                 'management' => 'none',  'docs'     => 'read',
                 'purchases'  => 'none',  'treasury' => 'none',  'hr'      => 'none',
+                'statistics' => 'none',
             ],
         ],
     ],
@@ -345,8 +378,11 @@ return [
             'consejero_asignado', 'encargada_familia', 'jefa_admisiones',
             'asesora', 'encargada_prevencion', 'recepcion', 'director_admin',
         ],
+        'estadisticas' => [
+            'jefa_admisiones', 'director', 'director_admin',
+        ],
         'clinica' => [
-            'director', 'doctor', 'psicologo', 'nurse', 'social_worker',
+            'director', 'doctor', 'psicologo', 'nurse',
             'jefe_clinico', 'consejero_asignado', 'coterapeuta', 'terapeuta_post',
             'encargada_familia', 'terapeuta_grupo', 'jefe_medico', 'medico',
             'enfermero', 'director_admin', 'jefa_administracion',
@@ -357,9 +393,8 @@ return [
             'terapeuta_grupo', 'director_admin', 'jefa_administracion',
         ],
         'finanzas' => [
-            'director', 'finance', 'social_worker',
-            'jefa_admisiones', 'asesora', 'director_admin',
-            'jefa_administracion', 'asistente_contable', 'encargada_rh', 'encargada_materiales',
+            'director', 'finance',
+            'director_admin', 'jefa_administracion', 'asistente_contable', 'encargada_materiales',
         ],
         'recursos_materiales' => [
             'director', 'finance',
@@ -379,7 +414,7 @@ return [
             'director_admin', 'jefa_administracion', 'encargada_rh',
         ],
         'juridica' => [
-            'director', 'legal', 'social_worker',
+            'director', 'legal',
             'unidad_juridica', 'unidad_transparencia', 'director_admin', 'jefa_administracion',
         ],
         'direccion' => [
@@ -391,7 +426,7 @@ return [
             'director', 'doctor', 'psychologist', 'nurse', 'nutritionist',
             'jefe_clinico', 'consejero_asignado', 'coterapeuta', 'terapeuta_post',
             'encargada_familia', 'terapeuta_grupo', 'jefe_medico', 'medico',
-            'nutriologo', 'enfermero', 'jefa_admisiones', 'encargada_prevencion',
+            'nutriologo', 'enfermero', 'encargada_prevencion',
             'unidad_juridica', 'unidad_transparencia', 'asistente_direccion',
             'director_admin', 'jefa_administracion', 'encargado_difusion',
         ],
@@ -444,21 +479,34 @@ return [
     |--------------------------------------------------------------
     | Sidebar Menu Items
     |--------------------------------------------------------------
+    | 'exclude_roles' => [...] oculta el item a esos roles aunque
+    | tengan acceso a la sección. Útil para restricciones dentro
+    | de una misma sección sin crear sub-secciones.
+    |--------------------------------------------------------------
     */
     'sidebar_menu' => [
         [
             'key'   => 'principal',
             'items' => [
-                ['label' => 'Inicio', 'route' => 'dashboard', 'icon' => 'icon-dashboard.png', 'prefix' => 'dashboard'],
+                ['label' => 'Inicio', 'route' => 'dashboard', 'icon' => 'icon-dashboard.png', 'prefix' => 'dashboard',
+                 'exclude_roles' => ['receptionist', 'recepcion', 'asesora', 'social_worker']],
             ],
         ],
         [
             'key'   => 'admisiones',
             'items' => [
-                ['label' => 'Pacientes',     'route' => 'ADS.Pacientes.index',     'icon' => 'icon-pacientes.png',  'prefix' => 'ADS.Pacientes'],
-                ['label' => 'Admisiones',    'route' => 'ADS.Admisiones.index',    'icon' => 'icon-admisiones.png', 'prefix' => 'ADS.Admisiones'],
+                ['label' => 'Pacientes',     'route' => 'ADS.Pacientes.index',     'icon' => 'icon-pacientes.png',  'prefix' => 'ADS.Pacientes',
+                 'exclude_roles' => ['receptionist', 'recepcion']],
+                ['label' => 'Admisiones',    'route' => 'ADS.Admisiones.index',    'icon' => 'icon-admisiones.png', 'prefix' => 'ADS.Admisiones',
+                 'exclude_roles' => ['receptionist', 'recepcion']],
                 ['label' => 'Citas',         'route' => 'ADS.Citas.index',         'icon' => 'icon-citas.png',      'prefix' => 'ADS.Citas'],
                 ['label' => 'Requisiciones', 'route' => 'ADS.Requisiciones.index', 'icon' => 'icon-documentos.png', 'prefix' => 'ADS.Requisiciones'],
+            ],
+        ],
+        [
+            'key'   => 'estadisticas',
+            'items' => [
+                ['label' => 'Estadísticas', 'route' => 'ADS.Estadisticas.index', 'icon' => 'icon-dashboard.png', 'prefix' => 'ADS.Estadisticas'],
             ],
         ],
         [
