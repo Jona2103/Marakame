@@ -84,8 +84,12 @@
           </div>
           <div class="col-md-4">
             <label class="mk-label">Fecha de nacimiento</label>
-            <input type="date" name="fecha_nacimiento" class="form-control"
+            <input type="date" name="fecha_nacimiento" id="solicitante_fecha_nac" class="form-control"
+              max="{{ \Carbon\Carbon::now()->subYears(18)->format('Y-m-d') }}"
               value="{{ old('fecha_nacimiento', $personaSolicitante->fecha_nac ?? '') }}">
+            <div id="solicitante_edad_error" style="font-size:11px;color:#dc3545;margin-top:3px;display:none;">
+              El solicitante debe ser mayor de 18 años.
+            </div>
           </div>
           <div class="col-md-4">
             <label class="mk-label">Lugar de nacimiento</label>
@@ -94,8 +98,9 @@
           </div>
           <div class="col-md-1">
             <label class="mk-label">Edad</label>
-            <input type="number" name="se_edad" class="form-control" placeholder="0"
-              value="{{ old('se_edad', $personaSolicitante->edad ?? '') }}">
+            <input type="number" name="se_edad" id="se_edad" class="form-control" placeholder="0" min="18" max="120"
+              value="{{ old('se_edad', $personaSolicitante->edad ?? '') }}"
+              readonly style="background:#f5f5f5;cursor:not-allowed;">
           </div>
           <div class="col-md-3">
             <label class="mk-label">Sexo</label>
@@ -211,8 +216,15 @@
       </div>
       <div class="col-md-4">
         <label class="mk-label">Fecha de nacimiento</label>
-        <input type="date" name="beneficiario_fecha_nac" class="form-control"
+        @php
+          $maxFechaNac = \Carbon\Carbon::now()->subYears(18)->format('Y-m-d');
+        @endphp
+        <input type="date" name="beneficiario_fecha_nac" id="beneficiario_fecha_nac" class="form-control"
+          max="{{ $maxFechaNac }}"
           value="{{ old('beneficiario_fecha_nac', $personaAspirante->fecha_nac ?? '') }}">
+        <div id="beneficiario_edad_error" style="font-size:11px;color:#dc3545;margin-top:3px;display:none;">
+          El beneficiario debe ser mayor de 18 años.
+        </div>
       </div>
       <div class="col-md-3">
         <label class="mk-label">Lugar de nacimiento</label>
@@ -222,8 +234,9 @@
       </div>
       <div class="col-md-2">
         <label class="mk-label">Edad</label>
-        <input type="number" name="beneficiario_edad" class="form-control" placeholder="0" min="0" max="120"
-          value="{{ old('beneficiario_edad', $personaAspirante->edad ?? '') }}">
+        <input type="number" name="beneficiario_edad" class="form-control" placeholder="0" min="18" max="120"
+          value="{{ old('beneficiario_edad', $personaAspirante->edad ?? '') }}"
+          readonly style="background:#f5f5f5;cursor:not-allowed;">
       </div>
       <div class="col-md-3">
         <label class="mk-label">Sexo</label>
@@ -513,6 +526,25 @@
         <button type="button" id="btn-add-ingreso" class="btn btn-outline-mk btn-sm mt-2" style="font-size:12px;">
           + Agregar familiar con ingreso
         </button>
+        <div class="d-flex flex-wrap gap-2 mt-2" style="pointer-events:none;"
+             title="Tramo de ingresos familiares totales:&#10;0 pts – Total ≤ $9,000&#10;1 pt  – $9,001 a $18,000&#10;2 pts – $18,001 a $27,000&#10;3 pts – Más de $27,000">
+          <label class="mk-chip-label">
+            <input type="radio" id="ing-pts-0" hidden>
+            <span class="mk-chip" style="font-size:11px;">0 – ≤ $9,000</span>
+          </label>
+          <label class="mk-chip-label">
+            <input type="radio" id="ing-pts-1" hidden>
+            <span class="mk-chip" style="font-size:11px;">1 – $9,001–$18,000</span>
+          </label>
+          <label class="mk-chip-label">
+            <input type="radio" id="ing-pts-2" hidden>
+            <span class="mk-chip" style="font-size:11px;">2 – $18,001–$27,000</span>
+          </label>
+          <label class="mk-chip-label">
+            <input type="radio" id="ing-pts-3" hidden>
+            <span class="mk-chip" style="font-size:11px;">3 – > $27,000</span>
+          </label>
+        </div>
       </div>
       <div class="col-md-6">
         <label class="mk-label mb-2">Egresos mensuales</label>
@@ -612,7 +644,8 @@
           <tr style="background:rgba(123,28,46,0.06);">
             <th style="font-size:11px;color:#6B5555;font-weight:500;width:36px;">#</th>
             <th style="font-size:11px;color:#6B5555;font-weight:500;">Marca</th>
-            <th style="font-size:11px;color:#6B5555;font-weight:500;">Modelo / Año</th>
+            <th style="font-size:11px;color:#6B5555;font-weight:500;">Modelo</th>
+            <th style="font-size:11px;color:#6B5555;font-weight:500;width:80px;">Año</th>
             <th style="font-size:11px;color:#6B5555;font-weight:500;">Propietario</th>
             <th style="width:36px;"></th>
           </tr>
@@ -623,7 +656,8 @@
             <tr class="auto-row">
               <td>{{ $vi + 1 }}</td>
               <td><input type="text" name="auto_marca[]" class="form-control form-control-sm" placeholder="Marca" value="{{ $veh->marca }}"></td>
-              <td><input type="text" name="auto_modelo[]" class="form-control form-control-sm" placeholder="Modelo / Año" value="{{ $veh->modelo }}"></td>
+              <td><input type="text" name="auto_modelo[]" class="form-control form-control-sm" placeholder="Modelo" value="{{ $veh->modelo }}"></td>
+              <td><input type="number" name="auto_anio[]" class="form-control form-control-sm auto-anio-field" placeholder="Año" min="1990" max="2030" style="width:75px;" value="{{ $veh->anio ?? '' }}"></td>
               <td><input type="text" name="auto_propietario[]" class="form-control form-control-sm" placeholder="Propietario" value="{{ $veh->propietario }}"></td>
               <td><button type="button" style="padding:2px 7px;border:none;background:rgba(123,28,46,0.08);color:var(--mk-primary);border-radius:4px;font-size:13px;cursor:pointer;" onclick="this.closest('tr').remove();renumerarAutos();" title="Eliminar">×</button></td>
             </tr>
@@ -635,6 +669,12 @@
     <button type="button" id="btn-add-auto" class="btn btn-outline-mk btn-sm mt-2" style="font-size:12px;" disabled>
       + Agregar auto
     </button>
+    <div class="d-flex align-items-center gap-2 mt-2">
+      <span style="font-size:11px;color:#888;">Puntaje Nivel II</span>
+      <span id="chip-nivel2-pts"
+            title="Criterios Nivel II (máx. 2 pts):&#10;0 pts – Ningún vehículo de año 2020 o posterior&#10;1 pt  – 1 vehículo de año 2020 o posterior&#10;2 pts – 2 o más vehículos de año 2020 o posterior"
+            style="display:inline-flex;align-items:center;justify-content:center;min-width:32px;background:rgba(123,28,46,0.12);color:var(--mk-primary);border-radius:20px;padding:2px 10px;font-size:13px;font-weight:700;cursor:help;user-select:none;pointer-events:auto;">—</span>
+    </div>
 
   </div>
 </div>
@@ -733,7 +773,7 @@
             // Unidades específicas por tipo
             $unidadesAlcohol = ['Ml','L'];
             $unidadesTCA     = ['Episodios','Atracones','Purgas','Ayunos','Días sin comer','Vómitos','Horas de ayuno'];
-            $unidadesLudo    = ['Apuestas','Partidas','Juegos','Visitas al casino','Horas jugando','Torneos','Pesos apostados'];
+            $unidadesLudo    = ['Apuestas','Partidas','Juegos','Visitas al casino','Horas jugando','Torneos','Pesos apostados','Ludopatía por aplicaciones'];
 
             // Tipos fijos separados
             $adiccionesBase = ['Alcoholismo', 'TCA', 'Ludopatía', 'Drogadicción'];
@@ -930,7 +970,7 @@
   <div class="mk-section-header"><span class="mk-dot"></span>IV. Vivienda</div>
   <div class="card-body">
     <div class="row g-3">
-      <div class="col-md-4">
+      <div class="col-md-4" id="vivienda-regimen-col">
         <label class="mk-label">Régimen de vivienda</label>
         <div class="d-flex flex-column gap-1 mt-1">
           @foreach(['0'=>'Sin vivienda / Familiar / Prestada / Rentada','1'=>'Propia','2'=>'Más de 1 vivienda'] as $val => $label)
@@ -940,6 +980,12 @@
             <span class="mk-chip" style="font-size:11px;">{{ $val }} – {{ $label }}</span>
           </label>
           @endforeach
+        </div>
+        <div class="d-flex align-items-center gap-2 mt-2">
+          <span style="font-size:11px;color:#888;">Puntaje Nivel III</span>
+          <span id="chip-nivel3-pts"
+                title="Criterios Nivel III (máx. 2 pts):&#10;0 pts – Sin vivienda propia, o tipo vecindad / condominio (el régimen se ignora)&#10;1 pt  – 1 vivienda propia (tipo Residencial M. o A.)&#10;2 pts – Más de 1 vivienda propia (tipo Residencial M. o A.)"
+                style="display:inline-flex;align-items:center;justify-content:center;min-width:32px;background:rgba(123,28,46,0.12);color:var(--mk-primary);border-radius:20px;padding:2px 10px;font-size:13px;font-weight:700;cursor:help;user-select:none;pointer-events:auto;">—</span>
         </div>
       </div>
       <div class="col-md-4">
@@ -954,7 +1000,7 @@
           @endforeach
         </div>
       </div>
-      <div class="col-md-4">
+      <div class="col-md-4" id="vivienda-espacio-col">
         <label class="mk-label">Espacio (habitaciones)</label>
         <div class="d-flex flex-column gap-1 mt-1">
           @foreach(['0'=>'1 solo cuarto / 2 dormitorios','1'=>'3-4 dormitorios','2'=>'Más de 4'] as $val => $label)
@@ -968,6 +1014,7 @@
       </div>
     </div>
 
+    <div id="vivienda-detalles-section">
     <hr class="mk-divider">
     <label class="mk-label mb-2">Características de la vivienda</label>
     <div class="d-flex flex-wrap gap-2 mb-3" id="caracteristicas-vivienda">
@@ -1099,6 +1146,7 @@
           {{ old('material_techo') === '2' ? '' : 'disabled' }}>
       </div>
     </div>
+    </div>{{-- /vivienda-detalles-section --}}
   </div>
 </div>
 
@@ -1185,8 +1233,105 @@
 <div class="content-card mb-3">
   <div class="mk-section-header"><span class="mk-dot"></span>VI. Diagnóstico</div>
   <div class="card-body">
-    <textarea name="diagnostico_observaciones" class="form-control" rows="5"
-      placeholder="Registrar el puntaje total obtenido por apartado y determinar el costo del tratamiento conforme a la valoración del estudio y el tabulador de costos correspondiente.">{{ old('diagnostico_observaciones', $se->diagnostico_observaciones ?? '') }}</textarea>
+
+    {{-- Tabla de puntos por nivel --}}
+    <div class="table-responsive mb-3">
+      <table class="table table-sm mk-table mb-0">
+        <thead>
+          <tr style="background:rgba(123,28,46,0.06);">
+            <th style="font-size:11px;color:#6B5555;font-weight:500;min-width:200px;">Nivel</th>
+            <th style="font-size:11px;color:#6B5555;font-weight:500;text-align:center;width:65px;">Puntos</th>
+            <th style="font-size:11px;color:#6B5555;font-weight:500;text-align:right;width:130px;">Monto (tabulador)</th>
+            <th style="font-size:11px;color:#6B5555;font-weight:500;">Descripción</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="font-size:12px;font-weight:500;color:#6B5555;">Nivel I – Ingresos y balance</td>
+            <td style="text-align:center;font-weight:700;font-size:15px;" id="dx-nivel1-pts">—</td>
+            <td style="text-align:right;font-weight:600;font-size:12px;color:#555;" id="dx-nivel1-monto">—</td>
+            <td style="font-size:11px;color:#888;" id="dx-nivel1-desc">—</td>
+          </tr>
+          <tr>
+            <td style="font-size:12px;font-weight:500;color:#6B5555;">Nivel II – Transporte</td>
+            <td style="text-align:center;font-weight:700;font-size:15px;" id="dx-nivel2-pts">—</td>
+            <td style="text-align:right;font-weight:600;font-size:12px;color:#555;" id="dx-nivel2-monto">—</td>
+            <td style="font-size:11px;color:#888;" id="dx-nivel2-desc">—</td>
+          </tr>
+          <tr>
+            <td style="font-size:12px;font-weight:500;color:#6B5555;">Nivel III – Vivienda</td>
+            <td style="text-align:center;font-weight:700;font-size:15px;" id="dx-nivel3-pts">—</td>
+            <td style="text-align:right;font-weight:600;font-size:12px;color:#555;" id="dx-nivel3-monto">—</td>
+            <td style="font-size:11px;color:#888;" id="dx-nivel3-desc">—</td>
+          </tr>
+          <tr style="background:rgba(123,28,46,0.05);">
+            <td style="font-size:12px;font-weight:700;color:var(--mk-primary);">Total de puntos</td>
+            <td style="text-align:center;font-weight:700;font-size:16px;color:var(--mk-primary);" id="dx-total-pts">—</td>
+            <td style="text-align:right;font-weight:700;font-size:13px;color:var(--mk-primary);" id="dx-total-monto">—</td>
+            <td style="font-size:11px;color:#888;">Mínimo garantizado: $6,000</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    {{-- Panel de costo --}}
+    <div id="dx-costo-panel" style="border-radius:8px;background:#f9f0f2;border:1px solid rgba(123,28,46,0.15);padding:16px 20px;margin-bottom:14px;">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;">
+
+        {{-- Base 35 días --}}
+        <div style="text-align:center;min-width:115px;">
+          <div style="font-size:10px;color:#6B5555;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px;">Base 35 días</div>
+          <div id="dx-costo-base" style="font-size:16px;font-weight:700;color:#555;">—</div>
+          <div style="font-size:9px;color:#aaa;margin-top:2px;">N1 + N2 + N3</div>
+        </div>
+
+        <div style="font-size:24px;color:#ccc;font-weight:300;line-height:1;">÷</div>
+
+        {{-- Divisor constante --}}
+        <div style="text-align:center;min-width:40px;">
+          <div style="font-size:10px;color:#6B5555;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px;">Base</div>
+          <div style="font-size:16px;font-weight:700;color:#555;">35</div>
+        </div>
+
+        <div style="font-size:24px;color:#ccc;font-weight:300;line-height:1;">×</div>
+
+        {{-- Días tratamiento --}}
+        <div style="text-align:center;min-width:90px;">
+          <div style="font-size:10px;color:#6B5555;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px;">Días tratamiento</div>
+          <div id="dx-dias" style="font-size:26px;font-weight:700;color:var(--mk-primary);line-height:1;">—</div>
+        </div>
+
+        <div style="font-size:24px;color:#ccc;font-weight:300;line-height:1;">+</div>
+
+        {{-- Kit de material --}}
+        <div style="text-align:center;min-width:95px;">
+          <div style="font-size:10px;color:#6B5555;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px;">Kit material</div>
+          <div style="font-size:16px;font-weight:700;color:#555;">$550.00</div>
+        </div>
+
+        <div style="font-size:28px;color:var(--mk-primary);font-weight:300;line-height:1;">=</div>
+
+        {{-- Costo total --}}
+        <div style="text-align:center;background:rgba(25,135,84,0.09);border-radius:8px;padding:10px 18px;min-width:130px;">
+          <div style="font-size:10px;color:#6B5555;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px;">Costo total</div>
+          <div id="dx-costo-final" style="font-size:26px;font-weight:700;color:#198754;line-height:1;">—</div>
+        </div>
+
+      </div>
+    </div>
+
+    {{-- Inputs ocultos para guardar el scoring calculado --}}
+    <input type="hidden" name="nivel1_pts"       id="hidden_nivel1_pts"       value="{{ old('nivel1_pts', $se->nivel1_pts ?? '') }}">
+    <input type="hidden" name="nivel2_pts"       id="hidden_nivel2_pts"       value="{{ old('nivel2_pts', $se->nivel2_pts ?? '') }}">
+    <input type="hidden" name="nivel3_pts"       id="hidden_nivel3_pts"       value="{{ old('nivel3_pts', $se->nivel3_pts ?? '') }}">
+    <input type="hidden" name="puntos"           id="hidden_puntos"           value="{{ old('puntos', $se->puntos ?? '') }}">
+    <input type="hidden" name="dias_tratamiento" id="hidden_dias_tratamiento" value="{{ old('dias_tratamiento', $se->dias_tratamiento ?? '') }}">
+    <input type="hidden" name="costo_tratamiento" id="hidden_costo_tratamiento" value="{{ old('costo_tratamiento', $se->costo_tratamiento ?? '') }}">
+
+    <hr class="mk-divider">
+    <label class="mk-label mb-1">Observaciones del diagnóstico</label>
+    <textarea name="diagnostico_observaciones" class="form-control" rows="4"
+      placeholder="Observaciones adicionales sobre el diagnóstico socioeconómico...">{{ old('diagnostico_observaciones', $se->diagnostico_observaciones ?? '') }}</textarea>
   </div>
 </div>
 
@@ -1196,18 +1341,6 @@
   <div class="card-body">
     <textarea name="observaciones_trabajador_social" class="form-control" rows="5"
       placeholder="Incluir un resumen de la entrevista con el solicitante, destacando los aspectos relevantes de su situación socioeconómica y familiar que sean pertinentes para el estudio.">{{ old('observaciones_trabajador_social', $se->observaciones_trabajador_social ?? '') }}</textarea>
-  </div>
-</div>
-
-{{-- ── VIII. OBSERVACIONES DE LA VISITA DOMICILIARIA ──────────────── --}}
-<div class="content-card mb-3">
-  <div class="mk-section-header"><span class="mk-dot"></span>VIII. Observaciones de la visita domiciliaria</div>
-  <div class="card-body">
-    <textarea name="observaciones_visita" class="form-control" rows="5"
-      placeholder="Si se llevó a cabo una visita al domicilio del solicitante, describir las condiciones observadas en la vivienda y cualquier dato relevante obtenido durante el recorrido.">{{ old('observaciones_visita', $se->observaciones_visita ?? '') }}</textarea>
-    <p class="mt-2 mb-0" style="font-size:11px;color:#999;font-style:italic;">
-      Nota: El proporcionar información falsa es motivo suficiente para anular el trámite. Marakame se reserva el derecho de investigar la veracidad de lo antes declarado.
-    </p>
   </div>
 </div>
 
@@ -1227,8 +1360,9 @@
       <div class="col-md-6">
         <label class="mk-label">Nombre y firma del trabajador social</label>
         <input type="text" name="firma_ts_nombre" class="form-control"
-          placeholder="Nombre completo"
-          value="{{ old('firma_ts_nombre', $se->firma_ts_nombre ?? '') }}">
+          value="{{ auth()->user()->name }}"
+          readonly
+          style="background:#f5f5f5;cursor:not-allowed;">
         <div style="margin-top:8px;border-bottom:1px solid rgba(123,28,46,0.3);height:48px;background:rgba(123,28,46,0.02);border-radius:4px 4px 0 0;"></div>
         <p style="font-size:10px;color:#999;text-align:center;margin-top:4px;">Firma del Trabajador Social</p>
       </div>
@@ -1486,31 +1620,49 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   }
 
+  // Bloquea / desbloquea los inputs y botones de la tabla de autos
+  function bloquearTablaAutos(lock) {
+    document.querySelectorAll('#autos-body input, #autos-body button').forEach(el => {
+      el.disabled = lock;
+      if (el.tagName === 'INPUT') {
+        el.style.background = lock ? '#f5f5f5' : '';
+        el.style.cursor     = lock ? 'not-allowed' : '';
+      }
+    });
+  }
+
+  function bloquearChipsAuto(lock) {
+    document.querySelectorAll('.auto-cat-chip input').forEach(c => {
+      c.disabled = lock;
+      c.closest('.auto-cat-chip').style.opacity       = lock ? '0.4' : '1';
+      c.closest('.auto-cat-chip').style.pointerEvents = lock ? 'none' : '';
+    });
+  }
+
   // Cambio en ¿Tiene auto?
   document.querySelectorAll('[name="tiene_auto"]').forEach(r =>
     r.addEventListener('change', function () {
-      const catChips = document.querySelectorAll('.auto-cat-chip input');
-
       if (this.value === 'no') {
         document.getElementById('auto-cat-0').checked = true;
         cat0AutoSet = true;
-        catChips.forEach(c => {
-          c.disabled = true;
-          c.closest('.auto-cat-chip').style.opacity       = '0.4';
-          c.closest('.auto-cat-chip').style.pointerEvents = 'none';
-        });
+        bloquearChipsAuto(true);
+        bloquearTablaAutos(true);
         document.querySelectorAll('#autos-body .auto-row').forEach(r => r.remove());
         renumerarAutos();
         setBtnAuto(false);
         return;
       }
 
-      // Sí: rehabilitar chips
-      catChips.forEach(c => {
-        c.disabled = false;
-        c.closest('.auto-cat-chip').style.opacity       = '1';
-        c.closest('.auto-cat-chip').style.pointerEvents = '';
-      });
+      // Sí: rehabilitar chips (1 y 2), bloquear "Ninguno" y desbloquear tabla
+      bloquearChipsAuto(false);
+      const chipNinguno = document.getElementById('auto-cat-0');
+      if (chipNinguno) {
+        chipNinguno.disabled = true;
+        chipNinguno.closest('.auto-cat-chip').style.opacity       = '0.4';
+        chipNinguno.closest('.auto-cat-chip').style.pointerEvents = 'none';
+        if (chipNinguno.checked) chipNinguno.checked = false;
+      }
+      bloquearTablaAutos(false);
 
       // Deseleccionar cat-0 si fue puesto por el sistema
       if (cat0AutoSet) {
@@ -1535,16 +1687,19 @@ document.addEventListener('DOMContentLoaded', function () {
     tr.innerHTML = `
       <td style="font-size:12px;color:#6B5555;font-weight:500;text-align:center;"></td>
       <td><input type="text" name="auto_marca[]" class="form-control form-control-sm auto-field" placeholder="Marca"></td>
-      <td><input type="text" name="auto_modelo[]" class="form-control form-control-sm auto-field" placeholder="Año / modelo"></td>
+      <td><input type="text" name="auto_modelo[]" class="form-control form-control-sm auto-field" placeholder="Modelo"></td>
+      <td><input type="number" name="auto_anio[]" class="form-control form-control-sm auto-anio-field" placeholder="Año" min="1990" max="2030" style="width:75px;"></td>
       <td><input type="text" name="auto_propietario[]" class="form-control form-control-sm auto-field" placeholder="Nombre propietario"></td>
       <td><button type="button" style="padding:2px 7px;border:none;background:rgba(123,28,46,0.08);color:var(--mk-primary);border-radius:4px;font-size:13px;cursor:pointer;" title="Eliminar">×</button></td>
     `;
     tr.querySelector('button').addEventListener('click', function () {
       tr.remove();
       renumerarAutos();
+      calcularDiagnostico();
       const cat = document.querySelector('[name="auto_categoria"]:checked')?.value;
       if (cat === '1') setBtnAuto(contarAutos() < 2);
     });
+    tr.querySelector('.auto-anio-field').addEventListener('input', calcularDiagnostico);
     tbody.appendChild(tr);
     renumerarAutos();
     const cat = document.querySelector('[name="auto_categoria"]:checked')?.value;
@@ -1554,16 +1709,25 @@ document.addEventListener('DOMContentLoaded', function () {
   // Estado inicial
   (function () {
     const tieneAuto = document.querySelector('[name="tiene_auto"]:checked')?.value;
-    if (tieneAuto === 'no') {
-      const catChips = document.querySelectorAll('.auto-cat-chip input');
-      catChips.forEach(c => {
-        c.disabled = true;
-        c.closest('.auto-cat-chip').style.opacity       = '0.4';
-        c.closest('.auto-cat-chip').style.pointerEvents = 'none';
-      });
+    if (tieneAuto === 'si') {
+      bloquearChipsAuto(false);
+      const chipNinguno = document.getElementById('auto-cat-0');
+      if (chipNinguno) {
+        chipNinguno.disabled = true;
+        chipNinguno.closest('.auto-cat-chip').style.opacity       = '0.4';
+        chipNinguno.closest('.auto-cat-chip').style.pointerEvents = 'none';
+      }
+      bloquearTablaAutos(false);
+      aplicarCategoria();
+    } else if (tieneAuto === 'no') {
+      bloquearChipsAuto(true);
+      bloquearTablaAutos(true);
       setBtnAuto(false);
     } else {
-      aplicarCategoria();
+      // Sin respuesta: bloquear chips y tabla hasta que conteste
+      bloquearChipsAuto(true);
+      bloquearTablaAutos(true);
+      setBtnAuto(false);
     }
   })();
 
@@ -1597,13 +1761,14 @@ document.addEventListener('DOMContentLoaded', function () {
 
   function actualizarEmpleo() {
     const val = document.querySelector('[name="empleo_actual"]:checked')?.value;
-    const off = val === 'no';
+    const off = val !== 'si'; // bloqueado si "No" o sin respuesta
     idsEmpleo.forEach(id => {
       const el = document.getElementById(id);
       if (!el) return;
       el.disabled = off;
-      el.style.background = off ? '#f5f5f5' : '';
-      if (off) el.value = '';
+      el.style.background  = off ? '#f5f5f5' : '';
+      el.style.cursor      = off ? 'not-allowed' : '';
+      if (val === 'no') el.value = ''; // solo limpiar cuando selecciona explícitamente "No"
     });
   }
   document.querySelectorAll('[name="empleo_actual"]').forEach(r =>
@@ -1631,10 +1796,11 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!esDesempleo && radio.checked) radio.checked = false;
         if (esDesempleo) radio.checked = true;
       } else {
-        // Sin selección: habilitar todo
-        radio.disabled = false;
-        label.style.opacity       = '1';
-        label.style.pointerEvents = '';
+        // Sin respuesta: bloquear todo hasta que conteste la pregunta
+        radio.disabled            = true;
+        label.style.opacity       = '0.4';
+        label.style.pointerEvents = 'none';
+        radio.checked             = false;
       }
     });
   }
@@ -1736,6 +1902,259 @@ document.addEventListener('DOMContentLoaded', function () {
     r.addEventListener('change', actualizarOtroAporta)
   );
   actualizarOtroAporta();
+
+  // ── Tipo de vivienda: inhabilitar detalles cuando es vecindad ──
+  function aplicarTipoVivienda() {
+    const val = document.querySelector('[name="tipo_vivienda"]:checked')?.value;
+    const esVecindad = val === '0';
+
+    const secciones = ['vivienda-regimen-col', 'vivienda-espacio-col', 'vivienda-detalles-section'];
+    secciones.forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.style.opacity        = esVecindad ? '0.4' : '';
+      el.style.pointerEvents  = esVecindad ? 'none' : '';
+    });
+
+    const campos = [
+      '[name="regimen_vivienda_score"]',
+      '[name="espacio_habitaciones"]',
+      '[name="caracteristicas_vivienda[]"]',
+      '[name="banos"]',
+      '[name="banos_otro_especifica"]',
+      '[name="otros_espacios"]',
+      '[name="material_piso"]',
+      '[name="material_muros"]',
+      '[name="material_techo"]',
+      '[name="material_piso_otro"]',
+      '[name="material_muros_otro"]',
+      '[name="material_techo_otro"]',
+    ];
+    campos.forEach(sel => {
+      document.querySelectorAll(sel).forEach(el => { el.disabled = esVecindad; });
+    });
+
+    calcularDiagnostico();
+  }
+
+  document.querySelectorAll('[name="tipo_vivienda"]').forEach(r =>
+    r.addEventListener('change', aplicarTipoVivienda)
+  );
+
+  // ── Scoring: calcular diagnóstico ─────────────────────────────
+  function calcularDiagnostico() {
+    // ─ Nivel I: Ingresos ─
+    const ingresoTotal = parseMoney(document.getElementById('ingreso_total')?.value || '');
+    let ingPts = 0;
+    if      (ingresoTotal > 27000) ingPts = 3;
+    else if (ingresoTotal > 18000) ingPts = 2;
+    else if (ingresoTotal >  9000) ingPts = 1;
+
+    // ─ Nivel I: Balance ─
+    const balPts = document.getElementById('radio_superavit')?.checked ? 1 : 0;
+    const nivel1 = ingPts + balPts;
+
+    // ─ Nivel II: Vehículos año 2020+ ─
+    let autos2020 = 0;
+    document.querySelectorAll('#autos-body .auto-row').forEach(tr => {
+      const anioEl = tr.querySelector('[name="auto_anio[]"]');
+      if (anioEl && parseInt(anioEl.value || '0') >= 2020) autos2020++;
+    });
+    const nivel2 = autos2020 >= 2 ? 2 : autos2020;
+
+    // ─ Nivel III: Vivienda ─
+    const tipoViv = document.querySelector('[name="tipo_vivienda"]:checked')?.value;
+    let nivel3 = 0;
+    if (tipoViv !== '0' && tipoViv !== undefined && tipoViv !== '') {
+      nivel3 = parseInt(document.querySelector('[name="regimen_vivienda_score"]:checked')?.value || '0');
+    }
+
+    const total = nivel1 + nivel2 + nivel3;
+
+    // ─ Tablas de costo por renglón (valores exactos del tabulador físico) ─
+    // Nivel I (Ingreso y egreso familiar): pts 0-4
+    const N1_TABLA = [6000, 6000, 9421.05, 12842.11, 16263.16];
+    // Nivel II (Transporte): pts 0-2  (0 = No aplica)
+    const N2_TABLA = [0, 3421.05, 6842];
+    // Nivel III (Vivienda): 0=vecindad/No aplica, 1=una casa/No aplica, 2=más de 1 casa
+    const N3_TABLA = [0, 0, 6842];
+
+    const n1Costo = N1_TABLA[Math.min(nivel1, N1_TABLA.length - 1)] ?? 0;
+    const n2Costo = N2_TABLA[Math.min(nivel2, N2_TABLA.length - 1)] ?? 0;
+    const n3Costo = N3_TABLA[Math.min(nivel3, N3_TABLA.length - 1)] ?? 0;
+    const costoBase35 = n1Costo + n2Costo + n3Costo;
+
+    // ─ Días: TCA o Ludopatía con cantidad > 0 → 45 días ─
+    let dias = 35;
+    let padecimiento = 'Otro';
+    document.querySelectorAll('[name="adiccion_tipo[]"]').forEach(tipoEl => {
+      const tipo = tipoEl.value.toLowerCase().trim();
+      if (tipo === 'tca' || tipo === 'ludopatía' || tipo === 'ludopatia') {
+        const tr = tipoEl.closest('tr');
+        const cant = parseFloat(tr?.querySelector('[name="adiccion_cantidad[]"]')?.value || '0');
+        if (cant > 0) {
+          dias = 45;
+          padecimiento = tipoEl.value;
+        }
+      }
+    });
+
+    // ─ Costo final: (base/35)×días + kit de material ─
+    const KIT_MATERIAL = 550;
+    const costoFinal = Math.round(((costoBase35 / 35) * dias + KIT_MATERIAL) * 100) / 100;
+
+    // ─ Helpers de formato ─
+    const fmt    = n => `$ ${n.toLocaleString('es-MX', {minimumFractionDigits:2, maximumFractionDigits:2})}`;
+    const fmtNA  = (n, label) => n > 0 ? fmt(n) : label ?? 'No aplica';
+
+    // ─ Actualizar display ─
+    const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+    set('dx-nivel1-pts',   nivel1);
+    set('dx-nivel1-monto', fmt(n1Costo));
+    set('dx-nivel1-desc',  `Ingresos $${ingresoTotal.toLocaleString('es-MX')} → ${ingPts} pt(s)  +  balance: ${balPts} pt(s)`);
+    set('dx-nivel2-pts',   nivel2);
+    set('dx-nivel2-monto', fmtNA(n2Costo));
+    set('dx-nivel2-desc',  `${autos2020} vehículo(s) con año ≥ 2020`);
+    set('dx-nivel3-pts',   nivel3);
+    set('dx-nivel3-monto', fmtNA(n3Costo));
+    const n3Labels = ['0 pts – Vecindad / Condominio (No aplica)', '1 pt – Una casa propia', '2 pts – Más de 1 casa'];
+    set('dx-nivel3-desc', tipoViv === '0' ? n3Labels[0] : (n3Labels[nivel3] ?? n3Labels[0]));
+
+    // ─ Chips de puntaje en cada sección (solo display, no se guardan) ─
+    document.querySelectorAll('[id^="ing-pts-"]').forEach(r => { r.checked = false; });
+    const ingChip = document.getElementById('ing-pts-' + ingPts);
+    if (ingChip) ingChip.checked = true;
+    set('chip-nivel2-pts', nivel2);
+    set('chip-nivel3-pts', nivel3);
+
+    set('dx-total-pts',   total);
+    set('dx-total-monto', fmt(costoBase35));
+    set('dx-dias',        `${dias}`);
+    set('dx-costo-base',  fmt(costoBase35));
+    set('dx-costo-final', fmt(costoFinal));
+
+    // ─ Actualizar inputs ocultos ─
+    const setHidden = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
+    setHidden('hidden_nivel1_pts',       nivel1);
+    setHidden('hidden_nivel2_pts',       nivel2);
+    setHidden('hidden_nivel3_pts',       nivel3);
+    setHidden('hidden_puntos',           total);
+    setHidden('hidden_dias_tratamiento', dias);
+    setHidden('hidden_costo_tratamiento', costoFinal.toFixed(2));
+  }
+
+  // Wire: eventos que afectan el scoring
+  document.querySelectorAll('[name="balance_tipo"]').forEach(r =>
+    r.addEventListener('change', calcularDiagnostico)
+  );
+  document.querySelectorAll('[name="regimen_vivienda_score"]').forEach(r =>
+    r.addEventListener('change', calcularDiagnostico)
+  );
+  document.querySelectorAll('.auto-anio-field').forEach(el =>
+    el.addEventListener('input', calcularDiagnostico)
+  );
+  // TCA/Ludopatía cantidad — índices 1 y 2 en la tabla fija
+  document.querySelectorAll('#adicciones-body [name="adiccion_cantidad[]"]').forEach(el =>
+    el.addEventListener('input', calcularDiagnostico)
+  );
+
+  // Llamar updateTotals también dispara calcularDiagnostico (encadenado)
+  const _origUpdateTotals = updateTotals;
+  // Calcular scoring al inicio
+  calcularDiagnostico();
+  // Calcular scoring después de cada actualización de totales
+  document.querySelectorAll('.money-input').forEach(el =>
+    el.addEventListener('input', calcularDiagnostico)
+  );
+  // Aplicar estado inicial tipo_vivienda
+  aplicarTipoVivienda();
+
+  // ── Fecha de nacimiento solicitante → edad automática ──────────
+  (function () {
+    const fechaInput = document.getElementById('solicitante_fecha_nac');
+    const edadInput  = document.getElementById('se_edad');
+    const errorEl    = document.getElementById('solicitante_edad_error');
+
+    function calcularEdad(fechaNac) {
+      if (!fechaNac) return null;
+      const hoy  = new Date();
+      const nac  = new Date(fechaNac);
+      let edad   = hoy.getFullYear() - nac.getFullYear();
+      const m    = hoy.getMonth() - nac.getMonth();
+      if (m < 0 || (m === 0 && hoy.getDate() < nac.getDate())) edad--;
+      return edad;
+    }
+
+    function actualizarEdad() {
+      if (!fechaInput || !edadInput) return;
+      const edad = calcularEdad(fechaInput.value);
+      if (edad === null) return;
+      edadInput.value = edad;
+      const esMenor = edad < 18;
+      if (errorEl) errorEl.style.display = esMenor ? 'block' : 'none';
+      fechaInput.setCustomValidity(esMenor ? 'El solicitante debe ser mayor de 18 años.' : '');
+    }
+
+    fechaInput?.addEventListener('change', actualizarEdad);
+    actualizarEdad();
+  })();
+
+  // ── Fecha de nacimiento beneficiario → edad automática ─────────
+  (function () {
+    const fechaInput = document.getElementById('beneficiario_fecha_nac');
+    const edadInput  = document.querySelector('[name="beneficiario_edad"]');
+    const errorEl    = document.getElementById('beneficiario_edad_error');
+
+    function calcularEdad(fechaNac) {
+      if (!fechaNac) return null;
+      const hoy    = new Date();
+      const nac    = new Date(fechaNac);
+      let edad     = hoy.getFullYear() - nac.getFullYear();
+      const m      = hoy.getMonth() - nac.getMonth();
+      if (m < 0 || (m === 0 && hoy.getDate() < nac.getDate())) edad--;
+      return edad;
+    }
+
+    function actualizarEdad() {
+      if (!fechaInput || !edadInput) return;
+      const edad = calcularEdad(fechaInput.value);
+      if (edad === null) return;
+
+      edadInput.value = edad;
+
+      const esMenor = edad < 18;
+      if (errorEl) errorEl.style.display = esMenor ? 'block' : 'none';
+      fechaInput.setCustomValidity(esMenor ? 'El beneficiario debe ser mayor de 18 años.' : '');
+    }
+
+    fechaInput?.addEventListener('change', actualizarEdad);
+    // Calcular al cargar si ya hay fecha (modo edición)
+    actualizarEdad();
+  })();
+
+  // ── Deseleccionar radio al hacer clic sobre uno ya marcado ──────
+  // Para radios visibles el mousedown llega al input.
+  // Para radios hidden (chips) el clic llega al <label> que los envuelve,
+  // por eso registramos el mousedown en el label en ese caso.
+  document.querySelectorAll('form input[type="radio"]').forEach(radio => {
+    const mousedownTarget = radio.hasAttribute('hidden')
+      ? radio.closest('label')
+      : radio;
+
+    if (mousedownTarget) {
+      mousedownTarget.addEventListener('mousedown', function () {
+        radio.dataset.wasChecked = radio.checked ? 'true' : 'false';
+      });
+    }
+
+    radio.addEventListener('click', function () {
+      if (this.dataset.wasChecked === 'true') {
+        this.checked = false;
+        this.dataset.wasChecked = 'false';
+        this.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    });
+  });
 
   // ── Agregar familiar con ingreso extra ─────────────────────────
   document.getElementById('btn-add-ingreso')?.addEventListener('click', function () {
