@@ -17,7 +17,7 @@
 
 /* ── Main layout grid ── */
 .cal-grid { display: grid; grid-template-columns: 290px 1fr; gap: 14px; align-items: flex-start; }
-.cal-grid.has-detail { grid-template-columns: 290px 1fr 320px; }
+.cal-grid.has-detail { grid-template-columns: 290px 1fr 340px; }
 
 /* ── Mini calendar ── */
 .mini-cal-head { display: flex; align-items: center; justify-content: space-between; padding: 4px 2px 10px; }
@@ -226,6 +226,125 @@
 .detail-actions .btn { font-size: 12px; }
 .detail-actions .btn.wide { grid-column: 1 / -1; }
 
+/* ── Tipo tags ── */
+.tipo-tags { display: flex; flex-wrap: wrap; gap: 5px; justify-content: flex-end; }
+.tipo-tag {
+  font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 10px;
+  background: rgba(139,26,43,.08); color: var(--mk-primary);
+  border: 1px solid rgba(139,26,43,.15); white-space: nowrap;
+}
+
+/* ── Bitácora timeline ── */
+.bitacora-section {
+  padding: 12px 16px 14px; border-top: 1px solid #F0F0F0;
+}
+.bitacora-title {
+  font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;
+  color: var(--mk-text-light); margin-bottom: 10px;
+  display: flex; align-items: center; gap: 6px;
+}
+.bitacora-list { display: flex; flex-direction: column; gap: 0; }
+.bitacora-item {
+  display: flex; gap: 10px; padding: 7px 0; position: relative;
+}
+.bitacora-item:not(:last-child)::before {
+  content: ''; position: absolute; left: 11px; top: 24px; bottom: -7px;
+  width: 1px; background: #E8E8E8;
+}
+.bitacora-dot {
+  width: 23px; height: 23px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 9px; color: #fff; margin-top: 1px;
+  background: var(--mk-primary);
+}
+.bitacora-dot.dot-atendida    { background: var(--cit-success); }
+.bitacora-dot.dot-cancelada   { background: var(--cit-danger); }
+.bitacora-dot.dot-reprogramada{ background: var(--cit-warning); }
+.bitacora-dot.dot-no_asistio  { background: var(--mk-text-light); }
+.bitacora-dot.dot-reagendada  { background: var(--mk-accent-dark); }
+.bitacora-info { flex: 1; min-width: 0; }
+.bitacora-accion { font-size: 12px; font-weight: 600; color: var(--mk-text); text-transform: capitalize; }
+.bitacora-meta   { font-size: 10px; color: var(--mk-text-secondary); margin-top: 2px; }
+
+/* ── Visitas sin cita section ── */
+.visitas-section { margin-top: 16px; }
+.visitas-tabs { display: flex; gap: 0; border-bottom: 2px solid #F0F0F0; margin-bottom: 14px; }
+.visita-tab {
+  padding: 8px 16px; font-size: 12px; font-weight: 600; cursor: pointer;
+  color: var(--mk-text-secondary); border-bottom: 2px solid transparent; margin-bottom: -2px;
+  transition: all .15s; background: none; border-top: 0; border-left: 0; border-right: 0;
+  font-family: inherit;
+}
+.visita-tab.active { color: var(--mk-primary); border-bottom-color: var(--mk-primary); }
+.visita-row {
+  display: flex; align-items: flex-start; gap: 12px; padding: 10px 0;
+  border-bottom: 1px dashed #F0F0F0;
+}
+.visita-row:last-child { border-bottom: 0; }
+.visita-icon {
+  width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; font-size: 13px;
+}
+.vi-info      { background: rgba(139,26,43,.1);  color: var(--mk-primary); }
+.vi-educativa { background: rgba(62,142,94,.12); color: var(--cit-success); }
+.visita-body { flex: 1; min-width: 0; }
+.visita-nombre { font-size: 13px; font-weight: 600; color: var(--mk-text); }
+.visita-meta   { font-size: 11px; color: var(--mk-text-secondary); margin-top: 2px; display: flex; gap: 10px; flex-wrap: wrap; }
+.visita-hora   { font-size: 11px; font-weight: 700; color: var(--mk-primary-dark); }
+.visita-actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
+.salida-btn {
+  font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 20px;
+  border: 1px solid var(--cit-success); color: var(--cit-success); background: transparent;
+  cursor: pointer; transition: all .15s;
+}
+.salida-btn:hover { background: var(--cit-success); color: #fff; }
+.salida-badge {
+  font-size: 10px; font-weight: 600; padding: 3px 8px; border-radius: 20px;
+  background: rgba(62,142,94,.12); color: var(--cit-success);
+}
+.visita-empty { padding: 28px; text-align: center; color: var(--mk-text-secondary); font-size: 13px; }
+
+/* ── Main section tabs ── */
+.section-tabs {
+  display: flex; gap: 6px; padding: 6px;
+  background: #fff; border-radius: var(--mk-radius-lg);
+  box-shadow: var(--mk-shadow); margin-bottom: 12px;
+}
+.section-tab {
+  flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 11px 16px; border: 0; border-radius: var(--mk-radius);
+  font-size: 13px; font-weight: 600; font-family: inherit; cursor: pointer;
+  color: var(--mk-text-secondary); background: transparent; transition: all .2s;
+}
+.section-tab:hover:not(.active) { background: var(--mk-bg); color: var(--mk-text); }
+.section-tab.active {
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(139,26,43,.3);
+}
+.section-tab.active.tab-citas { background: linear-gradient(135deg, var(--mk-primary-dark), var(--mk-primary)); }
+.section-tab.active.tab-visitas { background: linear-gradient(135deg, #1e5c34, var(--cit-success)); box-shadow: 0 4px 14px rgba(62,142,94,.3); }
+.section-tab .tab-badge {
+  font-size: 11px; font-weight: 700; padding: 2px 8px;
+  border-radius: 20px; min-width: 22px; text-align: center;
+  background: rgba(0,0,0,.07);
+}
+.section-tab.active .tab-badge { background: rgba(255,255,255,.25); }
+.section-tab .tab-icon { font-size: 14px; }
+
+/* ── Checkbox group for tipo ── */
+.tipo-check-group {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 7px;
+}
+.tipo-check-item {
+  display: flex; align-items: flex-start; gap: 8px; padding: 9px 10px;
+  border: 1px solid #DEE2E6; border-radius: var(--mk-radius); cursor: pointer;
+  transition: all .15s; background: #fff;
+}
+.tipo-check-item:hover { border-color: var(--mk-primary); background: rgba(139,26,43,.03); }
+.tipo-check-item input[type=checkbox] { margin-top: 1px; accent-color: var(--mk-primary); flex-shrink: 0; }
+.tipo-check-item.checked { border-color: var(--mk-primary); background: rgba(139,26,43,.06); }
+.tipo-check-label { font-size: 12px; font-weight: 600; color: var(--mk-text); line-height: 1.3; }
+
 @media (max-width: 1200px) {
   .cal-grid.has-detail { grid-template-columns: 270px 1fr; }
   .detail-rail { display: none; }
@@ -237,9 +356,9 @@
 @endpush
 
 @section('content')
-<div x-data="citasApp({{ $citasJson }}, '{{ $hoy }}', {{ $anio }}, {{ $mes - 1 }}, '{{ route('ADS.Citas.index') }}')"
+<div x-data="citasApp({{ $citasJson }}, {{ $visitasJson }}, '{{ $hoy }}', {{ $anio }}, {{ $mes - 1 }}, '{{ route('ADS.Citas.index') }}', '{{ route('ADS.Visitas.salida', ['visita' => '__ID__']) }}')"
      x-init="init()"
-     @keydown.escape.window="modalNuevaCita = false">
+     @keydown.escape.window="modalNuevaCita = false; modalVisita = false">
 
   <form x-ref="statusForm" method="POST" style="display:none">
     @csrf
@@ -292,23 +411,39 @@
         <div class="kpi-label">Ocupación del Día</div>
       </div>
     </div>
+    <div class="col-6 col-xl-3">
+      <div class="kpi-card animate-in animate-delay-3" style="border-left:3px solid var(--cit-success)">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+          <div class="kpi-icon" style="background:rgba(62,142,94,.12);color:var(--cit-success)"><i class="fas fa-walking"></i></div>
+          <span style="font-size:10px;font-weight:700;letter-spacing:.8px;color:var(--cit-success);">SIN CITA</span>
+        </div>
+        <div class="kpi-value">{{ $kpis['visitasHoy'] }}</div>
+        <div class="kpi-label">Llegadas sin cita hoy</div>
+      </div>
+    </div>
   </div>
 
-    {{-- ── Page Header ── --}}
+  {{-- ── Page Header ── --}}
   <div class="page-header">
     <div class="d-flex justify-content-end align-items-center flex-wrap gap-3">
-      <div class="d-flex gap-2 align-items-center flex-wrap">
+      <template x-if="activeTab === 'visitas'">
+        <button class="btn btn-primary-mk" @click="modalVisita = true; visitaTab = 'informacion'" type="button"
+          style="background:var(--cit-success);border-color:var(--cit-success);">
+          <i class="fas fa-plus me-2"></i>Registrar llegada
+        </button>
+      </template>
+      <template x-if="activeTab === 'citas'">
         <button class="btn btn-primary-mk" @click="!isPastDate && (modalNuevaCita = true)" type="button"
           :disabled="isPastDate"
           :title="isPastDate ? 'No se pueden agendar citas en fechas pasadas' : 'Agendar nueva cita'">
           <i class="fas fa-plus me-2"></i>Nueva cita
         </button>
-      </div>
+      </template>
     </div>
   </div>
 
   {{-- ── Main grid ── --}}
-  <div class="cal-grid" :class="{ 'has-detail': citaSeleccionada }">
+  <div class="cal-grid" :class="{ 'has-detail': citaSeleccionada && activeTab === 'citas' }">
 
     {{-- ── Mini Calendar ── --}}
     <div class="content-card">
@@ -375,7 +510,27 @@
       </div>
     </div>
 
-    {{-- ── Day Timeline ── --}}
+    {{-- ── Tab switcher + main content ── --}}
+    <div>
+
+    {{-- Tab bar --}}
+    <div class="section-tabs">
+      <button class="section-tab tab-citas" :class="{ active: activeTab === 'citas' }"
+        @click="activeTab = 'citas'" type="button">
+        <i class="fas fa-calendar-check tab-icon"></i>
+        Agenda
+        <span class="tab-badge" x-text="citasDelDia.length"></span>
+      </button>
+      <button class="section-tab tab-visitas" :class="{ active: activeTab === 'visitas' }"
+        @click="activeTab = 'visitas'; citaSeleccionada && (selectedId = null)" type="button">
+        <i class="fas fa-walking tab-icon"></i>
+        Llegadas sin cita
+        <span class="tab-badge" x-text="visitasDelDia.length"></span>
+      </button>
+    </div>
+
+    {{-- ── Tab: Citas (timeline) ── --}}
+    <div x-show="activeTab === 'citas'" style="display:none">
     <div class="content-card">
       <div class="timeline-head">
         <div class="d-flex align-items-center gap-3">
@@ -432,18 +587,22 @@
                   <template x-for="c in citasEnHora(h)">
                     <div class="appt" :class="['st-' + c.status, selectedId === c.id ? 'selected' : '']"
                       @click.stop="seleccionarCita(c.id)">
-                      <div class="appt-avatar" x-text="c.profIni"></div>
+                      <div class="appt-avatar" x-text="initials(c.paciente)"></div>
                       <div class="appt-main">
                         <div class="appt-top">
                           <span class="appt-time" x-text="fmt12(c.start) + ' — ' + fmt12(c.end)"></span>
-                          <span class="appt-dur" x-text="'· ' + durMin(c.start, c.end) + ' min'"></span>
+                          <span class="appt-dur">· 2 hrs</span>
                           <span class="appt-badge" :class="'b-' + c.status" x-text="STATUS_LABELS[c.status]"></span>
                         </div>
                         <div class="appt-patient" x-text="c.paciente"></div>
                         <div class="appt-meta">
-                          <span><i class="fas fa-user me-1"></i><span x-text="c.profesional"></span></span>
-                          <span x-show="c.sala && c.sala !== '—'"><i class="fas fa-map-marker-alt me-1"></i><span x-text="c.sala"></span></span>
-                          <span><i class="fas fa-tag me-1"></i><span x-text="TIPO_LABELS[c.tipo] || c.tipo"></span></span>
+                          <span x-show="c.profesional && c.profesional !== 'Sin asignar'">
+                            <i class="fas fa-user me-1"></i><span x-text="c.profesional"></span>
+                          </span>
+                          <span x-show="c.tipo && c.tipo.length > 0">
+                            <i class="fas fa-tag me-1"></i>
+                            <span x-text="tiposLabel(c.tipo)"></span>
+                          </span>
                         </div>
                       </div>
                     </div>
@@ -455,52 +614,174 @@
         </template>
       </div>
     </div>
+    </div>{{-- /tab: citas --}}
+
+    {{-- ── Tab: Visitas sin cita ── --}}
+    <div x-show="activeTab === 'visitas'" style="display:none">
+    <div class="content-card">
+      <div class="timeline-head" style="padding:14px 20px;">
+        <div class="d-flex align-items-center gap-3">
+          <div class="tl-date-num" style="color:#1e5c34" x-text="selectedDay()"></div>
+          <div>
+            <div class="tl-weekday" x-text="selectedWeekday()"></div>
+            <div class="tl-month" x-text="MONTHS[parseInt(selectedDate.split('-')[1]) - 1] + ' ' + selectedDate.split('-')[0]"></div>
+            <div class="tl-meta" style="margin-top:6px">
+              <span class="meta-pill" style="background:rgba(62,142,94,.08);color:var(--cit-success)">
+                <i class="fas fa-walking" style="font-size:10px;"></i>
+                <span x-text="visitasDelDia.length + ' llegada' + (visitasDelDia.length !== 1 ? 's' : '')"></span>
+              </span>
+              <span class="meta-pill">
+                <i class="fas fa-user-plus" style="font-size:10px;"></i>
+                <span x-text="visitasDelDia.filter(v=>v.tipo==='informacion').length + ' información'"></span>
+              </span>
+              <span class="meta-pill">
+                <i class="fas fa-graduation-cap" style="font-size:10px;"></i>
+                <span x-text="visitasDelDia.filter(v=>v.tipo==='educativa').length + ' educativas'"></span>
+              </span>
+            </div>
+          </div>
+        </div>
+        <button class="btn btn-sm" style="background:var(--cit-success);color:#fff;font-size:12px;font-weight:600;"
+          @click="modalVisita = true; visitaTab = 'informacion'" type="button">
+          <i class="fas fa-plus me-1"></i>Registrar llegada
+        </button>
+      </div>
+
+      <div style="padding:0 0 8px">
+        <div class="visitas-tabs" style="padding:0 20px">
+          <button class="visita-tab" :class="{ active: visitaVista === 'todas' }" @click="visitaVista = 'todas'" type="button">
+            Todas (<span x-text="visitasDelDia.length"></span>)
+          </button>
+          <button class="visita-tab" :class="{ active: visitaVista === 'informacion' }" @click="visitaVista = 'informacion'" type="button">
+            <i class="fas fa-user-plus me-1"></i>Información (<span x-text="visitasDelDia.filter(v=>v.tipo==='informacion').length"></span>)
+          </button>
+          <button class="visita-tab" :class="{ active: visitaVista === 'educativa' }" @click="visitaVista = 'educativa'" type="button">
+            <i class="fas fa-graduation-cap me-1"></i>Educativas (<span x-text="visitasDelDia.filter(v=>v.tipo==='educativa').length"></span>)
+          </button>
+        </div>
+      </div>
+
+      <div class="timeline-body" style="padding:0 20px 16px">
+        <template x-if="visitasFiltradas.length === 0">
+          <div class="tl-empty">
+            <i class="fas fa-door-open" style="font-size:36px;color:var(--cit-success);opacity:.4;"></i>
+            <h4>Sin llegadas registradas</h4>
+            <p style="font-size:12px;">No hay visitas sin cita para este día.</p>
+            <button class="btn btn-sm" style="background:var(--cit-success);color:#fff;font-size:12px;font-weight:600;margin-top:8px;"
+              @click="modalVisita = true; visitaTab = 'informacion'" type="button">
+              <i class="fas fa-plus me-1"></i>Registrar primera llegada
+            </button>
+          </div>
+        </template>
+
+        <template x-for="v in visitasFiltradas">
+          <div class="visita-row">
+            <div class="visita-icon" :class="v.tipo === 'educativa' ? 'vi-educativa' : 'vi-info'">
+              <i class="fas" :class="v.tipo === 'educativa' ? 'fa-graduation-cap' : 'fa-user-plus'"></i>
+            </div>
+            <div class="visita-body">
+              <div class="visita-nombre" x-text="v.tipo === 'educativa' ? v.institucion : v.nombre"></div>
+              <div class="visita-meta">
+                <span class="visita-hora">
+                  <i class="fas fa-sign-in-alt me-1"></i>
+                  <span x-text="fmt12(v.horaLlegada)"></span>
+                  <template x-if="v.horaSalida">
+                    <span x-text="' → ' + fmt12(v.horaSalida)"></span>
+                  </template>
+                </span>
+                <span x-show="v.tipo === 'informacion' && v.telefonoAspirante">
+                  <i class="fas fa-phone me-1"></i><span x-text="v.telefonoAspirante"></span>
+                </span>
+                <span x-show="v.tipo === 'educativa'">
+                  <i class="fas fa-users me-1"></i><span x-text="v.numVisitantes + ' visitantes'"></span>
+                </span>
+                <span x-show="v.tipo === 'educativa' && v.nombreResponsable" style="color:var(--mk-text);">
+                  Resp: <strong x-text="v.nombreResponsable"></strong>
+                </span>
+                <span x-show="v.motivo" style="font-style:italic;" x-text="v.motivo"></span>
+                <span style="color:var(--mk-text-light);">
+                  Registró: <span x-text="v.registradoPor"></span>
+                </span>
+              </div>
+              <div x-show="v.notas" style="font-size:11px;color:var(--mk-text-secondary);margin-top:3px;font-style:italic;" x-text="v.notas"></div>
+            </div>
+            <div class="visita-actions">
+              <template x-if="!v.horaSalida">
+                <button type="button" class="salida-btn" @click="registrarSalida(v.id)">
+                  <i class="fas fa-sign-out-alt me-1"></i>Registrar salida
+                </button>
+              </template>
+              <template x-if="v.horaSalida">
+                <span class="salida-badge"><i class="fas fa-check me-1"></i>Salió</span>
+              </template>
+            </div>
+          </div>
+        </template>
+      </div>
+    </div>
+    </div>{{-- /tab: visitas --}}
+
+    </div>{{-- /tab container --}}
 
     {{-- ── Detail Drawer ── --}}
-    <div class="detail-rail" x-show="citaSeleccionada" style="display:none">
+    <div class="detail-rail" x-show="citaSeleccionada && activeTab === 'citas'" style="display:none">
       <template x-if="citaSeleccionada">
-        <div class="content-card">
+        <div class="content-card" style="overflow:hidden">
+
+          {{-- Hero --}}
           <div class="detail-hero">
             <div class="detail-hero-row">
               <div class="detail-hero-avatar" x-text="initials(citaSeleccionada.paciente)"></div>
               <div>
                 <div class="detail-hero-name" x-text="citaSeleccionada.paciente"></div>
-                <div class="detail-hero-id" x-text="'Expediente · ' + (citaSeleccionada.patientId || '—')"></div>
+                <div class="detail-hero-id" x-text="citaSeleccionada.aspiranteId ? 'Aspirante · ' + citaSeleccionada.aspiranteId.substring(0,8).toUpperCase() : 'Sin expediente'"></div>
               </div>
             </div>
             <div class="detail-hero-when">
               <div>
                 <div class="detail-hero-time">
                   <span x-text="fmt12(citaSeleccionada.start)"></span>
-                  <small x-text="durMin(citaSeleccionada.start, citaSeleccionada.end) + ' min · termina ' + fmt12(citaSeleccionada.end)"></small>
+                  <small x-text="'2 hrs · termina ' + fmt12(citaSeleccionada.end)"></small>
                 </div>
               </div>
               <div class="detail-hero-badge" x-text="STATUS_LABELS[citaSeleccionada.status]"></div>
             </div>
           </div>
 
+          {{-- Detail fields --}}
           <div class="detail-body">
             <div class="detail-field">
-              <div class="detail-field-label">Tipo</div>
-              <div class="detail-field-value" x-text="TIPO_LABELS[citaSeleccionada.tipo] || citaSeleccionada.tipo"></div>
+              <div class="detail-field-label">Tipo(s)</div>
+              <div class="detail-field-value">
+                <div class="tipo-tags">
+                  <template x-for="t in (citaSeleccionada.tipo || [])">
+                    <span class="tipo-tag" x-text="TIPO_LABELS[t] || t"></span>
+                  </template>
+                  <span x-show="!citaSeleccionada.tipo || citaSeleccionada.tipo.length === 0" style="color:var(--mk-text-secondary);font-size:12px;">—</span>
+                </div>
+              </div>
             </div>
-            <div class="detail-field">
+            <div class="detail-field" x-show="citaSeleccionada.telefonoAspirante">
+              <div class="detail-field-label">Tel. Aspirante</div>
+              <div class="detail-field-value">
+                <a :href="'tel:' + citaSeleccionada.telefonoAspirante" x-text="citaSeleccionada.telefonoAspirante"
+                   style="color:var(--mk-primary);text-decoration:none;font-weight:600;"></a>
+              </div>
+            </div>
+            <div class="detail-field" x-show="citaSeleccionada.telefonoAval">
+              <div class="detail-field-label">Tel. Aval</div>
+              <div class="detail-field-value">
+                <a :href="'tel:' + citaSeleccionada.telefonoAval" x-text="citaSeleccionada.telefonoAval"
+                   style="color:var(--mk-primary);text-decoration:none;font-weight:600;"></a>
+              </div>
+            </div>
+            <div class="detail-field" x-show="citaSeleccionada.profesional && citaSeleccionada.profesional !== 'Sin asignar'">
               <div class="detail-field-label">Profesional</div>
               <div class="detail-field-value" x-text="citaSeleccionada.profesional"></div>
             </div>
-            <div class="detail-field" x-show="citaSeleccionada.sala && citaSeleccionada.sala !== '—'">
-              <div class="detail-field-label">Ubicación</div>
-              <div class="detail-field-value">
-                <span x-text="citaSeleccionada.sala"></span>
-                <small x-text="citaSeleccionada.unidad"></small>
-              </div>
-            </div>
-            <div class="detail-field" x-show="citaSeleccionada.motivo">
-              <div class="detail-field-label">Motivo</div>
-              <div class="detail-field-value" x-text="citaSeleccionada.motivo"></div>
-            </div>
           </div>
 
+          {{-- Actions --}}
           <div class="detail-actions">
             <template x-if="citaSeleccionada.fecha < hoy">
               <div style="grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:10px 12px;background:rgba(0,0,0,.04);border-radius:var(--mk-radius);color:var(--mk-text-secondary);font-size:12px;font-weight:600;">
@@ -537,14 +818,9 @@
               </button>
             </template>
             <template x-if="citaSeleccionada.fecha >= hoy && citaSeleccionada.status === 'reprogramada'">
-              <div style="display:contents">
-                <button class="btn btn-primary-mk" type="button" @click="submitStatus(1)">
-                  <i class="fas fa-check me-1"></i>Confirmar
-                </button>
-                <button class="btn btn-outline-mk" type="button">
-                  <i class="fas fa-paper-plane me-1"></i>Recordar
-                </button>
-              </div>
+              <button class="btn btn-primary-mk wide" type="button" @click="submitStatus(1)">
+                <i class="fas fa-check me-1"></i>Confirmar cita
+              </button>
             </template>
             <template x-if="citaSeleccionada.fecha >= hoy && citaSeleccionada.status === 'noasistio'">
               <div style="display:contents">
@@ -557,6 +833,44 @@
               </div>
             </template>
           </div>
+
+          {{-- Bitácora --}}
+          <div class="bitacora-section">
+            <div class="bitacora-title">
+              <i class="fas fa-history" style="font-size:10px;"></i>
+              Historial de acciones
+              <span style="margin-left:auto;font-weight:500;font-size:10px;letter-spacing:0;text-transform:none;color:var(--mk-text-secondary);"
+                    x-text="(citaSeleccionada.bitacora || []).length + ' registro' + ((citaSeleccionada.bitacora||[]).length !== 1 ? 's' : '')"></span>
+            </div>
+
+            {{-- Sin registros --}}
+            <div x-show="!citaSeleccionada.bitacora || citaSeleccionada.bitacora.length === 0"
+                 style="font-size:12px;color:var(--mk-text-secondary);padding:8px 0;font-style:italic;">
+              Sin actividad registrada
+            </div>
+
+            <div class="bitacora-list">
+              <template x-for="(entrada, idx) in (citaSeleccionada.bitacora || [])">
+                <div class="bitacora-item">
+                  <div class="bitacora-dot" :class="'dot-' + entrada.accion">
+                    <i class="fas" :class="ACCION_ICONS[entrada.accion] || 'fa-circle'" style="font-size:8px;"></i>
+                  </div>
+                  <div class="bitacora-info">
+                    <div class="bitacora-accion" x-text="ACCION_LABELS[entrada.accion] || entrada.accion"></div>
+                    <div class="bitacora-meta">
+                      <i class="fas fa-user" style="font-size:9px;margin-right:3px;"></i>
+                      <span x-text="entrada.usuario || 'Usuario desconocido'"></span>
+                      &nbsp;·&nbsp;
+                      <i class="fas fa-clock" style="font-size:9px;margin-right:3px;"></i>
+                      <span x-text="entrada.fecha + ' ' + entrada.hora"></span>
+                    </div>
+                    <div x-show="entrada.notas" style="font-size:11px;color:var(--mk-text-secondary);margin-top:3px;font-style:italic;" x-text="entrada.notas"></div>
+                  </div>
+                </div>
+              </template>
+            </div>
+          </div>
+
         </div>
       </template>
     </div>
@@ -573,8 +887,8 @@
        x-transition:leave-end="opacity-0"
        style="display:none;background:rgba(0,0,0,.45);z-index:1055;position:fixed;inset:0;overflow-y:auto"
        tabindex="-1" @click.self="modalNuevaCita = false">
-    <div class="modal-dialog modal-dialog-centered" style="max-width:520px">
-      <div class="modal-content" style="border-radius:var(--mk-radius-lg);overflow:hidden;border:0; background:#fff">
+    <div class="modal-dialog modal-dialog-centered" style="max-width:540px">
+      <div class="modal-content" style="border-radius:var(--mk-radius-lg);overflow:hidden;border:0;background:#fff">
         <div style="background:linear-gradient(135deg,var(--mk-primary-dark),var(--mk-primary));padding:18px 20px;color:#fff">
           <div class="d-flex align-items-center justify-content-between">
             <h5 style="font-weight:700;font-size:17px;margin:0">
@@ -583,53 +897,71 @@
             <button @click="modalNuevaCita = false" type="button"
               style="background:rgba(255,255,255,.2);border:0;color:#fff;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center">&times;</button>
           </div>
-          <p style="font-size:12px;opacity:.8;margin:4px 0 0">Agenda una cita para el <span x-text="selectedDate"></span></p>
+          <p style="font-size:12px;opacity:.8;margin:4px 0 0">
+            Agenda para el <span x-text="selectedDate"></span>
+            &nbsp;·&nbsp;La cita tendrá una duración de <strong>2 horas</strong>
+          </p>
         </div>
-        <form action="{{ route('ADS.Citas.store') }}" method="POST">
+
+        <form action="{{ route('ADS.Citas.store') }}" method="POST" @submit="validarForm($event)">
           @csrf
-          <input type="hidden" name="fecha_hora" :value="selectedDate + ' ' + (nuevaCita.hora || '08:00') + ':00'">
-          <div class="mk-form" style="padding:20px;display:flex;flex-direction:column;gap:14px">
+          <input type="hidden" name="fecha_hora" :value="selectedDate">
+          <input type="hidden" name="hora_inicio" :value="nuevaCita.hora">
+
+          <div class="mk-form" style="padding:20px;display:flex;flex-direction:column;gap:16px">
+
+            {{-- Nombre --}}
             <div>
-              <label class="form-label">Nombre / Paciente</label>
-              <input type="text" name="nombre_de" class="form-control" placeholder="Nombre del paciente" required x-model="nuevaCita.nombre">
+              <label class="form-label">Nombre del aspirante <span style="color:var(--mk-primary)">*</span></label>
+              <input type="text" name="nombre_de" class="form-control" placeholder="Nombre completo" required x-model="nuevaCita.nombre">
             </div>
+
+            {{-- Hora inicio --}}
+            <div>
+              <label class="form-label">Hora de inicio <span style="color:var(--mk-primary)">*</span></label>
+              <div class="d-flex align-items-center gap-3">
+                <input type="time" class="form-control" style="max-width:140px" x-model="nuevaCita.hora" required>
+                <span style="font-size:12px;color:var(--mk-text-secondary);">
+                  Termina a las <strong x-text="horaFin(nuevaCita.hora)"></strong>
+                </span>
+              </div>
+            </div>
+
+            {{-- Tipo de cita (checkboxes) --}}
+            <div>
+              <label class="form-label">
+                Tipo de cita <span style="color:var(--mk-primary)">*</span>
+                <small style="font-weight:400;color:var(--mk-text-secondary);margin-left:6px;">Selecciona al menos una</small>
+              </label>
+              <div class="tipo-check-group">
+                <template x-for="t in TIPOS_OPCIONES">
+                  <label class="tipo-check-item" :class="{ 'checked': nuevaCita.tipos.includes(t.val) }">
+                    <input type="checkbox" name="tipo[]" :value="t.val"
+                           :checked="nuevaCita.tipos.includes(t.val)"
+                           @change="toggleTipo(t.val)">
+                    <span class="tipo-check-label" x-text="t.label"></span>
+                  </label>
+                </template>
+              </div>
+              <div x-show="tipoError" style="font-size:12px;color:var(--cit-danger);margin-top:5px;">
+                <i class="fas fa-exclamation-circle me-1"></i>Selecciona al menos un tipo de cita.
+              </div>
+            </div>
+
+            {{-- Teléfonos --}}
             <div class="row g-3">
               <div class="col-6">
-                <label class="form-label">Hora inicio</label>
-                <input type="time" name="hora" class="form-control" x-model="nuevaCita.hora" required>
+                <label class="form-label">Tel. del aspirante</label>
+                <input type="tel" name="telefono_aspirante" class="form-control" placeholder="Ej: 55 1234 5678" x-model="nuevaCita.telefonoAspirante">
               </div>
               <div class="col-6">
-                <label class="form-label">Hora fin</label>
-                <input type="time" name="hora_fin" class="form-control" x-model="nuevaCita.horaFin">
+                <label class="form-label">Tel. del aval</label>
+                <input type="tel" name="telefono_aval" class="form-control" placeholder="Ej: 55 9876 5432" x-model="nuevaCita.telefonoAval">
               </div>
             </div>
-            <div>
-              <label class="form-label">Tipo de cita</label>
-              <select name="tipo" class="form-select" x-model="nuevaCita.tipo">
-                <option value="valoracion">Valoración diagnóstica</option>
-                <option value="consulta">Consulta médica</option>
-                <option value="terapia">Terapia individual</option>
-                <option value="grupal">Sesión grupal</option>
-                <option value="nutricion">Evaluación nutricional</option>
-                <option value="ingreso">Entrevista de ingreso</option>
-                <option value="familiar">Terapia familiar</option>
-              </select>
-            </div>
-            <div>
-              <label class="form-label">Motivo</label>
-              <textarea name="motivo" class="form-control" rows="2" placeholder="Motivo de la cita…" required></textarea>
-            </div>
-            <div class="row g-3">
-              <div class="col-6">
-                <label class="form-label">Sala / Consultorio</label>
-                <input type="text" name="sala" class="form-control" placeholder="Consultorio 1">
-              </div>
-              <div class="col-6">
-                <label class="form-label">Unidad</label>
-                <input type="text" name="unidad" class="form-control" placeholder="Unidad 1">
-              </div>
-            </div>
+
           </div>
+
           <div style="padding:12px 20px 18px;display:flex;gap:8px;justify-content:flex-end;border-top:1px solid #F0F0F0">
             <button type="button" class="btn btn-outline-mk" @click="modalNuevaCita = false">Cancelar</button>
             <button type="submit" class="btn btn-primary-mk">
@@ -641,40 +973,204 @@
     </div>
   </div>
 
+  {{-- ── Modal: Registrar Llegada Sin Cita ── --}}
+  <div x-show="modalVisita"
+       x-transition:enter="transition ease-out duration-200"
+       x-transition:enter-start="opacity-0"
+       x-transition:enter-end="opacity-100"
+       x-transition:leave="transition ease-in duration-150"
+       x-transition:leave-start="opacity-100"
+       x-transition:leave-end="opacity-0"
+       style="display:none;background:rgba(0,0,0,.45);z-index:1055;position:fixed;inset:0;overflow-y:auto"
+       @click.self="modalVisita = false">
+    <div class="modal-dialog modal-dialog-centered" style="max-width:520px">
+      <div class="modal-content" style="border-radius:var(--mk-radius-lg);overflow:hidden;border:0;background:#fff">
+
+        {{-- Header --}}
+        <div style="background:linear-gradient(135deg,#2c6e49,#3E8E5E);padding:18px 20px;color:#fff">
+          <div class="d-flex align-items-center justify-content-between">
+            <h5 style="font-weight:700;font-size:17px;margin:0">
+              <i class="fas fa-walking me-2"></i>Registrar Llegada Sin Cita
+            </h5>
+            <button @click="modalVisita = false" type="button"
+              style="background:rgba(255,255,255,.2);border:0;color:#fff;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center">&times;</button>
+          </div>
+          {{-- Tipo tabs --}}
+          <div style="display:flex;gap:4px;margin-top:12px;">
+            <button type="button"
+              :style="visitaTab==='informacion' ? 'background:rgba(255,255,255,.25);border-color:rgba(255,255,255,.5)' : 'background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2)'"
+              style="border:1px solid;color:#fff;padding:5px 14px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;"
+              @click="visitaTab = 'informacion'">
+              <i class="fas fa-user-plus me-1"></i>Solicitud de información
+            </button>
+            <button type="button"
+              :style="visitaTab==='educativa' ? 'background:rgba(255,255,255,.25);border-color:rgba(255,255,255,.5)' : 'background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2)'"
+              style="border:1px solid;color:#fff;padding:5px 14px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;"
+              @click="visitaTab = 'educativa'">
+              <i class="fas fa-graduation-cap me-1"></i>Visita educativa
+            </button>
+          </div>
+        </div>
+
+        {{-- Formulario solicitud de información --}}
+        <template x-if="visitaTab === 'informacion'">
+          <form action="{{ route('ADS.Visitas.store') }}" method="POST">
+            @csrf
+            <input type="hidden" name="tipo" value="informacion">
+            <input type="hidden" name="fecha" :value="selectedDate">
+            <input type="hidden" name="hora_llegada" :value="horaActual()">
+            <div class="mk-form" style="padding:20px;display:flex;flex-direction:column;gap:14px">
+              <div>
+                <label class="form-label">Nombre del aspirante <span style="color:var(--mk-primary)">*</span></label>
+                <input type="text" name="nombre" class="form-control" placeholder="Nombre completo" required>
+              </div>
+              <div class="row g-3">
+                <div class="col-6">
+                  <label class="form-label">Teléfono del aspirante</label>
+                  <input type="tel" name="telefono_aspirante" class="form-control" placeholder="55 1234 5678">
+                </div>
+                <div class="col-6">
+                  <label class="form-label">Teléfono del aval</label>
+                  <input type="tel" name="telefono_aval" class="form-control" placeholder="55 9876 5432">
+                </div>
+              </div>
+              <div>
+                <label class="form-label">¿Qué información solicitó?</label>
+                <textarea name="motivo" class="form-control" rows="2" placeholder="Ej: Preguntó sobre costos, tipos de tratamiento, proceso de ingreso…"></textarea>
+              </div>
+              <div>
+                <label class="form-label">Notas adicionales</label>
+                <textarea name="notas" class="form-control" rows="2" placeholder="Observaciones, actitud, probabilidad de ingreso…"></textarea>
+              </div>
+            </div>
+            <div style="padding:12px 20px 18px;display:flex;gap:8px;justify-content:flex-end;border-top:1px solid #F0F0F0">
+              <button type="button" class="btn btn-outline-mk" @click="modalVisita = false">Cancelar</button>
+              <button type="submit" class="btn" style="background:#3E8E5E;color:#fff;font-weight:600;">
+                <i class="fas fa-check me-1"></i>Registrar llegada
+              </button>
+            </div>
+          </form>
+        </template>
+
+        {{-- Formulario visita educativa --}}
+        <template x-if="visitaTab === 'educativa'">
+          <form action="{{ route('ADS.Visitas.store') }}" method="POST">
+            @csrf
+            <input type="hidden" name="tipo" value="educativa">
+            <input type="hidden" name="fecha" :value="selectedDate">
+            <input type="hidden" name="hora_llegada" :value="horaActual()">
+            <div class="mk-form" style="padding:20px;display:flex;flex-direction:column;gap:14px">
+              <div>
+                <label class="form-label">Institución / Escuela <span style="color:var(--mk-primary)">*</span></label>
+                <input type="text" name="institucion" class="form-control" placeholder="Ej: UNAM FES Iztacala, ITESM Campus Monterrey" required>
+              </div>
+              <div class="row g-3">
+                <div class="col-7">
+                  <label class="form-label">Responsable del grupo <span style="color:var(--mk-primary)">*</span></label>
+                  <input type="text" name="nombre_responsable" class="form-control" placeholder="Nombre del maestro o coordinador" required>
+                </div>
+                <div class="col-5">
+                  <label class="form-label">Número de visitantes <span style="color:var(--mk-primary)">*</span></label>
+                  <input type="number" name="num_visitantes" class="form-control" min="1" max="9999" placeholder="25" required>
+                </div>
+              </div>
+              <div>
+                <label class="form-label">Propósito de la visita <span style="color:var(--mk-primary)">*</span></label>
+                <textarea name="motivo" class="form-control" rows="2" placeholder="Ej: Visita de orientación, práctica estudiantil, taller preventivo…" required></textarea>
+              </div>
+              <div>
+                <label class="form-label">Notas adicionales</label>
+                <textarea name="notas" class="form-control" rows="2" placeholder="Áreas visitadas, dinámica realizada, seguimiento…"></textarea>
+              </div>
+            </div>
+            <div style="padding:12px 20px 18px;display:flex;gap:8px;justify-content:flex-end;border-top:1px solid #F0F0F0">
+              <button type="button" class="btn btn-outline-mk" @click="modalVisita = false">Cancelar</button>
+              <button type="submit" class="btn" style="background:#3E8E5E;color:#fff;font-weight:600;">
+                <i class="fas fa-check me-1"></i>Registrar visita
+              </button>
+            </div>
+          </form>
+        </template>
+
+      </div>
+    </div>
+  </div>
+
+  {{-- Hidden forms for salida --}}
+  <form x-ref="salidaForm" method="POST" style="display:none">
+    @csrf
+    <input type="hidden" name="_method" value="PATCH">
+    <input type="hidden" name="hora_salida" :value="horaActual()">
+  </form>
+
 </div>{{-- /x-data --}}
 @endsection
 
 @push('scripts')
 <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 <script>
-function citasApp(citas, hoy, anio, mes, citasBaseUrl) {
+function citasApp(citas, visitas, hoy, anio, mes, citasBaseUrl, visitasSalidaUrlTemplate) {
   return {
     citas,
+    visitas,
     hoy,
     citasBaseUrl,
+    visitasSalidaUrlTemplate,
     selectedDate: hoy,
     selectedId: null,
     curYear: anio,
     curMonth: mes,
     activeView: 'Día',
     busqueda: '',
+    activeTab: 'citas',
     modalNuevaCita: false,
-    nuevaCita: { nombre: '', hora: '09:00', horaFin: '10:00', tipo: 'consulta' },
+    modalVisita: false,
+    visitaTab: 'informacion',
+    visitaVista: 'todas',
+    tipoError: false,
+    nuevaCita: { nombre: '', hora: '09:00', tipos: [], telefonoAspirante: '', telefonoAval: '' },
     statusFormValue: null,
 
     MONTHS: ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'],
     WEEKDAYS: ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'],
     DOWS: ['D','L','M','M','J','V','S'],
     HOURS: [8,9,10,11,12,13,14,15,16,17,18],
+
     STATUS_LABELS: {
       agendada: 'Agendada', terminada: 'Terminada', cancelada: 'Cancelada',
       reprogramada: 'Reprogramada', noasistio: 'No asistió'
     },
+
     TIPO_LABELS: {
-      valoracion: 'Valoración diagnóstica', consulta: 'Consulta médica',
-      terapia: 'Terapia individual', grupal: 'Sesión grupal',
-      nutricion: 'Evaluación nutricional', ingreso: 'Entrevista de ingreso',
-      familiar: 'Terapia familiar'
+      'valoracion_primera_vez': 'Valoración primera vez',
+      'valoracion_psicologica': 'Valoración psicológica',
+      'estudio_socioeconomico': 'Estudio socioeconómico',
+      'cita_ingreso':           'Cita de ingreso',
+    },
+
+    TIPOS_OPCIONES: [
+      { val: 'valoracion_primera_vez', label: 'Valoración por primera vez' },
+      { val: 'valoracion_psicologica', label: 'Valoración psicológica' },
+      { val: 'estudio_socioeconomico', label: 'Estudio socioeconómico' },
+      { val: 'cita_ingreso',           label: 'Cita de ingreso' },
+    ],
+
+    ACCION_LABELS: {
+      agendada:     'Cita agendada',
+      reagendada:   'Cita reagendada',
+      atendida:     'Marcada como atendida',
+      cancelada:    'Cita cancelada',
+      reprogramada: 'Cita reprogramada',
+      no_asistio:   'No asistió',
+    },
+
+    ACCION_ICONS: {
+      agendada:     'fa-calendar-check',
+      reagendada:   'fa-redo',
+      atendida:     'fa-check',
+      cancelada:    'fa-times',
+      reprogramada: 'fa-calendar-alt',
+      no_asistio:   'fa-user-times',
     },
 
     init() {
@@ -692,6 +1188,38 @@ function citasApp(citas, hoy, anio, mes, citasBaseUrl) {
       this.nowTopPx = (h < 8 || h >= 19) ? -1 : Math.round(((h - 8) * 60 + m) * 56 / 60);
     },
 
+    toggleTipo(val) {
+      const idx = this.nuevaCita.tipos.indexOf(val);
+      if (idx === -1) this.nuevaCita.tipos.push(val);
+      else this.nuevaCita.tipos.splice(idx, 1);
+      this.tipoError = false;
+    },
+
+    validarForm(e) {
+      if (this.nuevaCita.tipos.length === 0) {
+        e.preventDefault();
+        this.tipoError = true;
+        return false;
+      }
+      return true;
+    },
+
+    horaFin(horaInicio) {
+      if (!horaInicio) return '—';
+      const [h, m] = horaInicio.split(':').map(Number);
+      const total = h * 60 + m + 120;
+      const hh = Math.floor(total / 60) % 24;
+      const mm = total % 60;
+      const p = hh >= 12 ? 'PM' : 'AM';
+      const d = ((hh + 11) % 12) + 1;
+      return d + ':' + String(mm).padStart(2, '0') + ' ' + p;
+    },
+
+    tiposLabel(tipos) {
+      if (!tipos || tipos.length === 0) return '';
+      return tipos.map(t => this.TIPO_LABELS[t] || t).join(', ');
+    },
+
     submitStatus(val) {
       this.statusFormValue = val;
       this.$refs.statusForm.action = this.citasBaseUrl + '/' + this.citaSeleccionada.id + '/status';
@@ -702,7 +1230,7 @@ function citasApp(citas, hoy, anio, mes, citasBaseUrl) {
       const q = this.busqueda.toLowerCase().trim();
       return [...this.citas]
         .filter(c => c.fecha === this.selectedDate)
-        .filter(c => !q || c.paciente.toLowerCase().includes(q) || (c.tipo || '').toLowerCase().includes(q) || (c.motivo || '').toLowerCase().includes(q))
+        .filter(c => !q || c.paciente.toLowerCase().includes(q) || this.tiposLabel(c.tipo).toLowerCase().includes(q))
         .sort((a, b) => a.start.localeCompare(b.start));
     },
 
@@ -727,9 +1255,7 @@ function citasApp(citas, hoy, anio, mes, citasBaseUrl) {
     },
 
     agendaMinutos() {
-      return this.citasDelDia
-        .filter(c => c.status !== 'cancelada')
-        .reduce((sum, c) => sum + this.durMin(c.start, c.end), 0);
+      return this.citasDelDia.filter(c => c.status !== 'cancelada').length * 120;
     },
 
     get isPastDate() { return this.selectedDate < this.hoy; },
@@ -816,7 +1342,7 @@ function citasApp(citas, hoy, anio, mes, citasBaseUrl) {
     },
 
     durMin(s, e) {
-      if (!s || !e) return 45;
+      if (!s || !e) return 120;
       const [ah, am] = s.split(':').map(Number);
       const [bh, bm] = e.split(':').map(Number);
       return (bh * 60 + bm) - (ah * 60 + am);
@@ -833,6 +1359,29 @@ function citasApp(citas, hoy, anio, mes, citasBaseUrl) {
 
     pad2(n) { return String(n).padStart(2, '0'); },
     pad4(n) { return String(n).padStart(4, '0'); },
+
+    // ── Visitas ──────────────────────────────────────────────────────────────
+
+    get visitasDelDia() {
+      return this.visitas.filter(v => v.fecha === this.selectedDate)
+        .sort((a, b) => a.horaLlegada.localeCompare(b.horaLlegada));
+    },
+
+    get visitasFiltradas() {
+      if (this.visitaVista === 'todas') return this.visitasDelDia;
+      return this.visitasDelDia.filter(v => v.tipo === this.visitaVista);
+    },
+
+    horaActual() {
+      const now = new Date();
+      return this.pad2(now.getHours()) + ':' + this.pad2(now.getMinutes());
+    },
+
+    registrarSalida(id) {
+      const url = this.visitasSalidaUrlTemplate.replace('__ID__', id);
+      this.$refs.salidaForm.action = url;
+      this.$nextTick(() => this.$refs.salidaForm.submit());
+    },
   };
 }
 </script>

@@ -66,6 +66,7 @@ class UsuarioController extends Controller
             'apellido'   => '',
             'id_area'    => 1, // Default area or from request
             'puesto'     => $validated['role'],
+            'rol_clave'  => $validated['role'],
             'telefono'   => $validated['phone'],
         ]);
 
@@ -106,9 +107,10 @@ class UsuarioController extends Controller
 
         if ($usuario->personal) {
             $usuario->personal->update([
-                'nombre' => $validated['name'],
-                'puesto' => $validated['role'],
-                'telefono' => $validated['phone'],
+                'nombre'    => $validated['name'],
+                'puesto'    => $validated['role'],
+                'rol_clave' => $validated['role'],
+                'telefono'  => $validated['phone'],
             ]);
         }
 
