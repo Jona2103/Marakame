@@ -10,28 +10,29 @@ class Cita extends Model
 {
     use HasFactory;
 
-    protected $table = 'citas';
+    protected $table      = 'citas';
     protected $primaryKey = 'id_cita';
-    public $incrementing = false;
-    protected $keyType = 'string';
-    public $timestamps = false;
+    public $incrementing  = false;
+    protected $keyType    = 'string';
+    public $timestamps    = false;
 
     protected $fillable = [
         'id_cita',
         'nombre_de',
-        'motivo',
         'tipo',
+        'telefono_aspirante',
+        'telefono_aval',
+        'id_aspirante',
         'id_paciente',
         'fecha_hora',
         'hora_fin',
         'status',
         'id_profesional',
-        'sala',
-        'unidad',
     ];
 
     protected $casts = [
         'fecha_hora' => 'datetime',
+        'tipo'       => 'array',
     ];
 
     protected static function boot(): void
@@ -46,7 +47,7 @@ class Cita extends Model
 
     public function paciente()
     {
-        return $this->belongsTo(Personal::class, 'id_paciente', 'id_paciente');
+        return $this->belongsTo(Paciente::class, 'id_paciente', 'id_paciente');
     }
 
     public function profesional()
@@ -59,6 +60,11 @@ class Cita extends Model
         return $this->belongsTo(CitaStatus::class, 'status');
     }
 
+    public function bitacora()
+    {
+        return $this->hasMany(CitaBitacora::class, 'id_cita', 'id_cita')->orderBy('created_at');
+    }
+
     public function getFechaAttribute(): string
     {
         return $this->fecha_hora?->toDateString() ?? '';
@@ -69,14 +75,9 @@ class Cita extends Model
         return $this->fecha_hora?->format('H:i') ?? '';
     }
 
+    // Citas always last 2 hours.
     public function getDuracionMinAttribute(): int
     {
-        if (!$this->hora_fin || !$this->fecha_hora) {
-            return 45;
-        }
-        [$h, $m] = explode(':', $this->hora_fin);
-        $fin = (int)$h * 60 + (int)$m;
-        $ini = $this->fecha_hora->hour * 60 + $this->fecha_hora->minute;
-        return max(15, $fin - $ini);
+        return 120;
     }
 }
