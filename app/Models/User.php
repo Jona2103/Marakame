@@ -68,7 +68,7 @@ class User extends Authenticatable
             'Médico Psiquiatra', 'Médico', 'doctor' => 'doctor',
             'Psicóloga Clínica', 'Psicólogo', 'psychologist' => 'psychologist',
             'Enfermería', 'Enfermera', 'Enfermero', 'nurse' => 'nurse',
-            'Trabajo Social', 'Trabajador Social', 'social_worker' => 'social_worker',
+            'Trabajo Social', 'Trabajador Social', 'social_worker', 'trabajador_social' => 'social_worker',
             'Nutrición', 'Nutriólogo', 'Nutrióloga', 'nutritionist' => 'nutritionist',
             'Recepcionista', 'receptionist' => 'receptionist',
             'Finanzas', 'Contador', 'finance' => 'finance',
@@ -155,6 +155,13 @@ class User extends Authenticatable
 
     public function homeRoute(): string
     {
+        $rolClave = $this->personal?->rol_clave ?? $this->role ?? '';
+
+        // Roles que aterrizan directo en Citas, sin dashboard de módulo
+        if (in_array($rolClave, ['receptionist', 'recepcion', 'asesora', 'social_worker'], true)) {
+            return 'ADS.Citas.index';
+        }
+
         $areaId = $this->personal?->id_area;
 
         return match((int) $areaId) {

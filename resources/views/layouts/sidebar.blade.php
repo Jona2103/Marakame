@@ -27,6 +27,7 @@
     @foreach($sidebarMenu as $group)
       @if($group['key'] === 'principal' || in_array($group['key'], $allowedSections))
         @foreach($group['items'] as $item)
+          @if(!isset($item['exclude_roles']) || !in_array($rolClave, $item['exclude_roles']))
           @php
             $targetRoute = $item['route'] === 'dashboard' ? $homeRoute : $item['route'];
             $isActive = $item['route'] === 'dashboard'
@@ -43,6 +44,7 @@
             </span>
             <span class="sidebar-item-label">{{ $item['label'] }}</span>
           </a>
+          @endif
         @endforeach
       @endif
     @endforeach
