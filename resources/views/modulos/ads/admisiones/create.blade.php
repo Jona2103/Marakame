@@ -138,9 +138,9 @@
         </div>
 
         <div class="col-md-4">
-          <label class="mk-label">Atendió <span class="text-danger">*</span></label>
+          <label class="mk-label">Atendió</label>
           <input type="text" name="quien_atendio" id="f-quien_atendio" class="form-control"
-            placeholder="Nombre del responsable"
+            readonly style="background:#f5f5f5;cursor:not-allowed;"
             value="{{ old('quien_atendio', $dbLlamada->quien_atendio ?? auth()->user()->name) }}">
         </div>
       </div>
@@ -331,6 +331,49 @@
           <input type="text" name="ocupacion" class="form-control" placeholder="Ocupación actual" value="{{ old('ocupacion', $dbAsp->ocupacion ?? '') }}">
         </div>
       </div>
+
+      <hr class="mk-divider">
+
+      <div class="row g-3">
+        <div class="col-12">
+          <label class="mk-label mb-2">¿El prospecto pertenece a un pueblo originario (etnia)?</label>
+          <div class="d-flex gap-3 mb-2">
+            <label class="mk-chip-label">
+              <input type="radio" name="pueblo_originario" value="1" id="pueblo-originario-si"
+                {{ old('pueblo_originario', $dbLlamada->pueblo_originario ?? '') == '1' ? 'checked' : '' }} hidden>
+              <span class="mk-chip">Sí</span>
+            </label>
+            <label class="mk-chip-label">
+              <input type="radio" name="pueblo_originario" value="0" id="pueblo-originario-no"
+                {{ old('pueblo_originario', $dbLlamada->pueblo_originario ?? '') == '0' ? 'checked' : '' }} hidden>
+              <span class="mk-chip">No</span>
+            </label>
+          </div>
+          <input type="text" name="cual_pueblo" id="f-cual_pueblo"
+            class="form-control"
+            placeholder="Especificar pueblo originario..."
+            value="{{ old('cual_pueblo', $dbLlamada->cual_pueblo ?? '') }}"
+            style="{{ old('pueblo_originario', $dbLlamada->pueblo_originario ?? '') == '1' ? '' : 'display:none' }}"
+            {{ old('pueblo_originario', $dbLlamada->pueblo_originario ?? '') == '1' ? '' : 'disabled' }}>
+        </div>
+
+        <div class="col-md-6">
+          <label class="mk-label">Orientación sexual</label>
+          <select name="orientacion_sexual" class="form-select">
+            <option value="">-- Seleccionar --</option>
+            @foreach(['Heterosexual', 'Homosexual', 'Sin especificar'] as $os)
+              <option value="{{ $os }}" {{ old('orientacion_sexual', $dbLlamada->orientacion_sexual ?? '') === $os ? 'selected' : '' }}>{{ $os }}</option>
+            @endforeach
+          </select>
+        </div>
+
+        <div class="col-md-6">
+          <label class="mk-label">Identidad sexual</label>
+          <input type="text" name="identidad_sexual" class="form-control"
+            placeholder="Ej. Hombre cisgénero, Mujer transgénero, No binario..."
+            value="{{ old('identidad_sexual', $dbLlamada->identidad_sexual ?? '') }}">
+        </div>
+      </div>
     </div>
   </div>
 
@@ -355,11 +398,24 @@
       <label class="mk-label mb-2">Seleccione las sustancias <span class="text-danger">*</span></label>
       <div class="d-flex flex-wrap gap-2" id="sustancias-container">
 
-        @foreach([
-          'Alcohol','Cocaína','Marihuana','Base','Éxtasis','Cristal','Tabaco',
-          'BZD','Inhalantes','TCA','Ludopatía','Ácidos'
-        ] as $s)
-        <label class="mk-chip-label">
+        @php
+          $sustanciasInfo = [
+            'Alcohol'    => 'Trastorno por uso de alcohol; genera dependencia física y psicológica con síndrome de abstinencia grave.',
+            'Cocaína'    => 'Estimulante del SNC; uso prolongado produce dependencia intensa y daño cardiovascular.',
+            'Marihuana'  => 'Derivado del cannabis; uso frecuente asociado a trastorno por uso de cannabis y síntomas psicóticos.',
+            'Base'       => 'Cocaína base (pasta base); forma altamente adictiva con deterioro cognitivo y físico rápido.',
+            'Éxtasis'    => 'MDMA; estimulante-empatógeno con dependencia psicológica y riesgo de daño neurológico.',
+            'Cristal'    => 'Metanfetamina cristalizada; altamente adictiva con deterioro severo del sistema nervioso central.',
+            'Tabaco'     => 'Dependencia a nicotina; factor de riesgo cardiovascular, pulmonar y oncológico.',
+            'BZD'        => 'Benzodiazepinas (ansiolíticos); alta dependencia física; la abstinencia puede ser potencialmente peligrosa.',
+            'Inhalantes' => 'Solventes y gases volátiles; causan daño neurológico, hepático y renal por inhalación.',
+            'TCA'        => 'Trastorno de conducta alimentaria (anorexia, bulimia, atracón); requiere abordaje integral multidisciplinar.',
+            'Ludopatía'  => 'Trastorno por juego compulsivo; genera consecuencias económicas, familiares y emocionales graves.',
+            'Ácidos'     => 'Alucinógenos (LSD, psilocibina); pueden precipitar episodios psicóticos y trastornos perceptivos persistentes.',
+          ];
+        @endphp
+        @foreach($sustanciasInfo as $s => $desc)
+        <label class="mk-chip-label" title="{{ $desc }}">
           <input type="checkbox" name="sustancias[]" value="{{ $s }}"
             {{ in_array($s, old('sustancias', $dbSustancias)) ? 'checked' : '' }} hidden>
           <span class="mk-chip">{{ $s }}</span>
@@ -474,76 +530,64 @@
 
     <div class="card-body">
 
-      <div class="row g-3">
-        <div class="col-md-6">
-          <label class="mk-label">Posibilidades económicas</label>
-          <input type="text" name="posibilidades_economicas" id="f-posibilidades_economicas"
-            class="form-control"
-            placeholder="Descripción breve"
-            value="{{ old('posibilidades_economicas', $dbLlamada->posibilidades_economicas ?? '') }}">
-        </div>
+      <label class="mk-label mb-2">Tipo de acuerdo tomado</label>
+      <div class="d-flex flex-wrap gap-2 mb-3">
+        @foreach(['cita' => 'Cita', 'redireccionamiento' => 'Redireccionamiento', 'otro' => 'Otro acuerdo'] as $val => $lbl)
+        <label class="mk-chip-label">
+          <input type="radio" name="tipo_acuerdo" value="{{ $val }}" id="tipo-acuerdo-{{ $val }}"
+            {{ old('tipo_acuerdo', $dbLlamada->tipo_acuerdo ?? '') == $val ? 'checked' : '' }} hidden>
+          <span class="mk-chip">{{ $lbl }}</span>
+        </label>
+        @endforeach
+      </div>
 
-        <div class="col-md-6">
-          <label class="mk-label">Nombre del médico que valoró</label>
-          <input type="text" name="nombre_medico"
-            class="form-control"
-            placeholder="Dr. / Lic."
-            value="{{ old('nombre_medico', $dbLlamada->nombre_medico ?? '') }}">
-        </div>
+      <div id="campo-institucion"
+        style="{{ old('tipo_acuerdo', $dbLlamada->tipo_acuerdo ?? '') == 'redireccionamiento' ? '' : 'display:none' }}">
+        <label class="mk-label">Institución de redireccionamiento</label>
+        <input type="text" name="institucion_redireccionamiento"
+          class="form-control mb-3"
+          placeholder="Nombre de la institución a la que se redirige..."
+          value="{{ old('institucion_redireccionamiento', $dbLlamada->institucion_redireccionamiento ?? '') }}"
+          {{ old('tipo_acuerdo', $dbLlamada->tipo_acuerdo ?? '') != 'redireccionamiento' ? 'disabled' : '' }}>
+      </div>
+
+      <div id="campo-otro-acuerdo"
+        style="{{ old('tipo_acuerdo', $dbLlamada->tipo_acuerdo ?? '') == 'otro' ? '' : 'display:none' }}">
+        <label class="mk-label">Descripción del acuerdo</label>
+        <input type="text" name="otro_acuerdo"
+          class="form-control mb-3"
+          placeholder="Especificar el acuerdo tomado..."
+          value="{{ old('otro_acuerdo', $dbLlamada->otro_acuerdo ?? '') }}"
+          {{ old('tipo_acuerdo', $dbLlamada->tipo_acuerdo ?? '') != 'otro' ? 'disabled' : '' }}>
       </div>
 
       <hr class="mk-divider">
 
-      <label class="mk-label mb-2">Acuerdo tomado</label>
+      <label class="mk-label mb-2">Seguimiento</label>
 
       <div class="row g-3">
 
-        <div class="col-md-3">
+        <div class="col-md-4">
           <label class="mk-label">Llamarle</label>
           <input type="date" name="llamarle_fecha"
             class="form-control acuerdo-fecha"
             value="{{ old('llamarle_fecha', $dbLlamada->llamarle_fecha ?? '') }}">
         </div>
 
-        <div class="col-md-3">
+        <div class="col-md-4">
           <label class="mk-label">Esperar llamada</label>
           <input type="date" name="esperar_llamada"
             class="form-control acuerdo-fecha"
             value="{{ old('esperar_llamada', $dbLlamada->esperar_llamada ?? '') }}">
         </div>
 
-        <div class="col-md-3">
+        <div class="col-md-4">
           <label class="mk-label">Esperar visita</label>
           <input type="date" name="esperar_visita"
             class="form-control acuerdo-fecha"
             value="{{ old('esperar_visita', $dbLlamada->esperar_visita ?? '') }}">
         </div>
 
-        <div class="col-md-3">
-          <label class="mk-label">Posible ingreso</label>
-          <input type="date" name="posible_ingreso"
-            class="form-control acuerdo-fecha"
-            value="{{ old('posible_ingreso', $dbLlamada->posible_ingreso ?? '') }}">
-        </div>
-
-      </div>
-
-      <div class="mt-3">
-        <label class="mk-label">Otro acuerdo</label>
-        <input type="text" name="otro_acuerdo"
-          class="form-control"
-          placeholder="Especificar"
-          value="{{ old('otro_acuerdo', $dbLlamada->otro_acuerdo ?? '') }}">
-      </div>
-
-      <hr class="mk-divider">
-
-      <div class="mt-3">
-        <label class="mk-label">Conclusión médica</label>
-        <textarea name="conclusion_medica"
-          class="form-control"
-          rows="4"
-          placeholder="Resumen y conclusión del médico...">{{ old('conclusion_medica', $dbLlamada->conclusion_medica ?? '') }}</textarea>
       </div>
 
     </div>
@@ -690,10 +734,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     if (id === 's4') {
-      const posib = document.querySelector('[name="posibilidades_economicas"]')?.value?.trim();
-      if (!posib) {
-        errors.push('Se recomienda registrar las posibilidades económicas antes de continuar');
-      }
+      // sin campo obligatorio en s4
     }
 
     return errors;
@@ -811,6 +852,57 @@ document.addEventListener('DOMContentLoaded', function () {
 
   tratRadios.forEach(r => r.addEventListener('change', actualizarTratamiento));
   actualizarTratamiento();
+
+  // ── Pueblo originario: habilitar/deshabilitar campo ────────
+  const puebloSiRadio   = document.getElementById('pueblo-originario-si');
+  const cualPuebloInput = document.getElementById('f-cual_pueblo');
+
+  function actualizarPuebloOriginario() {
+    const esSi = puebloSiRadio?.checked;
+    if (cualPuebloInput) {
+      cualPuebloInput.style.display = esSi ? '' : 'none';
+      cualPuebloInput.disabled = !esSi;
+      if (!esSi) cualPuebloInput.value = '';
+    }
+  }
+
+  document.querySelectorAll('[name="pueblo_originario"]').forEach(r =>
+    r.addEventListener('change', actualizarPuebloOriginario)
+  );
+  actualizarPuebloOriginario();
+
+  // ── Tipo de acuerdo: campos condicionales ──────────────────
+  const campoInstitucion = document.getElementById('campo-institucion');
+  const campoOtroAcuerdo = document.getElementById('campo-otro-acuerdo');
+  const inputInstitucion  = campoInstitucion?.querySelector('input');
+  const inputOtroAcuerdo  = campoOtroAcuerdo?.querySelector('input');
+
+  function actualizarTipoAcuerdo() {
+    const val = document.querySelector('[name="tipo_acuerdo"]:checked')?.value;
+
+    if (campoInstitucion) {
+      const esRedirect = val === 'redireccionamiento';
+      campoInstitucion.style.display = esRedirect ? '' : 'none';
+      if (inputInstitucion) {
+        inputInstitucion.disabled = !esRedirect;
+        if (!esRedirect) inputInstitucion.value = '';
+      }
+    }
+
+    if (campoOtroAcuerdo) {
+      const esOtro = val === 'otro';
+      campoOtroAcuerdo.style.display = esOtro ? '' : 'none';
+      if (inputOtroAcuerdo) {
+        inputOtroAcuerdo.disabled = !esOtro;
+        if (!esOtro) inputOtroAcuerdo.value = '';
+      }
+    }
+  }
+
+  document.querySelectorAll('[name="tipo_acuerdo"]').forEach(r =>
+    r.addEventListener('change', actualizarTipoAcuerdo)
+  );
+  actualizarTipoAcuerdo();
 
   // ── Fecha: solo hoy ────────────────────────────────────────
   const fechaInput = document.getElementById('f-fecha');
