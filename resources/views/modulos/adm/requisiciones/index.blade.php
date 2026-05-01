@@ -25,6 +25,16 @@
 
 tr.highlight-row { background:rgba(249,115,22,.04); }
 tr.highlight-row:hover { background:rgba(249,115,22,.08) !important; }
+
+.kpi-selectable {
+  cursor: pointer;
+  border-top: none !important;
+  transition: background 0.25s ease, transform 0.2s ease, box-shadow 0.2s ease !important;
+}
+.kpi-selectable.selected {
+  transform: translateY(-4px) !important;
+  box-shadow: 0 10px 28px rgba(0,0,0,0.14) !important;
+}
 </style>
 @endpush
 
@@ -58,7 +68,7 @@ tr.highlight-row:hover { background:rgba(249,115,22,.08) !important; }
 {{-- KPI Cards --}}
 <div class="row g-3 mb-4">
   <div class="col-6 col-xl-3">
-    <div class="kpi-card animate-in">
+    <div class="kpi-card animate-in kpi-selectable" data-accent="#8B1A2B" style="border-left:3px solid #8B1A2B;">
       <div class="d-flex justify-content-between align-items-start mb-3">
         <div class="kpi-icon icon-primary"><i class="fas fa-clipboard-list"></i></div>
         <span style="font-size:10px;font-weight:700;color:var(--mk-text-secondary);letter-spacing:.8px;">TOTAL</span>
@@ -68,7 +78,7 @@ tr.highlight-row:hover { background:rgba(249,115,22,.08) !important; }
     </div>
   </div>
   <div class="col-6 col-xl-3">
-    <div class="kpi-card animate-in animate-delay-1" style="border-top:3px solid #EA580C;">
+    <div class="kpi-card animate-in animate-delay-1 kpi-selectable" data-accent="#EA580C" style="border-left:3px solid #EA580C;">
       <div class="d-flex justify-content-between align-items-start mb-3">
         <div class="kpi-icon" style="background:rgba(249,115,22,.12);color:#EA580C;"><i class="fas fa-hourglass-half"></i></div>
         <span style="font-size:10px;font-weight:700;color:#EA580C;background:rgba(249,115,22,.1);padding:2px 8px;border-radius:10px;">PENDIENTES</span>
@@ -78,7 +88,7 @@ tr.highlight-row:hover { background:rgba(249,115,22,.08) !important; }
     </div>
   </div>
   <div class="col-6 col-xl-3">
-    <div class="kpi-card animate-in animate-delay-2">
+    <div class="kpi-card animate-in animate-delay-2 kpi-selectable" data-accent="#198754" style="border-left:3px solid #198754;">
       <div class="d-flex justify-content-between align-items-start mb-3">
         <div class="kpi-icon icon-success"><i class="fas fa-check-circle"></i></div>
         <span style="font-size:10px;font-weight:700;color:var(--mk-success);letter-spacing:.8px;">OK</span>
@@ -88,7 +98,7 @@ tr.highlight-row:hover { background:rgba(249,115,22,.08) !important; }
     </div>
   </div>
   <div class="col-6 col-xl-3">
-    <div class="kpi-card animate-in animate-delay-3">
+    <div class="kpi-card animate-in animate-delay-3 kpi-selectable" data-accent="#DC2626" style="border-left:3px solid #DC2626;">
       <div class="d-flex justify-content-between align-items-start mb-3">
         <div class="kpi-icon" style="background:rgba(239,68,68,.1);color:#DC2626;"><i class="fas fa-times-circle"></i></div>
         <span style="font-size:10px;font-weight:700;color:#DC2626;letter-spacing:.8px;">RECHAZ.</span>
@@ -213,17 +223,29 @@ tr.highlight-row:hover { background:rgba(249,115,22,.08) !important; }
 
 @endsection
 
-@push('styles')
-<style>
-  .act-row { display: flex; gap: 4px; opacity: .45; transition: opacity .15s; justify-content: center; }
-  tr:hover .act-row { opacity: 1; }
-  .act-btn {
-    width: 30px; height: 30px; border-radius: 8px; background: transparent;
-    border: 1px solid #E2E2E2; display: inline-flex; align-items: center;
-    justify-content: center; color: var(--mk-text-secondary); cursor: pointer;
-    transition: all .15s; text-decoration: none; font-size: 12px; flex-shrink: 0;
+@push('scripts')
+<script>
+  function hexToRgba(hex, a) {
+    const r = parseInt(hex.slice(1,3),16);
+    const g = parseInt(hex.slice(3,5),16);
+    const b = parseInt(hex.slice(5,7),16);
+    return `rgba(${r},${g},${b},${a})`;
   }
-  .act-btn:hover { border-color: var(--mk-primary); color: var(--mk-primary); background: rgba(139,26,43,.05); }
-  .cell-folio { font-size: 13px; font-weight: 700; color: var(--mk-primary); letter-spacing: .3px; }
-</style>
+
+  document.querySelectorAll('.kpi-selectable').forEach(card => {
+    card.addEventListener('click', function() {
+      const accent = this.dataset.accent;
+      document.querySelectorAll('.kpi-selectable').forEach(c => {
+        c.classList.remove('selected');
+        c.style.background = '';
+        if (c.querySelector('.kpi-value')) c.querySelector('.kpi-value').style.color = '';
+      });
+      this.classList.add('selected');
+      this.style.background = hexToRgba(accent, 0.10);
+      if (this.querySelector('.kpi-value')) {
+        this.querySelector('.kpi-value').style.color = accent;
+      }
+    });
+  });
+</script>
 @endpush
