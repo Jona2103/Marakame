@@ -44,7 +44,7 @@ return [
         'psicologo' => [
             'label'   => 'Psicóloga Clínica',
             'modules' => [
-                'admissions' => 'read', 'clinical' => 'full', 'medical' => 'read',
+                'admissions' => 'none', 'clinical' => 'full', 'medical' => 'none',
                 'warehouse'  => 'none', 'finance'  => 'none', 'legal'   => 'none',
                 'management' => 'none', 'docs'     => 'full',
                 'purchases'  => 'none', 'treasury' => 'none', 'hr'      => 'none',
@@ -147,7 +147,7 @@ return [
         'coterapeuta' => [
             'label'   => 'Coterapeuta',
             'modules' => [
-                'admissions' => 'none',  'clinical' => 'full',  'medical' => 'read',
+                'admissions' => 'none',  'clinical' => 'full',  'medical' => 'null',
                 'warehouse'  => 'none',  'finance'  => 'none',  'legal'   => 'none',
                 'management' => 'none',  'docs'     => 'full',
                 'purchases'  => 'none',  'treasury' => 'none',  'hr'      => 'none',
@@ -375,7 +375,7 @@ return [
         ],
         'admisiones' => [
             'director', 'social_worker', 'receptionist',
-            'consejero_asignado', 'encargada_familia', 'jefa_admisiones',
+            'encargada_familia', 'jefa_admisiones',
             'asesora', 'encargada_prevencion', 'recepcion', 'director_admin',
         ],
         'estadisticas' => [
@@ -383,22 +383,20 @@ return [
         ],
         'clinica' => [
             'director', 'doctor', 'psicologo', 'nurse',
-            'jefe_clinico', 'consejero_asignado', 'coterapeuta', 'terapeuta_post',
-            'encargada_familia', 'terapeuta_grupo', 'jefe_medico', 'medico',
+            'jefe_clinico', 'encargada_familia', 'jefe_medico', 'medico',
             'enfermero', 'director_admin', 'jefa_administracion',
         ],
         'medico' => [
             'director', 'doctor', 'nurse', 'nutritionist',
-            'jefe_medico', 'medico', 'nutriologo', 'enfermero', 'coterapeuta',
-            'terapeuta_grupo', 'director_admin', 'jefa_administracion',
+            'jefe_medico', 'medico', 'nutriologo', 'enfermero',
+            'director_admin', 'jefa_administracion',
         ],
         'finanzas' => [
             'director', 'finance',
             'director_admin', 'jefa_administracion', 'asistente_contable', 'encargada_materiales',
         ],
         'recursos_materiales' => [
-            'director', 'finance',
-            'jefe_clinico', 'director_admin', 'jefa_administracion',
+            'director', 'finance', 'director_admin', 'jefa_administracion',
             'asistente_contable', 'encargada_materiales',
         ],
         'almacen' => [
@@ -424,13 +422,14 @@ return [
         ],
         'docs' => [
             'director', 'doctor', 'psychologist', 'nurse', 'nutritionist',
-            'jefe_clinico', 'consejero_asignado', 'coterapeuta', 'terapeuta_post',
-            'encargada_familia', 'terapeuta_grupo', 'jefe_medico', 'medico',
+            'jefe_clinico', 'encargada_familia', 'jefe_medico', 'medico',
             'nutriologo', 'enfermero', 'encargada_prevencion',
             'unidad_juridica', 'unidad_transparencia', 'asistente_direccion',
             'director_admin', 'jefa_administracion', 'encargado_difusion',
         ],
+        'agenda_clinica'    => ['jefe_clinico'],
         'requisiciones_cli' => ['jefe_clinico'],
+        'requisiciones_ter' => ['coterapeuta', 'terapeuta_grupo', 'terapeuta_post', 'consejero_asignado'],
     ],
 
     /*
@@ -566,9 +565,21 @@ return [
             ],
         ],
         [
+            'key'   => 'agenda_clinica',
+            'items' => [
+                ['label' => 'Agendar actividades', 'route' => 'CLI.Agenda.index', 'icon' => 'icon-citas.png', 'prefix' => 'CLI.Agenda'],
+            ],
+        ],
+        [
             'key'   => 'requisiciones_cli',
             'items' => [
                 ['label' => 'Mis Requisiciones', 'route' => 'CLI.Requisiciones.index',  'icon' => 'icon-documentos.png', 'prefix' => 'CLI.Requisiciones'],
+            ],
+        ],
+        [
+            'key'   => 'requisiciones_ter',
+            'items' => [
+                ['label' => 'Mis Solicitudes', 'route' => 'CLI.TerRequisiciones.index', 'icon' => 'icon-documentos.png', 'prefix' => 'CLI.TerRequisiciones'],
             ],
         ],
         [
