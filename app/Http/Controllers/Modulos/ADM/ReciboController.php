@@ -7,6 +7,7 @@ use App\Models\Admission;
 use App\Models\Patient;
 use App\Models\Receipt;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class ReciboController extends Controller
 {
@@ -66,7 +67,7 @@ class ReciboController extends Controller
             'amount'                  => 'required|numeric|min:0.01',
             'concept'                 => 'required|string|max:255',
             'importe_con_letra'       => 'nullable|string|max:500',
-            'payment_method'          => 'required|in:cash,card,transfer,check',
+            'payment_method'          => 'required|in:transfer',
             'reference_number'        => 'nullable|string|max:255',
             'status'                  => 'required|in:pending,paid',
             'payment_date'            => 'nullable|date',
@@ -126,7 +127,7 @@ class ReciboController extends Controller
             'monto_tratamiento'       => 'nullable|numeric|min:0',
             'monto_programa_familiar' => 'nullable|numeric|min:0',
             'importe_con_letra'       => 'nullable|string|max:500',
-            'payment_method'          => 'required|in:cash,card,transfer,check',
+            'payment_method'          => 'required|in:transfer',
             'reference_number'        => 'nullable|string|max:255',
             'status'                  => 'required|in:pending,paid,cancelled,refunded',
             'payment_date'            => 'nullable|date',
@@ -156,6 +157,54 @@ class ReciboController extends Controller
 
         return redirect()->route('ADM.Recibos.index')
             ->with('success', 'Recibo eliminado.');
+    }
+
+    public function datosSocioeconomico(Patient $patient)
+    {
+        $admission = Admission::where('patient_id', $patient->id)
+            ->orderByDesc('admission_date')
+            ->first();
+
+        $patientName   = trim(($patient->first_name ?? '') . ' ' . ($patient->last_name ?? ''));
+        $responsibleName = $admission?->responsible_family_member;
+
+        $socio = DB::table('socioeconomico')
+            ->whereNull('deleted_at')
+            ->where(function ($q) use ($patientName, $responsibleName) {
+                if ($patientName) {
+                    $q->orWhere('beneficiario_nombre', 'like', "%{$patientName}%");
+                }
+                if ($responsibleName) {
+                    $q->orWhere('se_nombre_completo', 'like', "%{$responsibleName}%");
+                    $q->orWhere('firma_solicitante_nombre', 'like', "%{$responsibleName}%");
+                }
+            })
+            ->orderByDesc('created_at')
+            ->first();
+
+        if (!$socio) {
+            return response()->json([
+                'found'          => false,
+                'nombre_pagador' => $responsibleName,
+                'telefono_pagador' => $admission?->responsible_phone,
+            ]);
+        }
+
+        $direccion = implode(', ', array_filter([
+            $socio->direccion_calle,
+            $socio->colonia,
+            $socio->municipio,
+        ]));
+
+        return response()->json([
+            'found'              => true,
+            'nombre_pagador'     => $socio->se_nombre_completo ?: $responsibleName,
+            'telefono_pagador'   => $socio->celular ?: $socio->tel_fijo ?: $admission?->responsible_phone,
+            'direccion_pagador'  => $direccion,
+            'cp_pagador'         => $socio->cp,
+            'monto_tratamiento'  => $socio->costo_tratamiento ? (float) $socio->costo_tratamiento : null,
+            'dias_tratamiento'   => $socio->dias_tratamiento ?? null,
+        ]);
     }
 
     public function verify(Request $request, Receipt $recibo)

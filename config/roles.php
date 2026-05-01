@@ -288,7 +288,7 @@ return [
             'label'   => 'Asistente Contable',
             'modules' => [
                 'admissions' => 'none',  'clinical' => 'none',  'medical' => 'none',
-                'warehouse'  => 'none',  'finance'  => 'read',  'legal'   => 'none',
+                'warehouse'  => 'full',  'finance'  => 'read',  'legal'   => 'none',
                 'management' => 'none',  'docs'     => 'none',
                 'purchases'  => 'read',  'treasury' => 'read',  'hr'      => 'none',
                 'statistics' => 'none',
@@ -300,6 +300,16 @@ return [
                 'admissions' => 'none',  'clinical' => 'none',  'medical' => 'none',
                 'warehouse'  => 'none',  'finance'  => 'none',  'legal'   => 'none',
                 'management' => 'read',  'docs'     => 'read',
+                'purchases'  => 'none',  'treasury' => 'none',  'hr'      => 'none',
+                'statistics' => 'none',
+            ],
+        ],
+        'chofer_direccion' => [
+            'label'   => 'Chofer de Dirección',
+            'modules' => [
+                'admissions' => 'none',  'clinical' => 'none',  'medical' => 'none',
+                'warehouse'  => 'none',  'finance'  => 'none',  'legal'   => 'none',
+                'management' => 'none',  'docs'     => 'none',
                 'purchases'  => 'none',  'treasury' => 'none',  'hr'      => 'none',
                 'statistics' => 'none',
             ],
@@ -369,7 +379,7 @@ return [
             'encargada_familia', 'terapeuta_grupo', 'jefe_medico', 'medico',
             'nutriologo', 'enfermero', 'jefa_admisiones', 'asesora',
             'encargada_prevencion', 'recepcion', 'director_admin', 'jefa_administracion',
-            'asistente_contable', 'asistente_direccion', 'encargada_rh',
+            'asistente_contable', 'asistente_direccion', 'chofer_direccion', 'encargada_rh',
             'encargada_materiales', 'unidad_juridica', 'unidad_transparencia',
             'encargado_difusion',
         ],
@@ -385,12 +395,12 @@ return [
             'director', 'doctor', 'psicologo', 'nurse',
             'jefe_clinico', 'consejero_asignado', 'coterapeuta', 'terapeuta_post',
             'encargada_familia', 'terapeuta_grupo', 'jefe_medico', 'medico',
-            'enfermero', 'director_admin', 'jefa_administracion',
+            'enfermero', 'director_admin',
         ],
         'medico' => [
             'director', 'doctor', 'nurse', 'nutritionist',
             'jefe_medico', 'medico', 'nutriologo', 'enfermero', 'coterapeuta',
-            'terapeuta_grupo', 'director_admin', 'jefa_administracion',
+            'terapeuta_grupo', 'director_admin',
         ],
         'finanzas' => [
             'director', 'finance',
@@ -415,7 +425,7 @@ return [
         ],
         'juridica' => [
             'director', 'legal',
-            'unidad_juridica', 'unidad_transparencia', 'director_admin', 'jefa_administracion',
+            'unidad_juridica', 'unidad_transparencia', 'director_admin',
         ],
         'direccion' => [
             'director', 'admin',
@@ -428,7 +438,7 @@ return [
             'encargada_familia', 'terapeuta_grupo', 'jefe_medico', 'medico',
             'nutriologo', 'enfermero', 'encargada_prevencion',
             'unidad_juridica', 'unidad_transparencia', 'asistente_direccion',
-            'director_admin', 'jefa_administracion', 'encargado_difusion',
+            'director_admin', 'encargado_difusion',
         ],
         'requisiciones_cli' => ['jefe_clinico'],
     ],
@@ -473,6 +483,7 @@ return [
         'unidad_juridica'      => 'Titular Unidad Jurídica',
         'unidad_transparencia' => 'Titular Unidad Transparencia',
         'encargado_difusion'   => 'Encargado de Difusión',
+        'chofer_direccion'     => 'Chofer de Dirección',
     ],
 
     /*
@@ -507,6 +518,7 @@ return [
             'key'   => 'estadisticas',
             'items' => [
                 ['label' => 'Estadísticas', 'route' => 'ADS.Estadisticas.index', 'icon' => 'icon-dashboard.png', 'prefix' => 'ADS.Estadisticas'],
+
             ],
         ],
         [
