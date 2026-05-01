@@ -36,11 +36,13 @@ class RolesSeeder extends Seeder
             ['clave' => 'jefa_administracion',     'label' => 'Jefa de Depto Administración',      'id_area' => $administracion],
             ['clave' => 'asistente_contable',      'label' => 'Asistente Contable',                'id_area' => $administracion],
             ['clave' => 'asistente_direccion',     'label' => 'Asistente de Dirección',            'id_area' => $administracion],
+            ['clave' => 'chofer_direccion',        'label' => 'Chofer de Dirección',               'id_area' => $administracion],
+            ['clave' => 'finance',                 'label' => 'Encargada de Recursos Financieros', 'id_area' => $administracion],
             ['clave' => 'encargada_rh',            'label' => 'Encargada de Recursos Humanos',     'id_area' => $administracion],
             ['clave' => 'encargada_materiales',    'label' => 'Encargada de Recursos Materiales',  'id_area' => $administracion],
             ['clave' => 'unidad_juridica',         'label' => 'Titular Unidad Jurídica',           'id_area' => $administracion],
             ['clave' => 'unidad_transparencia',    'label' => 'Titular Unidad Transparencia',      'id_area' => $administracion],
-            ['clave' => 'encargado_difusion',      'label' => 'Encargado de Difusión',             'id_area' => $administracion],
+            ['clave' => 'encargado_difusion',      'label' => 'Encargado de Difusión y Medios',    'id_area' => $administracion],
             ['clave' => 'admin',                   'label' => 'Administrador del Sistema',         'id_area' => null],
         ];
 

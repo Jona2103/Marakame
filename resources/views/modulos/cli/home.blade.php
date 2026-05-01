@@ -59,6 +59,21 @@
   .fase-3 { background: rgba(59,130,246,.12); color: #2563EB; }
   .fase-4 { background: rgba(34,197,94,.12);  color: #16A34A; }
   .fase-5 { background: rgba(168,85,247,.12); color: #9333EA; }
+
+  /* ── KPI seleccionable ── */
+  .kpi-selectable {
+    cursor: pointer;
+    border-top: none !important;
+    transition: background 0.25s ease, transform 0.2s ease, box-shadow 0.2s ease !important;
+  }
+  .kpi-selectable.selected {
+    transform: translateY(-4px) !important;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.14) !important;
+  }
+  .kpi-selectable.selected .kpi-value,
+  .kpi-selectable.selected .kpi-label {
+    transition: color 0.25s ease;
+  }
 </style>
 @endpush
 
@@ -88,7 +103,7 @@
 <div class="row g-3 mb-4">
 
   <div class="col-6 col-xl-3">
-    <div class="kpi-card animate-in">
+    <div class="kpi-card animate-in kpi-selectable" data-accent="#8B1A2B" style="border-left:3px solid #8B1A2B;">
       <div class="d-flex justify-content-between align-items-start mb-3">
         <div class="kpi-icon icon-primary">
           <i class="fas fa-users"></i>
@@ -101,7 +116,7 @@
   </div>
 
   <div class="col-6 col-xl-3">
-    <div class="kpi-card animate-in animate-delay-1" style="border-top:3px solid var(--mk-primary);">
+    <div class="kpi-card animate-in animate-delay-1 kpi-selectable" data-accent="#8B1A2B" style="border-left:3px solid #8B1A2B;">
       <div class="d-flex justify-content-between align-items-start mb-3">
         <div class="kpi-icon icon-primary">
           <i class="fas fa-stethoscope"></i>
@@ -114,7 +129,7 @@
   </div>
 
   <div class="col-6 col-xl-3">
-    <div class="kpi-card animate-in animate-delay-2">
+    <div class="kpi-card animate-in animate-delay-2 kpi-selectable" data-accent="#C4A882" style="border-left:3px solid #C4A882;">
       <div class="d-flex justify-content-between align-items-start mb-3">
         <div class="kpi-icon icon-accent">
           <i class="fas fa-hourglass-half"></i>
@@ -127,7 +142,7 @@
   </div>
 
   <div class="col-6 col-xl-3">
-    <div class="kpi-card animate-in animate-delay-3">
+    <div class="kpi-card animate-in animate-delay-3 kpi-selectable" data-accent="#198754" style="border-left:3px solid #198754;">
       <div class="d-flex justify-content-between align-items-start mb-3">
         <div class="kpi-icon icon-success">
           <i class="fas fa-user-tie"></i>
@@ -297,6 +312,29 @@
 
 @push('scripts')
 <script>
+  function hexToRgba(hex, a) {
+    const r = parseInt(hex.slice(1,3),16);
+    const g = parseInt(hex.slice(3,5),16);
+    const b = parseInt(hex.slice(5,7),16);
+    return `rgba(${r},${g},${b},${a})`;
+  }
+
+  document.querySelectorAll('.kpi-selectable').forEach(card => {
+    card.addEventListener('click', function() {
+      const accent = this.dataset.accent;
+      document.querySelectorAll('.kpi-selectable').forEach(c => {
+        c.classList.remove('selected');
+        c.style.background = '';
+        c.querySelector('.kpi-value') && (c.querySelector('.kpi-value').style.color = '');
+      });
+      this.classList.add('selected');
+      this.style.background = hexToRgba(accent, 0.10);
+      if (this.querySelector('.kpi-value')) {
+        this.querySelector('.kpi-value').style.color = accent;
+      }
+    });
+  });
+
   function filtrar(btn, estado) {
     document.querySelectorAll('.filter-tab').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');

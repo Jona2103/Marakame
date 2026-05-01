@@ -7,7 +7,7 @@
   <div class="d-flex justify-content-between align-items-start">
     <div>
       <h1>{{ $recepcionAlmacen->folio_recepcion }}</h1>
-      <p class="text-muted small">{{ $recepcionAlmacen->proveedor_nombre }} · {{ $recepcionAlmacen->fecha_recepcion->format('d/m/Y') }}</p>
+      <p class="text-muted small">{{ $recepcionAlmacen->proveedor_nombre }} · {{ $recepcionAlmacen->fecha_recepcion?->format('d/m/Y') ?? '—' }}</p>
     </div>
     <button onclick="window.print()" class="btn btn-outline-secondary btn-sm"><i class="fas fa-print me-1"></i>Imprimir Contra-Recibo</button>
   </div>
@@ -35,7 +35,7 @@
               <th>Descripción</th><th>Unidad</th>
               <th class="text-center">Ordenado</th>
               <th class="text-center">Recibido</th>
-              <th>Caducidad</th><th class="text-center">Estado</th>
+              <th>Caducidad</th><th>Nota / Daño</th><th class="text-center">Estado</th>
             </tr>
           </thead>
           <tbody>
@@ -58,11 +58,14 @@
                 @else —
                 @endif
               </td>
+              <td style="font-size:12px;color:{{ $art->nota_rechazo ? 'var(--mk-danger)' : 'var(--mk-text-secondary)' }};">
+                {{ $art->nota_rechazo ?? '—' }}
+              </td>
               <td class="text-center">
                 @if($art->aceptado)
                   <span class="badge bg-success">Aceptado</span>
                 @else
-                  <span class="badge bg-danger" title="{{ $art->nota_rechazo }}">Rechazado</span>
+                  <span class="badge bg-danger">Rechazado</span>
                 @endif
               </td>
             </tr>

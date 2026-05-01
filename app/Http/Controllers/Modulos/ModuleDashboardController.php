@@ -154,10 +154,13 @@ class ModuleDashboardController extends Controller
         $pacientesHoy     = DB::table('EXPEDIENTE')->whereDate('FECHA_APERTURA', today())->count();
         $enConsulta       = DB::table('EXPEDIENTE')->where('STATUS_ATENCION', 'en_sesion')->count();
         $esperando        = DB::table('EXPEDIENTE')->where('STATUS_ATENCION', 'en_espera')->count();
-        $totalTerapeutas  = DB::table('personal')->count();
+        $rolesTerapeuticos = ['consejero_asignado', 'coterapeuta', 'terapeuta_post', 'terapeuta_grupo'];
+
+        $totalTerapeutas  = DB::table('personal')->whereIn('rol_clave', $rolesTerapeuticos)->count();
 
         $todoPersonal = DB::table('personal')
-            ->select('id', 'nombre', 'apellido')
+            ->select('id', 'nombre', 'apellido', 'rol_clave')
+            ->whereIn('rol_clave', $rolesTerapeuticos)
             ->orderBy('nombre')
             ->get();
 
