@@ -16,8 +16,10 @@ class DashboardController extends Controller
         $sidebarSections = config('roles.sidebar_sections', []);
         $sidebarMenu = config('roles.sidebar_menu', []);
 
+        $rolClave = $user->personal?->rol_clave ?? $user->role ?? 'guest';
+
         $availableModules = collect($sidebarMenu)
-            ->filter(fn (array $group) => in_array($user->role, $sidebarSections[$group['key']] ?? [], true))
+            ->filter(fn (array $group) => in_array($rolClave, $sidebarSections[$group['key']] ?? [], true))
             ->flatMap(function (array $group) use ($user) {
                 return collect($group['items'])->map(function (array $item) use ($user) {
                     $routeName = $item['route'] === 'dashboard'

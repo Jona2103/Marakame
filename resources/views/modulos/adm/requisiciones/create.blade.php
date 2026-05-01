@@ -34,11 +34,6 @@
               <label class="form-label">Fecha</label>
               <input type="text" class="form-control" value="{{ now()->format('d/m/Y') }}" readonly>
             </div>
-            <div class="col-12">
-              <label class="form-label">Justificación *</label>
-              <textarea name="justificacion" class="form-control @error('justificacion') is-invalid @enderror"
-                        rows="3" required placeholder="Describir la necesidad y uso de los artículos solicitados...">{{ old('justificacion') }}</textarea>
-            </div>
           </div>
         </div>
       </div>
@@ -67,9 +62,9 @@
           <table class="table mk-table mb-0" id="tablaArticulos">
             <thead>
               <tr>
-                <th>Descripción / Buscar en catálogo *</th>
-                <th style="width:110px;">Unidad *</th>
+                <th>Producto *</th>
                 <th style="width:90px;">Cantidad *</th>
+                <th style="width:110px;">Unidad *</th>
                 <th style="width:40px;"></th>
               </tr>
             </thead>
@@ -85,13 +80,13 @@
                   <input type="hidden" name="articulos[0][suministro_id]" class="campo-suministro-id">
                 </td>
                 <td>
+                  <input type="number" name="articulos[0][cantidad]"
+                         class="form-control form-control-sm" min="1" value="1" required>
+                </td>
+                <td>
                   <input type="text" name="articulos[0][unidad]"
                          class="form-control form-control-sm campo-unidad"
                          placeholder="Pieza" required>
-                </td>
-                <td>
-                  <input type="number" name="articulos[0][cantidad]"
-                         class="form-control form-control-sm" min="1" value="1" required>
                 </td>
                 <td>
                   <button type="button" class="btn btn-sm btn-outline-danger btn-eliminar d-none">
@@ -111,6 +106,16 @@
           </small>
         </div>
         @endif
+      </div>
+
+      {{-- Justificación al final --}}
+      <div class="content-card mb-3">
+        <div class="card-header-custom"><h5><i class="fas fa-align-left me-2 text-muted"></i>Justificación</h5></div>
+        <div class="card-body">
+          <textarea name="justificacion" class="form-control @error('justificacion') is-invalid @enderror"
+                    rows="3" required placeholder="Describir la necesidad y uso de los artículos solicitados...">{{ old('justificacion') }}</textarea>
+          @error('justificacion')<div class="invalid-feedback">{{ $message }}</div>@enderror
+        </div>
       </div>
     </div>
 
@@ -184,13 +189,13 @@ document.getElementById('btnAgregarArticulo').addEventListener('click', function
       <input type="hidden" name="articulos[${contador}][suministro_id]" class="campo-suministro-id">
     </td>
     <td>
+      <input type="number" name="articulos[${contador}][cantidad]"
+             class="form-control form-control-sm" min="1" value="1" required>
+    </td>
+    <td>
       <input type="text" name="articulos[${contador}][unidad]"
              class="form-control form-control-sm campo-unidad"
              placeholder="Pieza" required>
-    </td>
-    <td>
-      <input type="number" name="articulos[${contador}][cantidad]"
-             class="form-control form-control-sm" min="1" value="1" required>
     </td>
     <td>
       <button type="button" class="btn btn-sm btn-outline-danger btn-eliminar">

@@ -35,7 +35,7 @@
             </div>
             <div class="col-md-3">
               <label class="form-label">C.P.</label>
-              <input type="text" name="cp_pagador" class="form-control" value="{{ old('cp_pagador') }}" maxlength="5">
+              <input type="text" name="cp_pagador" id="cpPagador" class="form-control" value="{{ old('cp_pagador') }}" maxlength="5">
             </div>
             <div class="col-md-4">
               <label class="form-label">RFC</label>
@@ -55,7 +55,10 @@
         <div class="card-body">
           <div class="row g-3">
             <div class="col-md-8">
-              <label class="form-label">Paciente *</label>
+              <label class="form-label">
+                Paciente *
+                <span id="socio-badge" class="badge bg-secondary ms-2" style="font-size:.7rem;"></span>
+              </label>
               <select name="patient_id" id="patientSelect"
                       class="form-select @error('patient_id') is-invalid @enderror"
                       data-admision="{{ json_encode($admisionData) }}" required>
@@ -93,12 +96,8 @@
             </div>
             <div class="col-md-6">
               <label class="form-label">Método de Pago *</label>
-              <select name="payment_method" class="form-select" required>
-                <option value="cash" {{ old('payment_method') === 'cash' ? 'selected' : '' }}>Efectivo</option>
-                <option value="card" {{ old('payment_method') === 'card' ? 'selected' : '' }}>Tarjeta</option>
-                <option value="transfer" {{ old('payment_method') === 'transfer' ? 'selected' : '' }}>Transferencia</option>
-                <option value="check" {{ old('payment_method') === 'check' ? 'selected' : '' }}>Cheque</option>
-              </select>
+              <input type="hidden" name="payment_method" value="transfer">
+              <input type="text" class="form-control" value="Transferencia bancaria" disabled>
             </div>
             <div class="col-md-4">
               <label class="form-label">Monto Tratamiento</label>
@@ -199,19 +198,52 @@
 
 @push('scripts')
 <script>
-document.getElementById('patientSelect').addEventListener('change', function () {
-  const opt = this.options[this.selectedIndex];
+const SOCIO_URL = '{{ route("ADM.Recibos.socioeconomico", ":pid") }}';
+
+document.getElementById('patientSelect').addEventListener('change', async function () {
+  const patientId = this.value;
+  const opt       = this.options[this.selectedIndex];
+
   document.getElementById('clavePaciente').value = opt.dataset.folio || '';
 
-  const admData = JSON.parse(this.dataset.admision || '{}');
-  const adm = admData[this.value] || {};
-  if (adm.nombre && !document.getElementById('nombrePagador').value) {
-    document.getElementById('nombrePagador').value = adm.nombre;
-  }
-  if (adm.telefono && !document.getElementById('telefonoPagador').value) {
-    document.getElementById('telefonoPagador').value = adm.telefono;
+  if (!patientId) return;
+
+  // Indicador visual mientras carga
+  const badge = document.getElementById('socio-badge');
+  badge.textContent = 'Buscando estudio socioeconómico...';
+  badge.className   = 'badge bg-secondary ms-2';
+
+  try {
+    const res  = await fetch(SOCIO_URL.replace(':pid', patientId));
+    const data = await res.json();
+
+    setIfEmpty('nombrePagador',   data.nombre_pagador);
+    setIfEmpty('telefonoPagador', data.telefono_pagador);
+    setIfEmpty('direccionPagador', data.direccion_pagador);
+    setIfEmpty('cpPagador',       data.cp_pagador);
+
+    if (data.monto_tratamiento) {
+      document.getElementById('montoTratamiento').value = parseFloat(data.monto_tratamiento).toFixed(2);
+      calcTotal();
+    }
+
+    if (data.found) {
+      badge.textContent = '✓ Datos del estudio socioeconómico cargados';
+      badge.className   = 'badge bg-success ms-2';
+    } else {
+      badge.textContent = 'Sin estudio socioeconómico — datos de admisión';
+      badge.className   = 'badge bg-warning text-dark ms-2';
+    }
+  } catch (e) {
+    badge.textContent = 'No se pudo cargar el estudio';
+    badge.className   = 'badge bg-danger ms-2';
   }
 });
+
+function setIfEmpty(id, value) {
+  const el = document.getElementById(id);
+  if (el && value && !el.value) el.value = value;
+}
 
 function calcTotal() {
   const t = parseFloat(document.getElementById('montoTratamiento').value) || 0;

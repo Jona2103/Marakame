@@ -28,9 +28,12 @@ Route::middleware(['auth'])
                 ->parameters(['Recibos' => 'recibo']);
             Route::post('Recibos/{recibo}/verificar', [ReciboController::class, 'verify'])
                 ->name('Recibos.verify');
+            Route::get('Recibos/socioeconomico/{patient}', [ReciboController::class, 'datosSocioeconomico'])
+                ->name('Recibos.socioeconomico');
 
             Route::resource('FacturasGlobales', FacturaGlobalController::class)
-                ->except(['edit', 'update']);
+                ->except(['edit', 'update'])
+                ->parameters(['FacturasGlobales' => 'facturaGlobal']);
 
             Route::get('Conciliacion', [ConciliacionController::class, 'index'])
                 ->name('Conciliacion.index');
@@ -55,7 +58,8 @@ Route::middleware(['auth'])
                 ->name('Requisiciones.reject');
 
             Route::resource('OrdenesCompra', OrdenCompraController::class)
-                ->except(['edit', 'update']);
+                ->except(['edit', 'update'])
+                ->parameters(['OrdenesCompra' => 'ordenCompra']);
             Route::post('OrdenesCompra/{ordenCompra}/cotizacion', [OrdenCompraController::class, 'storeCotizacion'])
                 ->name('OrdenesCompra.cotizacion.store');
             Route::post('OrdenesCompra/{ordenCompra}/autorizar', [OrdenCompraController::class, 'authorize'])
@@ -70,7 +74,8 @@ Route::middleware(['auth'])
                 ->parameters(['Proveedores' => 'proveedor']);
 
             Route::resource('RecepcionesAlmacen', RecepcionAlmacenController::class)
-                ->except(['edit', 'update', 'destroy']);
+                ->except(['edit', 'update', 'destroy'])
+                ->parameters(['RecepcionesAlmacen' => 'recepcionAlmacen']);
             Route::post('RecepcionesAlmacen/{recepcionAlmacen}/aceptar', [RecepcionAlmacenController::class, 'accept'])
                 ->name('RecepcionesAlmacen.accept');
             Route::post('RecepcionesAlmacen/{recepcionAlmacen}/rechazar', [RecepcionAlmacenController::class, 'reject'])
@@ -84,7 +89,8 @@ Route::middleware(['auth'])
         // ── Tesorería ──────────────────────────────────────────────
         Route::middleware('permission:treasury,read')->group(function () {
             Route::resource('TransferenciasBancarias', TransferenciaBancariaController::class)
-                ->except(['edit', 'update']);
+                ->except(['edit', 'update'])
+                ->parameters(['TransferenciasBancarias' => 'transferenciaBancaria']);
             Route::post('TransferenciasBancarias/{transferenciaBancaria}/validar', [TransferenciaBancariaController::class, 'validate'])
                 ->name('TransferenciasBancarias.validate');
             Route::post('TransferenciasBancarias/{transferenciaBancaria}/autorizar', [TransferenciaBancariaController::class, 'authorize'])

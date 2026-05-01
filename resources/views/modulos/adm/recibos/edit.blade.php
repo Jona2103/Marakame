@@ -84,11 +84,8 @@
             </div>
             <div class="col-md-4">
               <label class="form-label">Método de Pago *</label>
-              <select name="payment_method" class="form-select" required>
-                @foreach(['cash'=>'Efectivo','card'=>'Tarjeta','transfer'=>'Transferencia','check'=>'Cheque'] as $v=>$l)
-                  <option value="{{ $v }}" {{ old('payment_method', $receipt->payment_method) === $v ? 'selected' : '' }}>{{ $l }}</option>
-                @endforeach
-              </select>
+              <input type="hidden" name="payment_method" value="transfer">
+              <input type="text" class="form-control" value="Transferencia bancaria" disabled>
             </div>
             <div class="col-md-4">
               <label class="form-label">Estado *</label>

@@ -19,7 +19,7 @@ class CheckModulePermission
      */
     public function handle(Request $request, Closure $next, string $modulo, string $nivel = 'read'): Response
     {
-        $user    = $request->user();
+        $user = $request->user();
         $rolClave = $user?->personal?->rol_clave ?? $user?->role ?? '';
 
         if (! $user) {
