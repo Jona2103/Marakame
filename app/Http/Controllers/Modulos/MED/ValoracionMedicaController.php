@@ -18,7 +18,14 @@ class ValoracionMedicaController extends Controller
             $query->where('patient_id', $patientId);
         }
 
-        if ($request->input('apto') !== null) {
+        if ($buscar = $request->input('buscar')) {
+            $query->whereHas('patient', function ($q) use ($buscar) {
+                $q->where('first_name', 'like', "%{$buscar}%")
+                  ->orWhere('last_name', 'like', "%{$buscar}%");
+            });
+        }
+
+        if ($request->filled('apto')) {
             $query->where('apto', $request->boolean('apto'));
         }
 

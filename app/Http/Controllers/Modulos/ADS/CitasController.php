@@ -91,7 +91,14 @@ class CitasController extends Controller
             'status' => 'required|integer|in:1,2,3,4,5',
         ]);
 
-        Cita::findOrFail($cita)->update(['status' => $validated['status']]);
+        $registro = Cita::findOrFail($cita);
+
+        if ($registro->fecha < Carbon::today()->toDateString()) {
+            return redirect()->route('ADS.Citas.index')
+                ->with('error', 'No se pueden modificar citas con fecha anterior al día de hoy.');
+        }
+
+        $registro->update(['status' => $validated['status']]);
 
         return redirect()->route('ADS.Citas.index')
             ->with('success', 'Estatus de cita actualizado.');
@@ -104,11 +111,13 @@ class CitasController extends Controller
             'motivo'         => 'required|string',
             'tipo'           => 'required|string',
             'id_paciente'    => 'nullable|string|uuid',
-            'fecha_hora'     => 'required|date',
+            'fecha_hora'     => 'required|date|after_or_equal:today',
             'hora_fin'       => 'nullable|date_format:H:i',
             'id_profesional' => 'nullable|exists:users,id',
             'sala'           => 'nullable|string|max:100',
             'unidad'         => 'nullable|string|max:100',
+        ], [
+            'fecha_hora.after_or_equal' => 'No se pueden agendar citas en fechas anteriores al día de hoy.',
         ]);
 
         $validated['status'] = CitaStatus::AGENDADA;

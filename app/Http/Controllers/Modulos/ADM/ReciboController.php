@@ -76,7 +76,7 @@ class ReciboController extends Controller
         ]);
 
         $user = $request->user();
-        $validated['created_by']  = $user->id;
+        $validated['created_by']  = $user->getKey();
         $validated['author_role'] = $user->role;
         $validated['firma_pagador']  = $request->boolean('firma_pagador');
         $validated['firma_receptor'] = $request->boolean('firma_receptor');

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Modulos\CLI;
 use App\Http\Controllers\Controller;
 use App\Models\Patient;
 use App\Models\TreatmentPlan;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 
 class PlanTratamientoController extends Controller
@@ -15,6 +16,13 @@ class PlanTratamientoController extends Controller
 
         if ($patientId = $request->input('patient_id')) {
             $query->where('patient_id', $patientId);
+        }
+
+        if ($buscar = $request->input('buscar')) {
+            $query->whereHas('patient', function ($q) use ($buscar) {
+                $q->where('first_name', 'like', "%{$buscar}%")
+                  ->orWhere('last_name', 'like', "%{$buscar}%");
+            });
         }
 
         if ($status = $request->input('status')) {
@@ -42,7 +50,7 @@ class PlanTratamientoController extends Controller
     {
         $validated = $request->validate([
             'patient_id'           => 'required|exists:patients,id,deleted_at,NULL',
-            'plan_date'            => 'required|date',
+            'plan_date'            => 'required|date|after_or_equal:today',
             'diagnosis_summary'    => 'required|string',
             'treatment_objectives' => 'required|string',
             'pharmacological_plan' => 'nullable|string',
@@ -51,18 +59,18 @@ class PlanTratamientoController extends Controller
             'nutritional_plan'     => 'nullable|string',
             'social_work_plan'     => 'nullable|string',
             'estimated_stay_days'  => 'nullable|integer|min:1',
-            'next_review_date'     => 'nullable|date|after:today',
+            'next_review_date'     => 'nullable|date|after_or_equal:today',
         ]);
 
         $user = $request->user();
-        $validated['created_by']  = $user->id;
+        $validated['created_by']  = $user->getKey();
         $validated['author_role'] = $user->role;
         $validated['status']      = 'draft';
 
         $plan = TreatmentPlan::create($validated);
 
         return redirect()
-            ->route('CLI.Planes.show', $plan)
+            ->route('CLI.Planes.show', ['plane' => $plan->id])
             ->with('success', 'Plan de tratamiento creado como borrador.');
     }
 
@@ -90,7 +98,7 @@ class PlanTratamientoController extends Controller
             'nutritional_plan'     => 'nullable|string',
             'social_work_plan'     => 'nullable|string',
             'estimated_stay_days'  => 'nullable|integer|min:1',
-            'next_review_date'     => 'nullable|date|after:today',
+            'next_review_date'     => 'nullable|date|after_or_equal:today',
             'status'               => 'nullable|in:draft,active,completed,revised',
         ]);
 
@@ -101,8 +109,19 @@ class PlanTratamientoController extends Controller
         $plane->update($validated);
 
         return redirect()
-            ->route('CLI.Planes.show', $plane)
+            ->route('CLI.Planes.show', ['plane' => $plane->id])
             ->with('success', 'Plan de tratamiento actualizado.');
+    }
+
+    public function pdf(TreatmentPlan $plane)
+    {
+        $plane->load('patient', 'createdBy', 'approvedBy');
+
+        $pdf = Pdf::loadView('modulos.cli.planes.pdf', ['plan' => $plane])
+            ->setPaper('letter', 'portrait');
+
+        $nombre = $plane->patient?->last_name ?? 'paciente';
+        return $pdf->stream('plan_tratamiento_' . $nombre . '_' . $plane->id . '.pdf');
     }
 
     public function approve(Request $request, TreatmentPlan $plane)
@@ -114,12 +133,12 @@ class PlanTratamientoController extends Controller
         }
 
         $plane->update([
-            'approved_by' => $user->id,
+            'approved_by' => $user->getKey(),
             'status'      => 'active',
         ]);
 
         return redirect()
-            ->route('CLI.Planes.show', $plane)
+            ->route('CLI.Planes.show', ['plane' => $plane->id])
             ->with('success', 'Plan de tratamiento aprobado y activado.');
     }
 }

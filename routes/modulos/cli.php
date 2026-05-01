@@ -22,9 +22,12 @@ Route::middleware(['auth', 'permission:clinical,read'])
 
         Route::resource('Sesiones', SesionController::class);
 
-        Route::resource('Planes', PlanTratamientoController::class);
-        Route::post('Planes/{plane}/approve', [PlanTratamientoController::class, 'approve'])
+        Route::resource('Planes', PlanTratamientoController::class)
+            ->parameters(['Planes' => 'plane']);
+        Route::match(['POST', 'PATCH'], 'Planes/{plane}/approve', [PlanTratamientoController::class, 'approve'])
             ->name('Planes.approve');
+        Route::get('Planes/{plane}/pdf', [PlanTratamientoController::class, 'pdf'])
+            ->name('Planes.pdf');
 
         Route::resource('Notas', NotaEvolucionController::class)->except(['destroy']);
         Route::post('Notas/{nota}/sign', [NotaEvolucionController::class, 'sign'])

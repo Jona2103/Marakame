@@ -180,7 +180,7 @@ return [
         'medico' => [
             'label'   => 'Médico',
             'modules' => [
-                'admissions' => 'read',  'clinical' => 'full',  'medical' => 'full',
+                'clinical' => 'full',  'medical' => 'full',
                 'warehouse'  => 'none',  'finance'  => 'none',  'legal'   => 'none',
                 'management' => 'none',  'docs'     => 'full',
                 'purchases'  => 'none',  'treasury' => 'none',  'hr'      => 'none',
@@ -455,9 +455,10 @@ return [
         [
             'key'   => 'admisiones',
             'items' => [
-                ['label' => 'Pacientes',  'route' => 'ADS.Pacientes.index',  'icon' => 'icon-pacientes.png',  'prefix' => 'ADS.Pacientes'],
-                ['label' => 'Admisiones', 'route' => 'ADS.Admisiones.index', 'icon' => 'icon-admisiones.png', 'prefix' => 'ADS.Admisiones'],
-                ['label' => 'Citas',      'route' => 'ADS.Citas.index',      'icon' => 'icon-citas.png',      'prefix' => 'ADS.Citas'],
+                ['label' => 'Pacientes',     'route' => 'ADS.Pacientes.index',     'icon' => 'icon-pacientes.png',  'prefix' => 'ADS.Pacientes'],
+                ['label' => 'Admisiones',    'route' => 'ADS.Admisiones.index',    'icon' => 'icon-admisiones.png', 'prefix' => 'ADS.Admisiones'],
+                ['label' => 'Citas',         'route' => 'ADS.Citas.index',         'icon' => 'icon-citas.png',      'prefix' => 'ADS.Citas'],
+                ['label' => 'Requisiciones', 'route' => 'ADS.Requisiciones.index', 'icon' => 'icon-documentos.png', 'prefix' => 'ADS.Requisiciones'],
             ],
         ],
         [
