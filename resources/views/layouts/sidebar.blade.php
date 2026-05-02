@@ -1,19 +1,17 @@
 @php
   $user = Auth::user();
+  $role = $user->role ?? 'guest';
   $homeRoute = $user?->homeRoute() ?? 'dashboard';
-  $sidebarMenu = config('roles.sidebar_menu');
-  $currentRoute = request()->route()?->getName() ?? '';
-
-  // Usa rol_clave (nuevo RBAC) con fallback al rol legacy derivado de puesto
-  $rolClave        = $user?->personal?->rol_clave ?? $user?->role ?? 'guest';
-  $allowedSections = \App\Helpers\PermissionHelper::sidebarSections($rolClave);
+  $sidebarSections = config('roles.sidebar_sections');
+  $sidebarMenu     = config('roles.sidebar_menu');
+  $currentRoute    = request()->route()?->getName() ?? '';
 @endphp
 
 <aside class="sidebar" id="mainSidebar">
   {{-- ── Logo Marakame ─────────────────────────────── --}}
   <div class="sidebar-logo-wrapper">
     <div class="sidebar-logo-circle">
-      <img src="{{ asset('images/sidebar/log.png') }}"
+      <img src="{{ asset('images/sidebar/logo-marakame.png') }}"
            alt="Instituto Marakame"
            onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
       <span class="sidebar-logo-fallback" style="display:none;">
@@ -25,9 +23,8 @@
   {{-- ── Navegación ────────────────────────────────── --}}
   <nav class="sidebar-nav">
     @foreach($sidebarMenu as $group)
-      @if($group['key'] === 'principal' || in_array($group['key'], $allowedSections))
+      @if(in_array($role, $sidebarSections[$group['key']] ?? []))
         @foreach($group['items'] as $item)
-          @if(!isset($item['exclude_roles']) || !in_array($rolClave, $item['exclude_roles']))
           @php
             $targetRoute = $item['route'] === 'dashboard' ? $homeRoute : $item['route'];
             $isActive = $item['route'] === 'dashboard'
@@ -44,7 +41,6 @@
             </span>
             <span class="sidebar-item-label">{{ $item['label'] }}</span>
           </a>
-          @endif
         @endforeach
       @endif
     @endforeach
@@ -53,10 +49,10 @@
   {{-- ── Footer: Logo Nayarit ──────────────────────── --}}
   <div class="sidebar-footer-logo">
     <div class="sidebar-nayarit-badge">
-      <img src="{{ asset('images/logos/escudo_nay.png') }}"
+      <img src="{{ asset('images/sidebar/logo-nayarit.png') }}"
            alt="Gobierno de Nayarit"
            onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
-      <span class="sidebar-nayarit-fallback" style="display:none;font-size:20px;color:var(--mk-accent);text-align:center;">
+      <span class="sidebar-nayarit-fallback" style="display:none;font-size:11px;color:var(--mk-accent);text-align:center;">
         Nayarit
       </span>
     </div>
