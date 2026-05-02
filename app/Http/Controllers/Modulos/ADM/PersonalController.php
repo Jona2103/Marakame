@@ -65,7 +65,8 @@ class PersonalController extends Controller
         }
 
         $validated = $request->validate($rules);
-        $validated['activo'] = $request->boolean('activo', true);
+        $validated['activo']    = $request->boolean('activo', true);
+        $validated['rol_clave'] = $validated['puesto'];
 
         if ($request->boolean('crear_usuario')) {
             $user = User::create([
@@ -113,7 +114,8 @@ class PersonalController extends Controller
             'activo'        => 'nullable|boolean',
         ]);
 
-        $validated['activo'] = $request->boolean('activo', false);
+        $validated['activo']    = $request->boolean('activo', false);
+        $validated['rol_clave'] = $validated['puesto'];
 
         $personal->update($validated);
 

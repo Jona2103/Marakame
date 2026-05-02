@@ -27,7 +27,7 @@ class RecepcionAlmacenController extends Controller
 
     public function create()
     {
-        $ordenes = OrdenCompra::autorizada()->with('requisicion')->orderByDesc('id')->get();
+        $ordenes = OrdenCompra::autorizada()->with('requisicion', 'articulos')->orderByDesc('id')->get();
 
         return view('modulos.adm.recepciones_almacen.create', compact('ordenes'));
     }
@@ -47,6 +47,7 @@ class RecepcionAlmacenController extends Controller
             'articulos.*.unidad'             => 'required|string|max:50',
             'articulos.*.fecha_caducidad'    => 'nullable|date',
             'articulos.*.articulo_orden_compra_id' => 'nullable|exists:articulos_orden_compra,id',
+            'articulos.*.nota_rechazo'             => 'nullable|string|max:500',
         ]);
 
         $orden = OrdenCompra::findOrFail($validated['orden_compra_id']);
@@ -92,8 +93,10 @@ class RecepcionAlmacenController extends Controller
                 'cantidad_recibida'            => (int) $art['cantidad_recibida'],
                 'unidad'                       => $art['unidad'],
                 'fecha_caducidad'              => $art['fecha_caducidad'] ?? null,
-                'aceptado'                     => $aceptado,
-                'nota_rechazo'                 => $aceptado ? null : 'Cantidad insuficiente o caducidad menor a 6 meses',
+                'aceptado'     => $aceptado,
+                'nota_rechazo' => !empty($art['nota_rechazo'])
+                    ? $art['nota_rechazo']
+                    : ($aceptado ? null : 'Cantidad insuficiente o caducidad menor a 6 meses'),
             ]);
         }
 

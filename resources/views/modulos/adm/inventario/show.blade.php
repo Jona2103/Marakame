@@ -22,19 +22,19 @@
     <div class="kpi-card mb-3 {{ $inventario->isBajoStock() ? '' : '' }}" style="{{ $inventario->isBajoStock() ? 'border-left:4px solid var(--mk-danger);' : 'border-left:4px solid var(--mk-success);' }}">
       <div class="kpi-icon {{ $inventario->isBajoStock() ? 'icon-danger' : 'icon-success' }}"><i class="fas fa-boxes"></i></div>
       <div class="kpi-value">{{ $inventario->stock_actual }}</div>
-      <div class="kpi-label">Stock Actual ({{ $inventario->unidad }})</div>
+      <div class="kpi-label">En existencia ({{ $inventario->unidad }})</div>
     </div>
 
     <div class="content-card mb-3">
       <div class="card-body">
         <table class="table table-sm table-borderless mb-0" style="font-size:13px;">
-          <tr><td class="text-muted">Stock mínimo:</td><td>{{ $inventario->stock_minimo }} {{ $inventario->unidad }}</td></tr>
+          <tr><td class="text-muted">Mínimo en existencia:</td><td>{{ $inventario->stock_minimo }} {{ $inventario->unidad }}</td></tr>
           <tr><td class="text-muted">Ubicación:</td><td>{{ $inventario->ubicacion ?? '—' }}</td></tr>
           <tr><td class="text-muted">Último restock:</td><td>{{ $inventario->ultima_fecha_restock?->format('d/m/Y') ?? '—' }}</td></tr>
         </table>
         @if($inventario->isBajoStock())
         <div class="mt-2 p-2" style="background:#fee2e2;border-radius:4px;font-size:12px;color:var(--mk-danger);">
-          <i class="fas fa-exclamation-triangle me-1"></i>Stock por debajo del mínimo
+          <i class="fas fa-exclamation-triangle me-1"></i>Existencia por debajo del mínimo
         </div>
         @endif
       </div>

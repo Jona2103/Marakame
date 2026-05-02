@@ -195,6 +195,38 @@
       </div>
     </div>
 
+    {{-- Panel de aprobación cuando está pendiente_jefe --}}
+    @if($requisicion->estatus === 'pendiente_jefe')
+    <div class="content-card mb-3 animate-in"
+         style="border-left:3px solid #D97706;background:rgba(245,158,11,.04);">
+      <div class="card-body">
+        <div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:#D97706;margin-bottom:12px;">
+          <i class="fas fa-user-tie me-2"></i>Revisión del Jefe Clínico
+        </div>
+        <p style="font-size:12px;color:var(--mk-text-secondary);margin-bottom:14px;">
+          Esta solicitud fue enviada por {{ $requisicion->creadoPor?->name ?? 'un terapeuta' }}.
+          Al aprobarla pasará directamente a Recursos Materiales.
+        </p>
+        <form method="POST"
+              action="{{ route('ADM.Requisiciones.approve', [$requisicion, 'jefe_area']) }}">
+          @csrf
+          <button class="btn btn-primary-mk w-100 mb-2">
+            <i class="fas fa-check me-2"></i>Aprobar y enviar a Recursos Materiales
+          </button>
+        </form>
+        <form method="POST" action="{{ route('ADM.Requisiciones.reject', $requisicion) }}">
+          @csrf
+          <button type="submit"
+                  class="btn w-100"
+                  style="border:1.5px solid #DC2626;color:#DC2626;background:transparent;border-radius:8px;font-size:13px;font-weight:600;padding:8px;"
+                  onclick="return confirm('¿Rechazar esta solicitud?')">
+            <i class="fas fa-times me-2"></i>Rechazar
+          </button>
+        </form>
+      </div>
+    </div>
+    @endif
+
     <div class="mt-3">
       <a href="{{ route('CLI.Requisiciones.index') }}" class="btn btn-outline-mk w-100">
         <i class="fas fa-arrow-left me-2"></i>Volver a Mis Requisiciones

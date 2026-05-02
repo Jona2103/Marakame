@@ -63,7 +63,7 @@
         </div>
         <div class="card-body p-0">
           <table class="table mk-table mb-0" style="font-size:13px;">
-            <thead><tr><th>Descripción *</th><th style="width:90px;">Unidad *</th><th style="width:90px;">Ordenado</th><th style="width:90px;">Recibido</th><th style="width:130px;">Caducidad</th><th style="width:40px;"></th></tr></thead>
+            <thead><tr><th>Descripción *</th><th style="width:90px;">Unidad *</th><th style="width:90px;">Ordenado</th><th style="width:90px;">Recibido</th><th style="width:130px;">Caducidad</th><th>Nota / Daño</th><th style="width:40px;"></th></tr></thead>
             <tbody id="articulosBody">
               <tr class="fila-art">
                 <td><input type="text" name="articulos[0][descripcion]" class="form-control form-control-sm" required></td>
@@ -71,6 +71,7 @@
                 <td><input type="number" name="articulos[0][cantidad_ordenada]" class="form-control form-control-sm cant-ord" min="1" value="1" required></td>
                 <td><input type="number" name="articulos[0][cantidad_recibida]" class="form-control form-control-sm cant-rec" min="0" value="1" required></td>
                 <td><input type="date" name="articulos[0][fecha_caducidad]" class="form-control form-control-sm"></td>
+                <td><input type="text" name="articulos[0][nota_rechazo]" class="form-control form-control-sm" placeholder="Producto dañado, defectuoso..."></td>
                 <td></td>
               </tr>
             </tbody>
@@ -99,26 +100,63 @@
 
 @push('scripts')
 <script>
-let cont = 1;
-document.getElementById('btnAgregar').addEventListener('click', () => {
-  const tbody = document.getElementById('articulosBody');
-  const row = document.createElement('tr');
-  row.className = 'fila-art';
-  row.innerHTML = `
-    <td><input type="text" name="articulos[${cont}][descripcion]" class="form-control form-control-sm" required></td>
-    <td><input type="text" name="articulos[${cont}][unidad]" class="form-control form-control-sm" required></td>
-    <td><input type="number" name="articulos[${cont}][cantidad_ordenada]" class="form-control form-control-sm cant-ord" min="1" value="1" required></td>
-    <td><input type="number" name="articulos[${cont}][cantidad_recibida]" class="form-control form-control-sm cant-rec" min="0" value="1" required></td>
-    <td><input type="date" name="articulos[${cont}][fecha_caducidad]" class="form-control form-control-sm"></td>
-    <td><button type="button" class="btn btn-sm btn-outline-danger btn-del"><i class="fas fa-trash"></i></button></td>
+let cont = 0;
+
+function crearFila(art = {}) {
+  const i = cont++;
+  const desc     = art.descripcion     ?? '';
+  const unidad   = art.unidad          ?? '';
+  const ordenado = art.cantidad        ?? 1;
+  const artId    = art.id              ?? '';
+  const esDeLaOrden = !!art.id;
+
+  const tr = document.createElement('tr');
+  tr.className = 'fila-art';
+  tr.innerHTML = `
+    <input type="hidden" name="articulos[${i}][articulo_orden_compra_id]" value="${artId}">
+    <td><input type="text"   name="articulos[${i}][descripcion]"      class="form-control form-control-sm" value="${desc}"   ${esDeLaOrden ? 'readonly' : 'required'} required></td>
+    <td><input type="text"   name="articulos[${i}][unidad]"           class="form-control form-control-sm" value="${unidad}" ${esDeLaOrden ? 'readonly' : 'required'} required></td>
+    <td><input type="number" name="articulos[${i}][cantidad_ordenada]" class="form-control form-control-sm cant-ord" min="1" value="${ordenado}" ${esDeLaOrden ? 'readonly' : ''} required></td>
+    <td><input type="number" name="articulos[${i}][cantidad_recibida]" class="form-control form-control-sm cant-rec" min="0" value="${ordenado}" required></td>
+    <td><input type="date"   name="articulos[${i}][fecha_caducidad]"  class="form-control form-control-sm"></td>
+    <td><input type="text"   name="articulos[${i}][nota_rechazo]"     class="form-control form-control-sm" placeholder="Producto dañado, defectuoso..."></td>
+    <td>${esDeLaOrden ? '' : '<button type="button" class="btn btn-sm btn-outline-danger btn-del"><i class="fas fa-trash"></i></button>'}</td>
   `;
-  tbody.appendChild(row);
-  cont++;
+  return tr;
+}
+
+function poblarDesdeOrden(articulos) {
+  const tbody = document.getElementById('articulosBody');
+  tbody.innerHTML = '';
+  cont = 0;
+  articulos.forEach(art => tbody.appendChild(crearFila(art)));
+  verificarDiscrepancias();
+}
+
+document.getElementById('selOrden').addEventListener('change', function () {
+  const opt = this.options[this.selectedIndex];
+  if (!opt.value) return;
+
+  let articulos = [];
+  try { articulos = JSON.parse(opt.dataset.articulos || '[]'); } catch (e) {}
+
+  if (articulos.length) {
+    poblarDesdeOrden(articulos);
+    document.getElementById('btnAgregar').textContent = '';
+    document.getElementById('btnAgregar').innerHTML = '<i class="fas fa-plus me-1"></i>Agregar artículo extra';
+  }
 });
+
+document.getElementById('btnAgregar').addEventListener('click', () => {
+  document.getElementById('articulosBody').appendChild(crearFila());
+  verificarDiscrepancias();
+});
+
 document.getElementById('articulosBody').addEventListener('input', verificarDiscrepancias);
 document.getElementById('articulosBody').addEventListener('click', e => {
   if (e.target.closest('.btn-del')) { e.target.closest('tr').remove(); verificarDiscrepancias(); }
 });
+
 function verificarDiscrepancias() {
   let hay = false;
   document.querySelectorAll('.fila-art').forEach(row => {
@@ -128,6 +166,16 @@ function verificarDiscrepancias() {
     row.querySelector('.cant-rec').style.borderColor = rec < ord ? 'var(--mk-danger)' : '';
   });
   document.getElementById('alertaDiscrepancia').style.display = hay ? 'block' : 'none';
+}
+
+// Si hay orden preseleccionada (viene de ?orden_compra_id=X), poblar automáticamente
+const selOrden = document.getElementById('selOrden');
+if (selOrden.value) {
+  selOrden.dispatchEvent(new Event('change'));
+} else {
+  document.getElementById('articulosBody').innerHTML = '';
+  cont = 0;
+  document.getElementById('articulosBody').appendChild(crearFila());
 }
 </script>
 @endpush
