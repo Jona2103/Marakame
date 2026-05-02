@@ -73,7 +73,15 @@
         Gestión de flujo de pacientes en tiempo real
       </p>
     </div>
-    <div class="d-flex gap-2">
+    <div class="d-flex gap-2 align-items-center">
+      @if(($avisosClinicos ?? 0) > 0)
+      <a href="{{ route('CLI.AvisosClinico.index') }}" class="btn btn-warning position-relative">
+        <i class="fas fa-user-plus me-2"></i>Nuevos Ingresos
+        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+          {{ $avisosClinicos }}
+        </span>
+      </a>
+      @endif
       <button class="btn btn-outline-mk" data-bs-toggle="offcanvas" data-bs-target="#offcanvasFiltros">
         <i class="fas fa-filter me-2"></i>Filtrar
       </button>
