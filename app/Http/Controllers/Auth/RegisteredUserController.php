@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Models\Personal;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -32,15 +33,21 @@ class RegisteredUserController extends Controller
     {
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
+            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:usuarios,correo'],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
         $user = User::create([
-            'name' => $request->name,
-            'email' => $request->email,
+            'correo' => $request->email,
             'password' => Hash::make($request->password),
-            'role' => 'receptionist', // Default role for self-registration
+        ]);
+
+        Personal::create([
+            'id_usuario' => $user->id_usuario,
+            'nombre' => $request->name,
+            'apellido' => '',
+            'id_area' => 4, // Default ID for Admisiones/Reception
+            'puesto' => 'receptionist', // Default role for self-registration
         ]);
 
         event(new Registered($user));
