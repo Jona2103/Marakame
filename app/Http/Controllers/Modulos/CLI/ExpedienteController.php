@@ -158,7 +158,7 @@ class ExpedienteController extends Controller
 
     public function asignar(Request $request, string $uuid)
     {
-        $request->validate(['terapeuta_id' => 'required|integer']);
+        $request->validate(['terapeuta_id' => 'required|string']);
 
         $personal = DB::table('personal')->where('id', $request->terapeuta_id)->first();
         abort_if(!$personal, 404);

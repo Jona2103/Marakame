@@ -8,7 +8,7 @@
     <div>
       <h1>Inventario Digital</h1>
       @if($alertas > 0)
-        <span class="badge bg-danger"><i class="fas fa-exclamation-triangle me-1"></i>{{ $alertas }} artículo(s) bajo stock mínimo</span>
+        <span class="badge bg-danger"><i class="fas fa-exclamation-triangle me-1"></i>{{ $alertas }} artículo(s) bajo existencia mínima</span>
       @endif
     </div>
     <a href="{{ route('ADM.Inventario.create') }}" class="btn btn-primary-mk"><i class="fas fa-plus me-2"></i>Nuevo Artículo</a>
@@ -35,7 +35,7 @@
       <div class="col-md-3">
         <div class="form-check mt-4">
           <input type="checkbox" name="bajo_stock" class="form-check-input" id="chkBajoStock" value="1" {{ request('bajo_stock') ? 'checked' : '' }}>
-          <label class="form-check-label" for="chkBajoStock">Solo bajo stock</label>
+          <label class="form-check-label" for="chkBajoStock">Solo bajo existencia</label>
         </div>
       </div>
       <div class="col-md-2">
@@ -49,7 +49,7 @@
   <div class="card-body p-0">
     <div class="table-container">
       <table class="table mk-table mb-0">
-        <thead><tr><th>SKU</th><th>Nombre</th><th>Categoría</th><th>Unidad</th><th class="text-center">Stock</th><th class="text-center">Mínimo</th><th>Ubicación</th><th style="width:80px;text-align:center;">Acciones</th></tr></thead>
+        <thead><tr><th>SKU</th><th>Nombre</th><th>Categoría</th><th>Unidad</th><th class="text-center">En existencia</th><th class="text-center">Mínimo</th><th>Ubicación</th><th style="width:80px;text-align:center;">Acciones</th></tr></thead>
         <tbody>
           @forelse($items as $item)
           <tr class="{{ $item->isBajoStock() ? 'table-warning' : '' }}">
