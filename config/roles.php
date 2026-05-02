@@ -24,11 +24,9 @@ return [
         'director' => [
             'label'   => 'Director General',
             'modules' => [
-                'admissions' => 'read', 'clinical' => 'read', 'medical' => 'read',
-                'warehouse'  => 'read', 'finance'  => 'read', 'legal'   => 'none',
-                'management' => 'read', 'docs'     => 'read',
-                'purchases'  => 'read', 'treasury' => 'read', 'hr'      => 'read',
-                'statistics' => 'read',
+                'admissions' => 'full', 'clinical' => 'full', 'medical' => 'full',
+                'warehouse'  => 'full', 'finance'  => 'full', 'legal'   => 'full',
+                'management' => 'full', 'docs'     => 'full',
             ],
         ],
         'doctor' => [
@@ -37,18 +35,14 @@ return [
                 'admissions' => 'read', 'clinical' => 'full', 'medical' => 'full',
                 'warehouse'  => 'none', 'finance'  => 'none', 'legal'   => 'none',
                 'management' => 'none', 'docs'     => 'full',
-                'purchases'  => 'none', 'treasury' => 'none', 'hr'      => 'none',
-                'statistics' => 'none',
             ],
         ],
-        'psicologo' => [
+        'psychologist' => [
             'label'   => 'Psicóloga Clínica',
             'modules' => [
                 'admissions' => 'none', 'clinical' => 'full', 'medical' => 'none',
                 'warehouse'  => 'none', 'finance'  => 'none', 'legal'   => 'none',
                 'management' => 'none', 'docs'     => 'full',
-                'purchases'  => 'none', 'treasury' => 'none', 'hr'      => 'none',
-                'statistics' => 'none',
             ],
         ],
         'nurse' => [
@@ -57,18 +51,14 @@ return [
                 'admissions' => 'none', 'clinical' => 'read', 'medical' => 'full',
                 'warehouse'  => 'read', 'finance'  => 'none', 'legal'   => 'none',
                 'management' => 'none', 'docs'     => 'full',
-                'purchases'  => 'none', 'treasury' => 'none', 'hr'      => 'none',
-                'statistics' => 'none',
             ],
         ],
         'social_worker' => [
             'label'   => 'Trabajo Social',
             'modules' => [
-                'admissions' => 'full', 'clinical' => 'none', 'medical' => 'none',
-                'warehouse'  => 'none', 'finance'  => 'none', 'legal'   => 'none',
-                'management' => 'none', 'docs'     => 'none',
-                'purchases'  => 'none', 'treasury' => 'none', 'hr'      => 'none',
-                'statistics' => 'none',
+                'admissions' => 'full', 'clinical' => 'read', 'medical' => 'none',
+                'warehouse'  => 'none', 'finance'  => 'read', 'legal'   => 'full',
+                'management' => 'none', 'docs'     => 'read',
             ],
         ],
         'nutritionist' => [
@@ -77,28 +67,22 @@ return [
                 'admissions' => 'none', 'clinical' => 'none', 'medical' => 'full',
                 'warehouse'  => 'none', 'finance'  => 'none', 'legal'   => 'none',
                 'management' => 'none', 'docs'     => 'full',
-                'purchases'  => 'none', 'treasury' => 'none', 'hr'      => 'none',
-                'statistics' => 'none',
             ],
         ],
         'receptionist' => [
             'label'   => 'Recepcionista',
             'modules' => [
                 'admissions' => 'full', 'clinical' => 'none', 'medical' => 'none',
-                'warehouse'  => 'none', 'finance'  => 'none', 'legal'   => 'none',
+                'warehouse'  => 'none', 'finance'  => 'read', 'legal'   => 'none',
                 'management' => 'none', 'docs'     => 'none',
-                'purchases'  => 'none', 'treasury' => 'none', 'hr'      => 'none',
-                'statistics' => 'none',
             ],
         ],
         'finance' => [
-            'label'   => 'Recursos Financieros',
+            'label'   => 'Finanzas',
             'modules' => [
                 'admissions' => 'read', 'clinical' => 'none', 'medical' => 'none',
                 'warehouse'  => 'full', 'finance'  => 'full', 'legal'   => 'none',
                 'management' => 'none', 'docs'     => 'none',
-                'purchases'  => 'full', 'treasury' => 'full', 'hr'      => 'read',
-                'statistics' => 'none',
             ],
         ],
         'legal' => [
@@ -107,8 +91,6 @@ return [
                 'admissions' => 'none', 'clinical' => 'none', 'medical' => 'none',
                 'warehouse'  => 'none', 'finance'  => 'none', 'legal'   => 'full',
                 'management' => 'none', 'docs'     => 'read',
-                'purchases'  => 'none', 'treasury' => 'none', 'hr'      => 'none',
-                'statistics' => 'none',
             ],
         ],
         'admin' => [
@@ -370,6 +352,8 @@ return [
     |--------------------------------------------------------------
     | Sidebar Visibility por Rol
     |--------------------------------------------------------------
+    | Controla qué secciones del sidebar ve cada rol.
+    | Se usa en el layout Blade para mostrar/ocultar secciones.
     */
     'sidebar_sections' => [
         'principal' => [
@@ -446,6 +430,7 @@ return [
     |--------------------------------------------------------------
     | Role Labels (para UI)
     |--------------------------------------------------------------
+    | Mapeo rápido de role => label para display en badges, selects, etc.
     */
     'labels' => [
         'director'             => 'Director General',
@@ -489,17 +474,17 @@ return [
     |--------------------------------------------------------------
     | Sidebar Menu Items
     |--------------------------------------------------------------
-    | 'exclude_roles' => [...] oculta el item a esos roles aunque
-    | tengan acceso a la sección. Útil para restricciones dentro
-    | de una misma sección sin crear sub-secciones.
-    |--------------------------------------------------------------
+    | Definición completa de cada ítem de navegación del sidebar.
+    | Cada grupo tiene un 'key' que corresponde a sidebar_sections.
+    | El sidebar recorre estos ítems y solo muestra los permitidos.
+    |
+    | icon: nombre del archivo de imagen en public/images/sidebar/
     */
     'sidebar_menu' => [
         [
             'key'   => 'principal',
             'items' => [
-                ['label' => 'Inicio', 'route' => 'dashboard', 'icon' => 'icon-dashboard.png', 'prefix' => 'dashboard',
-                 'exclude_roles' => ['receptionist', 'recepcion', 'asesora', 'social_worker']],
+                ['label' => 'Inicio', 'route' => 'dashboard', 'icon' => 'icon-dashboard.png', 'prefix' => 'dashboard'],
             ],
         ],
         [
@@ -523,21 +508,15 @@ return [
         [
             'key'   => 'clinica',
             'items' => [
-                ['label' => 'Expediente Clínico', 'route' => 'CLI.Expedientes.index', 'icon' => 'icon-documentos.png', 'prefix' => 'CLI.Expedientes'],
-                ['label' => 'Planes Tratamiento', 'route' => 'CLI.Planes.index',      'icon' => 'icon-valoracion.png', 'prefix' => 'CLI.Planes'],
-                ['label' => 'Notas Evolución',    'route' => 'CLI.Notas.index',       'icon' => 'icon-documentos.png', 'prefix' => 'CLI.Notas'],
+                ['label' => 'Sesiones',           'route' => 'CLI.Sesiones.index', 'icon' => 'icon-clinica.png',    'prefix' => 'CLI.Sesiones'],
+                ['label' => 'Planes Tratamiento', 'route' => 'CLI.Planes.index',   'icon' => 'icon-valoracion.png', 'prefix' => 'CLI.Planes'],
+                ['label' => 'Notas Evolución',    'route' => 'CLI.Notas.index',    'icon' => 'icon-documentos.png', 'prefix' => 'CLI.Notas'],
             ],
         ],
         [
             'key'   => 'medico',
             'items' => [
-                ['label' => 'Signos Vitales',     'route' => 'MED.SignosVitales.index',         'icon' => 'icon-medico.png',      'prefix' => 'MED.SignosVitales'],
-                ['label' => 'Valoración Médica',  'route' => 'MED.ValoracionMedica.index',      'icon' => 'icon-valoracion.png',  'prefix' => 'MED.ValoracionMedica'],
-                ['label' => 'Historia Clínica',   'route' => 'MED.HistoriaClinica.index',       'icon' => 'icon-documentos.png',  'prefix' => 'MED.HistoriaClinica'],
-                ['label' => 'Nota de Evolución',  'route' => 'MED.NotaEvolucion.index',         'icon' => 'icon-documentos.png',  'prefix' => 'MED.NotaEvolucion'],
-                ['label' => 'Medicamentos',       'route' => 'MED.MedicamentoControlado.index', 'icon' => 'icon-medico.png',      'prefix' => 'MED.MedicamentoControlado'],
-                ['label' => 'Referencias',        'route' => 'MED.ReferenciaMedica.index',      'icon' => 'icon-documentos.png',  'prefix' => 'MED.ReferenciaMedica'],
-                ['label' => 'Atención Personal',  'route' => 'MED.AtencionPersonal.index',      'icon' => 'icon-medico.png',      'prefix' => 'MED.AtencionPersonal'],
+                ['label' => 'Signos Vitales', 'route' => 'MED.SignosVitales.index', 'icon' => 'icon-medico.png', 'prefix' => 'MED.SignosVitales'],
             ],
         ],
         [
@@ -603,9 +582,7 @@ return [
         [
             'key'   => 'direccion',
             'items' => [
-                ['label' => 'Dashboard', 'route' => 'DIR.dashboard',      'icon' => 'icon-dashboard.png', 'prefix' => 'DIR.dashboard'],
-                ['label' => 'Usuarios',  'route' => 'DIR.Usuarios.index', 'icon' => 'icon-direccion.png', 'prefix' => 'DIR.Usuarios'],
-                ['label' => 'Auditoría', 'route' => 'DIR.logs.index',     'icon' => 'icon-documentos.png', 'prefix' => 'DIR.logs'],
+                ['label' => 'Usuarios', 'route' => 'DIR.Usuarios.index', 'icon' => 'icon-direccion.png', 'prefix' => 'DIR.Usuarios'],
             ],
         ],
     ],

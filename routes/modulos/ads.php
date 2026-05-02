@@ -1,66 +1,19 @@
 <?php
 
 use App\Http\Controllers\Modulos\ADS\AdmisionController;
-use App\Http\Controllers\Modulos\ADS\CitasController;
 use App\Http\Controllers\Modulos\ADS\PacienteController;
-use App\Http\Controllers\Modulos\ADS\RequisicionController;
 use App\Http\Controllers\Modulos\ModuleDashboardController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['auth', 'permission:admissions,read'])
+Route::middleware(['auth'])
     ->prefix('ADS')
     ->name('ADS.')
     ->group(function () {
         Route::get('/', [ModuleDashboardController::class, 'ads'])->name('dashboard');
 
-        Route::resource('Pacientes', PacienteController::class)
-            ->parameters(['Pacientes' => 'paciente']);
+        Route::resource('Pacientes', PacienteController::class);
 
-        Route::group([], function () {
-            // Búsqueda AJAX (debe ir antes del resource para no colisionar)
-            Route::get('Admisiones/buscar', [AdmisionController::class, 'buscarPorNombre'])
-                ->name('Admisiones.buscar');
-
-            // Rutas de socioeconómico (deben ir ANTES del resource)
-            Route::get('Admisiones/{idLlamada}/socioeconomico/crear', [AdmisionController::class, 'createSocioeconomico'])
-                ->name('Admisiones.socioeconomico.crear');
-            Route::post('Admisiones/{idLlamada}/socioeconomico', [AdmisionController::class, 'storeSocioeconomico'])
-                ->name('Admisiones.socioeconomico.store');
-            Route::get('Admisiones/{idLlamada}/socioeconomico/editar', [AdmisionController::class, 'editSocioeconomico'])
-                ->name('Admisiones.socioeconomico.editar');
-            Route::put('Admisiones/{idLlamada}/socioeconomico/actualizar', [AdmisionController::class, 'updateSocioeconomico'])
-                ->name('Admisiones.socioeconomico.actualizar');
-
-            // Editar / actualizar registro de llamada
-            Route::get('Admisiones/{idLlamada}/editar', [AdmisionController::class, 'editLlamada'])
-                ->name('Admisiones.editLlamada');
-            Route::put('Admisiones/{idLlamada}/actualizar', [AdmisionController::class, 'updateLlamada'])
-                ->name('Admisiones.updateLlamada');
-
-            // Rutas de PDF (deben ir ANTES del resource)
-            Route::get('Admisiones/{idLlamada}/pdf-llamada', [AdmisionController::class, 'pdfLlamada'])
-                ->name('Admisiones.pdf.llamada');
-            Route::get('Admisiones/{idLlamada}/pdf-socioeconomico', [AdmisionController::class, 'pdfSocioeconomico'])
-                ->name('Admisiones.pdf.socioeconomico');
-
-            Route::resource('Admisiones', AdmisionController::class)->except(['show']);
-
-            // Show con UUID (después del resource para evitar capturar 'create')
-            Route::get('Admisiones/{id}', [AdmisionController::class, 'show'])
-                ->name('Admisiones.show')
-                ->where('id', '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}');
-
-            //Route::resource('Admisiones', AdmisionController::class)->except(['show']);
-
-            Route::get('Citas', [CitasController::class, 'index'])->name('Citas.index');
-            Route::post('Citas', [CitasController::class, 'store'])->name('Citas.store');
-            Route::patch('Citas/{cita}/status', [CitasController::class, 'updateStatus'])->name('Citas.updateStatus');
-
-            Route::post('Visitas', [CitasController::class, 'storeVisita'])->name('Visitas.store');
-            Route::patch('Visitas/{visita}/salida', [CitasController::class, 'marcarSalidaVisita'])->name('Visitas.salida');
-
-            Route::resource('Requisiciones', RequisicionController::class)
-                ->only(['index', 'create', 'store', 'show'])
-                ->parameters(['Requisiciones' => 'requisicion']);
+        Route::middleware('module:admissions,read')->group(function () {
+            Route::resource('Admisiones', AdmisionController::class);
         });
     });
