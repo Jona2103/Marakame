@@ -64,10 +64,35 @@ tr:hover .act-row { opacity: 1; }
 .cell-name   { font-size: 13px; font-weight: 600; color: var(--mk-text); }
 .cell-sub    { font-size: 11px; color: var(--mk-text-secondary); margin-top: 2px; }
 .cell-date   { font-size: 12px; color: var(--mk-text-secondary); font-weight: 500; }
+
+/* ── Etapa badge ── */
+.etapa-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 9px; border-radius: 20px;
+  font-size: 11px; font-weight: 600; white-space: nowrap;
+  border: 1px solid transparent; cursor: default;
+}
+.etapa-dot {
+  width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0;
+}
+[x-cloak] { display: none !important; }
 </style>
 @endpush
 
+@php
+$etapas = [
+    1 => ['label' => 'Solicitar información',    'color' => '#6c757d', 'bg' => 'rgba(108,117,125,.12)'],
+    2 => ['label' => 'Cita de primera vez',      'color' => '#0d6efd', 'bg' => 'rgba(13,110,253,.10)'],
+    3 => ['label' => 'Valoración médica',        'color' => '#0891b2', 'bg' => 'rgba(8,145,178,.10)'],
+    4 => ['label' => 'Estudio socioeconómico',   'color' => '#7c3aed', 'bg' => 'rgba(124,58,237,.10)'],
+    5 => ['label' => 'Laboratoriales',           'color' => '#d97706', 'bg' => 'rgba(217,119,6,.10)'],
+    6 => ['label' => 'Cita de ingreso',          'color' => '#059669', 'bg' => 'rgba(5,150,105,.10)'],
+    7 => ['label' => 'Firma de documentos',      'color' => '#15803d', 'bg' => 'rgba(21,128,61,.14)'],
+];
+@endphp
+
 @section('content')
+
 
 {{-- ── Page Header ── --}}
 <div class="page-header">
@@ -88,9 +113,16 @@ tr:hover .act-row { opacity: 1; }
         </div>
       </div>
     </div>
-    <a href="{{ route('ADS.Admisiones.create') }}" class="btn btn-primary-mk">
-      <i class="fas fa-plus me-2"></i>Nuevo Ingreso
-    </a>
+    <div class="d-flex gap-2">
+      @canmodule('admissions', 'full')
+      <a href="{{ route('ADS.Admisiones.estadisticas') }}" class="btn btn-outline-mk">
+        <i class="fas fa-chart-bar me-2"></i>Estadísticas
+      </a>
+      @endcanmodule
+      <a href="{{ route('ADS.Admisiones.create') }}" class="btn btn-primary-mk">
+        <i class="fas fa-plus me-2"></i>Nuevo Ingreso
+      </a>
+    </div>
   </div>
 </div>
 
@@ -115,14 +147,26 @@ tr:hover .act-row { opacity: 1; }
                placeholder="Buscar por folio, nombre o solicitante…">
       </div>
       <div class="d-flex gap-2 align-items-center ms-auto flex-wrap">
+        <select name="etapa" class="form-select"
+                style="width:auto;min-width:210px;font-size:13px;">
+          <option value="">Todas las etapas</option>
+          @foreach($etapas as $num => $e)
+            <option value="{{ $num }}" {{ request('etapa') == $num ? 'selected' : '' }}>
+              {{ $num }}. {{ $e['label'] }}
+            </option>
+          @endforeach
+          <option value="redireccionado" {{ request('etapa') === 'redireccionado' ? 'selected' : '' }}>
+            ↪ Redireccionados
+          </option>
+        </select>
         <select name="status" class="form-select"
-                style="width:auto;min-width:170px;font-size:13px;">
+                style="width:auto;min-width:150px;font-size:13px;">
           <option value="">Todos los estados</option>
           <option value="activo"  {{ request('status') === 'activo'  ? 'selected' : '' }}>Activo</option>
           <option value="cerrado" {{ request('status') === 'cerrado' ? 'selected' : '' }}>Cerrado</option>
         </select>
         <button type="submit" class="btn btn-outline-mk">Filtrar</button>
-        @if(request('search') || request('status'))
+        @if(request('search') || request('status') || request('etapa'))
           <a href="{{ route('ADS.Admisiones.index') }}"
              class="btn btn-outline-secondary" style="font-size:13px;">
             <i class="fas fa-times me-1"></i>Limpiar
@@ -145,12 +189,17 @@ tr:hover .act-row { opacity: 1; }
             <th>Aspirante</th>
             <th style="width:100px;">Fecha</th>
             <th>Atendió</th>
-            <th style="width:100px;">Estado</th>
+            <th style="width:210px;">Etapa del proceso</th>
             <th style="width:174px;text-align:center;">Acciones</th>
           </tr>
         </thead>
         <tbody>
           @forelse($llamadas as $llamada)
+          @php
+            $esRedireccionado = !empty($llamada->redireccionado);
+            $etapaNum  = max(1, min(7, (int) ($llamada->etapa ?? 1)));
+            $etapaInfo = $etapas[$etapaNum];
+          @endphp
           <tr>
             <td><span class="cell-folio">{{ $llamada->folio }}</span></td>
 
@@ -174,52 +223,56 @@ tr:hover .act-row { opacity: 1; }
               <span class="cell-date">{{ $llamada->quien_atendio ?? '—' }}</span>
             </td>
 
+            {{-- ── Etapa (solo lectura) ── --}}
             <td>
-              @php $st = strtolower($llamada->status ?? ''); @endphp
-              @if($st === 'cerrado')
-                <span class="mk-badge"
-                  style="background:rgba(108,117,125,.12);color:#6c757d;">Cerrado</span>
-              @elseif(in_array($st, ['activo', '']))
-                <span class="mk-badge b-activo">Activo</span>
+              @if($llamada->id_aspirante)
+                @if($esRedireccionado)
+                  <span class="etapa-badge"
+                        style="background:rgba(220,53,69,.10);color:#dc3545;border-color:#dc354544;cursor:default;">
+                    <span class="etapa-dot" style="background:#dc3545"></span>
+                    Redireccionado
+                  </span>
+                @else
+                  <span class="etapa-badge"
+                        style="background:{{ $etapaInfo['bg'] }};color:{{ $etapaInfo['color'] }};border-color:{{ $etapaInfo['color'] }}44;cursor:default;">
+                    <span class="etapa-dot" style="background:{{ $etapaInfo['color'] }}"></span>
+                    {{ $etapaNum }}. {{ $etapaInfo['label'] }}
+                  </span>
+                @endif
               @else
-                <span class="mk-badge b-referido">{{ ucfirst($llamada->status) }}</span>
+                <span class="cell-date" style="color:var(--mk-text-light);">—</span>
               @endif
             </td>
 
             <td>
               <div class="act-row">
-                {{-- Ver detalle --}}
                 <a href="{{ route('ADS.Admisiones.show', $llamada->id_llamada) }}"
                    class="act-btn" title="Ver detalle">
                   <i class="fas fa-eye"></i>
                 </a>
-
-                {{-- Editar llamada --}}
                 <a href="{{ route('ADS.Admisiones.editLlamada', $llamada->id_llamada) }}"
                    class="act-btn ab-edit" title="Editar registro">
                   <i class="fas fa-pen"></i>
                 </a>
-
-                {{-- Socioeconómico --}}
                 @if(isset($idsConSocio[$llamada->id_llamada]))
                   <a href="{{ route('ADS.Admisiones.socioeconomico.editar', $llamada->id_llamada) }}"
                      class="act-btn ab-socio-ok" title="Editar estudio socioeconómico">
                     <i class="fas fa-clipboard-check"></i>
                   </a>
-                @else
+                @elseif($etapaNum >= 4 && !$esRedireccionado)
                   <a href="{{ route('ADS.Admisiones.socioeconomico.crear', $llamada->id_llamada) }}"
                      class="act-btn ab-socio" title="Crear estudio socioeconómico">
                     <i class="fas fa-clipboard-list"></i>
                   </a>
+                @else
+                  <span class="act-btn ab-off" title="Disponible a partir de la etapa 4 (Estudio socioeconómico)">
+                    <i class="fas fa-clipboard-list"></i>
+                  </span>
                 @endif
-
-                {{-- PDF Llamada --}}
                 <a href="{{ route('ADS.Admisiones.pdf.llamada', $llamada->id_llamada) }}"
                    class="act-btn ab-pdf" title="PDF de la llamada" target="_blank">
                   <i class="fas fa-file-pdf"></i>
                 </a>
-
-                {{-- PDF Socioeconómico --}}
                 @if(isset($idsConSocio[$llamada->id_llamada]))
                   <a href="{{ route('ADS.Admisiones.pdf.socioeconomico', $llamada->id_llamada) }}"
                      class="act-btn ab-pdf-ok" title="PDF estudio socioeconómico" target="_blank">
@@ -260,3 +313,7 @@ tr:hover .act-row { opacity: 1; }
 @endif
 
 @endsection
+
+@push('scripts')
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+@endpush
