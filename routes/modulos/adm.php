@@ -1,13 +1,25 @@
 <?php
 
+use App\Http\Controllers\Modulos\ADM\ConciliacionController;
+use App\Http\Controllers\Modulos\ADM\FacturaGlobalController;
+use App\Http\Controllers\Modulos\ADM\SuministroController;
+use App\Http\Controllers\Modulos\ADM\InventarioController;
+use App\Http\Controllers\Modulos\ADM\NominaController;
+use App\Http\Controllers\Modulos\ADM\OrdenCompraController;
+use App\Http\Controllers\Modulos\ADM\PersonalController;
+use App\Http\Controllers\Modulos\ADM\ProveedorController;
 use App\Http\Controllers\Modulos\ADM\ReciboController;
+use App\Http\Controllers\Modulos\ADM\RecepcionAlmacenController;
+use App\Http\Controllers\Modulos\ADM\RequisicionController;
+use App\Http\Controllers\Modulos\ADM\TransferenciaBancariaController;
 use App\Http\Controllers\Modulos\ModuleDashboardController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['auth', 'module:finance,read'])
+Route::middleware(['auth'])
     ->prefix('ADM')
     ->name('ADM.')
     ->group(function () {
+
         Route::get('/', [ModuleDashboardController::class, 'adm'])->name('dashboard');
 
         // ── Recursos Financieros ───────────────────────────────────

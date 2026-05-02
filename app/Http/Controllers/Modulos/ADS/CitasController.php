@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Modulos\ADS;
 
 use App\Http\Controllers\Controller;
-use App\Http\Controllers\Modulos\ADS\AdmisionController;
 use App\Models\Cita;
 use App\Models\CitaBitacora;
 use App\Models\CitaStatus;
@@ -146,19 +145,10 @@ class CitasController extends Controller
         ];
     }
 
-    // Etapa a la que avanza el aspirante cuando se agenda este tipo de cita
-    private const TIPO_ETAPA = [
-        'valoracion_primera_vez' => 2,
-        'valoracion_psicologica' => 3,
-        'estudio_socioeconomico' => 4,
-        'cita_ingreso'           => 6,
-    ];
-
     public function store(Request $request)
     {
         $validated = $request->validate([
             'nombre_de'           => 'required|string|max:255',
-            'id_aspirante'        => 'nullable|string|uuid',
             'tipo'                => 'required|array|min:1',
             'tipo.*'              => 'required|string|in:' . implode(',', self::TIPOS_VALIDOS),
             'id_paciente'         => 'nullable|string|uuid',
@@ -176,31 +166,10 @@ class CitasController extends Controller
         $fechaHora  = Carbon::parse($validated['fecha_hora'] . ' ' . $horaInicio);
         $horaFin    = $fechaHora->copy()->addHours(2)->format('H:i');
 
-        // Usar id_aspirante directo si se proporcionó; si no, resolver por nombre/teléfono
-        if (!empty($validated['id_aspirante'])) {
-            $aspRecord = DB::table('aspirante')->where('id_aspirante', $validated['id_aspirante'])->first();
-            if (!$aspRecord) {
-                return back()->withErrors(['id_aspirante' => 'El aspirante seleccionado no existe.'])->withInput();
-            }
-
-            // Validar que los tipos correspondan a etapas no superadas
-            foreach ($validated['tipo'] as $tipo) {
-                $etapaDelTipo = self::TIPO_ETAPA[$tipo] ?? 0;
-                if ($etapaDelTipo > 0 && $etapaDelTipo <= $aspRecord->etapa) {
-                    $tipoLabel = str_replace('_', ' ', ucfirst($tipo));
-                    return back()
-                        ->withErrors(['tipo' => "El tipo '{$tipoLabel}' ya fue completado (etapa {$etapaDelTipo}). El aspirante se encuentra en etapa {$aspRecord->etapa}."])
-                        ->withInput();
-                }
-            }
-
-            $idAspirante = $aspRecord->id_aspirante;
-        } else {
-            $idAspirante = $this->resolveAspirante(
-                $validated['nombre_de'],
-                $validated['telefono_aspirante'] ?? null
-            );
-        }
+        $idAspirante = $this->resolveAspirante(
+            $validated['nombre_de'],
+            $validated['telefono_aspirante'] ?? null
+        );
 
         $cita = Cita::create([
             'nombre_de'          => $validated['nombre_de'],
@@ -220,43 +189,6 @@ class CitasController extends Controller
             'id_user' => Auth::id(),
             'accion'  => 'agendada',
         ]);
-
-        // Auto-avanza aspirante a la etapa correspondiente al tipo de cita agendado
-        if ($idAspirante) {
-            $asp = DB::table('aspirante')->where('id_aspirante', $idAspirante)->first();
-            if ($asp && !$asp->redireccionado) {
-                $etapaDestino = 0;
-                foreach ($validated['tipo'] as $tipo) {
-                    $etapaDestino = max($etapaDestino, self::TIPO_ETAPA[$tipo] ?? 0);
-                }
-                if ($etapaDestino > 0 && $etapaDestino > $asp->etapa) {
-                    DB::table('aspirante')
-                        ->where('id_aspirante', $idAspirante)
-                        ->update([
-                            'etapa'                => $etapaDestino,
-                            'etapa_actualizado_en' => now(),
-                            'etapa_actualizado_por' => Auth::id(),
-                            'updated_at'           => now(),
-                        ]);
-                    DB::table('etapa_bitacora')->insert([
-                        'id_aspirante'   => $idAspirante,
-                        'etapa_anterior' => $asp->etapa,
-                        'etapa_nueva'    => $etapaDestino,
-                        'redireccionado' => false,
-                        'notas'          => 'Auto: cita agendada',
-                        'id_user'        => Auth::id(),
-                        'created_at'     => now(),
-                    ]);
-
-                    if ($etapaDestino === 3) {
-                        $idLlamada = DB::table('registro_llamada')
-                            ->where('id_aspirante', $idAspirante)
-                            ->value('id_llamada');
-                        (new AdmisionController)->crearAvisoMedico($idAspirante, $idLlamada);
-                    }
-                }
-            }
-        }
 
         return redirect()->route('ADS.Citas.index')
             ->with('success', 'Cita agendada correctamente.');

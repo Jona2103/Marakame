@@ -886,9 +886,7 @@
        x-transition:leave-start="opacity-100"
        x-transition:leave-end="opacity-0"
        style="display:none;background:rgba(0,0,0,.45);z-index:1055;position:fixed;inset:0;overflow-y:auto"
-       tabindex="-1"
-       @click.self="modalNuevaCita = false; nuevaCita = { nombre: '', idAspirante: null, etapa: 0, hora: '09:00', tipos: [], telefonoAspirante: '', telefonoAval: '' }"
-       x-init="$watch('modalNuevaCita', v => { if (!v) nuevaCita = { nombre: '', idAspirante: null, etapa: 0, hora: '09:00', tipos: [], telefonoAspirante: '', telefonoAval: '' }; tipoError = false; })">
+       tabindex="-1" @click.self="modalNuevaCita = false">
     <div class="modal-dialog modal-dialog-centered" style="max-width:540px">
       <div class="modal-content" style="border-radius:var(--mk-radius-lg);overflow:hidden;border:0;background:#fff">
         <div style="background:linear-gradient(135deg,var(--mk-primary-dark),var(--mk-primary));padding:18px 20px;color:#fff">
@@ -909,82 +907,13 @@
           @csrf
           <input type="hidden" name="fecha_hora" :value="selectedDate">
           <input type="hidden" name="hora_inicio" :value="nuevaCita.hora">
-          <input type="hidden" name="nombre_de" :value="nuevaCita.nombre">
-          <input type="hidden" name="id_aspirante" :value="nuevaCita.idAspirante">
 
           <div class="mk-form" style="padding:20px;display:flex;flex-direction:column;gap:16px">
 
-            {{-- Búsqueda de aspirante --}}
-            <div x-data="aspiranteBuscador('{{ route('ADS.Admisiones.buscar') }}')"
-                 style="position:relative;"
-                 @aspirante-seleccionado.window="nuevaCita.nombre = $event.detail.nombre;
-                                                  nuevaCita.idAspirante = $event.detail.id_aspirante;
-                                                  nuevaCita.etapa = $event.detail.etapa;
-                                                  nuevaCita.tipos = nuevaCita.tipos.filter(t => tiposDisponiblesParaEtapa(nuevaCita.etapa).includes(t))">
-              <label class="form-label">
-                Aspirante <span style="color:var(--mk-primary)">*</span>
-              </label>
-
-              {{-- Campo de búsqueda --}}
-              <div style="position:relative;">
-                <input type="text"
-                       class="form-control"
-                       placeholder="Escribe el nombre para buscar…"
-                       x-model="query"
-                       @input.debounce.300ms="buscar()"
-                       @focus="buscar()"
-                       autocomplete="off"
-                       :value="seleccionado ? seleccionado.nombre : query">
-                <span x-show="buscando" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);color:var(--mk-text-light);">
-                  <i class="fas fa-spinner fa-spin" style="font-size:12px;"></i>
-                </span>
-                <button x-show="seleccionado" type="button"
-                        @click="limpiar()"
-                        style="position:absolute;right:8px;top:50%;transform:translateY(-50%);
-                               background:none;border:none;color:#999;cursor:pointer;font-size:13px;padding:0;">
-                  <i class="fas fa-times"></i>
-                </button>
-              </div>
-
-              {{-- Tarjeta del aspirante seleccionado --}}
-              <div x-show="seleccionado" x-cloak
-                   style="margin-top:6px;padding:8px 12px;background:rgba(13,110,253,.06);
-                          border:1px solid rgba(13,110,253,.2);border-radius:8px;font-size:12px;">
-                <div style="font-weight:700;color:#0d6efd;" x-text="seleccionado && seleccionado.nombre"></div>
-                <div style="color:var(--mk-text-secondary);margin-top:2px;">
-                  <span x-text="seleccionado && (seleccionado.folio ? 'Folio: ' + seleccionado.folio + ' · ' : '')"></span>
-                  <span x-text="seleccionado && 'Etapa ' + seleccionado.etapa + ': ' + etapaLabel(seleccionado.etapa)"></span>
-                </div>
-              </div>
-
-              {{-- Resultados dropdown --}}
-              <div x-show="sugerencias.length > 0 && !seleccionado" x-cloak
-                   style="position:absolute;top:100%;left:0;right:0;z-index:200;background:#fff;
-                          border:1px solid #dee2e6;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,.12);
-                          margin-top:2px;max-height:220px;overflow-y:auto;">
-                <template x-for="asp in sugerencias" :key="asp.id_aspirante">
-                  <div @click="seleccionar(asp)"
-                       style="padding:9px 14px;cursor:pointer;border-bottom:1px solid #f5f5f5;transition:background .1s;"
-                       @mouseenter="$el.style.background='#f8f8f8'"
-                       @mouseleave="$el.style.background=''">
-                    <div style="font-weight:600;font-size:13px;color:var(--mk-text);" x-text="asp.nombre"></div>
-                    <div style="font-size:11px;color:var(--mk-text-secondary);margin-top:2px;">
-                      <span x-text="asp.folio ? 'Folio: ' + asp.folio + ' · ' : ''"></span>
-                      <span x-text="'Etapa ' + asp.etapa + ': ' + etapaLabel(asp.etapa)"></span>
-                      <template x-if="asp.redireccionado">
-                        <span style="color:#dc3545;font-weight:700;"> · Redireccionado</span>
-                      </template>
-                    </div>
-                  </div>
-                </template>
-              </div>
-
-              {{-- Sin resultados --}}
-              <div x-show="sinResultados && !seleccionado" x-cloak
-                   style="margin-top:4px;font-size:12px;color:var(--mk-text-secondary);">
-                <i class="fas fa-info-circle me-1"></i>
-                No se encontró ningún aspirante. La cita se registrará sin vincular a un expediente.
-              </div>
+            {{-- Nombre --}}
+            <div>
+              <label class="form-label">Nombre del aspirante <span style="color:var(--mk-primary)">*</span></label>
+              <input type="text" name="nombre_de" class="form-control" placeholder="Nombre completo" required x-model="nuevaCita.nombre">
             </div>
 
             {{-- Hora inicio --}}
@@ -998,14 +927,14 @@
               </div>
             </div>
 
-            {{-- Tipo de cita (checkboxes, filtrados por etapa) --}}
+            {{-- Tipo de cita (checkboxes) --}}
             <div>
               <label class="form-label">
                 Tipo de cita <span style="color:var(--mk-primary)">*</span>
                 <small style="font-weight:400;color:var(--mk-text-secondary);margin-left:6px;">Selecciona al menos una</small>
               </label>
               <div class="tipo-check-group">
-                <template x-for="t in tiposDisponibles" :key="t.val">
+                <template x-for="t in TIPOS_OPCIONES">
                   <label class="tipo-check-item" :class="{ 'checked': nuevaCita.tipos.includes(t.val) }">
                     <input type="checkbox" name="tipo[]" :value="t.val"
                            :checked="nuevaCita.tipos.includes(t.val)"
@@ -1013,11 +942,6 @@
                     <span class="tipo-check-label" x-text="t.label"></span>
                   </label>
                 </template>
-              </div>
-              <div x-show="nuevaCita.etapa > 0 && tiposDisponibles.length === 0"
-                   style="font-size:12px;color:var(--mk-text-secondary);margin-top:4px;">
-                <i class="fas fa-check-circle me-1" style="color:#15803d;"></i>
-                Este aspirante ya completó todas las etapas con cita.
               </div>
               <div x-show="tipoError" style="font-size:12px;color:var(--cit-danger);margin-top:5px;">
                 <i class="fas fa-exclamation-circle me-1"></i>Selecciona al menos un tipo de cita.
@@ -1204,7 +1128,7 @@ function citasApp(citas, visitas, hoy, anio, mes, citasBaseUrl, visitasSalidaUrl
     visitaTab: 'informacion',
     visitaVista: 'todas',
     tipoError: false,
-    nuevaCita: { nombre: '', idAspirante: null, etapa: 0, hora: '09:00', tipos: [], telefonoAspirante: '', telefonoAval: '' },
+    nuevaCita: { nombre: '', hora: '09:00', tipos: [], telefonoAspirante: '', telefonoAval: '' },
     statusFormValue: null,
 
     MONTHS: ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'],
@@ -1218,29 +1142,18 @@ function citasApp(citas, visitas, hoy, anio, mes, citasBaseUrl, visitasSalidaUrl
     },
 
     TIPO_LABELS: {
-      'valoracion_primera_vez': 'Cita de primera vez',
-      'valoracion_psicologica': 'Valoración médica',
+      'valoracion_primera_vez': 'Valoración primera vez',
+      'valoracion_psicologica': 'Valoración psicológica',
       'estudio_socioeconomico': 'Estudio socioeconómico',
       'cita_ingreso':           'Cita de ingreso',
     },
 
     TIPOS_OPCIONES: [
-      { val: 'valoracion_primera_vez', label: 'Cita de primera vez (Valoración diagnóstica)', etapa: 2 },
-      { val: 'valoracion_psicologica', label: 'Valoración médica',                            etapa: 3 },
-      { val: 'estudio_socioeconomico', label: 'Estudio socioeconómico',                       etapa: 4 },
-      { val: 'cita_ingreso',           label: 'Cita de ingreso',                              etapa: 6 },
+      { val: 'valoracion_primera_vez', label: 'Valoración por primera vez' },
+      { val: 'valoracion_psicologica', label: 'Valoración psicológica' },
+      { val: 'estudio_socioeconomico', label: 'Estudio socioeconómico' },
+      { val: 'cita_ingreso',           label: 'Cita de ingreso' },
     ],
-
-    get tiposDisponibles() {
-      const etapa = this.nuevaCita.etapa || 0;
-      if (!etapa) return this.TIPOS_OPCIONES;
-      return this.TIPOS_OPCIONES.filter(t => t.etapa > etapa);
-    },
-
-    tiposDisponiblesParaEtapa(etapa) {
-      if (!etapa) return this.TIPOS_OPCIONES.map(t => t.val);
-      return this.TIPOS_OPCIONES.filter(t => t.etapa > etapa).map(t => t.val);
-    },
 
     ACCION_LABELS: {
       agendada:     'Cita agendada',
@@ -1468,75 +1381,6 @@ function citasApp(citas, visitas, hoy, anio, mes, citasBaseUrl, visitasSalidaUrl
       const url = this.visitasSalidaUrlTemplate.replace('__ID__', id);
       this.$refs.salidaForm.action = url;
       this.$nextTick(() => this.$refs.salidaForm.submit());
-    },
-  };
-}
-
-function aspiranteBuscador(buscarUrl) {
-  return {
-    buscarUrl,
-    query: '',
-    sugerencias: [],
-    seleccionado: null,
-    buscando: false,
-    sinResultados: false,
-
-    ETAPA_LABELS: {
-      1: 'Solicitar información',
-      2: 'Cita de primera vez',
-      3: 'Valoración médica',
-      4: 'Estudio socioeconómico',
-      5: 'Laboratoriales',
-      6: 'Cita de ingreso',
-      7: 'Firma de documentos',
-    },
-
-    TIPO_ETAPA_MAP: {
-      'valoracion_primera_vez': 2,
-      'valoracion_psicologica': 3,
-      'estudio_socioeconomico': 4,
-      'cita_ingreso':           6,
-    },
-
-    etapaLabel(n) { return this.ETAPA_LABELS[n] || `Etapa ${n}`; },
-
-    tiposDisponiblesParaEtapa(etapa) {
-      if (!etapa || etapa <= 2) return Object.keys(this.TIPO_ETAPA_MAP);
-      return Object.keys(this.TIPO_ETAPA_MAP).filter(k => this.TIPO_ETAPA_MAP[k] >= etapa);
-    },
-
-    async buscar() {
-      this.seleccionado = null;
-      this.sinResultados = false;
-      if (this.query.trim().length < 2) { this.sugerencias = []; return; }
-      this.buscando = true;
-      try {
-        const res = await fetch(`${this.buscarUrl}?nombre=${encodeURIComponent(this.query)}`);
-        const data = await res.json();
-        this.sugerencias = data;
-        this.sinResultados = data.length === 0 && this.query.trim().length >= 2;
-      } catch { this.sugerencias = []; }
-      finally { this.buscando = false; }
-    },
-
-    seleccionar(asp) {
-      this.seleccionado = asp;
-      this.query = asp.nombre;
-      this.sugerencias = [];
-      this.sinResultados = false;
-      this.$dispatch('aspirante-seleccionado', {
-        nombre: asp.nombre,
-        id_aspirante: asp.id_aspirante,
-        etapa: asp.etapa,
-      });
-    },
-
-    limpiar() {
-      this.seleccionado = null;
-      this.query = '';
-      this.sugerencias = [];
-      this.sinResultados = false;
-      this.$dispatch('aspirante-seleccionado', { nombre: '', id_aspirante: null, etapa: 0 });
     },
   };
 }

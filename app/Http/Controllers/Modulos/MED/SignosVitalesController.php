@@ -37,7 +37,7 @@ class SignosVitalesController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'patient_id'        => 'required|exists:patients,id',
+            'patient_id'        => 'required|exists:patients,id,deleted_at,NULL',
             'recorded_at'       => 'required|date',
             'temperature'       => 'nullable|numeric|between:34,42',
             'systolic_bp'       => 'nullable|integer|between:60,250',
@@ -46,13 +46,14 @@ class SignosVitalesController extends Controller
             'respiratory_rate'  => 'nullable|integer|between:8,60',
             'oxygen_saturation' => 'nullable|integer|between:50,100',
             'weight'            => 'nullable|numeric|between:20,300',
+            'height'            => 'nullable|numeric|between:0.5,2.5',
             'glucose_level'     => 'nullable|integer|between:20,600',
             'pain_scale'        => 'nullable|string|max:5',
             'observations'      => 'nullable|string',
         ]);
 
         $user = $request->user();
-        $validated['recorded_by'] = $user->id;
+        $validated['recorded_by'] = $user->getKey();
         $validated['author_role'] = $user->role;
         $validated['is_alert_triggered'] = $this->checkAlerts($validated);
 
