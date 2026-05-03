@@ -17,10 +17,14 @@ class AvisosMedicosController extends Controller
             ->leftJoin('registro_llamada as rl', 'rl.id_llamada', '=', 'av.id_llamada')
             ->leftJoin('users as uc', 'uc.id', '=', 'av.id_user_creado')
             ->leftJoin('users as ur', 'ur.id', '=', 'av.id_user_resuelto')
+            ->whereIn('av.tipo', ['valoracion_medica', 'valoracion_clinica'])
             ->select(
                 'av.id_aviso',
                 'av.id_aspirante',
                 'av.id_llamada',
+                'av.id_cita',
+                'av.fecha_hora_cita',
+                'av.tipo',
                 'av.status',
                 'av.notas',
                 'av.created_at',
@@ -31,8 +35,8 @@ class AvisosMedicosController extends Controller
                 'uc.name as creado_por',
                 'ur.name as resuelto_por'
             )
-            ->orderByRaw("FIELD(av.status, 'pendiente', 'aprobado', 'rechazado')")
-            ->orderByDesc('av.created_at')
+            ->orderByRaw("FIELD(av.status, 'en_espera', 'pendiente', 'aprobado', 'rechazado')")
+            ->orderBy('av.fecha_hora_cita')
             ->paginate(20);
 
         return view('modulos.med.avisos.index', compact('avisos'));
@@ -47,7 +51,7 @@ class AvisosMedicosController extends Controller
 
         $aviso = DB::table('avisos')->where('id_aviso', $idAviso)->firstOrFail();
 
-        if ($aviso->status !== 'pendiente') {
+        if (!in_array($aviso->status, ['pendiente', 'en_espera'])) {
             return back()->with('error', 'Este aviso ya fue resuelto.');
         }
 

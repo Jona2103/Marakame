@@ -219,6 +219,46 @@ $puedeRedireccionar = !$esRedireccionado;
                     line-height:1.2;padding:0 4px;">
           <span>{{ $num }}</span>. {{ $e['label'] }}
         </div>
+
+        {{-- Indicador de cita agendada en etapa 2 --}}
+        @if($num === 2 && $isCurrent && isset($avisoActual) && $avisoActual->status === 'pendiente' && $avisoActual->fecha_hora_cita)
+          @php $fhcShow = \Carbon\Carbon::parse($avisoActual->fecha_hora_cita); @endphp
+          <div style="margin-top:4px;font-size:9px;font-weight:700;color:#0d6efd;
+                      background:#0d6efd10;border:1px solid #0d6efd30;border-radius:10px;
+                      padding:1px 6px;display:inline-block;">
+            <i class="fas fa-calendar-alt"></i> {{ $fhcShow->format('d/m H:i') }}
+          </div>
+        @endif
+
+        {{-- Indicador de aviso médico en etapa 3 --}}
+        @if($num === 3 && $isCurrent && isset($avisoActual))
+          @php $avisoStatus = $avisoActual->status ?? null; @endphp
+          @if($avisoStatus === 'pendiente')
+            <div style="margin-top:4px;font-size:9px;font-weight:700;color:#d97706;
+                        background:#fef3c710;border:1px solid #d9780630;border-radius:10px;
+                        padding:1px 6px;display:inline-block;">
+              <i class="fas fa-clock"></i> Cita agendada
+            </div>
+          @elseif($avisoStatus === 'en_espera')
+            <div style="margin-top:4px;font-size:9px;font-weight:700;color:#0d6efd;
+                        background:#0d6efd10;border:1px solid #0d6efd30;border-radius:10px;
+                        padding:1px 6px;display:inline-block;">
+              <i class="fas fa-user-clock"></i> Esperando al médico
+            </div>
+          @elseif($avisoStatus === 'rechazado')
+            <div style="margin-top:4px;font-size:9px;font-weight:700;color:#dc3545;
+                        background:#dc354510;border:1px solid #dc354530;border-radius:10px;
+                        padding:1px 6px;display:inline-block;">
+              <i class="fas fa-times-circle"></i> No apto por ahora
+            </div>
+          @elseif($avisoStatus === 'aprobado')
+            <div style="margin-top:4px;font-size:9px;font-weight:700;color:#15803d;
+                        background:#15803d10;border:1px solid #15803d30;border-radius:10px;
+                        padding:1px 6px;display:inline-block;">
+              <i class="fas fa-check-circle"></i> Aprobado por médico
+            </div>
+          @endif
+        @endif
       </div>
       @endforeach
     </div>
@@ -255,6 +295,16 @@ $puedeRedireccionar = !$esRedireccionado;
           </form>
         </div>
       </div>
+      @endif
+
+      {{-- Botón renotificar médico cuando etapa 3 y aviso rechazado (pendiente B) --}}
+      @if($etapaActual === 3 && !$esRedireccionado && isset($avisoActual) && $avisoActual->status === 'rechazado')
+      <form method="POST" action="{{ route('ADS.Admisiones.renotificarMedico', $llamada->id_llamada) }}">
+        @csrf
+        <button type="submit" class="btn btn-outline-secondary" style="font-size:13px;color:#d97706;border-color:#d9780660;">
+          <i class="fas fa-bell me-1"></i>Volver a notificar al área médica
+        </button>
+      </form>
       @endif
 
       @if($puedeRedireccionar)

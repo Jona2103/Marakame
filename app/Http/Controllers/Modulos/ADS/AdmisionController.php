@@ -615,6 +615,8 @@ class AdmisionController extends Controller
         $resultados = DB::table('persona as p')
             ->join('aspirante as asp', 'asp.id_persona', '=', 'p.id_persona')
             ->leftJoin('registro_llamada as rl', 'rl.id_aspirante', '=', 'asp.id_aspirante')
+            ->leftJoin('solicitante as sol', 'rl.id_solicitante', '=', 'sol.id_solicitante')
+            ->leftJoin('persona as psol', 'sol.id_persona', '=', 'psol.id_persona')
             ->where('p.nombre', 'like', "%{$nombre}%")
             ->select(
                 'asp.id_aspirante',
@@ -624,7 +626,9 @@ class AdmisionController extends Controller
                 'p.telefono',
                 'p.celular',
                 'rl.folio',
-                'rl.id_llamada'
+                'rl.id_llamada',
+                'psol.telefono as tel_aval',
+                'psol.celular as cel_aval'
             )
             ->orderBy('p.nombre')
             ->limit(10)
@@ -671,10 +675,18 @@ class AdmisionController extends Controller
                 ->get()
             : collect();
 
+        $avisoActual = $aspirante
+            ? DB::table('avisos')
+                ->where('id_aspirante', $aspirante->id_aspirante)
+                ->where('tipo', 'valoracion_medica')
+                ->orderByDesc('created_at')
+                ->first()
+            : null;
+
         return view('modulos.ads.admisiones.show', compact(
             'llamada', 'solicitante', 'personaSolicitante',
             'aspirante', 'personaAspirante', 'socioeconomico',
-            'etapaBitacora', 'citasAspirante'
+            'etapaBitacora', 'citasAspirante', 'avisoActual'
         ));
     }
 
@@ -1180,10 +1192,6 @@ class AdmisionController extends Controller
             'created_at'     => now(),
         ]);
 
-        if ($nuevaEtapa === 3) {
-            $this->crearAvisoMedico($aspirante->id_aspirante, $idLlamada);
-        }
-
         if ($nuevaEtapa === 7) {
             $this->crearAvisoClinico($aspirante->id_aspirante, $idLlamada);
         }
@@ -1302,49 +1310,87 @@ class AdmisionController extends Controller
         return (float) preg_replace('/[^0-9.]/', '', $value);
     }
 
-    public function crearAvisoMedico(string $idAspirante, ?string $idLlamada): void
+    // ─────────────────────────────────────────────────────────────────
+    // RENOTIFICAR MÉDICO — crea un nuevo aviso cuando el anterior fue rechazado
+    // ─────────────────────────────────────────────────────────────────
+    public function renotificarMedico(string $idLlamada)
     {
-        // Solo un aviso pendiente a la vez por aspirante
-        $pendiente = DB::table('avisos')
+        $llamada  = DB::table('registro_llamada')->where('id_llamada', $idLlamada)->firstOrFail();
+        $aspirante = DB::table('aspirante')->where('id_aspirante', $llamada->id_aspirante)->first();
+
+        if (!$aspirante || $aspirante->redireccionado || (int) $aspirante->etapa !== 3) {
+            return back()->with('error', 'No es posible enviar una nueva notificación médica en este momento.');
+        }
+
+        $ultimoAviso = DB::table('avisos')
+            ->where('id_aspirante', $aspirante->id_aspirante)
+            ->where('tipo', 'valoracion_medica')
+            ->orderByDesc('created_at')
+            ->first();
+
+        if (!$ultimoAviso || $ultimoAviso->status !== 'rechazado') {
+            return back()->with('error', 'Solo se puede renotificar cuando el aviso anterior fue rechazado.');
+        }
+
+        $this->crearAvisoMedico($aspirante->id_aspirante, $idLlamada);
+
+        return back()->with('success', 'Nueva notificación enviada al área médica.');
+    }
+
+    public function crearAvisoMedico(
+        string $idAspirante,
+        ?string $idLlamada,
+        ?string $idCita = null,
+        ?string $fechaHoraCita = null
+    ): void {
+        $activo = DB::table('avisos')
             ->where('id_aspirante', $idAspirante)
-            ->where('status', 'pendiente')
+            ->whereIn('status', ['pendiente', 'en_espera'])
             ->where('tipo', 'valoracion_medica')
             ->exists();
 
-        if ($pendiente) return;
+        if ($activo) return;
 
         DB::table('avisos')->insert([
-            'id_aviso'       => (string) Str::uuid(),
-            'id_aspirante'   => $idAspirante,
-            'id_llamada'     => $idLlamada,
-            'tipo'           => 'valoracion_medica',
-            'status'         => 'pendiente',
-            'id_user_creado' => Auth::id(),
-            'created_at'     => now(),
-            'updated_at'     => now(),
+            'id_aviso'        => (string) Str::uuid(),
+            'id_aspirante'    => $idAspirante,
+            'id_llamada'      => $idLlamada,
+            'id_cita'         => $idCita,
+            'fecha_hora_cita' => $fechaHoraCita,
+            'tipo'            => 'valoracion_medica',
+            'status'          => 'pendiente',
+            'id_user_creado'  => Auth::id(),
+            'created_at'      => now(),
+            'updated_at'      => now(),
         ]);
     }
 
-    public function crearAvisoClinico(string $idAspirante, ?string $idLlamada): void
-    {
-        // Solo un aviso pendiente a la vez por aspirante
-        $pendiente = DB::table('avisos')
+    public function crearAvisoClinico(
+        string $idAspirante,
+        ?string $idLlamada,
+        ?string $idCita = null,
+        ?string $fechaHoraCita = null,
+        string $tipo = 'valoracion_clinica'
+    ): void {
+        $activo = DB::table('avisos')
             ->where('id_aspirante', $idAspirante)
-            ->where('status', 'pendiente')
-            ->where('tipo', 'ingreso_clinico')
+            ->whereIn('status', ['pendiente', 'en_espera'])
+            ->where('tipo', $tipo)
             ->exists();
 
-        if ($pendiente) return;
+        if ($activo) return;
 
         DB::table('avisos')->insert([
-            'id_aviso'       => (string) Str::uuid(),
-            'id_aspirante'   => $idAspirante,
-            'id_llamada'     => $idLlamada,
-            'tipo'           => 'ingreso_clinico',
-            'status'         => 'pendiente',
-            'id_user_creado' => Auth::id(),
-            'created_at'     => now(),
-            'updated_at'     => now(),
+            'id_aviso'        => (string) Str::uuid(),
+            'id_aspirante'    => $idAspirante,
+            'id_llamada'      => $idLlamada,
+            'id_cita'         => $idCita,
+            'fecha_hora_cita' => $fechaHoraCita,
+            'tipo'            => $tipo,
+            'status'          => 'pendiente',
+            'id_user_creado'  => Auth::id(),
+            'created_at'      => now(),
+            'updated_at'      => now(),
         ]);
     }
 }
