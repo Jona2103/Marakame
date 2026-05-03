@@ -112,7 +112,7 @@
 .view-btn.active { background: #fff; color: var(--mk-primary-dark); box-shadow: var(--mk-shadow-sm); }
 
 .timeline-body { padding: 8px 0 12px; max-height: 620px; overflow-y: auto; position: relative; }
-.tl-row { display: grid; grid-template-columns: 60px 1fr; min-height: 56px; }
+.tl-row { display: grid; grid-template-columns: 60px 1fr; height: 56px; }
 .tl-hour {
   padding: 7px 8px 0 14px; font-size: 11px; color: var(--mk-text-light);
   font-weight: 600; text-align: right; border-right: 1px solid #F0F0F0; letter-spacing: .5px;
@@ -149,6 +149,7 @@
   border-left: 3px solid var(--mk-primary);
   background: linear-gradient(90deg, rgba(139,26,43,.06) 0%, rgba(139,26,43,.02) 100%);
   cursor: pointer; transition: all .15s;
+  overflow: hidden;
 }
 .appt:hover { background: linear-gradient(90deg, rgba(139,26,43,.1) 0%, rgba(139,26,43,.04) 100%); transform: translateX(2px); box-shadow: var(--mk-shadow); }
 .appt.selected { background: linear-gradient(90deg, rgba(139,26,43,.14) 0%, rgba(196,168,130,.08) 100%); box-shadow: var(--mk-shadow-lg); }
@@ -356,7 +357,7 @@
 @endpush
 
 @section('content')
-<div x-data="citasApp({{ $citasJson }}, {{ $visitasJson }}, '{{ $hoy }}', {{ $anio }}, {{ $mes - 1 }}, '{{ route('ADS.Citas.index') }}', '{{ route('ADS.Visitas.salida', ['visita' => '__ID__']) }}')"
+<div x-data="citasApp({{ $citasJson }}, {{ $visitasJson }}, '{{ $hoy }}', {{ $anio }}, {{ $mes - 1 }}, '{{ route('ADS.Citas.index') }}', '{{ route('ADS.Visitas.salida', ['visita' => '__ID__']) }}', '{{ route('ADS.Citas.reprogramar', ['cita' => '__ID__']) }}')"
      x-init="init()"
      @keydown.escape.window="modalNuevaCita = false; modalVisita = false">
 
@@ -366,62 +367,12 @@
     <input type="hidden" name="status" :value="statusFormValue">
   </form>
 
-  {{-- ── KPI Cards ── --}}
-  <div class="row g-3 mb-4">
-    <div class="col-6 col-xl-3">
-      <div class="kpi-card kp-primary animate-in">
-        <div class="d-flex justify-content-between align-items-start mb-3">
-          <div class="kpi-icon icon-primary"><i class="fas fa-calendar-check"></i></div>
-          <span style="font-size:10px;font-weight:700;letter-spacing:.8px;color:var(--mk-text-secondary);">HOY</span>
-        </div>
-        <div class="kpi-value">{{ $kpis['hoy'] }}</div>
-        <div class="kpi-label">Citas · {{ \Carbon\Carbon::today()->isoFormat('D MMM') }}</div>
-      </div>
-    </div>
-    <div class="col-6 col-xl-3">
-      <div class="kpi-card kp-success animate-in animate-delay-1">
-        <div class="d-flex justify-content-between align-items-start mb-3">
-          <div class="kpi-icon icon-success"><i class="fas fa-check-circle"></i></div>
-          <span style="font-size:10px;font-weight:700;letter-spacing:.8px;color:var(--mk-success);">ATENDIDAS</span>
-        </div>
-        <div class="kpi-value">{{ $kpis['atendidas'] }}<small style="font-size:13px;font-weight:500;color:var(--mk-text-secondary);">/{{ $kpis['hoy'] }}</small></div>
-        <div class="kpi-label">Atendidas Hoy</div>
-        <div style="font-size:11px;font-weight:600;color:var(--mk-text-secondary);margin-top:4px;">
-          @if($kpis['hoy'] > 0){{ round($kpis['atendidas'] / $kpis['hoy'] * 100) }}% asistencia@else—@endif
-        </div>
-      </div>
-    </div>
-    <div class="col-6 col-xl-3">
-      <div class="kpi-card kp-warning animate-in animate-delay-2">
-        <div class="d-flex justify-content-between align-items-start mb-3">
-          <div class="kpi-icon icon-accent"><i class="fas fa-clock"></i></div>
-          <span style="font-size:10px;font-weight:700;letter-spacing:.8px;color:var(--mk-accent-dark);">SEMANA</span>
-        </div>
-        <div class="kpi-value">{{ $kpis['pendientes'] }}</div>
-        <div class="kpi-label">Pendientes Esta Semana</div>
-      </div>
-    </div>
-    <div class="col-6 col-xl-3">
-      <div class="kpi-card animate-in animate-delay-3">
-        <div class="d-flex justify-content-between align-items-start mb-3">
-          <div class="kpi-icon icon-accent"><i class="fas fa-chart-pie"></i></div>
-          <span style="font-size:10px;font-weight:700;letter-spacing:.8px;color:var(--mk-accent-dark);">ESTIM.</span>
-        </div>
-        <div class="kpi-value">{{ $kpis['ocupacion'] }}<small style="font-size:16px;font-weight:500;color:var(--mk-text-secondary);">%</small></div>
-        <div class="kpi-label">Ocupación del Día</div>
-      </div>
-    </div>
-    <div class="col-6 col-xl-3">
-      <div class="kpi-card animate-in animate-delay-3" style="border-left:3px solid var(--cit-success)">
-        <div class="d-flex justify-content-between align-items-start mb-3">
-          <div class="kpi-icon" style="background:rgba(62,142,94,.12);color:var(--cit-success)"><i class="fas fa-walking"></i></div>
-          <span style="font-size:10px;font-weight:700;letter-spacing:.8px;color:var(--cit-success);">SIN CITA</span>
-        </div>
-        <div class="kpi-value">{{ $kpis['visitasHoy'] }}</div>
-        <div class="kpi-label">Llegadas sin cita hoy</div>
-      </div>
-    </div>
-  </div>
+  <form x-ref="reprogramarForm" method="POST" style="display:none">
+    @csrf
+    <input type="hidden" name="_method" value="PATCH">
+    <input type="hidden" name="fecha"       :value="reprogramarFecha">
+    <input type="hidden" name="hora_inicio" :value="reprogramarHora">
+  </form>
 
   {{-- ── Page Header ── --}}
   <div class="page-header">
@@ -562,11 +513,6 @@
       </div>
 
       <div class="timeline-body">
-        <div class="now-line"
-             x-show="selectedDate === hoy && nowTopPx >= 0"
-             style="display:none"
-             :style="'top: ' + nowTopPx + 'px'"></div>
-
         <template x-if="citasDelDia.length === 0">
           <div class="tl-empty">
             <i class="fas fa-calendar-times"></i>
@@ -576,40 +522,54 @@
         </template>
 
         <template x-if="citasDelDia.length > 0">
-          <div>
+          <div style="position:relative">
+
+            {{-- Línea de hora actual --}}
+            <div class="now-line"
+                 x-show="selectedDate === hoy && nowTopPx >= 0"
+                 style="display:none"
+                 :style="'top: ' + nowTopPx + 'px'"></div>
+
+            {{-- Cuadrícula de horas --}}
             <template x-for="h in HOURS">
               <div class="tl-row">
                 <div class="tl-hour"><span x-text="fmt12h(h)"></span></div>
-                <div class="tl-slot" :class="{ 'empty': citasEnHora(h).length === 0 }" @click="citasEnHora(h).length === 0 && !isPastDate && (modalNuevaCita = true)">
+                <div class="tl-slot" :class="{ 'empty': !horaOcupada(h) }"
+                     @click="!horaOcupada(h) && !isPastDate && abrirModalEnHora(h)">
                   <div class="add-ghost">
                     <i class="fas fa-plus" style="font-size:10px;"></i>Agendar en este horario
                   </div>
-                  <template x-for="c in citasEnHora(h)">
-                    <div class="appt" :class="['st-' + c.status, selectedId === c.id ? 'selected' : '']"
-                      @click.stop="seleccionarCita(c.id)">
-                      <div class="appt-avatar" x-text="initials(c.paciente)"></div>
-                      <div class="appt-main">
-                        <div class="appt-top">
-                          <span class="appt-time" x-text="fmt12(c.start) + ' — ' + fmt12(c.end)"></span>
-                          <span class="appt-dur">· 2 hrs</span>
-                          <span class="appt-badge" :class="'b-' + c.status" x-text="STATUS_LABELS[c.status]"></span>
-                        </div>
-                        <div class="appt-patient" x-text="c.paciente"></div>
-                        <div class="appt-meta">
-                          <span x-show="c.profesional && c.profesional !== 'Sin asignar'">
-                            <i class="fas fa-user me-1"></i><span x-text="c.profesional"></span>
-                          </span>
-                          <span x-show="c.tipo && c.tipo.length > 0">
-                            <i class="fas fa-tag me-1"></i>
-                            <span x-text="tiposLabel(c.tipo)"></span>
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  </template>
                 </div>
               </div>
             </template>
+
+            {{-- Citas superpuestas: ocupan visualmente 2 horas --}}
+            <template x-for="c in citasDelDia">
+              <div class="appt"
+                   :class="['st-' + c.status, selectedId === c.id ? 'selected' : '']"
+                   :style="'position:absolute; top:' + apptTopPx(c) + 'px; height:108px; left:70px; right:12px; z-index:5;'"
+                   @click.stop="seleccionarCita(c.id)">
+                <div class="appt-avatar" x-text="initials(c.paciente)"></div>
+                <div class="appt-main">
+                  <div class="appt-top">
+                    <span class="appt-time" x-text="fmt12(c.start) + ' — ' + fmt12(c.end)"></span>
+                    <span class="appt-dur">· 2 hrs</span>
+                    <span class="appt-badge" :class="'b-' + c.status" x-text="STATUS_LABELS[c.status]"></span>
+                  </div>
+                  <div class="appt-patient" x-text="c.paciente"></div>
+                  <div class="appt-meta">
+                    <span x-show="c.profesional && c.profesional !== 'Sin asignar'">
+                      <i class="fas fa-user me-1"></i><span x-text="c.profesional"></span>
+                    </span>
+                    <span x-show="c.tipo && c.tipo.length > 0">
+                      <i class="fas fa-tag me-1"></i>
+                      <span x-text="tiposLabel(c.tipo)"></span>
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </template>
+
           </div>
         </template>
       </div>
@@ -791,15 +751,62 @@
             </template>
             <template x-if="citaSeleccionada.fecha >= hoy && citaSeleccionada.status === 'agendada'">
               <div style="display:contents">
-                <button class="btn btn-primary-mk" type="button" @click="submitStatus(2)">
-                  <i class="fas fa-check me-1"></i>Marcar asistida
+                <button class="btn btn-primary-mk" type="button"
+                        @click="puedoMarcarAsistida() && submitStatus(2)"
+                        :disabled="!puedoMarcarAsistida()"
+                        :style="!puedoMarcarAsistida() ? 'opacity:.45;cursor:not-allowed;' : ''">
+                  <i class="fas fa-check me-1"></i>
+                  <span x-text="puedoMarcarAsistida() ? 'Marcar asistida' : 'Aún no llega la hora'"></span>
                 </button>
-                <button class="btn btn-outline-mk" type="button" @click="submitStatus(4)">
+                <button class="btn btn-outline-mk" type="button"
+                        @click="reprogramarPanel = !reprogramarPanel; reprogramarFecha = citaSeleccionada.fecha; reprogramarHora = citaSeleccionada.start">
                   <i class="fas fa-redo me-1"></i>Reprogramar
                 </button>
                 <button class="btn btn-outline-secondary wide" type="button" @click="submitStatus(3)">
                   <i class="fas fa-times me-1"></i>Cancelar cita
                 </button>
+              </div>
+            </template>
+
+            {{-- Panel de reprogramar --}}
+            <template x-if="citaSeleccionada.fecha >= hoy && citaSeleccionada.status === 'agendada' && reprogramarPanel">
+              <div style="grid-column:1/-1;background:#fff;border:1px solid rgba(139,26,43,.2);
+                          border-radius:10px;padding:16px;margin-top:4px;">
+                <div style="font-size:13px;font-weight:700;color:var(--mk-primary);margin-bottom:12px;">
+                  <i class="fas fa-calendar-alt me-2"></i>Nueva fecha y hora
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+                  <div>
+                    <label style="font-size:11px;font-weight:700;color:var(--mk-text-secondary);
+                                  letter-spacing:.5px;text-transform:uppercase;display:block;margin-bottom:4px;">
+                      Fecha
+                    </label>
+                    <input type="date" x-model="reprogramarFecha"
+                           :min="hoy"
+                           class="form-control" style="font-size:13px;">
+                  </div>
+                  <div>
+                    <label style="font-size:11px;font-weight:700;color:var(--mk-text-secondary);
+                                  letter-spacing:.5px;text-transform:uppercase;display:block;margin-bottom:4px;">
+                      Hora
+                    </label>
+                    <input type="time" x-model="reprogramarHora"
+                           class="form-control" style="font-size:13px;">
+                  </div>
+                </div>
+                <div class="d-flex gap-2">
+                  <button type="button" class="btn btn-primary-mk"
+                          style="font-size:12px;"
+                          :disabled="!reprogramarFecha || !reprogramarHora"
+                          @click="submitReprogramar()">
+                    <i class="fas fa-check me-1"></i>Confirmar reprogramación
+                  </button>
+                  <button type="button" class="btn btn-outline-secondary"
+                          style="font-size:12px;"
+                          @click="reprogramarPanel = false">
+                    Cancelar
+                  </button>
+                </div>
               </div>
             </template>
             <template x-if="citaSeleccionada.fecha >= hoy && citaSeleccionada.status === 'terminada'">
@@ -917,10 +924,15 @@
             {{-- Búsqueda de aspirante --}}
             <div x-data="aspiranteBuscador('{{ route('ADS.Admisiones.buscar') }}')"
                  style="position:relative;"
-                 @aspirante-seleccionado.window="nuevaCita.nombre = $event.detail.nombre;
-                                                  nuevaCita.idAspirante = $event.detail.id_aspirante;
-                                                  nuevaCita.etapa = $event.detail.etapa;
-                                                  nuevaCita.tipos = nuevaCita.tipos.filter(t => tiposDisponiblesParaEtapa(nuevaCita.etapa).includes(t))">
+                 @aspirante-seleccionado.window="
+                   nuevaCita.nombre            = $event.detail.nombre;
+                   nuevaCita.idAspirante       = $event.detail.id_aspirante;
+                   nuevaCita.etapa             = $event.detail.etapa;
+                   nuevaCita.telefonoAspirante = $event.detail.telefono || '';
+                   nuevaCita.telefonoAval      = $event.detail.telefonoAval || '';
+                   const _etapa = $event.detail.etapa || 0;
+                   const _next = TIPOS_OPCIONES.find(t => !_etapa || t.etapa > _etapa);
+                   nuevaCita.tipos = $event.detail.id_aspirante && _next ? [_next.val] : []">
               <label class="form-label">
                 Aspirante <span style="color:var(--mk-primary)">*</span>
               </label>
@@ -951,9 +963,8 @@
                    style="margin-top:6px;padding:8px 12px;background:rgba(13,110,253,.06);
                           border:1px solid rgba(13,110,253,.2);border-radius:8px;font-size:12px;">
                 <div style="font-weight:700;color:#0d6efd;" x-text="seleccionado && seleccionado.nombre"></div>
-                <div style="color:var(--mk-text-secondary);margin-top:2px;">
-                  <span x-text="seleccionado && (seleccionado.folio ? 'Folio: ' + seleccionado.folio + ' · ' : '')"></span>
-                  <span x-text="seleccionado && 'Etapa ' + seleccionado.etapa + ': ' + etapaLabel(seleccionado.etapa)"></span>
+                <div x-show="seleccionado && seleccionado.folio" style="color:var(--mk-text-secondary);margin-top:2px;">
+                  <span x-text="'Folio: ' + (seleccionado && seleccionado.folio)"></span>
                 </div>
               </div>
 
@@ -1185,7 +1196,7 @@
 @push('scripts')
 <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 <script>
-function citasApp(citas, visitas, hoy, anio, mes, citasBaseUrl, visitasSalidaUrlTemplate) {
+function citasApp(citas, visitas, hoy, anio, mes, citasBaseUrl, visitasSalidaUrlTemplate, reprogramarUrlTemplate) {
   return {
     citas,
     visitas,
@@ -1206,6 +1217,9 @@ function citasApp(citas, visitas, hoy, anio, mes, citasBaseUrl, visitasSalidaUrl
     tipoError: false,
     nuevaCita: { nombre: '', idAspirante: null, etapa: 0, hora: '09:00', tipos: [], telefonoAspirante: '', telefonoAval: '' },
     statusFormValue: null,
+    reprogramarPanel: false,
+    reprogramarFecha: '',
+    reprogramarHora: '',
 
     MONTHS: ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'],
     WEEKDAYS: ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'],
@@ -1313,6 +1327,12 @@ function citasApp(citas, visitas, hoy, anio, mes, citasBaseUrl, visitasSalidaUrl
       this.$nextTick(() => this.$refs.statusForm.submit());
     },
 
+    submitReprogramar() {
+      if (!this.reprogramarFecha || !this.reprogramarHora) return;
+      this.$refs.reprogramarForm.action = reprogramarUrlTemplate.replace('__ID__', this.citaSeleccionada.id);
+      this.$nextTick(() => this.$refs.reprogramarForm.submit());
+    },
+
     get citasDelDia() {
       const q = this.busqueda.toLowerCase().trim();
       return [...this.citas]
@@ -1348,7 +1368,7 @@ function citasApp(citas, visitas, hoy, anio, mes, citasBaseUrl, visitasSalidaUrl
     get isPastDate() { return this.selectedDate < this.hoy; },
 
     seleccionarFecha(dateStr) { this.selectedDate = dateStr; this.selectedId = null; },
-    seleccionarCita(id) { this.selectedId = this.selectedId === id ? null : id; },
+    seleccionarCita(id) { this.selectedId = this.selectedId === id ? null : id; this.reprogramarPanel = false; },
 
     navMes(delta) {
       let m = this.curMonth + delta;
@@ -1464,6 +1484,30 @@ function citasApp(citas, visitas, hoy, anio, mes, citasBaseUrl, visitasSalidaUrl
       return this.pad2(now.getHours()) + ':' + this.pad2(now.getMinutes());
     },
 
+    puedoMarcarAsistida() {
+      const c = this.citaSeleccionada;
+      if (!c) return false;
+      return c.fecha <= this.hoy && c.start <= this.horaActual();
+    },
+
+    apptTopPx(c) {
+      const [h, m] = c.start.split(':').map(Number);
+      return (h - 8) * 56 + Math.round(m * 56 / 60);
+    },
+
+    horaOcupada(h) {
+      return this.citasDelDia.some(c => {
+        if (c.status === 'cancelada') return false;
+        const startH = parseInt(c.start.split(':')[0]);
+        return startH <= h && h < startH + 2;
+      });
+    },
+
+    abrirModalEnHora(h) {
+      this.nuevaCita.hora = this.pad2(h) + ':00';
+      this.modalNuevaCita = true;
+    },
+
     registrarSalida(id) {
       const url = this.visitasSalidaUrlTemplate.replace('__ID__', id);
       this.$refs.salidaForm.action = url;
@@ -1508,13 +1552,20 @@ function aspiranteBuscador(buscarUrl) {
     async buscar() {
       this.seleccionado = null;
       this.sinResultados = false;
-      if (this.query.trim().length < 2) { this.sugerencias = []; return; }
+      if (this.query.trim().length < 2) {
+        this.sugerencias = [];
+        this.$dispatch('aspirante-seleccionado', { nombre: '', id_aspirante: null, etapa: 0, telefono: '', telefonoAval: '' });
+        return;
+      }
       this.buscando = true;
       try {
         const res = await fetch(`${this.buscarUrl}?nombre=${encodeURIComponent(this.query)}`);
         const data = await res.json();
         this.sugerencias = data;
         this.sinResultados = data.length === 0 && this.query.trim().length >= 2;
+        if (this.sinResultados) {
+          this.$dispatch('aspirante-seleccionado', { nombre: this.query.trim(), id_aspirante: null, etapa: 0, telefono: '', telefonoAval: '' });
+        }
       } catch { this.sugerencias = []; }
       finally { this.buscando = false; }
     },
@@ -1525,9 +1576,11 @@ function aspiranteBuscador(buscarUrl) {
       this.sugerencias = [];
       this.sinResultados = false;
       this.$dispatch('aspirante-seleccionado', {
-        nombre: asp.nombre,
+        nombre:       asp.nombre,
         id_aspirante: asp.id_aspirante,
-        etapa: asp.etapa,
+        etapa:        asp.etapa,
+        telefono:     asp.telefono || asp.celular || '',
+        telefonoAval: asp.tel_aval || asp.cel_aval || '',
       });
     },
 
@@ -1536,7 +1589,7 @@ function aspiranteBuscador(buscarUrl) {
       this.query = '';
       this.sugerencias = [];
       this.sinResultados = false;
-      this.$dispatch('aspirante-seleccionado', { nombre: '', id_aspirante: null, etapa: 0 });
+      this.$dispatch('aspirante-seleccionado', { nombre: '', id_aspirante: null, etapa: 0, telefono: '', telefonoAval: '' });
     },
   };
 }

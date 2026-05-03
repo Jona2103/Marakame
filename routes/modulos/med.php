@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Modulos\MED\AtencionPersonalController;
+use App\Http\Controllers\Modulos\MED\AvisosMedicosController;
 use App\Http\Controllers\Modulos\MED\HistoriaClinicaController;
 use App\Http\Controllers\Modulos\MED\MedicamentoControladoController;
 use App\Http\Controllers\Modulos\MED\NotaEvolucionController;
@@ -48,4 +49,7 @@ Route::middleware(['auth', 'permission:medical,read'])
 
         Route::resource('AtencionPersonal', AtencionPersonalController::class)
             ->only(['index', 'create', 'store', 'show']);
+
+        Route::get('AvisosMedicos', [AvisosMedicosController::class, 'index'])->name('AvisosMedicos.index');
+        Route::post('AvisosMedicos/{idAviso}/resolver', [AvisosMedicosController::class, 'resolver'])->name('AvisosMedicos.resolver');
     });
