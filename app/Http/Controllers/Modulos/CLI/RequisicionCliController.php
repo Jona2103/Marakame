@@ -12,9 +12,9 @@ class RequisicionCliController extends Controller
 {
     public function index()
     {
-        $requisiciones = Requisicion::with('creadoPor')
+        $requisiciones = Requisicion::with('creadoPor.personal')
             ->withCount('articulos')
-            ->where('area_solicitante', 'Clínico')
+            ->whereRaw("LOWER(area_solicitante) LIKE 'cl%nico'")
             ->orderByDesc('fecha_solicitud')
             ->paginate(15);
 
@@ -83,9 +83,38 @@ class RequisicionCliController extends Controller
 
     public function show(Requisicion $requisicion)
     {
-        abort_if($requisicion->area_solicitante !== 'Clínico', 403);
-        $requisicion->load('articulos.suministro', 'jefeArea', 'administracion', 'direccion', 'creadoPor');
+        $requisicion->load([
+            'articulos.suministro',
+            'creadoPor.personal',
+            'jefeArea.personal',
+            'administracion.personal',
+            'direccion.personal',
+        ]);
 
         return view('modulos.cli.requisiciones.show', compact('requisicion'));
+    }
+
+    public function approve(Requisicion $requisicion)
+    {
+        abort_if($requisicion->estatus !== 'pendiente_jefe', 422);
+
+        $requisicion->update([
+            'aprobacion_jefe_area'  => true,
+            'jefe_area_aprobado_en' => now(),
+            'estatus'               => 'pendiente_administracion',
+        ]);
+
+        return redirect()->route('CLI.Requisiciones.show', $requisicion)
+            ->with('success', "Requisición {$requisicion->folio_requisicion} aprobada y enviada a Recursos Materiales.");
+    }
+
+    public function reject(Requisicion $requisicion)
+    {
+        abort_if($requisicion->estatus !== 'pendiente_jefe', 422);
+
+        $requisicion->update(['estatus' => 'rechazada']);
+
+        return redirect()->route('CLI.Requisiciones.show', $requisicion)
+            ->with('success', "Requisición {$requisicion->folio_requisicion} rechazada.");
     }
 }

@@ -5,80 +5,82 @@
 @push('styles')
 <style>
 /* ── Mini calendario ── */
-.mini-cal-head { display:flex; align-items:center; justify-content:space-between; padding:4px 2px 10px; }
-.mini-cal-title { font-size:14px; font-weight:600; color:var(--mk-text); }
+.mini-cal-head  { display:flex; align-items:center; justify-content:space-between; padding:6px 2px 12px; }
+.mini-cal-title { font-size:14px; font-weight:700; color:var(--mk-text); }
 .mini-cal-title small { display:block; font-size:10px; color:var(--mk-text-secondary); font-weight:500; text-transform:uppercase; letter-spacing:1.2px; margin-top:2px; }
-.mini-nav { display:flex; gap:4px; }
-.nav-btn { width:26px; height:26px; border-radius:7px; border:1px solid #DEE2E6; background:#fff; cursor:pointer; display:flex; align-items:center; justify-content:center; color:var(--mk-text-secondary); transition:all .15s; }
+.mini-nav { display:flex; gap:5px; }
+.nav-btn  { width:28px; height:28px; border-radius:8px; border:1px solid #DEE2E6; background:#fff; cursor:pointer; display:flex; align-items:center; justify-content:center; color:var(--mk-text-secondary); transition:all .15s; }
 .nav-btn:hover { background:var(--mk-primary); color:#fff; border-color:var(--mk-primary); }
-.mini-cal-dows { display:grid; grid-template-columns:repeat(7,1fr); gap:3px; padding:4px 2px 6px; }
-.mini-cal-dow { font-size:9px; font-weight:700; letter-spacing:.8px; text-align:center; color:var(--mk-text-secondary); text-transform:uppercase; }
-.mini-cal-days { display:grid; grid-template-columns:repeat(7,1fr); gap:3px; }
-.mini-cal-day { aspect-ratio:1; border-radius:8px; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:12px; font-weight:500; color:var(--mk-text); cursor:pointer; border:1px solid transparent; transition:all .15s; padding:3px 0 5px; }
-.mini-cal-day:hover { background:var(--mk-bg); border-color:#DEE2E6; }
-.mini-cal-day.other { opacity:.4; pointer-events:none; }
-.mini-cal-day.today { border-color:var(--mk-accent); background:rgba(196,168,130,.12); font-weight:700; }
-.mini-cal-day.selected { background:var(--mk-primary); color:#fff; font-weight:700; border-color:var(--mk-primary); box-shadow:0 4px 10px rgba(139,26,43,.3); }
+
+.mini-cal-dows { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; padding:4px 0 8px; }
+.mini-cal-dow  { font-size:10px; font-weight:700; letter-spacing:.5px; text-align:center; color:var(--mk-text-secondary); text-transform:uppercase; }
+
+.mini-cal-days { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; }
+.mini-cal-day  { height:38px; border-radius:9px; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:13px; font-weight:500; color:var(--mk-text); cursor:pointer; border:1px solid transparent; transition:all .15s; }
+.mini-cal-day:hover  { background:var(--mk-bg); border-color:#DEE2E6; }
+.mini-cal-day.other  { opacity:.35; pointer-events:none; }
+.mini-cal-day.today  { border-color:var(--mk-accent); background:rgba(196,168,130,.12); font-weight:700; }
+.mini-cal-day.selected { background:var(--mk-primary); color:#fff; font-weight:700; border-color:var(--mk-primary); box-shadow:0 4px 12px rgba(139,26,43,.3); }
 .dot-row { display:flex; gap:2px; margin-top:3px; min-height:4px; }
 .dot-row .dot { width:4px; height:4px; border-radius:50%; background:var(--mk-primary); }
-.mini-cal-day.selected .dot { background:rgba(255,255,255,.85) !important; }
+.mini-cal-day.selected .dot { background:rgba(255,255,255,.8) !important; }
 
-/* ── Layout ── */
-.ag-grid { display:grid; grid-template-columns:260px 1fr; border-top:1px solid #F0F0F0; }
-.ag-left  { padding:16px 18px; border-right:1px solid #F0F0F0; }
+/* ── Agenda grid ── */
+.ag-grid { display:grid; grid-template-columns:300px 1fr; border-top:1px solid #F0F0F0; }
+.ag-left { padding:18px 20px; border-right:1px solid #F0F0F0; }
 
 /* ── Timeline header ── */
-.timeline-head { display:flex; align-items:flex-end; justify-content:space-between; padding:16px 20px; border-bottom:1px solid #F0F0F0; flex-wrap:wrap; gap:10px; }
-.tl-date-num { font-size:42px; font-weight:800; line-height:1; color:var(--mk-primary-dark); }
-.tl-weekday { font-size:14px; font-weight:600; color:var(--mk-text); text-transform:capitalize; }
-.tl-month   { font-size:11px; color:var(--mk-text-secondary); text-transform:uppercase; letter-spacing:1px; font-weight:500; margin-top:2px; }
-.tl-meta    { display:flex; gap:8px; margin-top:6px; flex-wrap:wrap; }
-.meta-pill  { display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:600; padding:3px 10px; border-radius:20px; background:var(--mk-bg); color:var(--mk-text-secondary); }
+.timeline-head { display:flex; align-items:flex-end; justify-content:space-between; padding:16px 22px; border-bottom:1px solid #F0F0F0; flex-wrap:wrap; gap:10px; }
+.tl-date-num { font-size:46px; font-weight:800; line-height:1; color:var(--mk-primary-dark); }
+.tl-weekday  { font-size:15px; font-weight:700; color:var(--mk-text); text-transform:capitalize; }
+.tl-month    { font-size:11px; color:var(--mk-text-secondary); text-transform:uppercase; letter-spacing:1px; font-weight:500; margin-top:2px; }
+.tl-meta     { display:flex; gap:8px; margin-top:8px; flex-wrap:wrap; }
+.meta-pill   { display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:600; padding:4px 11px; border-radius:20px; background:var(--mk-bg); color:var(--mk-text-secondary); }
 .meta-pill.busy { background:rgba(139,26,43,.08); color:var(--mk-primary); }
 
 /* ── Timeline body ── */
-.timeline-body { padding:8px 0 16px; overflow-y:auto; position:relative; max-height:560px; }
-.tl-row { display:grid; grid-template-columns:64px 1fr; min-height:72px; }
-.tl-hour { padding:8px 8px 0 16px; font-size:11px; color:var(--mk-text-light); font-weight:600; text-align:right; border-right:1px solid #F0F0F0; letter-spacing:.5px; }
+.timeline-body { padding:8px 0 20px; overflow-y:auto; position:relative; max-height:520px; }
+.tl-row  { display:grid; grid-template-columns:68px 1fr; min-height:72px; }
+.tl-hour { padding:10px 10px 0 18px; font-size:11px; color:var(--mk-text-light); font-weight:600; text-align:right; border-right:1px solid #F0F0F0; letter-spacing:.5px; }
 .tl-hour span { background:#fff; padding:0 4px; }
-.tl-slot { padding:5px 14px 5px 12px; border-bottom:1px dashed #F0F0F0; display:flex; flex-direction:column; gap:5px; }
+.tl-slot { padding:6px 16px 6px 14px; border-bottom:1px dashed #F0F0F0; display:flex; flex-direction:column; gap:5px; }
 .tl-row:last-child .tl-slot { border-bottom:0; }
 
 /* ── AHORA line ── */
-.now-line { position:absolute; left:52px; right:14px; height:0; border-top:2px solid var(--mk-primary); z-index:2; pointer-events:none; }
+.now-line { position:absolute; left:56px; right:16px; height:0; border-top:2px solid var(--mk-primary); z-index:2; pointer-events:none; }
 .now-line::before { content:''; position:absolute; left:-7px; top:-5px; width:10px; height:10px; border-radius:50%; background:var(--mk-primary); box-shadow:0 0 0 3px rgba(139,26,43,.2); }
-.now-line::after  { content:'AHORA'; position:absolute; right:0; top:-18px; font-size:9px; font-weight:700; letter-spacing:1.5px; color:var(--mk-primary); background:#fff; padding:1px 5px; border-radius:4px; border:1px solid rgba(139,26,43,.2); }
+.now-line::after  { content:'AHORA'; position:absolute; right:0; top:-18px; font-size:9px; font-weight:700; letter-spacing:1.5px; color:var(--mk-primary); background:#fff; padding:1px 6px; border-radius:4px; border:1px solid rgba(139,26,43,.2); }
 
 /* ── Activity card ── */
-.appt { display:flex; gap:10px; padding:9px 11px; border-radius:var(--mk-radius); border-left:3px solid var(--mk-primary); background:linear-gradient(90deg,rgba(139,26,43,.06) 0%,rgba(139,26,43,.02) 100%); cursor:default; transition:all .15s; }
+.appt { display:flex; gap:11px; padding:10px 12px; border-radius:var(--mk-radius); border-left:3px solid var(--mk-primary); background:linear-gradient(90deg,rgba(139,26,43,.06) 0%,rgba(139,26,43,.02) 100%); cursor:default; transition:all .15s; }
 .appt:hover { background:linear-gradient(90deg,rgba(139,26,43,.1) 0%,rgba(139,26,43,.04) 100%); transform:translateX(2px); box-shadow:var(--mk-shadow); }
-.appt-avatar { width:36px; height:36px; border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; color:#fff; box-shadow:0 2px 6px rgba(0,0,0,.15); border:2px solid #fff; }
-.appt-main { flex:1; min-width:0; }
-.appt-top  { display:flex; align-items:center; gap:7px; margin-bottom:2px; flex-wrap:wrap; }
-.appt-time { font-size:11px; font-weight:700; color:var(--mk-primary-dark); letter-spacing:.3px; }
-.appt-dur  { font-size:10px; color:var(--mk-text-secondary); font-weight:500; }
+.appt-avatar { width:38px; height:38px; border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:13px; color:#fff; box-shadow:0 2px 6px rgba(0,0,0,.15); border:2px solid #fff; }
+.appt-main  { flex:1; min-width:0; }
+.appt-top   { display:flex; align-items:center; gap:7px; margin-bottom:3px; flex-wrap:wrap; }
+.appt-time  { font-size:11px; font-weight:700; color:var(--mk-primary-dark); letter-spacing:.3px; }
+.appt-dur   { font-size:10px; color:var(--mk-text-secondary); font-weight:500; }
 .appt-title { font-size:13px; font-weight:600; color:var(--mk-text); line-height:1.2; }
-.appt-badge { display:inline-flex; align-items:center; font-size:9px; font-weight:700; padding:2px 7px; border-radius:10px; text-transform:uppercase; letter-spacing:.6px; }
-.b-grupo  { background:rgba(139,26,43,.1); color:var(--mk-primary); }
-.b-ind    { background:rgba(37,99,235,.12); color:#2563EB; }
-.b-rec    { background:rgba(16,185,129,.1); color:#059669; }
+.appt-badge { display:inline-flex; align-items:center; font-size:9px; font-weight:700; padding:2px 8px; border-radius:10px; text-transform:uppercase; letter-spacing:.6px; }
+.b-grupo { background:rgba(139,26,43,.1); color:var(--mk-primary); }
+.b-ind   { background:rgba(37,99,235,.12); color:#2563EB; }
+.b-rec   { background:rgba(16,185,129,.1); color:#059669; }
 
-.tl-empty { padding:56px 20px; text-align:center; color:var(--mk-text-secondary); }
-.tl-empty i { font-size:38px; color:var(--mk-accent); margin-bottom:12px; display:block; opacity:.5; }
+.tl-empty   { padding:60px 20px; text-align:center; color:var(--mk-text-secondary); }
+.tl-empty i { font-size:40px; color:var(--mk-accent); margin-bottom:14px; display:block; opacity:.5; }
 .tl-empty h5 { font-size:15px; font-weight:700; color:var(--mk-text); margin-bottom:4px; }
 
 /* ── Avisos ── */
-.aviso-row { display:flex; align-items:flex-start; gap:12px; padding:12px 0; border-bottom:1px solid #F5F5F5; }
+.aviso-row     { display:flex; align-items:flex-start; gap:13px; padding:14px 0; border-bottom:1px solid #F5F5F5; }
 .aviso-row:last-child { border-bottom:none; }
-.aviso-icon { width:34px; height:34px; border-radius:9px; display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:14px; }
+.aviso-icon    { width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:15px; }
 .aviso-icon-sesion    { background:rgba(37,99,235,.1);  color:#2563EB; }
-.aviso-icon-consejero { background:rgba(22,163,74,.1); color:#16A34A; }
-.aviso-actions { display:flex; gap:5px; margin-top:7px; flex-wrap:wrap; }
-.btn-aprobar { background:#16A34A; color:#fff; border:none; border-radius:7px; padding:4px 12px; font-size:11px; font-weight:600; cursor:pointer; transition:background .15s; }
-.btn-aprobar:hover { background:#138040; }
-.btn-rechazar { background:transparent; color:#DC2626; border:1.5px solid #DC2626; border-radius:7px; padding:3px 12px; font-size:11px; font-weight:600; cursor:pointer; transition:background .15s; }
+.aviso-icon-consejero { background:rgba(22,163,74,.1);  color:#16A34A; }
+.aviso-actions { display:flex; gap:6px; margin-top:9px; flex-wrap:wrap; }
+.btn-aprobar  { background:#16A34A; color:#fff; border:none; border-radius:8px; padding:5px 14px; font-size:11px; font-weight:700; cursor:pointer; transition:background .15s; }
+.btn-aprobar:hover  { background:#138040; }
+.btn-rechazar { background:transparent; color:#DC2626; border:1.5px solid #DC2626; border-radius:8px; padding:4px 14px; font-size:11px; font-weight:700; cursor:pointer; transition:background .15s; }
 .btn-rechazar:hover { background:rgba(220,38,38,.08); }
-.aviso-badge { display:inline-flex; align-items:center; justify-content:center; background:#DC2626; color:#fff; border-radius:50%; width:20px; height:20px; font-size:11px; font-weight:700; flex-shrink:0; }
+.aviso-badge  { display:inline-flex; align-items:center; justify-content:center; background:#DC2626; color:#fff; border-radius:50%; width:20px; height:20px; font-size:11px; font-weight:700; flex-shrink:0; }
 
 /* ── KPI ── */
 .kpi-selectable { cursor:pointer; border-top:none !important; transition:background .25s, transform .2s, box-shadow .2s !important; }
@@ -105,31 +107,31 @@
 
 {{-- ── KPI Cards ── --}}
 <div class="row g-3 mb-4">
-  <div class="col-6 col-xl-4">
+  <div class="col-sm-4">
     <div class="kpi-card animate-in kpi-selectable" data-accent="#8B1A2B" style="border-left:3px solid #8B1A2B;">
       <div class="d-flex justify-content-between align-items-start mb-3">
         <div class="kpi-icon icon-primary"><i class="fas fa-users"></i></div>
-        <span style="font-size:10px;font-weight:700;letter-spacing:0.8px;color:var(--mk-text-secondary);">HOY</span>
+        <span style="font-size:10px;font-weight:700;letter-spacing:.8px;color:var(--mk-text-secondary);">HOY</span>
       </div>
       <div class="kpi-value">{{ $pacientesHoy ?? 0 }}</div>
       <div class="kpi-label">Pacientes Hoy</div>
     </div>
   </div>
-  <div class="col-6 col-xl-4">
+  <div class="col-sm-4">
     <div class="kpi-card animate-in animate-delay-1 kpi-selectable" data-accent="#8B1A2B" style="border-left:3px solid #8B1A2B;">
       <div class="d-flex justify-content-between align-items-start mb-3">
         <div class="kpi-icon icon-primary"><i class="fas fa-stethoscope"></i></div>
-        <span style="font-size:10px;font-weight:700;letter-spacing:0.8px;background:var(--mk-primary);color:#fff;padding:2px 8px;border-radius:10px;">ACTIVO</span>
+        <span style="font-size:10px;font-weight:700;letter-spacing:.8px;background:var(--mk-primary);color:#fff;padding:2px 8px;border-radius:10px;">ACTIVO</span>
       </div>
       <div class="kpi-value">{{ str_pad($enConsulta ?? 0, 2, '0', STR_PAD_LEFT) }}</div>
       <div class="kpi-label">En Consulta</div>
     </div>
   </div>
-  <div class="col-6 col-xl-4">
+  <div class="col-sm-4">
     <div class="kpi-card animate-in animate-delay-2 kpi-selectable" data-accent="#198754" style="border-left:3px solid #198754;">
       <div class="d-flex justify-content-between align-items-start mb-3">
         <div class="kpi-icon icon-success"><i class="fas fa-user-tie"></i></div>
-        <span style="font-size:10px;font-weight:700;letter-spacing:0.8px;color:var(--mk-success);">STAFF</span>
+        <span style="font-size:10px;font-weight:700;letter-spacing:.8px;color:var(--mk-success);">STAFF</span>
       </div>
       <div class="kpi-value">{{ str_pad($totalTerapeutas ?? 0, 2, '0', STR_PAD_LEFT) }}</div>
       <div class="kpi-label">Terapeutas</div>
@@ -138,7 +140,7 @@
 </div>
 
 {{-- ── Agenda (izq) + Avisos (der) ── --}}
-<div class="row g-4">
+<div class="row g-4 align-items-start">
 
   {{-- ── Agenda ── --}}
   <div class="col-lg-8">
@@ -151,7 +153,9 @@
           Agenda Clínica
           <span style="display:inline-flex;align-items:center;justify-content:center;background:var(--mk-primary);color:#fff;border-radius:50%;width:20px;height:20px;font-size:11px;font-weight:700;margin-left:6px;" x-text="actividadesDelDia.length"></span>
         </h5>
-        <span style="font-size:12px;color:var(--mk-text-secondary);">Solo lectura</span>
+        <a href="{{ route('CLI.Agenda.index') }}" class="btn btn-outline-mk btn-sm" style="font-size:11px;">
+          <i class="fas fa-expand-alt me-1"></i>Ver completa
+        </a>
       </div>
 
       <div class="ag-grid">
@@ -177,9 +181,7 @@
                 @click="if(!cell.other) selectedDate = cell.dateStr">
                 <span x-text="cell.d"></span>
                 <div class="dot-row">
-                  <template x-if="cell.hasEvt">
-                    <div class="dot"></div>
-                  </template>
+                  <template x-if="cell.hasEvt"><div class="dot"></div></template>
                 </div>
               </div>
             </template>
@@ -274,20 +276,20 @@
 
   {{-- ── Avisos (derecha) ── --}}
   <div class="col-lg-4">
-    <div class="content-card animate-in" id="avisosCard" style="height:100%;">
+    <div class="content-card animate-in" id="avisosCard">
       <div class="card-header-custom">
         <h5 class="mb-0">
           <i class="fas fa-bell me-2" style="color:var(--mk-primary);"></i>
           Avisos Pendientes
           @if(($avisos ?? collect())->count())
-            <span class="aviso-badge ms-2">{{ $avisos->count() }}</span>
+            <span class="aviso-badge ms-2" id="avisoBadge">{{ $avisos->count() }}</span>
           @endif
         </h5>
         <button class="btn btn-outline-mk btn-sm" onclick="location.reload()">
           <i class="fas fa-rotate-right"></i>
         </button>
       </div>
-      <div class="card-body" id="avisosBody" style="padding:0 16px;max-height:560px;overflow-y:auto;">
+      <div class="card-body" id="avisosBody" style="padding:0 18px;max-height:560px;overflow-y:auto;">
 
         @forelse($avisos ?? [] as $aviso)
         <div class="aviso-row" id="aviso-{{ $aviso->id }}">
@@ -331,7 +333,7 @@
           </div>
         </div>
         @empty
-        <div class="text-center py-5" style="color:var(--mk-text-secondary);font-size:13px;">
+        <div class="text-center py-5" style="color:var(--mk-text-secondary);font-size:13px;" id="avisosEmpty">
           <i class="fas fa-check-circle d-block mb-2" style="font-size:28px;color:#16A34A;"></i>
           Sin avisos pendientes.
         </div>
@@ -343,21 +345,30 @@
 
 </div>{{-- /row --}}
 
+{{-- ── Modal: Confirmar + Resultado aviso ── --}}
+<div class="modal fade" id="avisoModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+  <div class="modal-dialog modal-dialog-centered" style="max-width:400px;">
+    <div class="modal-content" style="border-radius:18px;border:none;box-shadow:0 24px 64px rgba(0,0,0,.18);">
+      <div class="modal-body text-center p-5" id="avisoModalBody"></div>
+    </div>
+  </div>
+</div>
+
 @endsection
 
 @push('scripts')
 <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 <script>
 const CSRF         = '{{ csrf_token() }}';
-const APPROVE_BASE = '{{ url('CLI/Calendario') }}';
-const SLOT_H       = 72; // min-height per hour slot in px
+const APPROVE_TPL  = '{{ route("CLI.Calendario.approve", ["actividad" => "__ID__"]) }}';
+const REJECT_TPL   = '{{ route("CLI.Calendario.reject",  ["actividad" => "__ID__"]) }}';
+const SLOT_H       = 72;
 
 function agendaHomeApp(eventos, hoy, anio, mes, agendaUrl) {
   return {
     eventos, hoy, agendaUrl,
     selectedDate: hoy,
-    curYear: anio,
-    curMonth: mes,
+    curYear: anio, curMonth: mes,
     nowTopPx: -1,
     HOURS: [8,9,10,11,12,13,14,15,16],
     MONTHS:   ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'],
@@ -389,8 +400,7 @@ function agendaHomeApp(eventos, hoy, anio, mes, agendaUrl) {
     },
 
     _calcNowTop() {
-      const now = new Date();
-      const h = now.getHours(), m = now.getMinutes();
+      const now = new Date(), h = now.getHours(), m = now.getMinutes();
       if (h < 8 || h > 16) { this.nowTopPx = -1; return; }
       this.nowTopPx = (h - 8) * SLOT_H + (m / 60) * SLOT_H;
     },
@@ -402,13 +412,13 @@ function agendaHomeApp(eventos, hoy, anio, mes, agendaUrl) {
     },
 
     calCells() {
-      const first      = new Date(this.curYear, this.curMonth, 1);
-      const startDow   = first.getDay();
+      const first       = new Date(this.curYear, this.curMonth, 1);
+      const startDow    = first.getDay();
       const daysInMonth = new Date(this.curYear, this.curMonth + 1, 0).getDate();
-      const daysPrev   = new Date(this.curYear, this.curMonth, 0).getDate();
+      const daysPrev    = new Date(this.curYear, this.curMonth, 0).getDate();
       const cells = [];
       for (let i = startDow - 1; i >= 0; i--) {
-        const y = this.curMonth === 0 ? this.curYear - 1 : this.curYear;
+        const y  = this.curMonth === 0 ? this.curYear - 1 : this.curYear;
         const mo = this.curMonth === 0 ? 11 : this.curMonth - 1;
         cells.push({ d: daysPrev - i, other: true, dateStr: this._p4(y)+'-'+this._p2(mo+1)+'-'+this._p2(daysPrev-i), hasEvt: false });
       }
@@ -431,33 +441,87 @@ function agendaHomeApp(eventos, hoy, anio, mes, agendaUrl) {
 }
 
 // ── Aprobar / Rechazar aviso ──
-async function accionAviso(avisoId, actividadId, accion) {
-  if (!confirm(`¿Deseas ${accion === 'approve' ? 'aprobar' : 'rechazar'} esta solicitud?`)) return;
+let _avisoId = null, _actId = null, _accion = null;
 
-  const res = await fetch(`${APPROVE_BASE}/${actividadId}/${accion}`, {
+function accionAviso(avisoId, actividadId, accion) {
+  _avisoId = avisoId; _actId = actividadId; _accion = accion;
+  const esAprobar   = accion === 'approve';
+  const iconColor   = esAprobar ? '#2563EB' : '#DC2626';
+  const iconClass   = esAprobar ? 'fa-calendar-check' : 'fa-calendar-xmark';
+  const iconBg      = esAprobar ? 'rgba(37,99,235,.1)' : 'rgba(220,38,38,.1)';
+  const accionLabel = esAprobar ? 'Aprobar sesión' : 'Rechazar sesión';
+  const desc        = esAprobar
+    ? 'La sesión individual será aprobada y aparecerá en la agenda.'
+    : 'La sesión individual será rechazada y el terapeuta será notificado.';
+
+  document.getElementById('avisoModalBody').innerHTML = `
+    <div style="width:64px;height:64px;border-radius:50%;background:${iconBg};display:flex;align-items:center;justify-content:center;margin:0 auto 18px;">
+      <i class="fas ${iconClass}" style="font-size:30px;color:${iconColor};"></i>
+    </div>
+    <h5 style="font-weight:700;color:#111827;margin-bottom:8px;">${accionLabel}</h5>
+    <p style="color:#6B7280;font-size:13px;margin-bottom:0;">${desc}</p>
+    <div style="display:flex;gap:10px;justify-content:center;margin-top:24px;">
+      <button class="btn" style="background:#F3F4F6;color:#374151;font-weight:600;border-radius:10px;padding:8px 22px;font-size:13px;" data-bs-dismiss="modal">Cancelar</button>
+      <button class="btn" style="background:${iconColor};color:#fff;font-weight:700;border-radius:10px;padding:8px 22px;font-size:13px;" onclick="confirmarAviso()">
+        <i class="fas fa-check me-1"></i>Confirmar
+      </button>
+    </div>
+  `;
+  bootstrap.Modal.getOrCreateInstance(document.getElementById('avisoModal')).show();
+}
+
+async function confirmarAviso() {
+  const tpl = _accion === 'approve' ? APPROVE_TPL : REJECT_TPL;
+  const url  = tpl.replace('__ID__', _actId);
+  const res  = await fetch(url, {
     method: 'POST',
     headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': CSRF },
   });
+
   if (res.ok) {
-    const row = document.getElementById('aviso-' + avisoId);
-    if (row) {
-      row.style.transition = 'opacity .3s';
-      row.style.opacity = '0';
-      setTimeout(() => {
-        row.remove();
-        const body = document.getElementById('avisosBody');
-        if (!body.querySelectorAll('.aviso-row').length) {
-          body.innerHTML = `<div class="text-center py-5" style="color:var(--mk-text-secondary);font-size:13px;">
-            <i class="fas fa-check-circle d-block mb-2" style="font-size:28px;color:#16A34A;"></i>
-            Sin avisos pendientes.</div>`;
-        }
-        const badge = document.querySelector('.aviso-badge');
-        if (badge) { const n = parseInt(badge.textContent)-1; n <= 0 ? badge.remove() : (badge.textContent = n); }
-      }, 300);
-    }
+    const esAprobar = _accion === 'approve';
+    document.getElementById('avisoModalBody').innerHTML = `
+      <div style="width:64px;height:64px;border-radius:50%;background:${esAprobar ? 'rgba(22,163,74,.1)' : 'rgba(220,38,38,.1)'};display:flex;align-items:center;justify-content:center;margin:0 auto 18px;">
+        <i class="fas ${esAprobar ? 'fa-check-circle' : 'fa-times-circle'}" style="font-size:32px;color:${esAprobar ? '#16A34A' : '#DC2626'};"></i>
+      </div>
+      <h5 style="font-weight:700;color:#111827;margin-bottom:8px;">${esAprobar ? 'Sesión aprobada' : 'Sesión rechazada'}</h5>
+      <p style="color:#6B7280;font-size:13px;margin-bottom:0;">
+        ${esAprobar ? 'La sesión fue aprobada y ya aparece en la agenda clínica.' : 'La solicitud fue rechazada correctamente.'}
+      </p>
+      <button class="btn btn-primary-mk mt-4 px-5" onclick="cerrarYLimpiar()">Aceptar</button>
+    `;
   } else {
     const data = await res.json().catch(() => ({}));
-    alert(data.error ?? 'Error al procesar el aviso.');
+    document.getElementById('avisoModalBody').innerHTML = `
+      <div style="width:64px;height:64px;border-radius:50%;background:rgba(220,38,38,.1);display:flex;align-items:center;justify-content:center;margin:0 auto 18px;">
+        <i class="fas fa-exclamation-triangle" style="font-size:32px;color:#DC2626;"></i>
+      </div>
+      <h5 style="font-weight:700;color:#111827;margin-bottom:8px;">Ocurrió un error</h5>
+      <p style="color:#6B7280;font-size:13px;margin-bottom:0;">${data.error ?? 'No se pudo procesar la acción. Intenta de nuevo.'}</p>
+      <button class="btn btn-primary-mk mt-4 px-5" data-bs-dismiss="modal">Cerrar</button>
+    `;
+  }
+}
+
+function cerrarYLimpiar() {
+  bootstrap.Modal.getInstance(document.getElementById('avisoModal')).hide();
+  const row = document.getElementById('aviso-' + _avisoId);
+  if (row) {
+    row.style.transition = 'opacity .35s, max-height .35s';
+    row.style.opacity = '0';
+    setTimeout(() => {
+      row.remove();
+      const body  = document.getElementById('avisosBody');
+      const badge = document.getElementById('avisoBadge');
+      if (!body.querySelectorAll('.aviso-row').length) {
+        body.innerHTML = `<div class="text-center py-5" style="color:var(--mk-text-secondary);font-size:13px;">
+          <i class="fas fa-check-circle d-block mb-2" style="font-size:28px;color:#16A34A;"></i>Sin avisos pendientes.</div>`;
+      }
+      if (badge) {
+        const n = parseInt(badge.textContent) - 1;
+        n <= 0 ? badge.remove() : (badge.textContent = n);
+      }
+    }, 350);
   }
 }
 

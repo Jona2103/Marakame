@@ -151,6 +151,17 @@ class CalendarioController extends Controller
         return response()->json(['ok' => true]);
     }
 
+    public function marcarLeida(NotificacionJefe $notificacion): JsonResponse
+    {
+        if ($notificacion->solicitado_por !== auth()->user()->id_usuario) {
+            return response()->json(['error' => 'Sin permiso.'], 403);
+        }
+
+        $notificacion->update(['leido_por_solicitante' => true]);
+
+        return response()->json(['ok' => true]);
+    }
+
     public function destroy(ActividadCalendario $actividad): JsonResponse
     {
         $rolClave = auth()->user()->personal?->rol_clave ?? '';

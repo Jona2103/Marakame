@@ -5,6 +5,25 @@
 @push('styles')
 <link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.css'>
 <style>
+.resp-card {
+  display:flex; align-items:flex-start; gap:14px;
+  padding:14px 16px; border-radius:12px; margin-bottom:10px;
+  animation: fadeInDown .35s ease;
+}
+.resp-aprobado { background:rgba(22,163,74,.08); border:1.5px solid rgba(22,163,74,.25); }
+.resp-rechazado { background:rgba(239,68,68,.08); border:1.5px solid rgba(239,68,68,.25); }
+.resp-icon { width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:15px; }
+.resp-icon-aprobado { background:rgba(22,163,74,.15); color:#16A34A; }
+.resp-icon-rechazado { background:rgba(239,68,68,.15); color:#DC2626; }
+.resp-title { font-size:13px; font-weight:700; }
+.resp-meta { font-size:11px; color:var(--mk-text-secondary); margin-top:2px; }
+.resp-close { margin-left:auto; background:none; border:none; color:var(--mk-text-secondary); font-size:16px; cursor:pointer; padding:0 4px; line-height:1; flex-shrink:0; }
+.resp-close:hover { color:var(--mk-text); }
+@keyframes fadeInDown { from { opacity:0; transform:translateY(-8px); } to { opacity:1; transform:translateY(0); } }
+.resp-fadeout { animation: fadeOut .3s ease forwards; }
+@keyframes fadeOut { to { opacity:0; transform:translateY(-8px); height:0; margin:0; padding:0; overflow:hidden; } }
+</style>
+<style>
 .fc .fc-toolbar-title { font-size:15px; font-weight:700; color:var(--mk-text); }
 .fc .fc-button-primary {
   background:var(--mk-primary); border-color:var(--mk-primary);
@@ -40,6 +59,44 @@
     </a>
   </div>
 </div>
+
+{{-- Respuestas del jefe clínico a solicitudes de sesión --}}
+@if($respuestas->isNotEmpty())
+<div id="respuestasContainer">
+  @foreach($respuestas as $resp)
+  @php $esAprobado = $resp->estatus === 'aprobado'; @endphp
+  <div class="resp-card {{ $esAprobado ? 'resp-aprobado' : 'resp-rechazado' }}" id="resp-{{ $resp->id }}">
+    <div class="resp-icon {{ $esAprobado ? 'resp-icon-aprobado' : 'resp-icon-rechazado' }}">
+      <i class="fas {{ $esAprobado ? 'fa-check' : 'fa-times' }}"></i>
+    </div>
+    <div style="flex:1;min-width:0;">
+      <div class="resp-title">
+        Tu sesión <em>"{{ $resp->titulo }}"</em> fue
+        <strong style="color:{{ $esAprobado ? '#16A34A' : '#DC2626' }};">
+          {{ $esAprobado ? 'aprobada' : 'rechazada' }}
+        </strong>
+      </div>
+      <div class="resp-meta">
+        @if($resp->atendidoPor)
+          Por {{ $resp->atendidoPor->name }}
+          @if($resp->atendido_en)
+            · {{ $resp->atendido_en->isoFormat('D MMM YYYY [a las] H:mm') }}
+          @endif
+        @endif
+        @if($resp->descripcion)
+          &nbsp;·&nbsp;{{ $resp->descripcion }}
+        @endif
+      </div>
+    </div>
+    <button class="resp-close"
+            onclick="cerrarRespuesta({{ $resp->id }}, '{{ route('CLI.Notificaciones.leer', $resp) }}')"
+            title="Marcar como leída">
+      <i class="fas fa-times"></i>
+    </button>
+  </div>
+  @endforeach
+</div>
+@endif
 
 <div class="content-card animate-in">
   <div class="card-header-custom">
@@ -127,6 +184,20 @@
 const CSRF = '{{ csrf_token() }}';
 const EVENTOS_URL = '{{ route('CLI.Calendario.eventos') }}';
 const STORE_URL   = '{{ route('CLI.Calendario.store') }}';
+
+async function cerrarRespuesta(id, url) {
+  const el = document.getElementById('resp-' + id);
+  if (!el) return;
+  el.classList.add('resp-fadeout');
+  await new Promise(r => setTimeout(r, 300));
+  el.remove();
+  const container = document.getElementById('respuestasContainer');
+  if (container && !container.querySelector('.resp-card')) container.remove();
+  fetch(url, {
+    method: 'POST',
+    headers: { 'X-CSRF-TOKEN': CSRF, 'Accept': 'application/json' },
+  }).catch(() => {});
+}
 
 let _calendar;
 let _selectedDate = null;

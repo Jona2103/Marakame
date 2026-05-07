@@ -38,10 +38,17 @@ Route::middleware(['auth', 'permission:clinical,read'])
 
         Route::resource('Requisiciones', RequisicionCliController::class)
             ->only(['index', 'create', 'store', 'show']);
+        Route::post('Requisiciones/{requisicion}/aprobar',  [RequisicionCliController::class, 'approve'])
+            ->name('Requisiciones.approve');
+        Route::post('Requisiciones/{requisicion}/rechazar', [RequisicionCliController::class, 'reject'])
+            ->name('Requisiciones.reject');
 
         Route::resource('TerRequisiciones', RequisicionTerController::class)
             ->only(['index', 'create', 'store', 'show'])
             ->parameters(['TerRequisiciones' => 'requisicion']);
+
+        Route::post('Notificaciones/{notificacion}/leer', [CalendarioController::class, 'marcarLeida'])
+            ->name('Notificaciones.leer');
 
         Route::get('Agenda', [AgendaController::class, 'index'])->name('Agenda.index');
 
