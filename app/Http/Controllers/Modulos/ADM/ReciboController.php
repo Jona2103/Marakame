@@ -33,21 +33,12 @@ class ReciboController extends Controller
 
     public function create(Request $request)
     {
-        $patients = Patient::whereIn('status', ['active', 'discharged', 'follow_up'])
+        $patients = Patient::whereNotIn('status', ['deceased'])
             ->orderBy('last_name')->get();
 
-        $admisionData = Admission::select('patient_id', 'responsible_family_member', 'responsible_phone')
-            ->whereIn('patient_id', $patients->pluck('id'))
-            ->orderByDesc('admission_date')
-            ->get()
-            ->unique('patient_id')
-            ->keyBy('patient_id')
-            ->map(fn($a) => [
-                'nombre'   => $a->responsible_family_member,
-                'telefono' => $a->responsible_phone,
-            ]);
+        $preselectedPatientId = $request->query('patient_id');
 
-        return view('modulos.adm.recibos.create', compact('patients', 'admisionData'));
+        return view('modulos.adm.recibos.create', compact('patients', 'preselectedPatientId'));
     }
 
     public function store(Request $request)
@@ -165,45 +156,79 @@ class ReciboController extends Controller
             ->orderByDesc('admission_date')
             ->first();
 
-        $patientName   = trim(($patient->first_name ?? '') . ' ' . ($patient->last_name ?? ''));
-        $responsibleName = $admission?->responsible_family_member;
+        $fallback = [
+            'found'            => false,
+            'nombre_pagador'   => $admission?->responsible_family_member,
+            'telefono_pagador' => $admission?->responsible_phone,
+        ];
 
-        $socio = DB::table('socioeconomico')
+        if (!$patient->id_aspirante) {
+            return response()->json($fallback);
+        }
+
+        // Aspirante → solicitante → persona (datos del pagador)
+        $aspirante = DB::table('aspirante')
+            ->where('id_aspirante', $patient->id_aspirante)
             ->whereNull('deleted_at')
-            ->where(function ($q) use ($patientName, $responsibleName) {
-                if ($patientName) {
-                    $q->orWhere('beneficiario_nombre', 'like', "%{$patientName}%");
-                }
-                if ($responsibleName) {
-                    $q->orWhere('se_nombre_completo', 'like', "%{$responsibleName}%");
-                    $q->orWhere('firma_solicitante_nombre', 'like', "%{$responsibleName}%");
-                }
-            })
-            ->orderByDesc('created_at')
             ->first();
+
+        if (!$aspirante) {
+            return response()->json($fallback);
+        }
+
+        $solicitantePersona = DB::table('solicitante')
+            ->join('persona', 'solicitante.id_persona', '=', 'persona.id_persona')
+            ->where('solicitante.id_solicitante', $aspirante->id_solicitante)
+            ->whereNull('solicitante.deleted_at')
+            ->whereNull('persona.deleted_at')
+            ->select('persona.*')
+            ->first();
+
+        // Paciente (tabla española) → socioeconomico  (pacientes no tiene soft-deletes)
+        $pacienteEs = DB::table('pacientes')
+            ->where('id_aspirante', $patient->id_aspirante)
+            ->first();
+
+        $socio = null;
+        if ($pacienteEs) {
+            $socio = DB::table('socioeconomico')
+                ->where('id_paciente', $pacienteEs->id_paciente)
+                ->whereNull('deleted_at')
+                ->orderByDesc('created_at')
+                ->first();
+        }
+        if (!$socio) {
+            $socio = DB::table('socioeconomico')
+                ->where('id_solicitante', $aspirante->id_solicitante)
+                ->whereNull('deleted_at')
+                ->orderByDesc('created_at')
+                ->first();
+        }
+
+        $nombre   = $solicitantePersona?->nombre   ?? $admission?->responsible_family_member;
+        $telefono = $solicitantePersona?->celular   ?? $solicitantePersona?->tel_casa
+                 ?? $solicitantePersona?->telefono  ?? $admission?->responsible_phone;
+        $direccion = $solicitantePersona?->direccion ?? '';
+        $cp        = $solicitantePersona?->cp        ?? '';
 
         if (!$socio) {
             return response()->json([
-                'found'          => false,
-                'nombre_pagador' => $responsibleName,
-                'telefono_pagador' => $admission?->responsible_phone,
+                'found'             => false,
+                'nombre_pagador'    => $nombre,
+                'telefono_pagador'  => $telefono,
+                'direccion_pagador' => $direccion,
+                'cp_pagador'        => $cp,
             ]);
         }
 
-        $direccion = implode(', ', array_filter([
-            $socio->direccion_calle,
-            $socio->colonia,
-            $socio->municipio,
-        ]));
-
         return response()->json([
-            'found'              => true,
-            'nombre_pagador'     => $socio->se_nombre_completo ?: $responsibleName,
-            'telefono_pagador'   => $socio->celular ?: $socio->tel_fijo ?: $admission?->responsible_phone,
-            'direccion_pagador'  => $direccion,
-            'cp_pagador'         => $socio->cp,
-            'monto_tratamiento'  => $socio->costo_tratamiento ? (float) $socio->costo_tratamiento : null,
-            'dias_tratamiento'   => $socio->dias_tratamiento ?? null,
+            'found'             => true,
+            'nombre_pagador'    => $nombre,
+            'telefono_pagador'  => $telefono,
+            'direccion_pagador' => $direccion,
+            'cp_pagador'        => $cp,
+            'monto_tratamiento' => $socio->costo_tratamiento ? (float) $socio->costo_tratamiento : null,
+            'dias_tratamiento'  => $socio->dias_tratamiento ?? null,
         ]);
     }
 

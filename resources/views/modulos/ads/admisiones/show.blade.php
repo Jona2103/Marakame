@@ -106,6 +106,29 @@
           <i class="fas fa-clipboard-list me-1"></i>Crear Socioec.
         </a>
       @endif
+      @if($aspirante && !empty($aspirante->etapa) && $aspirante->etapa >= 2 && empty($aspirante->redireccionado))
+        <a href="{{ route('MED.ValoracionMedica.create', ['aspirante_id' => $aspirante->id_aspirante]) }}"
+           class="btn btn-outline-mk" style="border-color:#0891b2;color:#0891b2;">
+          <i class="fas fa-stethoscope me-1"></i>Nueva Valoración Médica
+        </a>
+      @endif
+      @if($aspirante && $socioeconomico && empty($aspirante->redireccionado))
+        @if($pacienteRegistrado)
+          <a href="{{ route('ADS.Pacientes.show', $pacienteRegistrado) }}"
+             class="btn btn-outline-mk" style="border-color:#15803d;color:#15803d;">
+            <i class="fas fa-user-check me-1"></i>Ver Paciente
+          </a>
+          <a href="{{ route('ADM.Recibos.create', ['patient_id' => $pacienteRegistrado->id]) }}"
+             class="btn btn-outline-mk" style="border-color:#7c3aed;color:#7c3aed;">
+            <i class="fas fa-file-invoice-dollar me-1"></i>Crear Recibo
+          </a>
+        @else
+          <a href="{{ route('ADS.Pacientes.create', ['aspirante_id' => $aspirante->id_aspirante]) }}"
+             class="btn btn-primary-mk" style="background:#15803d;border-color:#15803d;">
+            <i class="fas fa-user-plus me-1"></i>Convertir a Paciente
+          </a>
+        @endif
+      @endif
       <a href="{{ route('ADS.Admisiones.index') }}" class="btn btn-outline-secondary">
         <i class="fas fa-arrow-left me-1"></i>Regresar
       </a>
@@ -616,9 +639,20 @@ $puedeRedireccionar = !$esRedireccionado;
         </div>
       </div>
       <div>
-        <div class="dg-label">Diagnostico</div>
-        <div class="dg-value">{{ $socioeconomico->diagnostico ?? '--' }}</div>
+        <div class="dg-label">Diagnóstico</div>
+        <div class="dg-value">{{ $socioeconomico->diagnostico_observaciones ?? '--' }}</div>
       </div>
+      @if($socioeconomico->costo_tratamiento)
+      <div>
+        <div class="dg-label">Costo de tratamiento</div>
+        <div class="dg-value" style="color:#15803d;font-weight:700;">
+          ${{ number_format($socioeconomico->costo_tratamiento, 2) }}
+          @if($socioeconomico->dias_tratamiento)
+            <span style="font-size:11px;font-weight:400;color:var(--mk-text-secondary);"> / {{ $socioeconomico->dias_tratamiento }} días</span>
+          @endif
+        </div>
+      </div>
+      @endif
     </div>
   </div>
 </div>
