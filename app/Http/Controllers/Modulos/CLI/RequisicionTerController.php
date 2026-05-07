@@ -84,6 +84,12 @@ class RequisicionTerController extends Controller
 
     public function show(Requisicion $requisicion)
     {
+        $rolClave = auth()->user()?->personal?->rol_clave ?? '';
+
+        if ($rolClave === 'jefe_clinico') {
+            return redirect()->route('CLI.Requisiciones.show', $requisicion);
+        }
+
         abort_if($requisicion->creado_por !== auth()->user()->id_usuario, 403);
         $requisicion->load('articulos.suministro', 'creadoPor');
 
