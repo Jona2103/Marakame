@@ -61,11 +61,11 @@
               </label>
               <select name="patient_id" id="patientSelect"
                       class="form-select @error('patient_id') is-invalid @enderror"
-                      data-admision="{{ json_encode($admisionData) }}" required>
+                      required>
                 <option value="">Seleccionar paciente...</option>
                 @foreach($patients as $p)
                   <option value="{{ $p->id }}" data-folio="{{ $p->folio }}"
-                          {{ old('patient_id') == $p->id ? 'selected' : '' }}>
+                          {{ (old('patient_id', $preselectedPatientId ?? '') == $p->id) ? 'selected' : '' }}>
                     {{ $p->full_name }}
                   </option>
                 @endforeach
@@ -198,7 +198,7 @@
 
 @push('scripts')
 <script>
-const SOCIO_URL = '{{ route("ADM.Recibos.socioeconomico", ":pid") }}';
+const SOCIO_URL = '{{ route("ADM.Recibos.socioeconomico", "__ID__") }}';
 
 document.getElementById('patientSelect').addEventListener('change', async function () {
   const patientId = this.value;
@@ -206,29 +206,45 @@ document.getElementById('patientSelect').addEventListener('change', async functi
 
   document.getElementById('clavePaciente').value = opt.dataset.folio || '';
 
-  if (!patientId) return;
+  // Limpiar hint de días al cambiar de paciente
+  const diasHint = document.getElementById('dias-tratamiento-hint');
+  if (diasHint) diasHint.remove();
 
-  // Indicador visual mientras carga
+  if (!patientId) {
+    const badge = document.getElementById('socio-badge');
+    badge.textContent = '';
+    badge.className   = 'badge bg-secondary ms-2';
+    return;
+  }
+
   const badge = document.getElementById('socio-badge');
   badge.textContent = 'Buscando estudio socioeconómico...';
   badge.className   = 'badge bg-secondary ms-2';
 
   try {
-    const res  = await fetch(SOCIO_URL.replace(':pid', patientId));
+    const res  = await fetch(SOCIO_URL.replace('__ID__', patientId));
     const data = await res.json();
 
-    setIfEmpty('nombrePagador',   data.nombre_pagador);
-    setIfEmpty('telefonoPagador', data.telefono_pagador);
+    setIfEmpty('nombrePagador',    data.nombre_pagador);
+    setIfEmpty('telefonoPagador',  data.telefono_pagador);
     setIfEmpty('direccionPagador', data.direccion_pagador);
-    setIfEmpty('cpPagador',       data.cp_pagador);
+    setIfEmpty('cpPagador',        data.cp_pagador);
 
     if (data.monto_tratamiento) {
       document.getElementById('montoTratamiento').value = parseFloat(data.monto_tratamiento).toFixed(2);
       calcTotal();
+
+      if (data.dias_tratamiento) {
+        const hint = document.createElement('small');
+        hint.id        = 'dias-tratamiento-hint';
+        hint.className = 'text-muted d-block mt-1';
+        hint.textContent = `Período del tratamiento: ${data.dias_tratamiento} días`;
+        document.getElementById('montoTratamiento').closest('.col-md-4').appendChild(hint);
+      }
     }
 
     if (data.found) {
-      badge.textContent = '✓ Datos del estudio socioeconómico cargados';
+      badge.textContent = '✓ Costo del tratamiento cargado del estudio socioeconómico';
       badge.className   = 'badge bg-success ms-2';
     } else {
       badge.textContent = 'Sin estudio socioeconómico — datos de admisión';
@@ -253,6 +269,12 @@ function calcTotal() {
 ['montoTratamiento', 'montoProgramaFamiliar'].forEach(id => {
   document.getElementById(id).addEventListener('input', calcTotal);
 });
+
+// Si hay un paciente pre-seleccionado (ej: viniendo de Admisiones), disparar la carga automáticamente
+const preSelected = document.getElementById('patientSelect').value;
+if (preSelected) {
+  document.getElementById('patientSelect').dispatchEvent(new Event('change'));
+}
 </script>
 @endpush
 @endsection

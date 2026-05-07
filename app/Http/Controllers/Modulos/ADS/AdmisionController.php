@@ -71,7 +71,37 @@ class AdmisionController extends Controller
             ->flip()
             ->all();
 
-        return view('modulos.ads.admisiones.index', compact('llamadas', 'idsConSocio'));
+        // Determinar cuáles tienen costo de tratamiento pagado (paciente con recibo status=paid)
+        $idsConReciboPagado = DB::table('registro_llamada as rl')
+            ->join('aspirante as asp', 'rl.id_aspirante', '=', 'asp.id_aspirante')
+            ->join('patients as p', 'p.id_aspirante', '=', 'asp.id_aspirante')
+            ->join('receipts as r', 'r.patient_id', '=', 'p.id')
+            ->whereIn('rl.id_llamada', $llamadas->pluck('id_llamada'))
+            ->where('r.status', 'paid')
+            ->whereNull('p.deleted_at')
+            ->whereNull('r.deleted_at')
+            ->select('rl.id_llamada')
+            ->get()
+            ->pluck('id_llamada')
+            ->flip()
+            ->all();
+
+        // Determinar cuáles tienen recibo pendiente (tiene recibo pero aún no pagado)
+        $idsConReciboPendiente = DB::table('registro_llamada as rl')
+            ->join('aspirante as asp', 'rl.id_aspirante', '=', 'asp.id_aspirante')
+            ->join('patients as p', 'p.id_aspirante', '=', 'asp.id_aspirante')
+            ->join('receipts as r', 'r.patient_id', '=', 'p.id')
+            ->whereIn('rl.id_llamada', $llamadas->pluck('id_llamada'))
+            ->where('r.status', '!=', 'paid')
+            ->whereNull('p.deleted_at')
+            ->whereNull('r.deleted_at')
+            ->select('rl.id_llamada')
+            ->get()
+            ->pluck('id_llamada')
+            ->flip()
+            ->all();
+
+        return view('modulos.ads.admisiones.index', compact('llamadas', 'idsConSocio', 'idsConReciboPagado', 'idsConReciboPendiente'));
     }
 
     // ─────────────────────────────────────────────────────────────────
@@ -675,6 +705,8 @@ class AdmisionController extends Controller
                 ->get()
             : collect();
 
+        $pacienteRegistrado = $aspirante
+            ? Patient::where('id_aspirante', $aspirante->id_aspirante)->first()
         $avisoActual = $aspirante
             ? DB::table('avisos')
                 ->where('id_aspirante', $aspirante->id_aspirante)
@@ -686,6 +718,7 @@ class AdmisionController extends Controller
         return view('modulos.ads.admisiones.show', compact(
             'llamada', 'solicitante', 'personaSolicitante',
             'aspirante', 'personaAspirante', 'socioeconomico',
+            'etapaBitacora', 'citasAspirante', 'pacienteRegistrado'
             'etapaBitacora', 'citasAspirante', 'avisoActual'
         ));
     }

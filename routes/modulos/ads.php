@@ -21,6 +21,9 @@ Route::middleware(['auth', 'permission:admissions,read'])
             Route::get('Admisiones/buscar', [AdmisionController::class, 'buscarPorNombre'])
                 ->name('Admisiones.buscar');
 
+            Route::get('Admisiones/estadisticas', [AdmisionController::class, 'estadisticas'])
+                ->name('Admisiones.estadisticas');
+
             // Rutas de socioeconómico (deben ir ANTES del resource)
             Route::get('Admisiones/{idLlamada}/socioeconomico/crear', [AdmisionController::class, 'createSocioeconomico'])
                 ->name('Admisiones.socioeconomico.crear');

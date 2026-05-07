@@ -52,11 +52,29 @@
 </div>
 @endif
 
+@isset($prefill)
+<div class="alert mb-3" style="background:rgba(13,110,253,.07);border:1px solid rgba(13,110,253,.2);border-radius:10px;">
+  <div class="d-flex align-items-center gap-2">
+    <i class="fas fa-link" style="color:#0d6efd;font-size:16px;"></i>
+    <div>
+      <strong style="color:#0d6efd;">Pre-cargado del expediente de admisiones</strong><br>
+      <span style="font-size:13px;color:#555;">
+        Datos del aspirante <strong>{{ $prefill['nombre_original'] }}</strong>.
+        Revisa y completa los campos antes de guardar — especialmente nombre y apellidos.
+      </span>
+    </div>
+  </div>
+</div>
+@endisset
+
 <form method="POST"
       action="{{ isset($patient) ? route('ADS.Pacientes.update', $patient) : route('ADS.Pacientes.store') }}"
       class="mk-form">
   @csrf
   @if(isset($patient)) @method('PUT') @endif
+  @isset($prefill)
+    <input type="hidden" name="id_aspirante" value="{{ $prefill['id_aspirante'] }}">
+  @endisset
 
   <div class="row g-3">
 
@@ -74,36 +92,37 @@
               <label class="form-label">Nombre(s) <span class="text-danger">*</span></label>
               <input type="text" name="first_name"
                      class="form-control @error('first_name') is-invalid @enderror"
-                     value="{{ old('first_name', $patient->first_name ?? '') }}" required>
+                     value="{{ old('first_name', $patient->first_name ?? ($prefill['first_name'] ?? '')) }}" required>
               @error('first_name')<div class="invalid-feedback">{{ $message }}</div>@enderror
             </div>
             <div class="col-md-4">
               <label class="form-label">Apellido Paterno <span class="text-danger">*</span></label>
               <input type="text" name="last_name"
                      class="form-control @error('last_name') is-invalid @enderror"
-                     value="{{ old('last_name', $patient->last_name ?? '') }}" required>
+                     value="{{ old('last_name', $patient->last_name ?? ($prefill['last_name'] ?? '')) }}" required>
               @error('last_name')<div class="invalid-feedback">{{ $message }}</div>@enderror
             </div>
             <div class="col-md-4">
               <label class="form-label">Apellido Materno</label>
               <input type="text" name="middle_name" class="form-control"
-                     value="{{ old('middle_name', $patient->middle_name ?? '') }}">
+                     value="{{ old('middle_name', $patient->middle_name ?? ($prefill['middle_name'] ?? '')) }}">
             </div>
             <div class="col-md-4">
               <label class="form-label">Fecha de Nacimiento <span class="text-danger">*</span></label>
               <input type="date" name="birth_date"
                      class="form-control @error('birth_date') is-invalid @enderror"
-                     value="{{ old('birth_date', isset($patient) ? $patient->birth_date->format('Y-m-d') : '') }}"
+                     value="{{ old('birth_date', isset($patient) ? ($patient->birth_date?->format('Y-m-d') ?? '') : ($prefill['birth_date'] ?? '')) }}"
                      required>
               @error('birth_date')<div class="invalid-feedback">{{ $message }}</div>@enderror
             </div>
             <div class="col-md-4">
               <label class="form-label">Genero <span class="text-danger">*</span></label>
+              @php $genderVal = old('gender', $patient->gender ?? ($prefill['gender'] ?? '')); @endphp
               <select name="gender" class="form-select @error('gender') is-invalid @enderror" required>
                 <option value="">Seleccionar...</option>
-                <option value="M"  {{ old('gender', $patient->gender ?? '') === 'M'  ? 'selected' : '' }}>Masculino</option>
-                <option value="F"  {{ old('gender', $patient->gender ?? '') === 'F'  ? 'selected' : '' }}>Femenino</option>
-                <option value="NB" {{ old('gender', $patient->gender ?? '') === 'NB' ? 'selected' : '' }}>No binario</option>
+                <option value="M"  {{ $genderVal === 'M'  ? 'selected' : '' }}>Masculino</option>
+                <option value="F"  {{ $genderVal === 'F'  ? 'selected' : '' }}>Femenino</option>
+                <option value="NB" {{ $genderVal === 'NB' ? 'selected' : '' }}>No binario</option>
               </select>
               @error('gender')<div class="invalid-feedback">{{ $message }}</div>@enderror
             </div>
@@ -127,7 +146,7 @@
             <div class="col-md-3">
               <label class="form-label">Telefono</label>
               <input type="tel" name="phone" class="form-control"
-                     value="{{ old('phone', $patient->phone ?? '') }}">
+                     value="{{ old('phone', $patient->phone ?? ($prefill['phone'] ?? '')) }}">
             </div>
             <div class="col-md-6">
               <label class="form-label">Alergias</label>
@@ -149,12 +168,12 @@
             <div class="col-12">
               <label class="form-label">Direccion</label>
               <input type="text" name="address" class="form-control"
-                     value="{{ old('address', $patient->address ?? '') }}">
+                     value="{{ old('address', $patient->address ?? ($prefill['address'] ?? '')) }}">
             </div>
             <div class="col-md-4">
               <label class="form-label">Ciudad</label>
               <input type="text" name="city" class="form-control"
-                     value="{{ old('city', $patient->city ?? 'Guadalajara') }}">
+                     value="{{ old('city', $patient->city ?? ($prefill['city'] ?? 'Guadalajara')) }}">
             </div>
             <div class="col-md-4">
               <label class="form-label">Estado</label>
@@ -164,7 +183,7 @@
             <div class="col-md-4">
               <label class="form-label">C.P.</label>
               <input type="text" name="zip" class="form-control"
-                     value="{{ old('zip', $patient->zip ?? '') }}" maxlength="10">
+                     value="{{ old('zip', $patient->zip ?? ($prefill['zip'] ?? '')) }}" maxlength="10">
             </div>
           </div>
         </div>

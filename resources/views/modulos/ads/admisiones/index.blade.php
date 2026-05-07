@@ -58,6 +58,10 @@ tr:hover .act-row { opacity: 1; }
 .act-btn.ab-pdf:hover     { border-color: #dc3545; color: #dc3545; background: rgba(220,53,69,.05); }
 .act-btn.ab-pdf-ok:hover  { border-color: var(--mk-success); color: var(--mk-success); background: rgba(25,135,84,.05); }
 .act-btn.ab-off           { opacity: .28 !important; cursor: not-allowed; pointer-events: none; }
+.act-btn.ab-paid          { border-color: var(--mk-success); color: var(--mk-success); background: rgba(21,128,61,.10); cursor: default; }
+.act-btn.ab-paid:hover    { border-color: var(--mk-success); color: var(--mk-success); background: rgba(21,128,61,.18); }
+.act-btn.ab-pending       { border-color: #d97706; color: #d97706; background: rgba(217,119,6,.10); cursor: default; }
+.act-btn.ab-pending:hover { border-color: #d97706; color: #d97706; background: rgba(217,119,6,.18); }
 
 /* ── Table cell helpers ── */
 .cell-folio  { font-size: 13px; font-weight: 700; color: var(--mk-primary); letter-spacing: .3px; }
@@ -190,7 +194,7 @@ $etapas = [
             <th style="width:100px;">Fecha</th>
             <th>Atendió</th>
             <th style="width:210px;">Etapa del proceso</th>
-            <th style="width:174px;text-align:center;">Acciones</th>
+            <th style="width:206px;text-align:center;">Acciones</th>
           </tr>
         </thead>
         <tbody>
@@ -281,6 +285,15 @@ $etapas = [
                 @else
                   <span class="act-btn ab-off" title="Sin estudio socioeconómico">
                     <i class="fas fa-file-invoice"></i>
+                  </span>
+                @endif
+                @if(isset($idsConReciboPagado[$llamada->id_llamada]))
+                  <span class="act-btn ab-paid" title="Costo de tratamiento pagado">
+                    <i class="fas fa-check-circle"></i>
+                  </span>
+                @elseif(isset($idsConReciboPendiente[$llamada->id_llamada]))
+                  <span class="act-btn ab-pending" title="Pago de tratamiento pendiente">
+                    <i class="fas fa-clock"></i>
                   </span>
                 @endif
               </div>

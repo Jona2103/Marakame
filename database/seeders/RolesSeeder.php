@@ -18,13 +18,19 @@ class RolesSeeder extends Seeder
 
         $roles = [
             ['clave' => 'director',               'label' => 'Director General',                  'id_area' => null],
+            ['clave' => 'admin',                  'label' => 'Administrador del Sistema',          'id_area' => null],
+            // ── Clínico ──────────────────────────────────────────────
+            ['clave' => 'psicologo',              'label' => 'Psicóloga Clínica',                 'id_area' => $clinico],
+            ['clave' => 'social_worker',          'label' => 'Trabajo Social',                    'id_area' => $admisiones],
             ['clave' => 'jefe_clinico',            'label' => 'Jefe Clínico',                      'id_area' => $clinico],
             ['clave' => 'terapeuta_grupo',         'label' => 'Terapeuta de Grupo',                'id_area' => $clinico],
             ['clave' => 'consejero_asignado',      'label' => 'Consejero Asignado',                'id_area' => $clinico],
             ['clave' => 'coterapeuta',             'label' => 'Coterapeuta',                       'id_area' => $clinico],
             ['clave' => 'terapeuta_post',          'label' => 'Terapeuta Post-Tratamiento',        'id_area' => $clinico],
             ['clave' => 'encargada_familia',       'label' => 'Encargada de Familia',              'id_area' => $clinico],
+            // ── Médico ───────────────────────────────────────────────
             ['clave' => 'medico',                  'label' => 'Médico',                            'id_area' => $medico],
+            ['clave' => 'doctor',                  'label' => 'Médico Psiquiatra',                 'id_area' => $medico],
             ['clave' => 'nutriologo',              'label' => 'Nutriólogo',                        'id_area' => $medico],
             ['clave' => 'enfermero',               'label' => 'Enfermero',                         'id_area' => $medico],
             ['clave' => 'jefe_medico',             'label' => 'Jefe de Depto Médico',              'id_area' => $medico],
@@ -43,7 +49,6 @@ class RolesSeeder extends Seeder
             ['clave' => 'unidad_juridica',         'label' => 'Titular Unidad Jurídica',           'id_area' => $administracion],
             ['clave' => 'unidad_transparencia',    'label' => 'Titular Unidad Transparencia',      'id_area' => $administracion],
             ['clave' => 'encargado_difusion',      'label' => 'Encargado de Difusión y Medios',    'id_area' => $administracion],
-            ['clave' => 'admin',                   'label' => 'Administrador del Sistema',         'id_area' => null],
         ];
 
         DB::table('roles')->upsert($roles, ['clave'], ['label', 'id_area']);
