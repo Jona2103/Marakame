@@ -197,7 +197,7 @@ return [
         'medico' => [
             'label'   => 'Médico',
             'modules' => [
-                'clinical' => 'full',  'medical' => 'full',
+                'admissions' => 'read',  'clinical' => 'full',  'medical' => 'full',
                 'warehouse'  => 'none',  'finance'  => 'none',  'legal'   => 'none',
                 'management' => 'none',  'docs'     => 'full',
                 'purchases'  => 'none',  'treasury' => 'none',  'hr'      => 'none',
@@ -531,6 +531,7 @@ return [
         [
             'key'   => 'medico',
             'items' => [
+                ['label' => 'Avisos Médicos',     'route' => 'MED.AvisosMedicos.index',         'icon' => 'icon-documentos.png',  'prefix' => 'MED.AvisosMedicos'],
                 ['label' => 'Signos Vitales',     'route' => 'MED.SignosVitales.index',         'icon' => 'icon-medico.png',      'prefix' => 'MED.SignosVitales'],
                 ['label' => 'Valoración Médica',  'route' => 'MED.ValoracionMedica.index',      'icon' => 'icon-valoracion.png',  'prefix' => 'MED.ValoracionMedica'],
                 ['label' => 'Historia Clínica',   'route' => 'MED.HistoriaClinica.index',       'icon' => 'icon-documentos.png',  'prefix' => 'MED.HistoriaClinica'],

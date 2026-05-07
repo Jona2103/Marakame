@@ -9,9 +9,10 @@
   padding: 3px 10px; border-radius: 20px;
   font-size: 11px; font-weight: 700; white-space: nowrap;
 }
-.aviso-badge.pendiente { background: rgba(217,119,6,.12); color: #d97706; border: 1px solid rgba(217,119,6,.25); }
-.aviso-badge.aprobado  { background: rgba(5,150,105,.10); color: #059669; border: 1px solid rgba(5,150,105,.22); }
-.aviso-badge.rechazado { background: rgba(220,53,69,.10);  color: #dc3545; border: 1px solid rgba(220,53,69,.22); }
+.aviso-badge.pendiente  { background: rgba(217,119,6,.12); color: #d97706; border: 1px solid rgba(217,119,6,.25); }
+.aviso-badge.en_espera  { background: rgba(13,110,253,.10); color: #0d6efd; border: 1px solid rgba(13,110,253,.25); }
+.aviso-badge.aprobado   { background: rgba(5,150,105,.10); color: #059669; border: 1px solid rgba(5,150,105,.22); }
+.aviso-badge.rechazado  { background: rgba(220,53,69,.10);  color: #dc3545; border: 1px solid rgba(220,53,69,.22); }
 
 .act-row { display: flex; gap: 4px; opacity: .45; transition: opacity .15s; justify-content: center; }
 tr:hover .act-row { opacity: 1; }
@@ -66,9 +67,9 @@ tr:hover .act-row { opacity: 1; }
           <tr>
             <th>Aspirante</th>
             <th style="width:80px;">Folio</th>
-            <th style="width:120px;">Fecha aviso</th>
-            <th>Generado por</th>
-            <th style="width:110px;">Estado</th>
+            <th style="width:140px;">Cita agendada</th>
+            <th style="width:100px;">Tipo</th>
+            <th style="width:120px;">Estado</th>
             <th>Notas / Resultado</th>
             <th style="width:110px;text-align:center;">Acciones</th>
           </tr>
@@ -81,7 +82,7 @@ tr:hover .act-row { opacity: 1; }
                 {{ $aviso->aspirante_nombre ?? '—' }}
               </span>
               <div style="font-size:11px;color:var(--mk-text-secondary);margin-top:2px;">
-                Etapa {{ $aviso->etapa }} · Valoración médica
+                Etapa {{ $aviso->etapa }}
               </div>
             </td>
 
@@ -97,24 +98,45 @@ tr:hover .act-row { opacity: 1; }
             </td>
 
             <td>
-              <span style="font-size:12px;color:var(--mk-text-secondary);">
-                {{ \Carbon\Carbon::parse($aviso->created_at)->format('d/m/Y') }}
-              </span>
-              <div style="font-size:11px;color:var(--mk-text-light);">
-                {{ \Carbon\Carbon::parse($aviso->created_at)->format('H:i') }}
-              </div>
-            </td>
-
-            <td>
-              <span style="font-size:12px;color:var(--mk-text-secondary);">
-                {{ $aviso->creado_por ?? '—' }}
-              </span>
-            </td>
-
-            <td>
-              <span class="aviso-badge {{ $aviso->status }}">
+              @if($aviso->fecha_hora_cita)
+                @php $fhc = \Carbon\Carbon::parse($aviso->fecha_hora_cita); @endphp
+                <span style="font-size:12px;font-weight:700;color:var(--mk-text);">
+                  {{ $fhc->format('d/m/Y') }}
+                </span>
+                <div style="font-size:11px;color:var(--mk-text-secondary);">
+                  {{ $fhc->format('H:i') }} hrs
+                </div>
                 @if($aviso->status === 'pendiente')
-                  <i class="fas fa-clock"></i> Pendiente
+                  <div style="font-size:10px;color:#d97706;margin-top:2px;">
+                    {{ $fhc->diffForHumans() }}
+                  </div>
+                @endif
+              @else
+                <span style="font-size:12px;color:var(--mk-text-light);">—</span>
+              @endif
+            </td>
+
+            <td>
+              @if($aviso->tipo === 'valoracion_medica')
+                <span style="font-size:11px;font-weight:600;color:#0891b2;">
+                  <i class="fas fa-user-md me-1"></i>Médico
+                </span>
+              @elseif($aviso->tipo === 'valoracion_clinica')
+                <span style="font-size:11px;font-weight:600;color:#7c3aed;">
+                  <i class="fas fa-brain me-1"></i>Clínico
+                </span>
+              @else
+                <span style="font-size:11px;color:var(--mk-text-secondary);">{{ $aviso->tipo }}</span>
+              @endif
+            </td>
+
+            <td>
+              <span class="aviso-badge {{ str_replace('_', '-', $aviso->status) }}"
+                    style="@if($aviso->status==='en_espera') background:rgba(13,110,253,.10);color:#0d6efd;border:1px solid rgba(13,110,253,.25); @endif">
+                @if($aviso->status === 'pendiente')
+                  <i class="fas fa-clock"></i> Citado
+                @elseif($aviso->status === 'en_espera')
+                  <i class="fas fa-user-clock"></i> Esperando
                 @elseif($aviso->status === 'aprobado')
                   <i class="fas fa-check"></i> Aprobado
                 @else
@@ -139,7 +161,7 @@ tr:hover .act-row { opacity: 1; }
             </td>
 
             <td>
-              @if($aviso->status === 'pendiente')
+              @if(in_array($aviso->status, ['pendiente', 'en_espera']))
               <div class="act-row" style="opacity:1;">
                 {{-- Aprobar --}}
                 <div x-data="{ open: false }" style="position:relative;">
@@ -212,7 +234,7 @@ tr:hover .act-row { opacity: 1; }
           </tr>
           @empty
           <tr>
-            <td colspan="7" class="text-center py-5">
+            <td colspan="8" class="text-center py-5">
               <i class="fas fa-inbox fa-2x mb-3"
                  style="color:var(--mk-accent);opacity:.5;display:block;"></i>
               <div style="font-weight:600;color:var(--mk-text);margin-bottom:4px;">

@@ -157,86 +157,22 @@ class ModuleDashboardController extends Controller
                 ->where('estatus', 'pendiente_jefe')->count();
             $aprobadas  = \App\Models\Requisicion::where('creado_por', $uuid)
                 ->where('estatus', 'aprobada')->count();
-            return view('modulos.cli.ter.home', compact('total', 'pendientes', 'aprobadas'));
+
+            $respuestas = \App\Models\NotificacionJefe::with('atendidoPor.personal')
+                ->where('solicitado_por', $uuid)
+                ->whereIn('estatus', ['aprobado', 'rechazado'])
+                ->where('leido_por_solicitante', false)
+                ->orderByDesc('atendido_en')
+                ->get();
+
+            return view('modulos.cli.ter.home', compact('total', 'pendientes', 'aprobadas', 'respuestas'));
         }
 
-        $base = fn() => DB::table('EXPEDIENTE')
-            ->join('pacientes', 'EXPEDIENTE.ID_PACIENTE_FK', '=', 'pacientes.id_paciente')
-            ->join('aspirante', 'pacientes.id_aspirante',    '=', 'aspirante.id_aspirante')
-            ->join('persona',   'aspirante.id_persona',      '=', 'persona.id_persona');
-
-        $pacientesHoy     = DB::table('EXPEDIENTE')->whereDate('FECHA_APERTURA', today())->count();
-        $enConsulta       = DB::table('EXPEDIENTE')->where('STATUS_ATENCION', 'en_sesion')->count();
-        $esperando        = DB::table('EXPEDIENTE')->where('STATUS_ATENCION', 'en_espera')->count();
         $rolesTerapeuticos = ['consejero_asignado', 'coterapeuta', 'terapeuta_post', 'terapeuta_grupo'];
 
-        $totalTerapeutas  = DB::table('personal')->whereIn('rol_clave', $rolesTerapeuticos)->count();
-
-        $todoPersonal = DB::table('personal')
-            ->select('id', 'nombre', 'apellido', 'rol_clave')
-            ->whereIn('rol_clave', $rolesTerapeuticos)
-            ->orderBy('nombre')
-            ->get();
-
-        $pacientesLista = $base()
-            ->whereIn('EXPEDIENTE.STATUS_ATENCION', ['en_espera', 'en_sesion', 'completado'])
-            ->select(
-                'EXPEDIENTE.UUID as id',
-                'EXPEDIENTE.FECHA_APERTURA as fecha_apertura',
-                'persona.nombre as nombre',
-                'pacientes.id_paciente as clave',
-                'EXPEDIENTE.STATUS_ATENCION as estado_slug'
-            )
-            ->orderByRaw("FIELD(EXPEDIENTE.STATUS_ATENCION, 'en_espera', 'en_sesion', 'completado')")
-            ->get()
-            ->map(function ($p) {
-                $words    = preg_split('/\s+/', trim((string) $p->nombre));
-                $iniciales = implode('', array_map(
-                    fn($w) => mb_strtoupper(mb_substr($w, 0, 1)),
-                    array_slice($words, 0, 2)
-                ));
-                $diasTratamiento = null;
-                if ($p->fecha_apertura) {
-                    $diasTratamiento = max(1, (int) Carbon::parse($p->fecha_apertura)->startOfDay()->diffInDays(now()->startOfDay()) + 1);
-                }
-                $fase = match(true) {
-                    !$diasTratamiento        => null,
-                    $diasTratamiento <= 5    => 1,
-                    $diasTratamiento <= 10   => 2,
-                    $diasTratamiento <= 20   => 3,
-                    $diasTratamiento <= 28   => 4,
-                    default                  => 5,
-                };
-                return [
-                    'id'               => $p->id,
-                    'nombre'           => $p->nombre,
-                    'iniciales'        => $iniciales ?: 'XX',
-                    'clave'            => 'EXP-' . strtoupper(substr($p->clave, 0, 8)),
-                    'estado_slug'      => $p->estado_slug,
-                    'dias_tratamiento' => $diasTratamiento,
-                    'fase'             => $fase,
-                ];
-            });
-
-        // Most-recent therapist assignment per expediente
-        $expedienteIds = $pacientesLista->pluck('id')->toArray();
-        $terapeutasAsignados = collect();
-        if (!empty($expedienteIds)) {
-            $terapeutasAsignados = DB::table('SESION')
-                ->join('personal', 'SESION.ID_PERSONAL', '=', 'personal.id')
-                ->whereIn('SESION.ID_EXPEDIENTE', $expedienteIds)
-                ->where('SESION.TIPO_SESION', 'Asignación Terapéutica')
-                ->select(
-                    'SESION.ID_EXPEDIENTE',
-                    'personal.id as personal_id',
-                    'personal.nombre',
-                    'personal.apellido'
-                )
-                ->orderByDesc('SESION.FECHA')
-                ->get()
-                ->unique('ID_EXPEDIENTE')
-                ->keyBy('ID_EXPEDIENTE');
-        }
+        $pacientesHoy    = DB::table('EXPEDIENTE')->whereDate('FECHA_APERTURA', today())->count();
+        $enConsulta      = DB::table('EXPEDIENTE')->where('STATUS_ATENCION', 'en_sesion')->count();
+        $totalTerapeutas = DB::table('personal')->whereIn('rol_clave', $rolesTerapeuticos)->count();
 
         $avisos = \App\Models\NotificacionJefe::with('solicitadoPor')
             ->where('para_rol', 'jefe_clinico')
@@ -289,20 +225,31 @@ class ModuleDashboardController extends Controller
         $eventosHomeJson = json_encode(array_values($eventosHome));
 
         return view('modulos.cli.home', compact(
-            'pacientesHoy', 'enConsulta', 'esperando', 'totalTerapeutas',
-            'pacientesLista', 'todoPersonal', 'terapeutasAsignados', 'avisos',
+            'pacientesHoy', 'enConsulta', 'totalTerapeutas', 'avisos',
             'eventosHomeJson', 'hoyStr', 'anioHome', 'mesHome'
         ));
     }
 
     public function med(): View
     {
+        $avisosPendientes = DB::table('avisos')
+            ->where('tipo', 'valoracion_medica')
+            ->where('status', 'pendiente')
+            ->count();
+
         return $this->renderModule(
             module: 'MED',
             title: 'Médico',
             description: 'Monitoreo clínico y captura de signos vitales.',
             links: [
-                ['label' => 'Signos vitales', 'route' => 'MED.SignosVitales.index', 'icon' => 'fa-heart-pulse'],
+                ['label' => 'Avisos médicos',    'route' => 'MED.AvisosMedicos.index',         'icon' => 'fa-bell',         'badge' => $avisosPendientes],
+                ['label' => 'Signos vitales',    'route' => 'MED.SignosVitales.index',          'icon' => 'fa-heart-pulse'],
+                ['label' => 'Valoración médica', 'route' => 'MED.ValoracionMedica.index',       'icon' => 'fa-stethoscope'],
+                ['label' => 'Historia clínica',  'route' => 'MED.HistoriaClinica.index',        'icon' => 'fa-file-medical'],
+                ['label' => 'Nota de evolución', 'route' => 'MED.NotaEvolucion.index',          'icon' => 'fa-notes-medical'],
+                ['label' => 'Medicamentos',      'route' => 'MED.MedicamentoControlado.index',  'icon' => 'fa-pills'],
+                ['label' => 'Referencias',       'route' => 'MED.ReferenciaMedica.index',       'icon' => 'fa-share-square'],
+                ['label' => 'Atención personal', 'route' => 'MED.AtencionPersonal.index',       'icon' => 'fa-user-nurse'],
             ],
         );
     }

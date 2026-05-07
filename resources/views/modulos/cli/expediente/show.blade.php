@@ -254,12 +254,6 @@
   </nav>
 </div>
 
-@if(session('success'))
-<div class="alert alert-success mt-3" style="border-radius:10px;font-size:13px;">
-  <i class="fas fa-check-circle me-2"></i>{{ session('success') }}
-</div>
-@endif
-
 {{-- ── Patient Header ── --}}
 <div class="patient-header mt-3">
   <div class="d-flex align-items-center gap-4 flex-wrap">

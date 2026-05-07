@@ -11,7 +11,7 @@ class NotificacionJefe extends Model
     protected $fillable = [
         'tipo', 'titulo', 'descripcion', 'para_rol',
         'solicitado_por', 'referencia_id', 'estatus',
-        'atendido_por', 'atendido_en',
+        'atendido_por', 'atendido_en', 'leido_por_solicitante',
     ];
 
     protected function casts(): array

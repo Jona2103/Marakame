@@ -105,16 +105,25 @@ class CitasController extends Controller
             'registradoPor'      => $v->registradoPor?->name ?? '',
         ])->values()->toArray();
 
-        $kpis = $this->calcKpis($hoy, $citas, $labelMap, $visitas);
+        $rolClave    = auth()->user()?->personal?->rol_clave ?? '';
+        $statsAccess = config("roles.roles.{$rolClave}.modules.statistics", 'none');
+        $esJefe      = in_array($statsAccess, ['full', 'read']);
 
-        return view('modulos.ads.citas.index', [
+        $viewData = [
             'citasJson'   => json_encode($citasData),
             'visitasJson' => json_encode($visitasData),
             'hoy'         => $hoy->toDateString(),
             'anio'        => $anio,
             'mes'         => $mes,
-            'kpis'        => $kpis,
-        ]);
+        ];
+
+        if ($esJefe) {
+            $viewData['kpis'] = $this->calcKpis($hoy, $citas, $labelMap, $visitas);
+        }
+
+        $vista = $esJefe ? 'modulos.ads.citas.jefe' : 'modulos.ads.citas.index';
+
+        return view($vista, $viewData);
     }
 
     private function calcKpis(Carbon $hoy, $citas, array $labelMap, $visitas): array
@@ -248,11 +257,15 @@ class CitasController extends Controller
                         'created_at'     => now(),
                     ]);
 
-                    if ($etapaDestino === 3) {
+                    // Al agendar valoración inicial → notificar a médico Y clínico con fecha/hora de la cita
+                    if ($etapaDestino === 2 && in_array('valoracion_primera_vez', $validated['tipo'])) {
                         $idLlamada = DB::table('registro_llamada')
                             ->where('id_aspirante', $idAspirante)
                             ->value('id_llamada');
-                        (new AdmisionController)->crearAvisoMedico($idAspirante, $idLlamada);
+                        $fechaHoraCita = $fechaHora->toDateTimeString();
+                        $adm = new AdmisionController;
+                        $adm->crearAvisoMedico($idAspirante, $idLlamada, $cita->id_cita, $fechaHoraCita);
+                        $adm->crearAvisoClinico($idAspirante, $idLlamada, $cita->id_cita, $fechaHoraCita, 'valoracion_clinica');
                     }
                 }
             }
@@ -275,6 +288,14 @@ class CitasController extends Controller
                 ->with('error', 'No se pueden modificar citas con fecha anterior al día de hoy.');
         }
 
+        if ((int) $validated['status'] === CitaStatus::TERMINADA) {
+            $fechaHora = Carbon::parse($registro->fecha_hora);
+            if ($fechaHora->isFuture()) {
+                return redirect()->route('ADS.Citas.index')
+                    ->with('error', 'No se puede marcar como asistida una cita que aún no ha llegado a su hora.');
+            }
+        }
+
         $registro->update(['status' => $validated['status']]);
 
         CitaBitacora::create([
@@ -283,8 +304,89 @@ class CitasController extends Controller
             'accion'  => self::ACCION_POR_STATUS[$validated['status']] ?? 'modificada',
         ]);
 
+        // Cuando la cita de valoración inicial es marcada como asistida:
+        // los avisos pasan a "en_espera" y el aspirante avanza a etapa 3
+        if (
+            (int) $validated['status'] === CitaStatus::TERMINADA &&
+            $registro->id_aspirante &&
+            is_array($registro->tipo) &&
+            in_array('valoracion_primera_vez', $registro->tipo)
+        ) {
+            DB::table('avisos')
+                ->where('id_cita', $registro->id_cita)
+                ->whereIn('tipo', ['valoracion_medica', 'valoracion_clinica'])
+                ->where('status', 'pendiente')
+                ->update(['status' => 'en_espera', 'updated_at' => now()]);
+
+            $asp = DB::table('aspirante')
+                ->where('id_aspirante', $registro->id_aspirante)
+                ->first();
+
+            if ($asp && !$asp->redireccionado && (int) $asp->etapa === 2) {
+                DB::table('aspirante')
+                    ->where('id_aspirante', $asp->id_aspirante)
+                    ->update([
+                        'etapa'                => 3,
+                        'etapa_actualizado_en' => now(),
+                        'etapa_actualizado_por' => Auth::id(),
+                        'updated_at'           => now(),
+                    ]);
+                DB::table('etapa_bitacora')->insert([
+                    'id_aspirante'   => $asp->id_aspirante,
+                    'etapa_anterior' => 2,
+                    'etapa_nueva'    => 3,
+                    'redireccionado' => false,
+                    'notas'          => 'Auto: cita de valoración asistida',
+                    'id_user'        => Auth::id(),
+                    'created_at'     => now(),
+                ]);
+            }
+        }
+
         return redirect()->route('ADS.Citas.index')
             ->with('success', 'Estatus de cita actualizado.');
+    }
+
+    public function reprogramar(Request $request, string $cita)
+    {
+        $validated = $request->validate([
+            'fecha'      => 'required|date|after_or_equal:today',
+            'hora_inicio' => 'required|date_format:H:i',
+        ], [
+            'fecha.after_or_equal' => 'La fecha debe ser hoy o una fecha futura.',
+        ]);
+
+        $registro = Cita::findOrFail($cita);
+
+        $nuevaFechaHora = Carbon::parse($validated['fecha'] . ' ' . $validated['hora_inicio']);
+        $horaFin        = $nuevaFechaHora->copy()->addHours(2)->format('H:i');
+
+        $registro->update([
+            'fecha_hora' => $nuevaFechaHora,
+            'hora_fin'   => $horaFin,
+            'status'     => CitaStatus::REPROGRAMADA,
+        ]);
+
+        CitaBitacora::create([
+            'id_cita' => $registro->id_cita,
+            'id_user' => Auth::id(),
+            'accion'  => 'reprogramada',
+            'notas'   => 'Nueva fecha: ' . $nuevaFechaHora->format('d/m/Y H:i'),
+        ]);
+
+        // Actualizar la fecha en los avisos vinculados para que médico/clínico vean el nuevo horario
+        if ($registro->id_aspirante) {
+            DB::table('avisos')
+                ->where('id_cita', $registro->id_cita)
+                ->whereIn('status', ['pendiente', 'en_espera'])
+                ->update([
+                    'fecha_hora_cita' => $nuevaFechaHora->toDateTimeString(),
+                    'updated_at'      => now(),
+                ]);
+        }
+
+        return redirect()->route('ADS.Citas.index')
+            ->with('success', 'Cita reprogramada para el ' . $nuevaFechaHora->format('d/m/Y') . ' a las ' . $nuevaFechaHora->format('H:i') . '.');
     }
 
     // ── Visitas sin cita ─────────────────────────────────────────────────────
