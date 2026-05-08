@@ -109,12 +109,26 @@ class CitasController extends Controller
         $statsAccess = config("roles.roles.{$rolClave}.modules.statistics", 'none');
         $esJefe      = in_array($statsAccess, ['full', 'read']);
 
+        // ── Acuerdos (registro_llamada) ──────────────────────────────────────
+        $acuerdosMes = $this->fetchAcuerdos($inicio->toDateString(), $fin->toDateString(), null);
+        // Para jefes: historial completo de vencidos (UI filtra por mes/año).
+        $avisos      = $this->buildAvisos($hoy, $esJefe);
+
+        // Las notificaciones de vencidos son responsabilidad del jefe del depto.
+        if ($esJefe) {
+            $this->sincronizarNotificacionesAcuerdo($avisos['vencidos']);
+            $this->marcarNotificacionesLeidas(auth()->id());
+        }
+
         $viewData = [
-            'citasJson'   => json_encode($citasData),
-            'visitasJson' => json_encode($visitasData),
-            'hoy'         => $hoy->toDateString(),
-            'anio'        => $anio,
-            'mes'         => $mes,
+            'citasJson'    => json_encode($citasData),
+            'visitasJson'  => json_encode($visitasData),
+            'acuerdosJson' => json_encode($acuerdosMes),
+            'avisosJson'   => json_encode($avisos),
+            'usuarioNombre'=> auth()->user()?->name ?? '',
+            'hoy'          => $hoy->toDateString(),
+            'anio'         => $anio,
+            'mes'          => $mes,
         ];
 
         if ($esJefe) {
@@ -447,6 +461,242 @@ class CitasController extends Controller
 
         return redirect()->route('ADS.Citas.index')
             ->with('success', 'Hora de salida registrada.');
+    }
+
+    // ── Acuerdos (Sección 4 de admisiones) ───────────────────────────────────
+
+    private const ACUERDO_TIPOS = [
+        'llamarle' => [
+            'fecha_col'   => 'llamarle_fecha',
+            'cumplido_at' => 'llamarle_cumplido_at',
+            'cumplido_por'=> 'llamarle_cumplido_por',
+            'label'       => 'Llamarle',
+            'icon'        => 'phone',
+        ],
+        'esperar_llamada' => [
+            'fecha_col'   => 'esperar_llamada',
+            'cumplido_at' => 'esperar_llamada_cumplido_at',
+            'cumplido_por'=> 'esperar_llamada_cumplido_por',
+            'label'       => 'Esperar llamada',
+            'icon'        => 'phone-volume',
+        ],
+        'esperar_visita' => [
+            'fecha_col'   => 'esperar_visita',
+            'cumplido_at' => 'esperar_visita_cumplido_at',
+            'cumplido_por'=> 'esperar_visita_cumplido_por',
+            'label'       => 'Esperar visita',
+            'icon'        => 'door-open',
+        ],
+    ];
+
+    /**
+     * Lee acuerdos de registro_llamada cuyas fechas caen dentro del rango.
+     * Si $soloPendientes es true, excluye los ya marcados como cumplidos.
+     */
+    private function fetchAcuerdos(string $desde, string $hasta, ?bool $soloPendientes = null): array
+    {
+        $acuerdos = [];
+
+        foreach (self::ACUERDO_TIPOS as $tipo => $cfg) {
+            $q = DB::table('registro_llamada as rl')
+                ->leftJoin('aspirante as asp', 'asp.id_aspirante', '=', 'rl.id_aspirante')
+                ->leftJoin('persona as p_pros', 'p_pros.id_persona', '=', 'asp.id_persona')
+                ->leftJoin('solicitante as sol', 'sol.id_solicitante', '=', 'rl.id_solicitante')
+                ->leftJoin('persona as p_sol', 'p_sol.id_persona', '=', 'sol.id_persona')
+                ->whereNotNull("rl.{$cfg['fecha_col']}")
+                ->whereBetween("rl.{$cfg['fecha_col']}", [$desde, $hasta])
+                ->select([
+                    'rl.id_llamada',
+                    'rl.id_aspirante',
+                    'rl.quien_atendio',
+                    "rl.{$cfg['fecha_col']} as fecha",
+                    "rl.{$cfg['cumplido_at']} as cumplido_at",
+                    'p_pros.nombre as nombre_prospecto',
+                    'p_sol.nombre as nombre_solicitante',
+                    'p_sol.telefono as telefono_solicitante',
+                    'p_sol.celular as celular_solicitante',
+                ]);
+
+            if ($soloPendientes === true) {
+                $q->whereNull("rl.{$cfg['cumplido_at']}");
+            }
+
+            foreach ($q->get() as $row) {
+                $acuerdos[] = [
+                    'id_llamada'   => $row->id_llamada,
+                    'id_aspirante' => $row->id_aspirante,
+                    'tipo'         => $tipo,
+                    'tipoLabel'    => $cfg['label'],
+                    'icon'         => $cfg['icon'],
+                    'fecha'        => $row->fecha,
+                    'cumplido'     => !is_null($row->cumplido_at),
+                    'cumplidoAt'   => $row->cumplido_at,
+                    'nombre'       => $row->nombre_prospecto ?: ($row->nombre_solicitante ?: 'Sin nombre'),
+                    'solicitante'  => $row->nombre_solicitante,
+                    'telefono'     => $row->celular_solicitante ?: $row->telefono_solicitante,
+                    'quienAtendio' => $row->quien_atendio,
+                ];
+            }
+        }
+
+        return $acuerdos;
+    }
+
+    /**
+     * Construye lista de avisos: pendientes próximos (≤7 días) y vencidos.
+     * Para jefes se trae historial completo de vencidos (filtro por mes/año en UI);
+     * para asesores el rango es acotado (no ven panel de vencidos).
+     */
+    private function buildAvisos(Carbon $hoy, bool $historialCompleto = false): array
+    {
+        // Próximos: solo los siguientes 4 días para no saturar la vista del usuario.
+        $hastaProximos = $hoy->copy()->addDays(4)->toDateString();
+        $desdeVencidos = $historialCompleto
+            ? '2000-01-01'
+            : $hoy->copy()->subDays(30)->toDateString();
+
+        $todos = $this->fetchAcuerdos($desdeVencidos, $hastaProximos, true);
+        $hoyStr = $hoy->toDateString();
+
+        $proximos = [];
+        $vencidos = [];
+
+        foreach ($todos as $a) {
+            if ($a['fecha'] < $hoyStr) {
+                $a['diasVencido'] = Carbon::parse($a['fecha'])->diffInDays($hoy);
+                $vencidos[] = $a;
+            } elseif ($a['fecha'] <= $hastaProximos) {
+                $a['diasRestantes'] = Carbon::parse($a['fecha'])->diffInDays($hoy);
+                $proximos[] = $a;
+            }
+        }
+
+        usort($proximos, fn($x, $y) => strcmp($x['fecha'], $y['fecha']));
+        usort($vencidos, fn($x, $y) => strcmp($y['fecha'], $x['fecha']));
+
+        return [
+            'proximos' => $proximos,
+            'vencidos' => $vencidos,
+        ];
+    }
+
+    /**
+     * Página dedicada de "Avisos Pasados" (vencidos) — solo jefe de ADS.
+     */
+    public function avisosPasados(Request $request)
+    {
+        $rolClave    = auth()->user()?->personal?->rol_clave ?? '';
+        $statsAccess = config("roles.roles.{$rolClave}.modules.statistics", 'none');
+        $esJefe      = in_array($statsAccess, ['full', 'read']);
+
+        if (!$esJefe) {
+            abort(403, 'Solo el jefe del departamento puede acceder a esta sección.');
+        }
+
+        $hoy    = Carbon::today();
+        $avisos = $this->buildAvisos($hoy, true);
+
+        // Sincronizar y marcar leídas las notificaciones del jefe.
+        $this->sincronizarNotificacionesAcuerdo($avisos['vencidos']);
+        $this->marcarNotificacionesLeidas(auth()->id());
+
+        return view('modulos.ads.citas.avisos_pasados', [
+            'vencidosJson'  => json_encode($avisos['vencidos']),
+            'usuarioNombre' => auth()->user()?->name ?? '',
+            'hoy'           => $hoy->toDateString(),
+        ]);
+    }
+
+    /**
+     * Marca un acuerdo (tipo) de un registro_llamada como cumplido.
+     */
+    public function marcarAcuerdoCumplido(Request $request, string $idLlamada)
+    {
+        $validated = $request->validate([
+            'tipo'     => 'required|in:llamarle,esperar_llamada,esperar_visita',
+            'cumplido' => 'required|boolean',
+        ]);
+
+        $cfg = self::ACUERDO_TIPOS[$validated['tipo']];
+
+        $existe = DB::table('registro_llamada')->where('id_llamada', $idLlamada)->exists();
+        if (!$existe) {
+            return back()->with('error', 'Registro de llamada no encontrado.');
+        }
+
+        DB::table('registro_llamada')
+            ->where('id_llamada', $idLlamada)
+            ->update([
+                $cfg['cumplido_at']  => $validated['cumplido'] ? now() : null,
+                $cfg['cumplido_por'] => $validated['cumplido'] ? Auth::id() : null,
+                'updated_at'         => now(),
+            ]);
+
+        $msg = $validated['cumplido']
+            ? "Acuerdo '{$cfg['label']}' marcado como cumplido."
+            : "Acuerdo '{$cfg['label']}' reabierto.";
+
+        return back()->with('success', $msg);
+    }
+
+    /**
+     * Inserta notificaciones para cada vencido que aún no tenga una.
+     * Si quien_atendio coincide (substring case-insensitive) con un usuario activo,
+     * la notificación va dirigida a ese usuario; si no, queda con id_user = null
+     * (visible para todos los asesores).
+     */
+    private function sincronizarNotificacionesAcuerdo(array $vencidos): void
+    {
+        if (empty($vencidos)) return;
+
+        // Cache de usuarios para resolver quien_atendio → id
+        $usuarios = DB::table('users')->select('id', 'name')->get();
+
+        foreach ($vencidos as $v) {
+            $idUser = null;
+            $q = strtolower(trim($v['quienAtendio'] ?? ''));
+            if ($q !== '') {
+                foreach ($usuarios as $u) {
+                    if (stripos($q, strtolower($u->name)) !== false) {
+                        $idUser = $u->id;
+                        break;
+                    }
+                }
+            }
+
+            // El índice único no captura NULLs en MariaDB, así que verificamos manualmente.
+            $existeQ = DB::table('notificaciones_acuerdo')
+                ->where('id_llamada', $v['id_llamada'])
+                ->where('tipo', $v['tipo']);
+            $idUser === null ? $existeQ->whereNull('id_user') : $existeQ->where('id_user', $idUser);
+
+            if (!$existeQ->exists()) {
+                DB::table('notificaciones_acuerdo')->insert([
+                    'id_llamada'    => $v['id_llamada'],
+                    'tipo'          => $v['tipo'],
+                    'id_user'       => $idUser,
+                    'fecha_acuerdo' => $v['fecha'],
+                    'created_at'    => now(),
+                    'updated_at'    => now(),
+                ]);
+            }
+        }
+    }
+
+    /**
+     * Marca como leídas todas las notificaciones del usuario actual
+     * (las que sí estén dirigidas a él/ella, y las globales).
+     */
+    private function marcarNotificacionesLeidas(?string $idUser): void
+    {
+        if (!$idUser) return;
+
+        DB::table('notificaciones_acuerdo')
+            ->whereNull('leido_at')
+            ->where(function ($q) use ($idUser) {
+                $q->where('id_user', $idUser)->orWhereNull('id_user');
+            })
+            ->update(['leido_at' => now(), 'updated_at' => now()]);
     }
 
     // ── Helpers ──────────────────────────────────────────────────────────────

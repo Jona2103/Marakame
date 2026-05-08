@@ -58,6 +58,7 @@
 .d-cancelada { background: var(--cit-danger); }
 .d-reprogramada { background: var(--cit-warning); }
 .d-noasistio { background: var(--mk-text-light); }
+.d-acuerdo   { background: #6F42C1; }
 .mini-cal-day.selected .dot { background: rgba(255,255,255,.85) !important; }
 
 .legend {
@@ -353,11 +354,155 @@
 @media (max-width: 768px) {
   .cal-grid, .cal-grid.has-detail { grid-template-columns: 1fr; }
 }
+
+/* ── Avisos panel ── */
+.avisos-panel {
+  background: #fff;
+  border: 1px solid #DEE2E6;
+  border-radius: var(--mk-radius);
+  margin-bottom: 14px;
+  overflow: hidden;
+  box-shadow: var(--mk-shadow-sm);
+}
+.avisos-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 16px; cursor: pointer;
+  background: linear-gradient(90deg, rgba(139,26,43,.04), transparent);
+  border-bottom: 1px solid #F0F0F0;
+}
+.avisos-panel.collapsed .avisos-head { border-bottom: 0; }
+.avisos-title { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 700; color: var(--mk-text); }
+.avisos-count {
+  font-size: 10px; font-weight: 700; padding: 2px 8px;
+  border-radius: 10px; letter-spacing: .5px; text-transform: uppercase;
+}
+.avisos-body { padding: 12px 16px 14px; }
+.avisos-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; }
+.avisos-col-head {
+  font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;
+  margin-bottom: 8px; display: flex; align-items: center; gap: 6px;
+}
+.aviso-card {
+  display: flex; gap: 10px; padding: 10px 12px; margin-bottom: 8px;
+  border-radius: var(--mk-radius); background: var(--mk-bg);
+  border-left: 3px solid transparent;
+}
+.aviso-card.vencido  { border-left-color: var(--cit-danger); background: rgba(182,54,74,.04); }
+.aviso-card.proximo  { border-left-color: var(--mk-primary); background: rgba(139,26,43,.04); }
+.aviso-icon {
+  width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; font-size: 13px;
+}
+.aviso-body { flex: 1; min-width: 0; }
+.aviso-nombre { font-size: 13px; font-weight: 600; color: var(--mk-text); line-height: 1.2; }
+.aviso-meta {
+  font-size: 11px; color: var(--mk-text-secondary); margin-top: 3px;
+  display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
+}
+.aviso-tipo { font-weight: 600; }
+.aviso-vencido { color: var(--cit-danger); font-weight: 700; }
+.aviso-prox { color: var(--mk-primary); font-weight: 700; }
+.aviso-sugerencia {
+  font-size: 11px; color: var(--mk-text-secondary); margin-top: 4px;
+  display: flex; align-items: center; gap: 4px; font-style: italic;
+}
+.aviso-actions { display: flex; gap: 6px; margin-top: 8px; }
+.aviso-btn {
+  font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 6px;
+  border: 0; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+  text-decoration: none; line-height: 1.4;
+}
+.aviso-btn.primary { background: var(--mk-primary); color: #fff; }
+.aviso-btn.primary:hover { background: var(--mk-primary-dark); }
+.aviso-btn.ghost { background: #fff; color: var(--mk-text-secondary); border: 1px solid #DEE2E6; }
+.aviso-btn.ghost:hover { background: var(--mk-bg); color: var(--mk-text); }
+
+/* ── Acuerdos en timeline ── */
+.acuerdos-row {
+  margin: 8px 12px 14px; padding: 10px 12px;
+  background: rgba(111,66,193,.05);
+  border: 1px dashed rgba(111,66,193,.3);
+  border-radius: var(--mk-radius);
+}
+.acuerdos-row-head {
+  font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;
+  color: #6F42C1; margin-bottom: 8px; display: flex; align-items: center; gap: 6px;
+}
+.acuerdos-count {
+  background: #6F42C1; color: #fff; font-size: 9px; padding: 1px 6px;
+  border-radius: 8px; margin-left: auto; letter-spacing: .3px;
+}
+.acuerdos-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.acuerdo-chip {
+  display: flex; align-items: center; gap: 8px;
+  background: #fff; border: 1px solid rgba(111,66,193,.25);
+  border-radius: var(--mk-radius); padding: 6px 8px; min-width: 200px;
+}
+.acuerdo-chip .ac-ic {
+  width: 26px; height: 26px; border-radius: 50%; flex-shrink: 0;
+  background: rgba(111,66,193,.12); color: #6F42C1;
+  display: flex; align-items: center; justify-content: center; font-size: 11px;
+}
+.ac-body { flex: 1; min-width: 0; }
+.ac-name { font-size: 12px; font-weight: 600; color: var(--mk-text); line-height: 1.2; }
+.ac-tipo { font-size: 10px; color: var(--mk-text-secondary); }
+.ac-actions { display: flex; gap: 3px; }
+.ac-btn {
+  width: 24px; height: 24px; border-radius: 5px; border: 0;
+  background: transparent; color: var(--mk-text-secondary); cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 11px; text-decoration: none;
+}
+.ac-btn:hover { background: rgba(111,66,193,.10); color: #6F42C1; }
+
+/* ── Toggle solo míos ── */
+.solo-mios-toggle { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: 11px; font-weight: 600; color: var(--mk-text-secondary); user-select: none; padding: 4px 10px; border-radius: 12px; background: var(--mk-bg); border: 1px solid #DEE2E6; }
+.solo-mios-toggle.active { background: var(--mk-primary); color: #fff; border-color: var(--mk-primary); }
+.solo-mios-toggle input { display: none; }
+
+/* ── Cards compactas (próximos) ── */
+.aviso-cards-grid { display: grid; gap: 8px; }
+.aviso-card-compact {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 10px; min-height: 0;
+  background: rgba(139,26,43,.04);
+  border-left: 3px solid var(--mk-primary);
+  border-radius: var(--mk-radius);
+}
+.aviso-icon-sm {
+  width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; font-size: 11px;
+}
+.aviso-body-sm { flex: 1; min-width: 0; }
+.aviso-nombre-sm {
+  font-size: 12px; font-weight: 600; color: var(--mk-text);
+  line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.aviso-meta-sm {
+  font-size: 10px; color: var(--mk-text-secondary);
+  display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 2px;
+}
+.aviso-meta-sm .aviso-tipo { font-weight: 600; }
+.aviso-meta-sm .aviso-prox { color: var(--mk-primary); font-weight: 700; }
+.aviso-actions-sm { display: flex; gap: 4px; flex-shrink: 0; }
+.aviso-btn-icon {
+  width: 26px; height: 26px; border-radius: 6px; border: 0; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 11px; text-decoration: none;
+}
+.aviso-btn-icon.primary { background: var(--mk-primary); color: #fff; }
+.aviso-btn-icon.primary:hover { background: var(--mk-primary-dark); }
+.aviso-btn-icon.ghost { background: #fff; color: var(--mk-text-secondary); border: 1px solid #DEE2E6; }
+.aviso-btn-icon.ghost:hover { background: var(--mk-bg); color: var(--mk-text); }
+
+@media (max-width: 700px) {
+  .aviso-cards-grid { grid-template-columns: 1fr !important; }
+}
 </style>
 @endpush
 
 @section('content')
-<div x-data="citasApp({{ $citasJson }}, {{ $visitasJson }}, '{{ $hoy }}', {{ $anio }}, {{ $mes - 1 }}, '{{ route('ADS.Citas.index') }}', '{{ route('ADS.Visitas.salida', ['visita' => '__ID__']) }}', '{{ route('ADS.Citas.reprogramar', ['cita' => '__ID__']) }}')"
+<div x-data="citasApp({{ $citasJson }}, {{ $visitasJson }}, {{ $acuerdosJson }}, {{ $avisosJson }}, '{{ $hoy }}', {{ $anio }}, {{ $mes - 1 }}, '{{ route('ADS.Citas.index') }}', '{{ route('ADS.Visitas.salida', ['visita' => '__ID__']) }}', '{{ route('ADS.Citas.reprogramar', ['cita' => '__ID__']) }}', '{{ route('ADS.Citas.acuerdoCumplido', ['idLlamada' => '__ID__']) }}', '{{ addslashes($usuarioNombre ?? '') }}')"
      x-init="init()"
      @keydown.escape.window="modalNuevaCita = false; modalVisita = false">
 
@@ -392,6 +537,68 @@
       </template>
     </div>
   </div>
+
+  {{-- ── Form oculto para marcar acuerdo cumplido ── --}}
+  <form x-ref="acuerdoForm" method="POST" style="display:none">
+    @csrf
+    <input type="hidden" name="_method" value="PATCH">
+    <input type="hidden" name="tipo"     :value="acuerdoFormTipo">
+    <input type="hidden" name="cumplido" :value="acuerdoFormCumplido">
+  </form>
+
+  {{-- ── Avisos: solo acuerdos próximos (vencidos = vista del jefe) ── --}}
+  <template x-if="avisosFiltrados(avisos.proximos).length > 0">
+    <div class="avisos-panel" :class="{ 'collapsed': !avisosOpen }">
+      <div class="avisos-head">
+        <div class="avisos-title" @click="avisosOpen = !avisosOpen" style="cursor:pointer">
+          <i class="fas fa-bell" style="color:var(--mk-primary);"></i>
+          <span>Próximos acuerdos</span>
+          <span class="avisos-count"
+            x-text="avisosFiltrados(avisos.proximos).length + ' próximo' + (avisosFiltrados(avisos.proximos).length !== 1 ? 's' : '')"
+            style="background:var(--mk-primary);color:#fff"></span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <label class="solo-mios-toggle" :class="{ active: soloMisAvisos }" x-show="usuarioNombre">
+            <input type="checkbox" x-model="soloMisAvisos">
+            <i class="fas fa-user" style="font-size:9px"></i> Solo míos
+          </label>
+          <i class="fas" :class="avisosOpen ? 'fa-chevron-up' : 'fa-chevron-down'"
+             style="color:var(--mk-text-secondary);cursor:pointer"
+             @click="avisosOpen = !avisosOpen"></i>
+        </div>
+      </div>
+      <div class="avisos-body" x-show="avisosOpen" x-transition style="display:none">
+        <div class="avisos-col-head" style="color:var(--mk-primary)">
+          <i class="fas fa-clock"></i> Próximos 4 días
+        </div>
+        <div class="aviso-cards-grid"
+             :style="cardsGridStyle(avisosFiltrados(avisos.proximos).length)">
+          <template x-for="a in avisosFiltrados(avisos.proximos)" :key="a.id_llamada + '-' + a.tipo">
+            <div class="aviso-card-compact proximo">
+              <div class="aviso-icon-sm" style="background:rgba(139,26,43,.10);color:var(--mk-primary)">
+                <i class="fas" :class="'fa-' + a.icon"></i>
+              </div>
+              <div class="aviso-body-sm">
+                <div class="aviso-nombre-sm" x-text="a.nombre"></div>
+                <div class="aviso-meta-sm">
+                  <span class="aviso-tipo" x-text="a.tipoLabel"></span>
+                  <span class="aviso-prox" x-text="a.diasRestantes === 0 ? 'hoy' : (a.diasRestantes === 1 ? 'mañana' : 'en ' + a.diasRestantes + ' d')"></span>
+                </div>
+              </div>
+              <div class="aviso-actions-sm">
+                <button type="button" class="aviso-btn-icon primary" title="Marcar cumplido" @click="marcarCumplido(a, true)">
+                  <i class="fas fa-check"></i>
+                </button>
+                <a class="aviso-btn-icon ghost" title="Ver registro" :href="rutaEditar(a.id_llamada)">
+                  <i class="fas fa-eye"></i>
+                </a>
+              </div>
+            </div>
+          </template>
+        </div>
+      </div>
+    </div>
+  </template>
 
   {{-- ── Main grid ── --}}
   <div class="cal-grid" :class="{ 'has-detail': citaSeleccionada && activeTab === 'citas' }">
@@ -435,6 +642,7 @@
           <div class="legend-item"><span class="bullet" style="background:var(--cit-danger)"></span>Cancelada</div>
           <div class="legend-item"><span class="bullet" style="background:var(--cit-warning)"></span>Reprog.</div>
           <div class="legend-item"><span class="bullet" style="background:var(--mk-text-light)"></span>No asistió</div>
+          <div class="legend-item"><span class="bullet" style="background:#6F42C1"></span>Acuerdo</div>
         </div>
       </div>
 
@@ -513,7 +721,38 @@
       </div>
 
       <div class="timeline-body">
-        <template x-if="citasDelDia.length === 0">
+
+        {{-- Acuerdos del día (sin hora) --}}
+        <template x-if="acuerdosDelDia(selectedDate).length > 0">
+          <div class="acuerdos-row">
+            <div class="acuerdos-row-head">
+              <i class="fas fa-handshake"></i>
+              Acuerdos del día
+              <span class="acuerdos-count" x-text="acuerdosDelDia(selectedDate).length"></span>
+            </div>
+            <div class="acuerdos-chips">
+              <template x-for="a in acuerdosDelDia(selectedDate)" :key="a.id_llamada + '-' + a.tipo">
+                <div class="acuerdo-chip" :class="'ac-' + a.tipo">
+                  <span class="ac-ic"><i class="fas" :class="'fa-' + a.icon"></i></span>
+                  <div class="ac-body">
+                    <div class="ac-name" x-text="a.nombre"></div>
+                    <div class="ac-tipo" x-text="a.tipoLabel"></div>
+                  </div>
+                  <div class="ac-actions">
+                    <button type="button" class="ac-btn" title="Marcar cumplido" @click="marcarCumplido(a, true)">
+                      <i class="fas fa-check"></i>
+                    </button>
+                    <a class="ac-btn" title="Ver registro" :href="rutaEditar(a.id_llamada)">
+                      <i class="fas fa-eye"></i>
+                    </a>
+                  </div>
+                </div>
+              </template>
+            </div>
+          </div>
+        </template>
+
+        <template x-if="citasDelDia.length === 0 && acuerdosDelDia(selectedDate).length === 0">
           <div class="tl-empty">
             <i class="fas fa-calendar-times"></i>
             <h4>Sin citas agendadas</h4>
@@ -1196,13 +1435,19 @@
 @push('scripts')
 <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 <script>
-function citasApp(citas, visitas, hoy, anio, mes, citasBaseUrl, visitasSalidaUrlTemplate, reprogramarUrlTemplate) {
+function citasApp(citas, visitas, acuerdos, avisos, hoy, anio, mes, citasBaseUrl, visitasSalidaUrlTemplate, reprogramarUrlTemplate, acuerdoCumplidoUrlTemplate, usuarioNombre) {
   return {
     citas,
     visitas,
+    acuerdos,
+    avisos,
+    soloMisAvisos: false,
+    usuarioNombre: usuarioNombre || '',
+    avisosOpen: (avisos?.proximos?.length || 0) + (avisos?.vencidos?.length || 0) > 0,
     hoy,
     citasBaseUrl,
     visitasSalidaUrlTemplate,
+    acuerdoCumplidoUrlTemplate,
     selectedDate: hoy,
     selectedId: null,
     curYear: anio,
@@ -1220,6 +1465,8 @@ function citasApp(citas, visitas, hoy, anio, mes, citasBaseUrl, visitasSalidaUrl
     reprogramarPanel: false,
     reprogramarFecha: '',
     reprogramarHora: '',
+    acuerdoFormTipo: '',
+    acuerdoFormCumplido: '1',
 
     MONTHS: ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'],
     WEEKDAYS: ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'],
@@ -1394,8 +1641,10 @@ function citasApp(citas, visitas, hoy, anio, mes, citasBaseUrl, visitasSalidaUrl
         const dayCitas = this.citas.filter(c => c.fecha === dateStr);
         const statusSet = {};
         dayCitas.forEach(c => { statusSet[c.status] = true; });
-        const dots = ['agendada','terminada','cancelada','reprogramada','noasistio'].filter(s => statusSet[s]).slice(0, 3);
-        cells.push({ d, other: false, dateStr, dots, past: dateStr < this.hoy });
+        const hasAcuerdo = this.acuerdosDelDia(dateStr).length > 0;
+        const dots = ['agendada','terminada','cancelada','reprogramada','noasistio'].filter(s => statusSet[s]);
+        if (hasAcuerdo) dots.push('acuerdo');
+        cells.push({ d, other: false, dateStr, dots: dots.slice(0, 4), past: dateStr < this.hoy });
       }
       let extra = 1;
       while (cells.length < 42) {
@@ -1512,6 +1761,56 @@ function citasApp(citas, visitas, hoy, anio, mes, citasBaseUrl, visitasSalidaUrl
       const url = this.visitasSalidaUrlTemplate.replace('__ID__', id);
       this.$refs.salidaForm.action = url;
       this.$nextTick(() => this.$refs.salidaForm.submit());
+    },
+
+    // ── Acuerdos / Avisos ────────────────────────────────────────────────────
+    marcarCumplido(aviso, cumplido) {
+      this.acuerdoFormTipo = aviso.tipo;
+      this.acuerdoFormCumplido = cumplido ? '1' : '0';
+      this.$refs.acuerdoForm.action = this.acuerdoCumplidoUrlTemplate.replace('__ID__', aviso.id_llamada);
+      this.$nextTick(() => this.$refs.acuerdoForm.submit());
+    },
+
+    rutaEditar(idLlamada) {
+      return '{{ url('ADS/Admisiones') }}/' + idLlamada + '/editar';
+    },
+
+    formatFecha(fecha) {
+      if (!fecha) return '';
+      const d = new Date(fecha + 'T12:00:00');
+      return this.pad2(d.getDate()) + '/' + this.pad2(d.getMonth() + 1);
+    },
+
+    acuerdosDelDia(dateStr) {
+      return this.acuerdos.filter(a => a.fecha === dateStr && !a.cumplido);
+    },
+
+    _esMio(a) {
+      if (!this.usuarioNombre) return true;
+      const u = this.usuarioNombre.toLowerCase().trim();
+      const q = (a.quienAtendio || '').toLowerCase().trim();
+      return q && q.includes(u);
+    },
+
+    avisosFiltrados(lista) {
+      if (!this.soloMisAvisos) return lista;
+      return lista.filter(a => this._esMio(a));
+    },
+
+    /**
+     * Devuelve el estilo de grid según la cantidad de cards:
+     * - 1 → 1 col (inevitable)
+     * - 2 → 2 cols
+     * - impar (3, 5, 7…) → 3 cols
+     * - par ≥ 4 → 2 cols
+     * Evita que una card quede sola en la última fila.
+     */
+    cardsGridStyle(n) {
+      let cols = 1;
+      if (n === 2)              cols = 2;
+      else if (n >= 3 && n % 2) cols = 3;
+      else if (n >= 4)          cols = 2;
+      return `grid-template-columns: repeat(${cols}, minmax(0, 1fr));`;
     },
   };
 }

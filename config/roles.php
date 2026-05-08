@@ -516,8 +516,8 @@ return [
         [
             'key'   => 'estadisticas',
             'items' => [
-                ['label' => 'Estadísticas', 'route' => 'ADS.Estadisticas.index', 'icon' => 'icon-dashboard.png', 'prefix' => 'ADS.Estadisticas'],
-
+                ['label' => 'Estadísticas',  'route' => 'ADS.Estadisticas.index',  'icon' => 'icon-dashboard.png',   'prefix' => 'ADS.Estadisticas'],
+                ['label' => 'Avisos Pasados','route' => 'ADS.AvisosPasados.index', 'icon' => 'icon-documentos.png',  'prefix' => 'ADS.AvisosPasados'],
             ],
         ],
         [

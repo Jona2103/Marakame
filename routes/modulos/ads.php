@@ -71,6 +71,9 @@ Route::middleware(['auth', 'permission:admissions,read'])
             Route::post('Citas', [CitasController::class, 'store'])->name('Citas.store');
             Route::patch('Citas/{cita}/status', [CitasController::class, 'updateStatus'])->name('Citas.updateStatus');
             Route::patch('Citas/{cita}/reprogramar', [CitasController::class, 'reprogramar'])->name('Citas.reprogramar');
+            Route::patch('Citas/acuerdo/{idLlamada}/cumplido', [CitasController::class, 'marcarAcuerdoCumplido'])->name('Citas.acuerdoCumplido');
+
+            Route::get('AvisosPasados', [CitasController::class, 'avisosPasados'])->name('AvisosPasados.index');
 
             Route::post('Visitas', [CitasController::class, 'storeVisita'])->name('Visitas.store');
             Route::patch('Visitas/{visita}/salida', [CitasController::class, 'marcarSalidaVisita'])->name('Visitas.salida');

@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Modulos\ADS;
 
 use App\Http\Controllers\Controller;
 use App\Models\Admission;
+use App\Models\Aviso;
 use App\Models\Patient;
+use App\Traits\RegistraEtapaAspirante;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -13,6 +15,8 @@ use Barryvdh\DomPDF\Facade\Pdf;
 
 class AdmisionController extends Controller
 {
+    use RegistraEtapaAspirante;
+
     // ─────────────────────────────────────────────────────────────────
     // INDEX — muestra registro_llamada (no el modelo Admission antiguo)
     // ─────────────────────────────────────────────────────────────────
@@ -707,6 +711,8 @@ class AdmisionController extends Controller
 
         $pacienteRegistrado = $aspirante
             ? Patient::where('id_aspirante', $aspirante->id_aspirante)->first()
+            : null;
+
         $avisoActual = $aspirante
             ? DB::table('avisos')
                 ->where('id_aspirante', $aspirante->id_aspirante)
@@ -718,8 +724,7 @@ class AdmisionController extends Controller
         return view('modulos.ads.admisiones.show', compact(
             'llamada', 'solicitante', 'personaSolicitante',
             'aspirante', 'personaAspirante', 'socioeconomico',
-            'etapaBitacora', 'citasAspirante', 'pacienteRegistrado'
-            'etapaBitacora', 'citasAspirante', 'avisoActual'
+            'etapaBitacora', 'citasAspirante', 'pacienteRegistrado', 'avisoActual'
         ));
     }
 
@@ -1176,15 +1181,7 @@ class AdmisionController extends Controller
             ]);
 
         if ($aspirante) {
-            DB::table('etapa_bitacora')->insert([
-                'id_aspirante'   => $aspirante->id_aspirante,
-                'etapa_anterior' => $aspirante->etapa,
-                'etapa_nueva'    => $request->etapa,
-                'redireccionado' => false,
-                'notas'          => null,
-                'id_user'        => Auth::id(),
-                'created_at'     => now(),
-            ]);
+            $this->insertarEtapaBitacora($aspirante->id_aspirante, $aspirante->etapa, $request->etapa);
         }
 
         return response()->json(['ok' => true, 'etapa' => $request->etapa]);
@@ -1206,27 +1203,10 @@ class AdmisionController extends Controller
 
         $nuevaEtapa = $aspirante->etapa + 1;
 
-        DB::table('aspirante')
-            ->where('id_aspirante', $aspirante->id_aspirante)
-            ->update([
-                'etapa'               => $nuevaEtapa,
-                'etapa_actualizado_en' => now(),
-                'etapa_actualizado_por' => Auth::id(),
-                'updated_at'          => now(),
-            ]);
-
-        DB::table('etapa_bitacora')->insert([
-            'id_aspirante'   => $aspirante->id_aspirante,
-            'etapa_anterior' => $aspirante->etapa,
-            'etapa_nueva'    => $nuevaEtapa,
-            'redireccionado' => false,
-            'notas'          => $request->input('notas'),
-            'id_user'        => Auth::id(),
-            'created_at'     => now(),
-        ]);
+        $this->avanzarEtapaAspirante($aspirante, $nuevaEtapa, $request->input('notas'));
 
         if ($nuevaEtapa === 7) {
-            $this->crearAvisoClinico($aspirante->id_aspirante, $idLlamada);
+            Aviso::crearSiNoActivo('ingreso_clinico', $aspirante->id_aspirante, $idLlamada);
         }
 
         return back()->with('success', 'Etapa avanzada correctamente.');
@@ -1247,21 +1227,19 @@ class AdmisionController extends Controller
         DB::table('aspirante')
             ->where('id_aspirante', $aspirante->id_aspirante)
             ->update([
-                'redireccionado'      => true,
+                'redireccionado'       => true,
                 'etapa_actualizado_en' => now(),
                 'etapa_actualizado_por' => Auth::id(),
-                'updated_at'          => now(),
+                'updated_at'           => now(),
             ]);
 
-        DB::table('etapa_bitacora')->insert([
-            'id_aspirante'   => $aspirante->id_aspirante,
-            'etapa_anterior' => $aspirante->etapa,
-            'etapa_nueva'    => $aspirante->etapa,
-            'redireccionado' => true,
-            'notas'          => $request->input('notas'),
-            'id_user'        => Auth::id(),
-            'created_at'     => now(),
-        ]);
+        $this->insertarEtapaBitacora(
+            $aspirante->id_aspirante,
+            $aspirante->etapa,
+            $aspirante->etapa,
+            true,
+            $request->input('notas')
+        );
 
         return back()->with('success', 'Aspirante marcado como redireccionado a otra institución.');
     }
@@ -1376,26 +1354,7 @@ class AdmisionController extends Controller
         ?string $idCita = null,
         ?string $fechaHoraCita = null
     ): void {
-        $activo = DB::table('avisos')
-            ->where('id_aspirante', $idAspirante)
-            ->whereIn('status', ['pendiente', 'en_espera'])
-            ->where('tipo', 'valoracion_medica')
-            ->exists();
-
-        if ($activo) return;
-
-        DB::table('avisos')->insert([
-            'id_aviso'        => (string) Str::uuid(),
-            'id_aspirante'    => $idAspirante,
-            'id_llamada'      => $idLlamada,
-            'id_cita'         => $idCita,
-            'fecha_hora_cita' => $fechaHoraCita,
-            'tipo'            => 'valoracion_medica',
-            'status'          => 'pendiente',
-            'id_user_creado'  => Auth::id(),
-            'created_at'      => now(),
-            'updated_at'      => now(),
-        ]);
+        Aviso::crearSiNoActivo('valoracion_medica', $idAspirante, $idLlamada, $idCita, $fechaHoraCita);
     }
 
     public function crearAvisoClinico(
@@ -1403,27 +1362,8 @@ class AdmisionController extends Controller
         ?string $idLlamada,
         ?string $idCita = null,
         ?string $fechaHoraCita = null,
-        string $tipo = 'valoracion_clinica'
+        string $tipo = 'ingreso_clinico'
     ): void {
-        $activo = DB::table('avisos')
-            ->where('id_aspirante', $idAspirante)
-            ->whereIn('status', ['pendiente', 'en_espera'])
-            ->where('tipo', $tipo)
-            ->exists();
-
-        if ($activo) return;
-
-        DB::table('avisos')->insert([
-            'id_aviso'        => (string) Str::uuid(),
-            'id_aspirante'    => $idAspirante,
-            'id_llamada'      => $idLlamada,
-            'id_cita'         => $idCita,
-            'fecha_hora_cita' => $fechaHoraCita,
-            'tipo'            => $tipo,
-            'status'          => 'pendiente',
-            'id_user_creado'  => Auth::id(),
-            'created_at'      => now(),
-            'updated_at'      => now(),
-        ]);
+        Aviso::crearSiNoActivo($tipo, $idAspirante, $idLlamada, $idCita, $fechaHoraCita);
     }
 }
