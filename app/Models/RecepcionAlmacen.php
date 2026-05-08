@@ -13,9 +13,10 @@ class RecepcionAlmacen extends Model
 
     protected $fillable = [
         'folio_recepcion', 'orden_compra_id', 'proveedor_nombre',
-        'numero_factura_proveedor', 'monto_factura', 'fecha_recepcion',
-        'fecha_pago_programada', 'recibido_por', 'coincide_orden_compra',
-        'motivo_rechazo', 'folio_contra_recibo', 'contra_recibo_emitido_en', 'estatus',
+        'numero_factura_proveedor', 'monto_factura', 'monto_ajustado',
+        'fecha_recepcion', 'fecha_pago_programada', 'recibido_por',
+        'coincide_orden_compra', 'motivo_rechazo',
+        'folio_contra_recibo', 'contra_recibo_emitido_en', 'estatus',
     ];
 
     protected function casts(): array
@@ -24,6 +25,7 @@ class RecepcionAlmacen extends Model
             'fecha_recepcion'         => 'date',
             'fecha_pago_programada'   => 'date',
             'monto_factura'           => 'decimal:2',
+            'monto_ajustado'          => 'decimal:2',
             'coincide_orden_compra'   => 'boolean',
             'contra_recibo_emitido_en'=> 'datetime',
         ];

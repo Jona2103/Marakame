@@ -12,6 +12,7 @@ use App\Http\Controllers\Modulos\ADM\ReciboController;
 use App\Http\Controllers\Modulos\ADM\RecepcionAlmacenController;
 use App\Http\Controllers\Modulos\ADM\RequisicionController;
 use App\Http\Controllers\Modulos\ADM\TransferenciaBancariaController;
+use App\Http\Controllers\Modulos\ADM\TransferenciaProductoController;
 use App\Http\Controllers\Modulos\ModuleDashboardController;
 use Illuminate\Support\Facades\Route;
 
@@ -80,10 +81,21 @@ Route::middleware(['auth'])
                 ->name('RecepcionesAlmacen.accept');
             Route::post('RecepcionesAlmacen/{recepcionAlmacen}/rechazar', [RecepcionAlmacenController::class, 'reject'])
                 ->name('RecepcionesAlmacen.reject');
+            Route::post('RecepcionesAlmacen/{recepcionAlmacen}/devolver', [RecepcionAlmacenController::class, 'devolver'])
+                ->name('RecepcionesAlmacen.devolver');
 
-            Route::resource('Inventario', InventarioController::class);
+            Route::resource('Inventario', InventarioController::class)
+                ->parameters(['Inventario' => 'inventario']);
             Route::post('Inventario/{inventario}/movimiento', [InventarioController::class, 'storeMovimiento'])
                 ->name('Inventario.movimiento.store');
+
+            Route::resource('TransferenciasProducto', TransferenciaProductoController::class)
+                ->except(['edit', 'update', 'destroy'])
+                ->parameters(['TransferenciasProducto' => 'transferenciaProducto']);
+            Route::post('TransferenciasProducto/{transferenciaProducto}/completar', [TransferenciaProductoController::class, 'complete'])
+                ->name('TransferenciasProducto.complete');
+            Route::post('TransferenciasProducto/{transferenciaProducto}/rechazar', [TransferenciaProductoController::class, 'reject'])
+                ->name('TransferenciasProducto.reject');
         });
 
         // ── Tesorería ──────────────────────────────────────────────
