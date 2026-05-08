@@ -90,7 +90,7 @@
             </div>
             <div class="col-md-6">
               <label class="form-label">Fecha de Ingreso *</label>
-              <input type="date" name="fecha_ingreso" class="form-control @error('fecha_ingreso') is-invalid @enderror" value="{{ old('fecha_ingreso') }}" required>
+              <input type="date" name="fecha_ingreso" class="form-control @error('fecha_ingreso') is-invalid @enderror" value="{{ old('fecha_ingreso') }}" max="{{ date('Y-m-d') }}" required>
               @error('fecha_ingreso')<div class="invalid-feedback">{{ $message }}</div>@enderror
             </div>
           </div>

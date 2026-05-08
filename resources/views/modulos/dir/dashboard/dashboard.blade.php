@@ -303,6 +303,60 @@
     </div>
   </div>
 
+  {{-- ── Capa 3: Demografía ── --}}
+  <h4 class="section-title mt-4"><i class="fas fa-users me-2"></i> Demografía (Total Histórico)</h4>
+  <div class="row">
+    <!-- Orientación Sexual -->
+    <div class="col-md-6 mb-4">
+      <div class="content-card h-100">
+        <div class="card-header-custom border-bottom-0 pb-0">
+          <h5><i class="fas fa-venus-mars me-2" style="color:var(--mk-accent);"></i> Orientación Sexual</h5>
+        </div>
+        <div class="card-body">
+          @if(empty($demografia['orientacion_sexual']))
+            <p class="text-muted small">No hay datos registrados.</p>
+          @else
+            <ul class="list-group list-group-flush">
+              @foreach($demografia['orientacion_sexual'] as $orientacion => $total)
+                <li class="list-group-item d-flex justify-content-between align-items-center bg-transparent px-0 border-light">
+                  <span style="font-size: 14px; color: var(--mk-text);">{{ ucfirst($orientacion) }}</span>
+                  <span class="badge" style="background-color: var(--mk-accent); color: #fff; font-size: 13px;">{{ $total }}</span>
+                </li>
+              @endforeach
+            </ul>
+          @endif
+        </div>
+      </div>
+    </div>
+
+    <!-- Pueblos Originarios -->
+    <div class="col-md-6 mb-4">
+      <div class="content-card h-100">
+        <div class="card-header-custom border-bottom-0 pb-0">
+          <h5><i class="fas fa-globe-americas me-2" style="color:var(--mk-info);"></i> Pueblos Originarios</h5>
+        </div>
+        <div class="card-body">
+          <div class="dir-kpi mb-3" style="border-left-color: var(--mk-info);">
+            <div class="klbl">Total Pertenece a Pueblo Originario</div>
+            <div class="kval text-info">{{ $demografia['total_pueblos'] }}</div>
+          </div>
+          
+          @if(!empty($demografia['pueblos_originarios']))
+            <div class="klbl mb-2" style="font-size: 10px;">Desglose por Pueblo</div>
+            <ul class="list-group list-group-flush">
+              @foreach($demografia['pueblos_originarios'] as $pueblo => $total)
+                <li class="list-group-item d-flex justify-content-between align-items-center bg-transparent px-0 border-light">
+                  <span style="font-size: 14px; color: var(--mk-text);">{{ ucfirst($pueblo) }}</span>
+                  <span class="badge" style="background-color: var(--mk-info); color: #fff; font-size: 13px;">{{ $total }}</span>
+                </li>
+              @endforeach
+            </ul>
+          @endif
+        </div>
+      </div>
+    </div>
+  </div>
+
   {{-- ── Auditoría y Transparencia ── --}}
   <div class="logs-grid">
     <div class="content-card">
