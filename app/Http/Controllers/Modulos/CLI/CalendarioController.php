@@ -111,41 +111,30 @@ class CalendarioController extends Controller
 
     public function approve(ActividadCalendario $actividad): JsonResponse
     {
-        $rolClave = auth()->user()->personal?->rol_clave ?? '';
-        if ($rolClave !== 'jefe_clinico') {
-            return response()->json(['error' => 'Sin permiso.'], 403);
-        }
-
-        $actividad->update(['estatus' => 'aprobada']);
-
-        NotificacionJefe::where('referencia_id', $actividad->id)
-            ->where('tipo', 'sesion_individual')
-            ->where('estatus', 'pendiente')
-            ->update([
-                'estatus'     => 'aprobado',
-                'atendido_por'=> auth()->user()->id_usuario,
-                'atendido_en' => now(),
-            ]);
-
-        return response()->json(['ok' => true]);
+        return $this->resolverActividad($actividad, 'aprobada', 'aprobado');
     }
 
     public function reject(ActividadCalendario $actividad): JsonResponse
+    {
+        return $this->resolverActividad($actividad, 'rechazada', 'rechazado');
+    }
+
+    private function resolverActividad(ActividadCalendario $actividad, string $estatusActividad, string $estatusNotif): JsonResponse
     {
         $rolClave = auth()->user()->personal?->rol_clave ?? '';
         if ($rolClave !== 'jefe_clinico') {
             return response()->json(['error' => 'Sin permiso.'], 403);
         }
 
-        $actividad->update(['estatus' => 'rechazada']);
+        $actividad->update(['estatus' => $estatusActividad]);
 
         NotificacionJefe::where('referencia_id', $actividad->id)
             ->where('tipo', 'sesion_individual')
             ->where('estatus', 'pendiente')
             ->update([
-                'estatus'     => 'rechazado',
-                'atendido_por'=> auth()->user()->id_usuario,
-                'atendido_en' => now(),
+                'estatus'      => $estatusNotif,
+                'atendido_por' => auth()->user()->id_usuario,
+                'atendido_en'  => now(),
             ]);
 
         return response()->json(['ok' => true]);
