@@ -10,7 +10,7 @@ class MovimientoInventario extends Model
 
     protected $fillable = [
         'inventario_id', 'tipo_movimiento', 'cantidad',
-        'tipo_referencia', 'referencia_id', 'notas', 'creado_por',
+        'tipo_referencia', 'referencia_id', 'notas', 'area_destino', 'creado_por',
     ];
 
     public function inventario()

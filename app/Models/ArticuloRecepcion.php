@@ -9,9 +9,10 @@ class ArticuloRecepcion extends Model
     protected $table = 'articulos_recepcion';
 
     protected $fillable = [
-        'recepcion_almacen_id', 'articulo_orden_compra_id', 'descripcion',
-        'cantidad_ordenada', 'cantidad_recibida', 'unidad',
+        'recepcion_almacen_id', 'articulo_orden_compra_id', 'inventario_id',
+        'descripcion', 'cantidad_ordenada', 'cantidad_recibida', 'unidad',
         'fecha_caducidad', 'aceptado', 'nota_rechazo',
+        'tipo_devolucion', 'devolucion_en',
     ];
 
     protected function casts(): array
@@ -19,6 +20,7 @@ class ArticuloRecepcion extends Model
         return [
             'fecha_caducidad' => 'date',
             'aceptado'        => 'boolean',
+            'devolucion_en'   => 'datetime',
         ];
     }
 
@@ -30,6 +32,16 @@ class ArticuloRecepcion extends Model
     public function articuloOrdenCompra()
     {
         return $this->belongsTo(ArticuloOrdenCompra::class, 'articulo_orden_compra_id');
+    }
+
+    public function inventario()
+    {
+        return $this->belongsTo(Inventario::class, 'inventario_id');
+    }
+
+    public function estaDevuelto(): bool
+    {
+        return $this->tipo_devolucion !== null;
     }
 
     public function caducidadValida(): bool

@@ -561,8 +561,9 @@ return [
         [
             'key'   => 'almacen',
             'items' => [
-                ['label' => 'Recepciones',  'route' => 'ADM.RecepcionesAlmacen.index', 'icon' => 'icon-almacen.png',    'prefix' => 'ADM.RecepcionesAlmacen'],
-                ['label' => 'Inventario',   'route' => 'ADM.Inventario.index',         'icon' => 'icon-almacen.png',    'prefix' => 'ADM.Inventario'],
+                ['label' => 'Recepciones',     'route' => 'ADM.RecepcionesAlmacen.index',    'icon' => 'icon-almacen.png',    'prefix' => 'ADM.RecepcionesAlmacen'],
+                ['label' => 'Inventario',      'route' => 'ADM.Inventario.index',            'icon' => 'icon-almacen.png',    'prefix' => 'ADM.Inventario'],
+                ['label' => 'Transferencias',  'route' => 'ADM.TransferenciasProducto.index','icon' => 'icon-almacen.png',    'prefix' => 'ADM.TransferenciasProducto'],
             ],
         ],
         [

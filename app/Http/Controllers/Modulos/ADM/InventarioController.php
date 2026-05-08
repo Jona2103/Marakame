@@ -53,13 +53,16 @@ class InventarioController extends Controller
             'ubicacion'    => 'nullable|string|max:100',
         ]);
 
-        $item = Inventario::create($validated);
+        $stockInicial = (int) $validated['stock_actual'];
 
-        if ($validated['stock_actual'] > 0) {
+        // Crear con stock en cero; el trigger lo actualizará al registrar el movimiento inicial
+        $item = Inventario::create(array_merge($validated, ['stock_actual' => 0]));
+
+        if ($stockInicial > 0) {
             MovimientoInventario::create([
                 'inventario_id'   => $item->id,
                 'tipo_movimiento' => 'entrada',
-                'cantidad'        => $validated['stock_actual'],
+                'cantidad'        => $stockInicial,
                 'notas'           => 'Stock inicial',
                 'creado_por'      => $request->user()->id_usuario,
             ]);
@@ -107,32 +110,22 @@ class InventarioController extends Controller
             'tipo_movimiento' => 'required|in:entrada,salida,ajuste',
             'cantidad'        => 'required|integer|min:1',
             'notas'           => 'nullable|string',
+            'area_destino'    => 'nullable|string|max:100',
         ]);
 
         if ($validated['tipo_movimiento'] === 'salida' && $inventario->stock_actual < $validated['cantidad']) {
             return back()->with('error', 'Stock insuficiente para la salida.');
         }
 
+        // El trigger en BD actualiza stock_actual automáticamente al insertar el movimiento
         MovimientoInventario::create([
             'inventario_id'   => $inventario->id,
             'tipo_movimiento' => $validated['tipo_movimiento'],
             'cantidad'        => $validated['cantidad'],
             'notas'           => $validated['notas'] ?? null,
+            'area_destino'    => $validated['tipo_movimiento'] === 'salida' ? ($validated['area_destino'] ?? null) : null,
             'creado_por'      => $request->user()->id_usuario,
         ]);
-
-        $delta = match ($validated['tipo_movimiento']) {
-            'entrada'  => $validated['cantidad'],
-            'salida'   => -$validated['cantidad'],
-            'ajuste'   => $validated['cantidad'] - $inventario->stock_actual,
-            default    => 0,
-        };
-
-        if ($validated['tipo_movimiento'] === 'ajuste') {
-            $inventario->update(['stock_actual' => $validated['cantidad']]);
-        } else {
-            $inventario->increment('stock_actual', $delta);
-        }
 
         return back()->with('success', 'Movimiento registrado.');
     }

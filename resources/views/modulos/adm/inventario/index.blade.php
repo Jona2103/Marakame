@@ -49,14 +49,14 @@
   <div class="card-body p-0">
     <div class="table-container">
       <table class="table mk-table mb-0">
-        <thead><tr><th>SKU</th><th>Nombre</th><th>Categoría</th><th>Unidad</th><th class="text-center">En existencia</th><th class="text-center">Mínimo</th><th>Ubicación</th><th style="width:80px;text-align:center;">Acciones</th></tr></thead>
+        <thead><tr><th>SKU</th><th>Nombre</th><th>Categoría</th><th>Unidad de Medida</th><th class="text-center">Existencia</th><th class="text-center">Mínimo</th><th>Ubicación</th><th style="width:80px;text-align:center;">Acciones</th></tr></thead>
         <tbody>
           @forelse($items as $item)
           <tr class="{{ $item->isBajoStock() ? 'table-warning' : '' }}">
             <td><code>{{ $item->sku }}</code></td>
             <td><strong>{{ $item->nombre }}</strong></td>
             <td>{{ $item->categoria }}</td>
-            <td>{{ $item->unidad }}</td>
+            <td><span class="badge bg-light text-dark border">{{ $item->unidad }}</span></td>
             <td class="text-center">
               <span class="badge {{ $item->isBajoStock() ? 'bg-danger' : 'bg-success' }}" style="font-size:13px;">{{ $item->stock_actual }}</span>
             </td>
@@ -72,7 +72,7 @@
             </td>
           </tr>
           @empty
-          <tr><td colspan="8" class="text-center py-4 text-muted">Sin artículos en inventario.</td></tr>
+          <tr><td colspan="9" class="text-center py-4 text-muted">Sin artículos en inventario.</td></tr>
           @endforelse
         </tbody>
       </table>
