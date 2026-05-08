@@ -15,10 +15,22 @@ class PersonalController extends Controller
         $query = Personal::with(['usuario', 'areaRelation']);
 
         if ($search = $request->input('search')) {
-            $query->where(function ($q) use ($search) {
+            $rolesCoincidentes = [];
+            foreach (config('roles.labels', []) as $key => $label) {
+                if (stripos($label, $search) !== false) {
+                    $rolesCoincidentes[] = $key;
+                }
+            }
+
+            $query->where(function ($q) use ($search, $rolesCoincidentes) {
                 $q->where('nombre', 'like', "%{$search}%")
                   ->orWhere('apellido', 'like', "%{$search}%")
                   ->orWhere('rfc', 'like', "%{$search}%");
+
+                if (!empty($rolesCoincidentes)) {
+                    $q->orWhereIn('puesto', $rolesCoincidentes)
+                      ->orWhereIn('rol_clave', $rolesCoincidentes);
+                }
             });
         }
 
@@ -53,7 +65,7 @@ class PersonalController extends Controller
             'puesto'        => 'required|string|in:' . implode(',', array_keys(config('roles.labels'))),
             'telefono'      => 'nullable|digits:10',
             'sueldo'        => 'required|numeric|min:0',
-            'fecha_ingreso' => 'required|date',
+            'fecha_ingreso' => 'required|date|before_or_equal:today',
             'rfc'           => 'nullable|string|size:13',
             'reg_pat_imss'  => 'nullable|digits:11',
             'activo'        => 'nullable|boolean',
@@ -108,7 +120,7 @@ class PersonalController extends Controller
             'puesto'        => 'required|string|in:' . implode(',', array_keys(config('roles.labels'))),
             'telefono'      => 'nullable|digits:10',
             'sueldo'        => 'required|numeric|min:0',
-            'fecha_ingreso' => 'required|date',
+            'fecha_ingreso' => 'required|date|before_or_equal:today',
             'rfc'           => 'nullable|string|size:13',
             'reg_pat_imss'  => 'nullable|digits:11',
             'activo'        => 'nullable|boolean',
