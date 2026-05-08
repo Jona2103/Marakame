@@ -89,16 +89,27 @@
 
       <div class="row g-3">
         <div class="col-md-5">
-          <label class="mk-label">Paciente <span class="text-danger">*</span></label>
-          <select name="patient_id" class="form-select" required>
+          <label class="mk-label">Aspirante / Prospecto <span class="text-danger">*</span></label>
+          <select name="id_aspirante" id="aspiranteSelect" class="form-select" required>
             <option value="">-- Seleccionar --</option>
-            @foreach($patients as $p)
-              <option value="{{ $p->id }}"
-                {{ old('patient_id', $selectedPatientId) == $p->id ? 'selected' : '' }}>
-                {{ $p->full_name }}
+            @foreach($aspirantes as $a)
+              <option value="{{ $a->id_aspirante }}"
+                data-edad="{{ $a->edad ?? '' }}"
+                data-fecha-nac="{{ $a->fecha_nac ?? '' }}"
+                data-sexo="{{ $a->sexo === 'M' ? 'Masculino' : ($a->sexo === 'F' ? 'Femenino' : '') }}"
+                data-estado-civil="{{ $a->estado_civil ?? '' }}"
+                data-escolaridad="{{ $a->escolaridad ?? '' }}"
+                data-ocupacion="{{ $a->ocupacion ?? '' }}"
+                data-residente="{{ $a->lugar ?? '' }}"
+                data-originario="{{ $a->lugar_nacimiento ?? '' }}"
+                {{ old('id_aspirante', $selectedAspiranteId ?? '') == $a->id_aspirante ? 'selected' : '' }}>
+                {{ $a->nombre }}@if($a->folio) &nbsp;·&nbsp;{{ $a->folio }}@endif
               </option>
             @endforeach
           </select>
+          <div class="mt-1" style="font-size:11px;color:#888;">
+            Al guardar, si el aspirante no tiene expediente, se crea automáticamente.
+          </div>
         </div>
         <div class="col-md-4">
           <label class="mk-label">Fecha y hora <span class="text-danger">*</span></label>
@@ -119,6 +130,18 @@
     <div class="mk-section-header"><span class="mk-dot"></span>Datos demográficos</div>
     <div class="card-body">
       <div class="row g-3">
+        <div class="col-md-3">
+          <label class="mk-label">Fecha de nacimiento</label>
+          <input type="date" name="birth_date" id="birthDateInput"
+            class="form-control @error('birth_date') is-invalid @enderror"
+            value="{{ old('birth_date') }}"
+            max="{{ now()->subYears(18)->format('Y-m-d') }}">
+          @error('birth_date')
+            <div class="invalid-feedback">{{ $message }}</div>
+          @else
+            <div class="form-text" style="font-size:10px;">El paciente debe ser mayor de 18 años.</div>
+          @enderror
+        </div>
         <div class="col-md-2">
           <label class="mk-label">Edad</label>
           <input type="number" name="edad" class="form-control" min="0" max="120"
@@ -464,12 +487,40 @@ document.addEventListener('DOMContentLoaded', function () {
   function validateSection(id) {
     if (id === 's1') {
       const errors = [];
-      if (!document.querySelector('[name="patient_id"]')?.value) errors.push('Selecciona un paciente');
+      if (!document.querySelector('[name="id_aspirante"]')?.value) errors.push('Selecciona un aspirante');
       if (!document.querySelector('[name="fecha_hora"]')?.value) errors.push('La fecha y hora son obligatorias');
       if (!document.querySelector('[name="tipo_valoracion"]:checked')) errors.push('Selecciona el tipo de valoración');
       return errors;
     }
     return [];
+  }
+
+  // ── Pre-llenado de datos demográficos al seleccionar aspirante ──
+  function setSelectValue(name, value) {
+    const el = document.querySelector(`[name="${name}"]`);
+    if (el && value) el.value = value;
+  }
+  function setInputValue(name, value) {
+    const el = document.querySelector(`[name="${name}"]`);
+    if (el && value && !el.value) el.value = value;
+  }
+
+  document.getElementById('aspiranteSelect').addEventListener('change', function () {
+    const opt = this.options[this.selectedIndex];
+    if (!opt.value) return;
+    setInputValue('birth_date', opt.dataset.fechaNac);
+    setInputValue('edad',       opt.dataset.edad);
+    setSelectValue('sexo',      opt.dataset.sexo);
+    setSelectValue('estado_civil', opt.dataset.estadoCivil);
+    setSelectValue('escolaridad',  opt.dataset.escolaridad);
+    setInputValue('ocupacion',  opt.dataset.ocupacion);
+    setInputValue('residente',  opt.dataset.residente);
+    setInputValue('originario', opt.dataset.originario);
+  });
+
+  // Disparar si hay aspirante pre-seleccionado
+  if (document.getElementById('aspiranteSelect').value) {
+    document.getElementById('aspiranteSelect').dispatchEvent(new Event('change'));
   }
 
   document.querySelectorAll('.btn-next').forEach(btn => {

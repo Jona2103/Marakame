@@ -1,5 +1,5 @@
 @extends('layouts.clinical')
-@section('title', 'Mis Requisiciones')
+@section('title', 'Requisiciones Clínicas')
 @section('page-title', 'Requisiciones Clínicas')
 
 @push('styles')
@@ -21,9 +21,9 @@
 <div class="page-header">
   <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
     <div>
-      <h1>Mis Requisiciones</h1>
+      <h1>Requisiciones Clínicas</h1>
       <p class="mb-0" style="color:var(--mk-text-secondary);font-size:14px;margin-top:2px;">
-        Solicitudes de materiales enviadas a Recursos Materiales
+        Solicitudes de materiales del Departamento Clínico
       </p>
     </div>
     <a href="{{ route('CLI.Requisiciones.create') }}" class="btn btn-primary-mk">
@@ -31,12 +31,6 @@
     </a>
   </div>
 </div>
-
-@if(session('success'))
-  <div class="alert alert-success mt-3" style="border-radius:10px;font-size:13px;">
-    <i class="fas fa-check-circle me-2"></i>{{ session('success') }}
-  </div>
-@endif
 
 <div class="content-card animate-in">
   <div class="card-header-custom">
@@ -53,6 +47,7 @@
           <tr>
             <th>FOLIO</th>
             <th>FECHA</th>
+            <th>SOLICITADO POR</th>
             <th>ARTÍCULOS</th>
             <th>ESTADO</th>
             <th class="text-end">ACCIONES</th>
@@ -66,6 +61,9 @@
             </td>
             <td style="font-size:13px;">
               {{ \Carbon\Carbon::parse($req->fecha_solicitud)->format('d M Y') }}
+            </td>
+            <td style="font-size:13px;">
+              {{ $req->creadoPor?->name ?: '—' }}
             </td>
             <td>
               <span style="font-size:13px;">{{ $req->articulos_count }} artículo(s)</span>
@@ -95,14 +93,9 @@
           </tr>
           @empty
           <tr>
-            <td colspan="5" class="text-center py-5" style="color:var(--mk-text-secondary);font-size:13px;">
+            <td colspan="6" class="text-center py-5" style="color:var(--mk-text-secondary);font-size:13px;">
               <i class="fas fa-clipboard d-block mb-2" style="font-size:28px;color:#DEE2E6;"></i>
-              No has enviado ninguna requisición todavía
-              <div class="mt-3">
-                <a href="{{ route('CLI.Requisiciones.create') }}" class="btn btn-sm btn-primary-mk">
-                  <i class="fas fa-plus me-1"></i>Crear primera requisición
-                </a>
-              </div>
+              No hay requisiciones registradas en el departamento clínico.
             </td>
           </tr>
           @endforelse

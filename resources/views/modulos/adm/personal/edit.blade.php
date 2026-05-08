@@ -71,7 +71,7 @@
             </div>
             <div class="col-md-6">
               <label class="form-label">Fecha de Ingreso *</label>
-              <input type="date" name="fecha_ingreso" class="form-control @error('fecha_ingreso') is-invalid @enderror" value="{{ old('fecha_ingreso', $personal->fecha_ingreso?->format('Y-m-d')) }}" required>
+              <input type="date" name="fecha_ingreso" class="form-control @error('fecha_ingreso') is-invalid @enderror" value="{{ old('fecha_ingreso', $personal->fecha_ingreso?->format('Y-m-d')) }}" max="{{ date('Y-m-d') }}" required>
               @error('fecha_ingreso')<div class="invalid-feedback">{{ $message }}</div>@enderror
             </div>
           </div>
@@ -131,41 +131,41 @@
 </div>
 
 <script>
+  const PUESTOS_POR_AREA = {
+    'clinico':        ['jefe_clinico', 'terapeuta_grupo', 'consejero_asignado', 'coterapeuta', 'terapeuta_post', 'encargada_familia'],
+    'medico':         ['jefe_medico', 'medico', 'nutriologo', 'enfermero'],
+    'admisiones':     ['jefa_admisiones', 'asesora', 'encargada_prevencion', 'recepcion'],
+    'administracion': ['director_admin', 'jefa_administracion', 'finance', 'asistente_contable', 'asistente_direccion', 'chofer_direccion', 'encargada_rh', 'encargada_materiales', 'unidad_juridica', 'unidad_transparencia', 'encargado_difusion'],
+  };
+
+  function normalizar(s) {
+    return (s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  }
+
   function filterPuestos() {
     const areaSelect = document.getElementById('id_area');
     const puestoSelect = document.getElementById('puesto');
     const selectedOption = areaSelect.options[areaSelect.selectedIndex];
-    
-    if (!selectedOption || selectedOption.value === "") {
+
+    if (!selectedOption || selectedOption.value === '') {
       Array.from(puestoSelect.options).forEach(opt => opt.style.display = '');
       return;
     }
-    
-    const areaName = selectedOption.getAttribute('data-nombre');
-    
+
+    const areaName = normalizar(selectedOption.getAttribute('data-nombre'));
+    let allowed = null;
+    for (const [keyword, roles] of Object.entries(PUESTOS_POR_AREA)) {
+      if (areaName.includes(keyword)) { allowed = roles; break; }
+    }
+
     Array.from(puestoSelect.options).forEach(opt => {
-      if (opt.value === "") return;
-      
+      if (opt.value === '') return;
       const key = opt.getAttribute('data-key');
-      let show = false;
-      
-      if (areaName.includes('médica') || areaName.includes('medica') || areaName.includes('clinica') || areaName.includes('clínica')) {
-        if (['doctor', 'nurse', 'nutritionist', 'psychologist', 'social_worker'].includes(key)) show = true;
-      } else if (areaName.includes('admin') || areaName.includes('direc')) {
-        if (['director', 'admin', 'finance', 'legal', 'receptionist'].includes(key)) show = true;
-      } else if (areaName.includes('finan')) {
-        if (['finance', 'admin'].includes(key)) show = true;
-      } else {
-        show = true;
-      }
-      
-      opt.style.display = show ? '' : 'none';
+      opt.style.display = (allowed === null || allowed.includes(key)) ? '' : 'none';
     });
-    
-    if (puestoSelect.selectedIndex > 0) {
-      if (puestoSelect.options[puestoSelect.selectedIndex].style.display === 'none') {
-        puestoSelect.value = '';
-      }
+
+    if (puestoSelect.selectedIndex > 0 && puestoSelect.options[puestoSelect.selectedIndex].style.display === 'none') {
+      puestoSelect.value = '';
     }
   }
 

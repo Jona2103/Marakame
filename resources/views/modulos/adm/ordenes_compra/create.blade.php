@@ -26,7 +26,9 @@
               <select name="requisicion_id" class="form-select @error('requisicion_id') is-invalid @enderror" required id="selRequisicion">
                 <option value="">Seleccionar...</option>
                 @foreach($requisiciones as $req)
-                  <option value="{{ $req->id }}" {{ old('requisicion_id', request('requisicion_id')) == $req->id ? 'selected' : '' }}>
+                  <option value="{{ $req->id }}"
+                    {{ old('requisicion_id', request('requisicion_id')) == $req->id ? 'selected' : '' }}
+                    data-articulos="{{ $req->articulos->toJson() }}">
                     {{ $req->folio_requisicion }} — {{ $req->area_solicitante }}
                   </option>
                 @endforeach
@@ -98,24 +100,59 @@
 
 @push('scripts')
 <script>
-let cont = 1;
+let cont = 0;
+
+function crearFila(art = {}) {
+  const i = cont++;
+  const desc   = art.descripcion ?? '';
+  const unidad = art.unidad      ?? '';
+  const cant   = art.cantidad_aprobada ?? art.cantidad_solicitada ?? 1;
+  const artReqId = art.id ?? '';
+  const esDeLaReq = !!art.id;
+
+  const tr = document.createElement('tr');
+  tr.className = 'fila-art';
+  tr.innerHTML = `
+    <input type="hidden" name="articulos[${i}][articulo_requisicion_id]" value="${artReqId}">
+    <td><input type="text"   name="articulos[${i}][descripcion]" class="form-control form-control-sm" value="${desc}"   ${esDeLaReq ? 'readonly' : 'required'} required></td>
+    <td><input type="text"   name="articulos[${i}][unidad]"      class="form-control form-control-sm" value="${unidad}" ${esDeLaReq ? 'readonly' : 'required'} required></td>
+    <td><input type="number" name="articulos[${i}][cantidad]"    class="form-control form-control-sm cant"  min="1" value="${cant}" ${esDeLaReq ? 'readonly' : ''} required></td>
+    <td><input type="number" name="articulos[${i}][precio]"      class="form-control form-control-sm precio" min="0" step="0.01" value="0" required></td>
+    <td><input type="text"   class="form-control form-control-sm subtotal" readonly value="$0.00"></td>
+    <td>${esDeLaReq ? '' : '<button type="button" class="btn btn-sm btn-outline-danger btn-del"><i class="fas fa-trash"></i></button>'}</td>
+  `;
+  return tr;
+}
+
+function poblarDesdeRequisicion(articulos) {
+  const tbody = document.getElementById('articulosBody');
+  tbody.innerHTML = '';
+  cont = 0;
+  articulos.forEach(art => tbody.appendChild(crearFila(art)));
+  calcularTotales();
+}
+
+document.getElementById('selRequisicion').addEventListener('change', function () {
+  const opt = this.options[this.selectedIndex];
+  if (!opt.value) return;
+  let articulos = [];
+  try { articulos = JSON.parse(opt.dataset.articulos || '[]'); } catch (e) {}
+  if (articulos.length) poblarDesdeRequisicion(articulos);
+});
+
+// Pre-cargar si viene con requisicion_id en la URL (desde el botón "Generar Orden de Compra")
+(function () {
+  const sel = document.getElementById('selRequisicion');
+  if (sel.value) sel.dispatchEvent(new Event('change'));
+  else { cont = 0; document.getElementById('articulosBody').innerHTML = ''; document.getElementById('articulosBody').appendChild(crearFila()); }
+})();
+
 document.getElementById('esMayor').addEventListener('change', function() {
   document.getElementById('alertaMayor').style.display = this.checked ? 'block' : 'none';
 });
 document.getElementById('btnAgregar').addEventListener('click', function() {
-  const tbody = document.getElementById('articulosBody');
-  const row = document.createElement('tr');
-  row.className = 'fila-art';
-  row.innerHTML = `
-    <td><input type="text" name="articulos[${cont}][descripcion]" class="form-control form-control-sm" required></td>
-    <td><input type="text" name="articulos[${cont}][unidad]" class="form-control form-control-sm" required></td>
-    <td><input type="number" name="articulos[${cont}][cantidad]" class="form-control form-control-sm cant" min="1" value="1" required></td>
-    <td><input type="number" name="articulos[${cont}][precio]" class="form-control form-control-sm precio" min="0" step="0.01" value="0" required></td>
-    <td><input type="text" class="form-control form-control-sm subtotal" readonly value="$0.00"></td>
-    <td><button type="button" class="btn btn-sm btn-outline-danger btn-del"><i class="fas fa-trash"></i></button></td>
-  `;
-  tbody.appendChild(row);
-  cont++;
+  document.getElementById('articulosBody').appendChild(crearFila());
+  calcularTotales();
 });
 document.getElementById('articulosBody').addEventListener('input', calcularTotales);
 document.getElementById('articulosBody').addEventListener('click', function(e) {

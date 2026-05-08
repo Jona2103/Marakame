@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Modulos\ADS;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Modulos\ADS\AdmisionController;
 use App\Models\Cita;
 use App\Models\CitaBitacora;
 use App\Models\CitaStatus;
@@ -104,16 +105,39 @@ class CitasController extends Controller
             'registradoPor'      => $v->registradoPor?->name ?? '',
         ])->values()->toArray();
 
-        $kpis = $this->calcKpis($hoy, $citas, $labelMap, $visitas);
+        $rolClave    = auth()->user()?->personal?->rol_clave ?? '';
+        $statsAccess = config("roles.roles.{$rolClave}.modules.statistics", 'none');
+        $esJefe      = in_array($statsAccess, ['full', 'read']);
 
-        return view('modulos.ads.citas.index', [
-            'citasJson'   => json_encode($citasData),
-            'visitasJson' => json_encode($visitasData),
-            'hoy'         => $hoy->toDateString(),
-            'anio'        => $anio,
-            'mes'         => $mes,
-            'kpis'        => $kpis,
-        ]);
+        // ── Acuerdos (registro_llamada) ──────────────────────────────────────
+        $acuerdosMes = $this->fetchAcuerdos($inicio->toDateString(), $fin->toDateString(), null);
+        // Para jefes: historial completo de vencidos (UI filtra por mes/año).
+        $avisos      = $this->buildAvisos($hoy, $esJefe);
+
+        // Las notificaciones de vencidos son responsabilidad del jefe del depto.
+        if ($esJefe) {
+            $this->sincronizarNotificacionesAcuerdo($avisos['vencidos']);
+            $this->marcarNotificacionesLeidas(auth()->id());
+        }
+
+        $viewData = [
+            'citasJson'    => json_encode($citasData),
+            'visitasJson'  => json_encode($visitasData),
+            'acuerdosJson' => json_encode($acuerdosMes),
+            'avisosJson'   => json_encode($avisos),
+            'usuarioNombre'=> auth()->user()?->name ?? '',
+            'hoy'          => $hoy->toDateString(),
+            'anio'         => $anio,
+            'mes'          => $mes,
+        ];
+
+        if ($esJefe) {
+            $viewData['kpis'] = $this->calcKpis($hoy, $citas, $labelMap, $visitas);
+        }
+
+        $vista = $esJefe ? 'modulos.ads.citas.jefe' : 'modulos.ads.citas.index';
+
+        return view($vista, $viewData);
     }
 
     private function calcKpis(Carbon $hoy, $citas, array $labelMap, $visitas): array
@@ -145,10 +169,19 @@ class CitasController extends Controller
         ];
     }
 
+    // Etapa a la que avanza el aspirante cuando se agenda este tipo de cita
+    private const TIPO_ETAPA = [
+        'valoracion_primera_vez' => 2,
+        'valoracion_psicologica' => 3,
+        'estudio_socioeconomico' => 4,
+        'cita_ingreso'           => 6,
+    ];
+
     public function store(Request $request)
     {
         $validated = $request->validate([
             'nombre_de'           => 'required|string|max:255',
+            'id_aspirante'        => 'nullable|string|uuid',
             'tipo'                => 'required|array|min:1',
             'tipo.*'              => 'required|string|in:' . implode(',', self::TIPOS_VALIDOS),
             'id_paciente'         => 'nullable|string|uuid',
@@ -166,10 +199,31 @@ class CitasController extends Controller
         $fechaHora  = Carbon::parse($validated['fecha_hora'] . ' ' . $horaInicio);
         $horaFin    = $fechaHora->copy()->addHours(2)->format('H:i');
 
-        $idAspirante = $this->resolveAspirante(
-            $validated['nombre_de'],
-            $validated['telefono_aspirante'] ?? null
-        );
+        // Usar id_aspirante directo si se proporcionó; si no, resolver por nombre/teléfono
+        if (!empty($validated['id_aspirante'])) {
+            $aspRecord = DB::table('aspirante')->where('id_aspirante', $validated['id_aspirante'])->first();
+            if (!$aspRecord) {
+                return back()->withErrors(['id_aspirante' => 'El aspirante seleccionado no existe.'])->withInput();
+            }
+
+            // Validar que los tipos correspondan a etapas no superadas
+            foreach ($validated['tipo'] as $tipo) {
+                $etapaDelTipo = self::TIPO_ETAPA[$tipo] ?? 0;
+                if ($etapaDelTipo > 0 && $etapaDelTipo <= $aspRecord->etapa) {
+                    $tipoLabel = str_replace('_', ' ', ucfirst($tipo));
+                    return back()
+                        ->withErrors(['tipo' => "El tipo '{$tipoLabel}' ya fue completado (etapa {$etapaDelTipo}). El aspirante se encuentra en etapa {$aspRecord->etapa}."])
+                        ->withInput();
+                }
+            }
+
+            $idAspirante = $aspRecord->id_aspirante;
+        } else {
+            $idAspirante = $this->resolveAspirante(
+                $validated['nombre_de'],
+                $validated['telefono_aspirante'] ?? null
+            );
+        }
 
         $cita = Cita::create([
             'nombre_de'          => $validated['nombre_de'],
@@ -190,6 +244,47 @@ class CitasController extends Controller
             'accion'  => 'agendada',
         ]);
 
+        // Auto-avanza aspirante a la etapa correspondiente al tipo de cita agendado
+        if ($idAspirante) {
+            $asp = DB::table('aspirante')->where('id_aspirante', $idAspirante)->first();
+            if ($asp && !$asp->redireccionado) {
+                $etapaDestino = 0;
+                foreach ($validated['tipo'] as $tipo) {
+                    $etapaDestino = max($etapaDestino, self::TIPO_ETAPA[$tipo] ?? 0);
+                }
+                if ($etapaDestino > 0 && $etapaDestino > $asp->etapa) {
+                    DB::table('aspirante')
+                        ->where('id_aspirante', $idAspirante)
+                        ->update([
+                            'etapa'                => $etapaDestino,
+                            'etapa_actualizado_en' => now(),
+                            'etapa_actualizado_por' => Auth::id(),
+                            'updated_at'           => now(),
+                        ]);
+                    DB::table('etapa_bitacora')->insert([
+                        'id_aspirante'   => $idAspirante,
+                        'etapa_anterior' => $asp->etapa,
+                        'etapa_nueva'    => $etapaDestino,
+                        'redireccionado' => false,
+                        'notas'          => 'Auto: cita agendada',
+                        'id_user'        => Auth::id(),
+                        'created_at'     => now(),
+                    ]);
+
+                    // Al agendar valoración inicial → notificar a médico Y clínico con fecha/hora de la cita
+                    if ($etapaDestino === 2 && in_array('valoracion_primera_vez', $validated['tipo'])) {
+                        $idLlamada = DB::table('registro_llamada')
+                            ->where('id_aspirante', $idAspirante)
+                            ->value('id_llamada');
+                        $fechaHoraCita = $fechaHora->toDateTimeString();
+                        $adm = new AdmisionController;
+                        $adm->crearAvisoMedico($idAspirante, $idLlamada, $cita->id_cita, $fechaHoraCita);
+                        $adm->crearAvisoClinico($idAspirante, $idLlamada, $cita->id_cita, $fechaHoraCita, 'valoracion_clinica');
+                    }
+                }
+            }
+        }
+
         return redirect()->route('ADS.Citas.index')
             ->with('success', 'Cita agendada correctamente.');
     }
@@ -207,6 +302,14 @@ class CitasController extends Controller
                 ->with('error', 'No se pueden modificar citas con fecha anterior al día de hoy.');
         }
 
+        if ((int) $validated['status'] === CitaStatus::TERMINADA) {
+            $fechaHora = Carbon::parse($registro->fecha_hora);
+            if ($fechaHora->isFuture()) {
+                return redirect()->route('ADS.Citas.index')
+                    ->with('error', 'No se puede marcar como asistida una cita que aún no ha llegado a su hora.');
+            }
+        }
+
         $registro->update(['status' => $validated['status']]);
 
         CitaBitacora::create([
@@ -215,8 +318,89 @@ class CitasController extends Controller
             'accion'  => self::ACCION_POR_STATUS[$validated['status']] ?? 'modificada',
         ]);
 
+        // Cuando la cita de valoración inicial es marcada como asistida:
+        // los avisos pasan a "en_espera" y el aspirante avanza a etapa 3
+        if (
+            (int) $validated['status'] === CitaStatus::TERMINADA &&
+            $registro->id_aspirante &&
+            is_array($registro->tipo) &&
+            in_array('valoracion_primera_vez', $registro->tipo)
+        ) {
+            DB::table('avisos')
+                ->where('id_cita', $registro->id_cita)
+                ->whereIn('tipo', ['valoracion_medica', 'valoracion_clinica'])
+                ->where('status', 'pendiente')
+                ->update(['status' => 'en_espera', 'updated_at' => now()]);
+
+            $asp = DB::table('aspirante')
+                ->where('id_aspirante', $registro->id_aspirante)
+                ->first();
+
+            if ($asp && !$asp->redireccionado && (int) $asp->etapa === 2) {
+                DB::table('aspirante')
+                    ->where('id_aspirante', $asp->id_aspirante)
+                    ->update([
+                        'etapa'                => 3,
+                        'etapa_actualizado_en' => now(),
+                        'etapa_actualizado_por' => Auth::id(),
+                        'updated_at'           => now(),
+                    ]);
+                DB::table('etapa_bitacora')->insert([
+                    'id_aspirante'   => $asp->id_aspirante,
+                    'etapa_anterior' => 2,
+                    'etapa_nueva'    => 3,
+                    'redireccionado' => false,
+                    'notas'          => 'Auto: cita de valoración asistida',
+                    'id_user'        => Auth::id(),
+                    'created_at'     => now(),
+                ]);
+            }
+        }
+
         return redirect()->route('ADS.Citas.index')
             ->with('success', 'Estatus de cita actualizado.');
+    }
+
+    public function reprogramar(Request $request, string $cita)
+    {
+        $validated = $request->validate([
+            'fecha'      => 'required|date|after_or_equal:today',
+            'hora_inicio' => 'required|date_format:H:i',
+        ], [
+            'fecha.after_or_equal' => 'La fecha debe ser hoy o una fecha futura.',
+        ]);
+
+        $registro = Cita::findOrFail($cita);
+
+        $nuevaFechaHora = Carbon::parse($validated['fecha'] . ' ' . $validated['hora_inicio']);
+        $horaFin        = $nuevaFechaHora->copy()->addHours(2)->format('H:i');
+
+        $registro->update([
+            'fecha_hora' => $nuevaFechaHora,
+            'hora_fin'   => $horaFin,
+            'status'     => CitaStatus::REPROGRAMADA,
+        ]);
+
+        CitaBitacora::create([
+            'id_cita' => $registro->id_cita,
+            'id_user' => Auth::id(),
+            'accion'  => 'reprogramada',
+            'notas'   => 'Nueva fecha: ' . $nuevaFechaHora->format('d/m/Y H:i'),
+        ]);
+
+        // Actualizar la fecha en los avisos vinculados para que médico/clínico vean el nuevo horario
+        if ($registro->id_aspirante) {
+            DB::table('avisos')
+                ->where('id_cita', $registro->id_cita)
+                ->whereIn('status', ['pendiente', 'en_espera'])
+                ->update([
+                    'fecha_hora_cita' => $nuevaFechaHora->toDateTimeString(),
+                    'updated_at'      => now(),
+                ]);
+        }
+
+        return redirect()->route('ADS.Citas.index')
+            ->with('success', 'Cita reprogramada para el ' . $nuevaFechaHora->format('d/m/Y') . ' a las ' . $nuevaFechaHora->format('H:i') . '.');
     }
 
     // ── Visitas sin cita ─────────────────────────────────────────────────────
@@ -277,6 +461,242 @@ class CitasController extends Controller
 
         return redirect()->route('ADS.Citas.index')
             ->with('success', 'Hora de salida registrada.');
+    }
+
+    // ── Acuerdos (Sección 4 de admisiones) ───────────────────────────────────
+
+    private const ACUERDO_TIPOS = [
+        'llamarle' => [
+            'fecha_col'   => 'llamarle_fecha',
+            'cumplido_at' => 'llamarle_cumplido_at',
+            'cumplido_por'=> 'llamarle_cumplido_por',
+            'label'       => 'Llamarle',
+            'icon'        => 'phone',
+        ],
+        'esperar_llamada' => [
+            'fecha_col'   => 'esperar_llamada',
+            'cumplido_at' => 'esperar_llamada_cumplido_at',
+            'cumplido_por'=> 'esperar_llamada_cumplido_por',
+            'label'       => 'Esperar llamada',
+            'icon'        => 'phone-volume',
+        ],
+        'esperar_visita' => [
+            'fecha_col'   => 'esperar_visita',
+            'cumplido_at' => 'esperar_visita_cumplido_at',
+            'cumplido_por'=> 'esperar_visita_cumplido_por',
+            'label'       => 'Esperar visita',
+            'icon'        => 'door-open',
+        ],
+    ];
+
+    /**
+     * Lee acuerdos de registro_llamada cuyas fechas caen dentro del rango.
+     * Si $soloPendientes es true, excluye los ya marcados como cumplidos.
+     */
+    private function fetchAcuerdos(string $desde, string $hasta, ?bool $soloPendientes = null): array
+    {
+        $acuerdos = [];
+
+        foreach (self::ACUERDO_TIPOS as $tipo => $cfg) {
+            $q = DB::table('registro_llamada as rl')
+                ->leftJoin('aspirante as asp', 'asp.id_aspirante', '=', 'rl.id_aspirante')
+                ->leftJoin('persona as p_pros', 'p_pros.id_persona', '=', 'asp.id_persona')
+                ->leftJoin('solicitante as sol', 'sol.id_solicitante', '=', 'rl.id_solicitante')
+                ->leftJoin('persona as p_sol', 'p_sol.id_persona', '=', 'sol.id_persona')
+                ->whereNotNull("rl.{$cfg['fecha_col']}")
+                ->whereBetween("rl.{$cfg['fecha_col']}", [$desde, $hasta])
+                ->select([
+                    'rl.id_llamada',
+                    'rl.id_aspirante',
+                    'rl.quien_atendio',
+                    "rl.{$cfg['fecha_col']} as fecha",
+                    "rl.{$cfg['cumplido_at']} as cumplido_at",
+                    'p_pros.nombre as nombre_prospecto',
+                    'p_sol.nombre as nombre_solicitante',
+                    'p_sol.telefono as telefono_solicitante',
+                    'p_sol.celular as celular_solicitante',
+                ]);
+
+            if ($soloPendientes === true) {
+                $q->whereNull("rl.{$cfg['cumplido_at']}");
+            }
+
+            foreach ($q->get() as $row) {
+                $acuerdos[] = [
+                    'id_llamada'   => $row->id_llamada,
+                    'id_aspirante' => $row->id_aspirante,
+                    'tipo'         => $tipo,
+                    'tipoLabel'    => $cfg['label'],
+                    'icon'         => $cfg['icon'],
+                    'fecha'        => $row->fecha,
+                    'cumplido'     => !is_null($row->cumplido_at),
+                    'cumplidoAt'   => $row->cumplido_at,
+                    'nombre'       => $row->nombre_prospecto ?: ($row->nombre_solicitante ?: 'Sin nombre'),
+                    'solicitante'  => $row->nombre_solicitante,
+                    'telefono'     => $row->celular_solicitante ?: $row->telefono_solicitante,
+                    'quienAtendio' => $row->quien_atendio,
+                ];
+            }
+        }
+
+        return $acuerdos;
+    }
+
+    /**
+     * Construye lista de avisos: pendientes próximos (≤7 días) y vencidos.
+     * Para jefes se trae historial completo de vencidos (filtro por mes/año en UI);
+     * para asesores el rango es acotado (no ven panel de vencidos).
+     */
+    private function buildAvisos(Carbon $hoy, bool $historialCompleto = false): array
+    {
+        // Próximos: solo los siguientes 4 días para no saturar la vista del usuario.
+        $hastaProximos = $hoy->copy()->addDays(4)->toDateString();
+        $desdeVencidos = $historialCompleto
+            ? '2000-01-01'
+            : $hoy->copy()->subDays(30)->toDateString();
+
+        $todos = $this->fetchAcuerdos($desdeVencidos, $hastaProximos, true);
+        $hoyStr = $hoy->toDateString();
+
+        $proximos = [];
+        $vencidos = [];
+
+        foreach ($todos as $a) {
+            if ($a['fecha'] < $hoyStr) {
+                $a['diasVencido'] = Carbon::parse($a['fecha'])->diffInDays($hoy);
+                $vencidos[] = $a;
+            } elseif ($a['fecha'] <= $hastaProximos) {
+                $a['diasRestantes'] = Carbon::parse($a['fecha'])->diffInDays($hoy);
+                $proximos[] = $a;
+            }
+        }
+
+        usort($proximos, fn($x, $y) => strcmp($x['fecha'], $y['fecha']));
+        usort($vencidos, fn($x, $y) => strcmp($y['fecha'], $x['fecha']));
+
+        return [
+            'proximos' => $proximos,
+            'vencidos' => $vencidos,
+        ];
+    }
+
+    /**
+     * Página dedicada de "Avisos Pasados" (vencidos) — solo jefe de ADS.
+     */
+    public function avisosPasados(Request $request)
+    {
+        $rolClave    = auth()->user()?->personal?->rol_clave ?? '';
+        $statsAccess = config("roles.roles.{$rolClave}.modules.statistics", 'none');
+        $esJefe      = in_array($statsAccess, ['full', 'read']);
+
+        if (!$esJefe) {
+            abort(403, 'Solo el jefe del departamento puede acceder a esta sección.');
+        }
+
+        $hoy    = Carbon::today();
+        $avisos = $this->buildAvisos($hoy, true);
+
+        // Sincronizar y marcar leídas las notificaciones del jefe.
+        $this->sincronizarNotificacionesAcuerdo($avisos['vencidos']);
+        $this->marcarNotificacionesLeidas(auth()->id());
+
+        return view('modulos.ads.citas.avisos_pasados', [
+            'vencidosJson'  => json_encode($avisos['vencidos']),
+            'usuarioNombre' => auth()->user()?->name ?? '',
+            'hoy'           => $hoy->toDateString(),
+        ]);
+    }
+
+    /**
+     * Marca un acuerdo (tipo) de un registro_llamada como cumplido.
+     */
+    public function marcarAcuerdoCumplido(Request $request, string $idLlamada)
+    {
+        $validated = $request->validate([
+            'tipo'     => 'required|in:llamarle,esperar_llamada,esperar_visita',
+            'cumplido' => 'required|boolean',
+        ]);
+
+        $cfg = self::ACUERDO_TIPOS[$validated['tipo']];
+
+        $existe = DB::table('registro_llamada')->where('id_llamada', $idLlamada)->exists();
+        if (!$existe) {
+            return back()->with('error', 'Registro de llamada no encontrado.');
+        }
+
+        DB::table('registro_llamada')
+            ->where('id_llamada', $idLlamada)
+            ->update([
+                $cfg['cumplido_at']  => $validated['cumplido'] ? now() : null,
+                $cfg['cumplido_por'] => $validated['cumplido'] ? Auth::id() : null,
+                'updated_at'         => now(),
+            ]);
+
+        $msg = $validated['cumplido']
+            ? "Acuerdo '{$cfg['label']}' marcado como cumplido."
+            : "Acuerdo '{$cfg['label']}' reabierto.";
+
+        return back()->with('success', $msg);
+    }
+
+    /**
+     * Inserta notificaciones para cada vencido que aún no tenga una.
+     * Si quien_atendio coincide (substring case-insensitive) con un usuario activo,
+     * la notificación va dirigida a ese usuario; si no, queda con id_user = null
+     * (visible para todos los asesores).
+     */
+    private function sincronizarNotificacionesAcuerdo(array $vencidos): void
+    {
+        if (empty($vencidos)) return;
+
+        // Cache de usuarios para resolver quien_atendio → id
+        $usuarios = DB::table('users')->select('id', 'name')->get();
+
+        foreach ($vencidos as $v) {
+            $idUser = null;
+            $q = strtolower(trim($v['quienAtendio'] ?? ''));
+            if ($q !== '') {
+                foreach ($usuarios as $u) {
+                    if (stripos($q, strtolower($u->name)) !== false) {
+                        $idUser = $u->id;
+                        break;
+                    }
+                }
+            }
+
+            // El índice único no captura NULLs en MariaDB, así que verificamos manualmente.
+            $existeQ = DB::table('notificaciones_acuerdo')
+                ->where('id_llamada', $v['id_llamada'])
+                ->where('tipo', $v['tipo']);
+            $idUser === null ? $existeQ->whereNull('id_user') : $existeQ->where('id_user', $idUser);
+
+            if (!$existeQ->exists()) {
+                DB::table('notificaciones_acuerdo')->insert([
+                    'id_llamada'    => $v['id_llamada'],
+                    'tipo'          => $v['tipo'],
+                    'id_user'       => $idUser,
+                    'fecha_acuerdo' => $v['fecha'],
+                    'created_at'    => now(),
+                    'updated_at'    => now(),
+                ]);
+            }
+        }
+    }
+
+    /**
+     * Marca como leídas todas las notificaciones del usuario actual
+     * (las que sí estén dirigidas a él/ella, y las globales).
+     */
+    private function marcarNotificacionesLeidas(?string $idUser): void
+    {
+        if (!$idUser) return;
+
+        DB::table('notificaciones_acuerdo')
+            ->whereNull('leido_at')
+            ->where(function ($q) use ($idUser) {
+                $q->where('id_user', $idUser)->orWhereNull('id_user');
+            })
+            ->update(['leido_at' => now(), 'updated_at' => now()]);
     }
 
     // ── Helpers ──────────────────────────────────────────────────────────────

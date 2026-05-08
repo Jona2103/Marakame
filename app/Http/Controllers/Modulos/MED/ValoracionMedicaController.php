@@ -7,6 +7,7 @@ use App\Models\Patient;
 use App\Models\SeguimientoValoracion;
 use App\Models\ValoracionMedica;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class ValoracionMedicaController extends Controller
 {
@@ -36,16 +37,38 @@ class ValoracionMedicaController extends Controller
 
     public function create(Request $request)
     {
-        $patients = Patient::active()->orderBy('last_name')->get();
-        $selectedPatientId = $request->input('patient_id');
+        // Todos los aspirantes activos con sus datos de persona
+        $aspirantes = DB::table('aspirante as asp')
+            ->join('persona as p', 'asp.id_persona', '=', 'p.id_persona')
+            ->leftJoin('registro_llamada as rl', 'rl.id_aspirante', '=', 'asp.id_aspirante')
+            ->whereNull('asp.deleted_at')
+            ->whereNull('p.deleted_at')
+            ->where('asp.redireccionado', false)
+            ->select(
+                'asp.id_aspirante',
+                'p.nombre',
+                'p.edad',
+                'p.fecha_nac',
+                'p.sexo',
+                'p.estado_civil',
+                'p.escolaridad',
+                'p.ocupacion',
+                'p.lugar',
+                'p.lugar_nacimiento',
+                'rl.folio'
+            )
+            ->orderBy('p.nombre')
+            ->get();
 
-        return view('modulos.med.valoracion-medica.create', compact('patients', 'selectedPatientId'));
+        $selectedAspiranteId = $request->input('aspirante_id');
+
+        return view('modulos.med.valoracion-medica.create', compact('aspirantes', 'selectedAspiranteId'));
     }
 
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'patient_id'             => 'required|exists:patients,id,deleted_at,NULL',
+            'id_aspirante'           => 'required|string|size:36',
             'fecha_hora'             => 'required|date',
             'tipo_valoracion'        => 'required|in:presencial,telefonica',
             'cedula_profesional'     => 'nullable|string|max:30',
@@ -81,8 +104,76 @@ class ValoracionMedicaController extends Controller
             'tratamiento_sugerido'   => 'nullable|string',
             'observaciones'          => 'nullable|string',
             'apto'                   => 'nullable|in:1,0',
+            'birth_date'             => 'nullable|date|before_or_equal:' . now()->subYears(18)->toDateString(),
         ]);
 
+        $idAspirante = $validated['id_aspirante'];
+        $esApto      = $request->filled('apto') ? (bool) $request->input('apto') : null;
+
+        // Buscar o crear el registro en patients
+        $patient = Patient::where('id_aspirante', $idAspirante)->first();
+
+        if (!$patient) {
+            $aspirante = DB::table('aspirante')
+                ->where('id_aspirante', $idAspirante)
+                ->whereNull('deleted_at')
+                ->first();
+
+            abort_if(!$aspirante, 422, 'Aspirante no encontrado.');
+
+            $persona = DB::table('persona')
+                ->where('id_persona', $aspirante->id_persona)
+                ->whereNull('deleted_at')
+                ->first();
+
+            abort_if(!$persona, 422, 'Datos de la persona no encontrados.');
+
+            // Partir nombre completo en componentes
+            $partes     = preg_split('/\s+/', trim($persona->nombre ?? ''));
+            $middleName = count($partes) >= 3 ? array_pop($partes) : '';
+            $lastName   = count($partes) >= 2 ? array_pop($partes) : ($partes[0] ?? '');
+            $firstName  = implode(' ', $partes) ?: ($persona->nombre ?? 'Sin nombre');
+
+            $genero = strtoupper(substr($persona->sexo ?? '', 0, 1));
+            if (!in_array($genero, ['M', 'F'])) {
+                $genero = 'M';
+            }
+
+            $year      = now()->year;
+            $lastFolio = Patient::where('folio', 'like', "MK-{$year}-%")->orderByDesc('folio')->value('folio');
+            $nextNum   = $lastFolio ? ((int) substr($lastFolio, -3) + 1) : 1;
+
+            $patient = Patient::create([
+                'id_aspirante' => $idAspirante,
+                'folio'        => sprintf('MK-%d-%03d', $year, $nextNum),
+                'first_name'   => $firstName,
+                'last_name'    => $lastName,
+                'middle_name'  => $middleName,
+                'birth_date'   => $validated['birth_date'] ?? ($persona->fecha_nac ?: null),
+                'gender'       => $genero,
+                'phone'        => $persona->celular ?: ($persona->telefono ?? null),
+                'address'      => $persona->direccion ?? null,
+                'city'         => $persona->lugar ?? null,
+                'zip'          => $persona->cp ?? null,
+                'status'       => 'lead',
+            ]);
+        }
+
+        // Si es apto, promover a scheduled y avanzar etapa en ADS
+        if ($esApto === true) {
+            $patient->update(['status' => 'scheduled']);
+
+            DB::table('aspirante')
+                ->where('id_aspirante', $idAspirante)
+                ->where('etapa', '<', 4)
+                ->update([
+                    'etapa'              => 4,
+                    'etapa_actualizado_en' => now(),
+                    'updated_at'         => now(),
+                ]);
+        }
+
+        // Armar examen mental
         $examenMental = json_encode([
             'orientacion'     => $request->input('examen_orientacion'),
             'lenguaje'        => $request->input('examen_lenguaje'),
@@ -101,15 +192,17 @@ class ValoracionMedicaController extends Controller
             $validated['examen_memoria'],     $validated['examen_cognicion']
         );
 
+        $validated['patient_id']   = $patient->id;
         $validated['medico_id']    = $request->user()->id_usuario;
         $validated['examen_mental'] = $examenMental;
-        $validated['apto']          = $request->filled('apto') ? (bool) $request->input('apto') : null;
+        $validated['apto']          = $esApto;
 
         $valoracion = ValoracionMedica::create($validated);
 
         return redirect()
             ->route('MED.ValoracionMedica.show', $valoracion)
-            ->with('success', 'Valoración médica registrada.');
+            ->with('success', 'Valoración médica registrada.' .
+                ($esApto === true ? ' El aspirante fue registrado como paciente y avanzado a Estudio Socioeconómico.' : ''));
     }
 
     public function show(ValoracionMedica $valoracion_medica)
@@ -124,8 +217,8 @@ class ValoracionMedicaController extends Controller
     public function storeSeguimiento(Request $request, ValoracionMedica $valoracion_medica)
     {
         $validated = $request->validate([
-            'fecha'        => 'required|date',
-            'observaciones'=> 'required|string',
+            'fecha'         => 'required|date',
+            'observaciones' => 'required|string',
         ]);
 
         $validated['valoracion_id'] = $valoracion_medica->id;

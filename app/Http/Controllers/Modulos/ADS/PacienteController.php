@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Modulos\ADS;
 use App\Http\Controllers\Controller;
 use App\Models\Patient;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class PacienteController extends Controller
 {
@@ -25,14 +26,51 @@ class PacienteController extends Controller
         return view('modulos.ads.pacientes.index', compact('patients'));
     }
 
-    public function create()
+    public function create(Request $request)
     {
-        return view('modulos.ads.pacientes.create');
+        $prefill = null;
+
+        if ($aspiranteId = $request->query('aspirante_id')) {
+            $aspirante = DB::table('aspirante')->where('id_aspirante', $aspiranteId)->first();
+
+            if ($aspirante) {
+                $persona = DB::table('persona')->where('id_persona', $aspirante->id_persona)->first();
+
+                if ($persona) {
+                    $partes = preg_split('/\s+/', trim($persona->nombre ?? ''));
+                    $middleName = count($partes) >= 3 ? array_pop($partes) : '';
+                    $lastName   = count($partes) >= 2 ? array_pop($partes) : '';
+                    $firstName  = implode(' ', $partes);
+
+                    $genero = strtoupper(substr($persona->sexo ?? '', 0, 1));
+                    if (!in_array($genero, ['M', 'F'])) {
+                        $genero = '';
+                    }
+
+                    $prefill = [
+                        'id_aspirante'           => $aspiranteId,
+                        'nombre_original'        => $persona->nombre ?? '',
+                        'first_name'             => $firstName,
+                        'last_name'              => $lastName,
+                        'middle_name'            => $middleName,
+                        'birth_date'             => $persona->fecha_nac ?? '',
+                        'gender'                 => $genero,
+                        'phone'                  => $persona->celular ?: ($persona->telefono ?? ''),
+                        'address'                => $persona->direccion ?? '',
+                        'city'                   => $persona->lugar ?? '',
+                        'zip'                    => $persona->cp ?? '',
+                    ];
+                }
+            }
+        }
+
+        return view('modulos.ads.pacientes.create', compact('prefill'));
     }
 
     public function store(Request $request)
     {
         $validated = $request->validate([
+            'id_aspirante' => 'nullable|string|size:36',
             'first_name'   => 'required|string|max:255',
             'last_name'    => 'required|string|max:255',
             'middle_name'  => 'nullable|string|max:255',

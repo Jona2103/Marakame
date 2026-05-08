@@ -55,32 +55,64 @@
 
     <!-- Page Content -->
     <div class="page-content">
-      <!-- Flash Messages -->
-      @if(session('error'))
-        <div class="alert alert-danger alert-dismissible fade show" role="alert">
-          <i class="fas fa-exclamation-circle me-2"></i>{{ session('error') }}
-          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-      @endif
-      @if($errors->any())
-        <div class="alert alert-danger alert-dismissible fade show" role="alert">
-          <i class="fas fa-exclamation-triangle me-2"></i><strong>Errores de validación:</strong>
-          <ul class="mb-0 mt-1">
-            @foreach($errors->all() as $error)
-              <li>{{ $error }}</li>
-            @endforeach
-          </ul>
-          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-      @endif
-
       @yield('content')
     </div>
   </div>
 
+  {{-- ── Global Flash Modal ── --}}
+  @php
+    $flashSuccess = session('success');
+    $flashError   = session('error');
+    $flashErrors  = $errors->any() ? $errors->all() : [];
+  @endphp
+
+  @if($flashSuccess || $flashError || count($flashErrors))
+  <div class="modal fade" id="flashModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width:420px;">
+      <div class="modal-content" style="border-radius:16px;border:none;box-shadow:0 20px 60px rgba(0,0,0,.18);">
+        <div class="modal-body text-center p-5">
+          @if($flashSuccess)
+            <div style="width:64px;height:64px;border-radius:50%;background:rgba(22,163,74,.1);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;">
+              <i class="fas fa-check-circle" style="font-size:32px;color:#16A34A;"></i>
+            </div>
+            <h5 style="font-weight:700;color:#111827;margin-bottom:10px;">Acción exitosa</h5>
+            <p style="color:#6B7280;font-size:14px;margin-bottom:0;">{{ $flashSuccess }}</p>
+          @elseif($flashError)
+            <div style="width:64px;height:64px;border-radius:50%;background:rgba(220,38,38,.1);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;">
+              <i class="fas fa-times-circle" style="font-size:32px;color:#DC2626;"></i>
+            </div>
+            <h5 style="font-weight:700;color:#111827;margin-bottom:10px;">Ocurrió un error</h5>
+            <p style="color:#6B7280;font-size:14px;margin-bottom:0;">{{ $flashError }}</p>
+          @elseif(count($flashErrors))
+            <div style="width:64px;height:64px;border-radius:50%;background:rgba(220,38,38,.1);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;">
+              <i class="fas fa-exclamation-triangle" style="font-size:32px;color:#DC2626;"></i>
+            </div>
+            <h5 style="font-weight:700;color:#111827;margin-bottom:10px;">Errores de validación</h5>
+            <ul style="text-align:left;color:#6B7280;font-size:13px;padding-left:18px;margin-bottom:0;">
+              @foreach($flashErrors as $err)
+                <li>{{ $err }}</li>
+              @endforeach
+            </ul>
+          @endif
+          <button type="button" class="btn btn-primary-mk mt-4 px-5" data-bs-dismiss="modal">Aceptar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  @endif
+
   <!-- Scripts -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   @stack('scripts')
+
+  @if($flashSuccess || $flashError || count($flashErrors))
+  <script>
+    (function () {
+      var fm = new bootstrap.Modal(document.getElementById('flashModal'), { backdrop: true });
+      fm.show();
+    })();
+  </script>
+  @endif
 
   <script>
     (function () {

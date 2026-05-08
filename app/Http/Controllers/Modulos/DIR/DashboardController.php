@@ -13,6 +13,7 @@ use App\Models\Requisicion;
 use App\Models\TransferenciaBancaria;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -72,6 +73,28 @@ class DashboardController extends Controller
             ]
         ];
 
-        return view('modulos.dir.dashboard.dashboard', compact('mes', 'anio', 'pendientes', 'kpis', 'recentLogs'));
+        // --- CAPA 3: Demografía de Aspirantes ---
+        $demografia = [
+            'orientacion_sexual' => DB::table('registro_llamada')
+                ->select('orientacion_sexual', DB::raw('count(*) as total'))
+                ->whereNotNull('orientacion_sexual')
+                ->where('orientacion_sexual', '!=', '')
+                ->groupBy('orientacion_sexual')
+                ->pluck('total', 'orientacion_sexual')
+                ->toArray(),
+            'pueblos_originarios' => DB::table('registro_llamada')
+                ->select('cual_pueblo', DB::raw('count(*) as total'))
+                ->where('pueblo_originario', 1)
+                ->whereNotNull('cual_pueblo')
+                ->where('cual_pueblo', '!=', '')
+                ->groupBy('cual_pueblo')
+                ->pluck('total', 'cual_pueblo')
+                ->toArray(),
+            'total_pueblos' => DB::table('registro_llamada')
+                ->where('pueblo_originario', 1)
+                ->count()
+        ];
+
+        return view('modulos.dir.dashboard.dashboard', compact('mes', 'anio', 'pendientes', 'kpis', 'recentLogs', 'demografia'));
     }
 }

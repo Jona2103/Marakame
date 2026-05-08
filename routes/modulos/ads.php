@@ -21,6 +21,9 @@ Route::middleware(['auth', 'permission:admissions,read'])
             Route::get('Admisiones/buscar', [AdmisionController::class, 'buscarPorNombre'])
                 ->name('Admisiones.buscar');
 
+            Route::get('Admisiones/estadisticas', [AdmisionController::class, 'estadisticas'])
+                ->name('Admisiones.estadisticas');
+
             // Rutas de socioeconómico (deben ir ANTES del resource)
             Route::get('Admisiones/{idLlamada}/socioeconomico/crear', [AdmisionController::class, 'createSocioeconomico'])
                 ->name('Admisiones.socioeconomico.crear');
@@ -52,9 +55,25 @@ Route::middleware(['auth', 'permission:admissions,read'])
 
             //Route::resource('Admisiones', AdmisionController::class)->except(['show']);
 
+            // Panel de estadísticas (referenciado en sidebar como ADS.Estadisticas.index)
+            Route::get('Estadisticas', [AdmisionController::class, 'estadisticas'])
+                ->name('Estadisticas.index');
+
+            // Etapas del proceso de admisión
+            Route::post('Admisiones/{idLlamada}/avanzar-etapa', [AdmisionController::class, 'avanzarEtapa'])
+                ->name('Admisiones.avanzarEtapa');
+            Route::patch('Admisiones/{idLlamada}/redireccionar', [AdmisionController::class, 'redireccionarAspirante'])
+                ->name('Admisiones.redireccionar');
+            Route::post('Admisiones/{idLlamada}/renotificar-medico', [AdmisionController::class, 'renotificarMedico'])
+                ->name('Admisiones.renotificarMedico');
+
             Route::get('Citas', [CitasController::class, 'index'])->name('Citas.index');
             Route::post('Citas', [CitasController::class, 'store'])->name('Citas.store');
             Route::patch('Citas/{cita}/status', [CitasController::class, 'updateStatus'])->name('Citas.updateStatus');
+            Route::patch('Citas/{cita}/reprogramar', [CitasController::class, 'reprogramar'])->name('Citas.reprogramar');
+            Route::patch('Citas/acuerdo/{idLlamada}/cumplido', [CitasController::class, 'marcarAcuerdoCumplido'])->name('Citas.acuerdoCumplido');
+
+            Route::get('AvisosPasados', [CitasController::class, 'avisosPasados'])->name('AvisosPasados.index');
 
             Route::post('Visitas', [CitasController::class, 'storeVisita'])->name('Visitas.store');
             Route::patch('Visitas/{visita}/salida', [CitasController::class, 'marcarSalidaVisita'])->name('Visitas.salida');

@@ -246,6 +246,40 @@ display: block;
   transition: var(--mk-transition);
 }
 
+.sidebar-badge {
+  position: absolute;
+  top: -6px;
+  right: -8px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  background: var(--mk-primary, #8B1A2B);
+  color: #fff;
+  border: 2px solid var(--mk-bg-dark, #2C1A1F);
+  border-radius: 10px;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 12px;
+  text-align: center;
+  letter-spacing: -.2px;
+  box-shadow: 0 2px 4px rgba(0,0,0,.3);
+  z-index: 2;
+}
+
+.sidebar-badge-inline {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 7px;
+  background: var(--mk-primary, #8B1A2B);
+  color: #fff;
+  border-radius: 10px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .3px;
+}
+
+.sidebar.collapsed .sidebar-badge-inline { display: none; }
+
 .sidebar-item:hover .sidebar-item-icon img,
 .sidebar-item.active .sidebar-item-icon img {
   opacity: 1;

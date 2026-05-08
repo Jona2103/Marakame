@@ -7,6 +7,7 @@ use App\Models\Admission;
 use App\Models\Patient;
 use App\Models\Receipt;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class ReciboController extends Controller
 {
@@ -32,21 +33,12 @@ class ReciboController extends Controller
 
     public function create(Request $request)
     {
-        $patients = Patient::whereIn('status', ['active', 'discharged', 'follow_up'])
+        $patients = Patient::whereNotIn('status', ['deceased'])
             ->orderBy('last_name')->get();
 
-        $admisionData = Admission::select('patient_id', 'responsible_family_member', 'responsible_phone')
-            ->whereIn('patient_id', $patients->pluck('id'))
-            ->orderByDesc('admission_date')
-            ->get()
-            ->unique('patient_id')
-            ->keyBy('patient_id')
-            ->map(fn($a) => [
-                'nombre'   => $a->responsible_family_member,
-                'telefono' => $a->responsible_phone,
-            ]);
+        $preselectedPatientId = $request->query('patient_id');
 
-        return view('modulos.adm.recibos.create', compact('patients', 'admisionData'));
+        return view('modulos.adm.recibos.create', compact('patients', 'preselectedPatientId'));
     }
 
     public function store(Request $request)
@@ -66,7 +58,7 @@ class ReciboController extends Controller
             'amount'                  => 'required|numeric|min:0.01',
             'concept'                 => 'required|string|max:255',
             'importe_con_letra'       => 'nullable|string|max:500',
-            'payment_method'          => 'required|in:cash,card,transfer,check',
+            'payment_method'          => 'required|in:transfer',
             'reference_number'        => 'nullable|string|max:255',
             'status'                  => 'required|in:pending,paid',
             'payment_date'            => 'nullable|date',
@@ -126,7 +118,7 @@ class ReciboController extends Controller
             'monto_tratamiento'       => 'nullable|numeric|min:0',
             'monto_programa_familiar' => 'nullable|numeric|min:0',
             'importe_con_letra'       => 'nullable|string|max:500',
-            'payment_method'          => 'required|in:cash,card,transfer,check',
+            'payment_method'          => 'required|in:transfer',
             'reference_number'        => 'nullable|string|max:255',
             'status'                  => 'required|in:pending,paid,cancelled,refunded',
             'payment_date'            => 'nullable|date',
@@ -156,6 +148,88 @@ class ReciboController extends Controller
 
         return redirect()->route('ADM.Recibos.index')
             ->with('success', 'Recibo eliminado.');
+    }
+
+    public function datosSocioeconomico(Patient $patient)
+    {
+        $admission = Admission::where('patient_id', $patient->id)
+            ->orderByDesc('admission_date')
+            ->first();
+
+        $fallback = [
+            'found'            => false,
+            'nombre_pagador'   => $admission?->responsible_family_member,
+            'telefono_pagador' => $admission?->responsible_phone,
+        ];
+
+        if (!$patient->id_aspirante) {
+            return response()->json($fallback);
+        }
+
+        // Aspirante → solicitante → persona (datos del pagador)
+        $aspirante = DB::table('aspirante')
+            ->where('id_aspirante', $patient->id_aspirante)
+            ->whereNull('deleted_at')
+            ->first();
+
+        if (!$aspirante) {
+            return response()->json($fallback);
+        }
+
+        $solicitantePersona = DB::table('solicitante')
+            ->join('persona', 'solicitante.id_persona', '=', 'persona.id_persona')
+            ->where('solicitante.id_solicitante', $aspirante->id_solicitante)
+            ->whereNull('solicitante.deleted_at')
+            ->whereNull('persona.deleted_at')
+            ->select('persona.*')
+            ->first();
+
+        // Paciente (tabla española) → socioeconomico  (pacientes no tiene soft-deletes)
+        $pacienteEs = DB::table('pacientes')
+            ->where('id_aspirante', $patient->id_aspirante)
+            ->first();
+
+        $socio = null;
+        if ($pacienteEs) {
+            $socio = DB::table('socioeconomico')
+                ->where('id_paciente', $pacienteEs->id_paciente)
+                ->whereNull('deleted_at')
+                ->orderByDesc('created_at')
+                ->first();
+        }
+        if (!$socio) {
+            $socio = DB::table('socioeconomico')
+                ->where('id_solicitante', $aspirante->id_solicitante)
+                ->whereNull('deleted_at')
+                ->orderByDesc('created_at')
+                ->first();
+        }
+
+        $nombre   = $solicitantePersona?->nombre   ?? $admission?->responsible_family_member;
+        $telefono = $solicitantePersona?->celular   ?? $solicitantePersona?->tel_casa
+                 ?? $solicitantePersona?->telefono  ?? $admission?->responsible_phone;
+        $direccion = $solicitantePersona?->direccion ?? '';
+        $cp        = $solicitantePersona?->cp        ?? '';
+
+        if (!$socio) {
+            return response()->json([
+                'found'             => false,
+                'nombre_pagador'    => $nombre,
+                'telefono_pagador'  => $telefono,
+                'direccion_pagador' => $direccion,
+                'cp_pagador'        => $cp,
+            ]);
+        }
+
+        return response()->json([
+            'found'             => true,
+            'nombre_pagador'    => $nombre,
+            'telefono_pagador'  => $telefono,
+            'direccion_pagador' => $direccion,
+            'cp_pagador'        => $cp,
+            'monto_tratamiento' => $socio->costo_tratamiento ? (float) $socio->costo_tratamiento : null,
+            'dias_tratamiento'  => $socio->dias_tratamiento ?? null,
+        ]);
     }
 
     public function verify(Request $request, Receipt $recibo)

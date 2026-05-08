@@ -1,9 +1,12 @@
 <?php
 
+use App\Http\Controllers\Modulos\CLI\AgendaController;
+use App\Http\Controllers\Modulos\CLI\CalendarioController;
 use App\Http\Controllers\Modulos\CLI\ExpedienteController;
 use App\Http\Controllers\Modulos\CLI\NotaEvolucionController;
 use App\Http\Controllers\Modulos\CLI\PlanTratamientoController;
 use App\Http\Controllers\Modulos\CLI\RequisicionCliController;
+use App\Http\Controllers\Modulos\CLI\RequisicionTerController;
 use App\Http\Controllers\Modulos\CLI\SesionController;
 use App\Http\Controllers\Modulos\ModuleDashboardController;
 use Illuminate\Support\Facades\Route;
@@ -35,4 +38,23 @@ Route::middleware(['auth', 'permission:clinical,read'])
 
         Route::resource('Requisiciones', RequisicionCliController::class)
             ->only(['index', 'create', 'store', 'show']);
+        Route::post('Requisiciones/{requisicion}/aprobar',  [RequisicionCliController::class, 'approve'])
+            ->name('Requisiciones.approve');
+        Route::post('Requisiciones/{requisicion}/rechazar', [RequisicionCliController::class, 'reject'])
+            ->name('Requisiciones.reject');
+
+        Route::resource('TerRequisiciones', RequisicionTerController::class)
+            ->only(['index', 'create', 'store', 'show'])
+            ->parameters(['TerRequisiciones' => 'requisicion']);
+
+        Route::post('Notificaciones/{notificacion}/leer', [CalendarioController::class, 'marcarLeida'])
+            ->name('Notificaciones.leer');
+
+        Route::get('Agenda', [AgendaController::class, 'index'])->name('Agenda.index');
+
+        Route::get('Calendario/eventos', [CalendarioController::class, 'eventos'])->name('Calendario.eventos');
+        Route::post('Calendario', [CalendarioController::class, 'store'])->name('Calendario.store');
+        Route::post('Calendario/{actividad}/approve', [CalendarioController::class, 'approve'])->name('Calendario.approve');
+        Route::post('Calendario/{actividad}/reject',  [CalendarioController::class, 'reject'])->name('Calendario.reject');
+        Route::delete('Calendario/{actividad}', [CalendarioController::class, 'destroy'])->name('Calendario.destroy');
     });

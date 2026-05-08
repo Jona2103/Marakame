@@ -4,76 +4,87 @@
 
 @push('styles')
 <style>
-  .patient-avatar-sm {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    background: rgba(var(--mk-primary-rgb), 0.12);
-    color: var(--mk-primary);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 12px;
-    font-weight: 700;
-    flex-shrink: 0;
-    letter-spacing: 0.5px;
-  }
+/* ── Mini calendario ── */
+.mini-cal-head  { display:flex; align-items:center; justify-content:space-between; padding:6px 2px 12px; }
+.mini-cal-title { font-size:14px; font-weight:700; color:var(--mk-text); }
+.mini-cal-title small { display:block; font-size:10px; color:var(--mk-text-secondary); font-weight:500; text-transform:uppercase; letter-spacing:1.2px; margin-top:2px; }
+.mini-nav { display:flex; gap:5px; }
+.nav-btn  { width:28px; height:28px; border-radius:8px; border:1px solid #DEE2E6; background:#fff; cursor:pointer; display:flex; align-items:center; justify-content:center; color:var(--mk-text-secondary); transition:all .15s; }
+.nav-btn:hover { background:var(--mk-primary); color:#fff; border-color:var(--mk-primary); }
 
-  .filter-tab {
-    background: transparent;
-    border: none;
-    padding: 6px 16px;
-    border-radius: 20px;
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--mk-text-secondary);
-    cursor: pointer;
-    transition: var(--mk-transition);
-  }
+.mini-cal-dows { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; padding:4px 0 8px; }
+.mini-cal-dow  { font-size:10px; font-weight:700; letter-spacing:.5px; text-align:center; color:var(--mk-text-secondary); text-transform:uppercase; }
 
-  .filter-tab.active,
-  .filter-tab:hover {
-    background: var(--mk-bg);
-    color: var(--mk-primary);
-    font-weight: 600;
-  }
+.mini-cal-days { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; }
+.mini-cal-day  { height:38px; border-radius:9px; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:13px; font-weight:500; color:var(--mk-text); cursor:pointer; border:1px solid transparent; transition:all .15s; }
+.mini-cal-day:hover  { background:var(--mk-bg); border-color:#DEE2E6; }
+.mini-cal-day.other  { opacity:.35; pointer-events:none; }
+.mini-cal-day.today  { border-color:var(--mk-accent); background:rgba(196,168,130,.12); font-weight:700; }
+.mini-cal-day.selected { background:var(--mk-primary); color:#fff; font-weight:700; border-color:var(--mk-primary); box-shadow:0 4px 12px rgba(139,26,43,.3); }
+.dot-row { display:flex; gap:2px; margin-top:3px; min-height:4px; }
+.dot-row .dot { width:4px; height:4px; border-radius:50%; background:var(--mk-primary); }
+.mini-cal-day.selected .dot { background:rgba(255,255,255,.8) !important; }
 
-  .filter-tab.active {
-    box-shadow: var(--mk-shadow-sm);
-  }
+/* ── Agenda grid ── */
+.ag-grid { display:grid; grid-template-columns:300px 1fr; border-top:1px solid #F0F0F0; }
+.ag-left { padding:18px 20px; border-right:1px solid #F0F0F0; }
 
-  .badge-en-sesion {
-    background: rgba(13, 202, 240, 0.12);
-    color: #0AA2C0;
-  }
+/* ── Timeline header ── */
+.timeline-head { display:flex; align-items:flex-end; justify-content:space-between; padding:16px 22px; border-bottom:1px solid #F0F0F0; flex-wrap:wrap; gap:10px; }
+.tl-date-num { font-size:46px; font-weight:800; line-height:1; color:var(--mk-primary-dark); }
+.tl-weekday  { font-size:15px; font-weight:700; color:var(--mk-text); text-transform:capitalize; }
+.tl-month    { font-size:11px; color:var(--mk-text-secondary); text-transform:uppercase; letter-spacing:1px; font-weight:500; margin-top:2px; }
+.tl-meta     { display:flex; gap:8px; margin-top:8px; flex-wrap:wrap; }
+.meta-pill   { display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:600; padding:4px 11px; border-radius:20px; background:var(--mk-bg); color:var(--mk-text-secondary); }
+.meta-pill.busy { background:rgba(139,26,43,.08); color:var(--mk-primary); }
 
-  tr[data-estado] { transition: opacity 0.2s; }
-  tr.hidden-row { display: none; }
+/* ── Timeline body ── */
+.timeline-body { padding:8px 0 20px; overflow-y:auto; position:relative; max-height:520px; }
+.tl-row  { display:grid; grid-template-columns:68px 1fr; min-height:72px; }
+.tl-hour { padding:10px 10px 0 18px; font-size:11px; color:var(--mk-text-light); font-weight:600; text-align:right; border-right:1px solid #F0F0F0; letter-spacing:.5px; }
+.tl-hour span { background:#fff; padding:0 4px; }
+.tl-slot { padding:6px 16px 6px 14px; border-bottom:1px dashed #F0F0F0; display:flex; flex-direction:column; gap:5px; }
+.tl-row:last-child .tl-slot { border-bottom:0; }
 
-  .fase-badge {
-    display: inline-block; padding: 2px 8px; border-radius: 8px;
-    font-size: 10px; font-weight: 700; letter-spacing: .3px;
-  }
-  .fase-1 { background: rgba(232,83,74,.12);  color: #E8534A; }
-  .fase-2 { background: rgba(245,159,11,.12); color: #D97706; }
-  .fase-3 { background: rgba(59,130,246,.12); color: #2563EB; }
-  .fase-4 { background: rgba(34,197,94,.12);  color: #16A34A; }
-  .fase-5 { background: rgba(168,85,247,.12); color: #9333EA; }
+/* ── AHORA line ── */
+.now-line { position:absolute; left:56px; right:16px; height:0; border-top:2px solid var(--mk-primary); z-index:2; pointer-events:none; }
+.now-line::before { content:''; position:absolute; left:-7px; top:-5px; width:10px; height:10px; border-radius:50%; background:var(--mk-primary); box-shadow:0 0 0 3px rgba(139,26,43,.2); }
+.now-line::after  { content:'AHORA'; position:absolute; right:0; top:-18px; font-size:9px; font-weight:700; letter-spacing:1.5px; color:var(--mk-primary); background:#fff; padding:1px 6px; border-radius:4px; border:1px solid rgba(139,26,43,.2); }
 
-  /* ── KPI seleccionable ── */
-  .kpi-selectable {
-    cursor: pointer;
-    border-top: none !important;
-    transition: background 0.25s ease, transform 0.2s ease, box-shadow 0.2s ease !important;
-  }
-  .kpi-selectable.selected {
-    transform: translateY(-4px) !important;
-    box-shadow: 0 10px 28px rgba(0,0,0,0.14) !important;
-  }
-  .kpi-selectable.selected .kpi-value,
-  .kpi-selectable.selected .kpi-label {
-    transition: color 0.25s ease;
-  }
+/* ── Activity card ── */
+.appt { display:flex; gap:11px; padding:10px 12px; border-radius:var(--mk-radius); border-left:3px solid var(--mk-primary); background:linear-gradient(90deg,rgba(139,26,43,.06) 0%,rgba(139,26,43,.02) 100%); cursor:default; transition:all .15s; }
+.appt:hover { background:linear-gradient(90deg,rgba(139,26,43,.1) 0%,rgba(139,26,43,.04) 100%); transform:translateX(2px); box-shadow:var(--mk-shadow); }
+.appt-avatar { width:38px; height:38px; border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:13px; color:#fff; box-shadow:0 2px 6px rgba(0,0,0,.15); border:2px solid #fff; }
+.appt-main  { flex:1; min-width:0; }
+.appt-top   { display:flex; align-items:center; gap:7px; margin-bottom:3px; flex-wrap:wrap; }
+.appt-time  { font-size:11px; font-weight:700; color:var(--mk-primary-dark); letter-spacing:.3px; }
+.appt-dur   { font-size:10px; color:var(--mk-text-secondary); font-weight:500; }
+.appt-title { font-size:13px; font-weight:600; color:var(--mk-text); line-height:1.2; }
+.appt-badge { display:inline-flex; align-items:center; font-size:9px; font-weight:700; padding:2px 8px; border-radius:10px; text-transform:uppercase; letter-spacing:.6px; }
+.b-grupo { background:rgba(139,26,43,.1); color:var(--mk-primary); }
+.b-ind   { background:rgba(37,99,235,.12); color:#2563EB; }
+.b-rec   { background:rgba(16,185,129,.1); color:#059669; }
+
+.tl-empty   { padding:60px 20px; text-align:center; color:var(--mk-text-secondary); }
+.tl-empty i { font-size:40px; color:var(--mk-accent); margin-bottom:14px; display:block; opacity:.5; }
+.tl-empty h5 { font-size:15px; font-weight:700; color:var(--mk-text); margin-bottom:4px; }
+
+/* ── Avisos ── */
+.aviso-row     { display:flex; align-items:flex-start; gap:13px; padding:14px 0; border-bottom:1px solid #F5F5F5; }
+.aviso-row:last-child { border-bottom:none; }
+.aviso-icon    { width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:15px; }
+.aviso-icon-sesion    { background:rgba(37,99,235,.1);  color:#2563EB; }
+.aviso-icon-consejero { background:rgba(22,163,74,.1);  color:#16A34A; }
+.aviso-actions { display:flex; gap:6px; margin-top:9px; flex-wrap:wrap; }
+.btn-aprobar  { background:#16A34A; color:#fff; border:none; border-radius:8px; padding:5px 14px; font-size:11px; font-weight:700; cursor:pointer; transition:background .15s; }
+.btn-aprobar:hover  { background:#138040; }
+.btn-rechazar { background:transparent; color:#DC2626; border:1.5px solid #DC2626; border-radius:8px; padding:4px 14px; font-size:11px; font-weight:700; cursor:pointer; transition:background .15s; }
+.btn-rechazar:hover { background:rgba(220,38,38,.08); }
+.aviso-badge  { display:inline-flex; align-items:center; justify-content:center; background:#DC2626; color:#fff; border-radius:50%; width:20px; height:20px; font-size:11px; font-weight:700; flex-shrink:0; }
+
+/* ── KPI ── */
+.kpi-selectable { cursor:pointer; border-top:none !important; transition:background .25s, transform .2s, box-shadow .2s !important; }
+.kpi-selectable.selected { transform:translateY(-4px) !important; box-shadow:0 10px 28px rgba(0,0,0,.14) !important; }
 </style>
 @endpush
 
@@ -85,268 +96,451 @@
     <div>
       <h1>Home Área Clínica</h1>
       <p class="mb-0" style="color:var(--mk-text-secondary);font-size:14px;margin-top:2px;">
-        Gestión de flujo de pacientes en tiempo real
+        Resumen operativo del área clínica
       </p>
     </div>
-    <div class="d-flex gap-2">
-      <button class="btn btn-outline-mk" data-bs-toggle="offcanvas" data-bs-target="#offcanvasFiltros">
-        <i class="fas fa-filter me-2"></i>Filtrar
-      </button>
-      <button class="btn btn-primary-mk" onclick="location.reload()">
-        <i class="fas fa-rotate-right me-2"></i>Actualizar
-      </button>
-    </div>
+    <button class="btn btn-primary-mk" onclick="location.reload()">
+      <i class="fas fa-rotate-right me-2"></i>Actualizar
+    </button>
   </div>
 </div>
 
 {{-- ── KPI Cards ── --}}
 <div class="row g-3 mb-4">
-
-  <div class="col-6 col-xl-3">
+  <div class="col-sm-4">
     <div class="kpi-card animate-in kpi-selectable" data-accent="#8B1A2B" style="border-left:3px solid #8B1A2B;">
       <div class="d-flex justify-content-between align-items-start mb-3">
-        <div class="kpi-icon icon-primary">
-          <i class="fas fa-users"></i>
-        </div>
-        <span style="font-size:10px;font-weight:700;letter-spacing:0.8px;color:var(--mk-text-secondary);">HOY</span>
+        <div class="kpi-icon icon-primary"><i class="fas fa-users"></i></div>
+        <span style="font-size:10px;font-weight:700;letter-spacing:.8px;color:var(--mk-text-secondary);">HOY</span>
       </div>
-      <div class="kpi-value">{{ $pacientesHoy ?? 42 }}</div>
+      <div class="kpi-value">{{ $pacientesHoy ?? 0 }}</div>
       <div class="kpi-label">Pacientes Hoy</div>
     </div>
   </div>
-
-  <div class="col-6 col-xl-3">
+  <div class="col-sm-4">
     <div class="kpi-card animate-in animate-delay-1 kpi-selectable" data-accent="#8B1A2B" style="border-left:3px solid #8B1A2B;">
       <div class="d-flex justify-content-between align-items-start mb-3">
-        <div class="kpi-icon icon-primary">
-          <i class="fas fa-stethoscope"></i>
-        </div>
-        <span style="font-size:10px;font-weight:700;letter-spacing:0.8px;background:var(--mk-primary);color:#fff;padding:2px 8px;border-radius:10px;">ACTIVO</span>
+        <div class="kpi-icon icon-primary"><i class="fas fa-stethoscope"></i></div>
+        <span style="font-size:10px;font-weight:700;letter-spacing:.8px;background:var(--mk-primary);color:#fff;padding:2px 8px;border-radius:10px;">ACTIVO</span>
       </div>
-      <div class="kpi-value">{{ str_pad($enConsulta ?? 8, 2, '0', STR_PAD_LEFT) }}</div>
+      <div class="kpi-value">{{ str_pad($enConsulta ?? 0, 2, '0', STR_PAD_LEFT) }}</div>
       <div class="kpi-label">En Consulta</div>
     </div>
   </div>
-
-  <div class="col-6 col-xl-3">
-    <div class="kpi-card animate-in animate-delay-2 kpi-selectable" data-accent="#C4A882" style="border-left:3px solid #C4A882;">
+  <div class="col-sm-4">
+    <div class="kpi-card animate-in animate-delay-2 kpi-selectable" data-accent="#198754" style="border-left:3px solid #198754;">
       <div class="d-flex justify-content-between align-items-start mb-3">
-        <div class="kpi-icon icon-accent">
-          <i class="fas fa-hourglass-half"></i>
-        </div>
-        <span style="font-size:10px;font-weight:700;letter-spacing:0.8px;color:var(--mk-accent-dark);">COLA</span>
-      </div>
-      <div class="kpi-value">{{ $esperando ?? 15 }}</div>
-      <div class="kpi-label">Esperando</div>
-    </div>
-  </div>
-
-  <div class="col-6 col-xl-3">
-    <div class="kpi-card animate-in animate-delay-3 kpi-selectable" data-accent="#198754" style="border-left:3px solid #198754;">
-      <div class="d-flex justify-content-between align-items-start mb-3">
-        <div class="kpi-icon icon-success">
-          <i class="fas fa-user-tie"></i>
-        </div>
-        <span style="font-size:10px;font-weight:700;letter-spacing:0.8px;color:var(--mk-success);">STAFF</span>
+        <div class="kpi-icon icon-success"><i class="fas fa-user-tie"></i></div>
+        <span style="font-size:10px;font-weight:700;letter-spacing:.8px;color:var(--mk-success);">STAFF</span>
       </div>
       <div class="kpi-value">{{ str_pad($totalTerapeutas ?? 0, 2, '0', STR_PAD_LEFT) }}</div>
       <div class="kpi-label">Terapeutas</div>
     </div>
   </div>
-
 </div>
 
-{{-- ── Lista de Pacientes ── --}}
-<div class="content-card animate-in animate-delay-4">
+{{-- ── Agenda (izq) + Avisos (der) ── --}}
+<div class="row g-4 align-items-start">
 
-  <div class="card-header-custom">
-    <h5 class="mb-0">
-      <i class="fas fa-list-ul me-2" style="color:var(--mk-primary);"></i>
-      Lista de Pacientes en Espera / Consulta
-    </h5>
-    <div class="d-flex gap-1" style="background:#F5F0E8;border-radius:20px;padding:3px;">
-      <button class="filter-tab active" onclick="filtrar(this,'todos')">Todos</button>
-      <button class="filter-tab" onclick="filtrar(this,'espera')">En Espera</button>
-      <button class="filter-tab" onclick="filtrar(this,'sesion')">En Sesión</button>
-    </div>
-  </div>
+  {{-- ── Agenda ── --}}
+  <div class="col-lg-8">
+    <div x-data="agendaHomeApp({{ $eventosHomeJson }}, '{{ $hoyStr }}', {{ $anioHome }}, {{ $mesHome - 1 }}, '{{ route('CLI.Agenda.index') }}')"
+         x-init="init()"
+         class="content-card animate-in">
+      <div class="card-header-custom">
+        <h5 class="mb-0">
+          <i class="fas fa-calendar-check me-2" style="color:var(--mk-primary);"></i>
+          Agenda Clínica
+          <span style="display:inline-flex;align-items:center;justify-content:center;background:var(--mk-primary);color:#fff;border-radius:50%;width:20px;height:20px;font-size:11px;font-weight:700;margin-left:6px;" x-text="actividadesDelDia.length"></span>
+        </h5>
+        <a href="{{ route('CLI.Agenda.index') }}" class="btn btn-outline-mk btn-sm" style="font-size:11px;">
+          <i class="fas fa-expand-alt me-1"></i>Ver completa
+        </a>
+      </div>
 
-  <div class="card-body p-0">
-    <div class="table-container">
-      <table class="table mk-table mb-0">
-        <thead>
-          <tr>
-            <th>PACIENTE</th>
-            <th>DÍA / FASE</th>
-            <th>TERAPEUTA</th>
-            <th>ESTADO</th>
-            <th class="text-end">ACCIONES</th>
-          </tr>
-        </thead>
-        <tbody id="tablaBody">
-
-          @forelse($pacientesLista ?? [] as $p)
-          @php $terapeuta = ($terapeutasAsignados ?? collect())->get($p['id']); @endphp
-          <tr data-estado="{{ $p['estado_slug'] }}">
-            <td>
-              <div class="d-flex align-items-center gap-3">
-                <div class="patient-avatar-sm">{{ $p['iniciales'] }}</div>
-                <div>
-                  <div style="font-weight:600;font-size:13px;">{{ $p['nombre'] }}</div>
-                  <div style="font-size:11px;color:var(--mk-text-secondary);">{{ $p['clave'] }}</div>
+      <div class="ag-grid">
+        {{-- Mini calendario ── --}}
+        <div class="ag-left">
+          <div class="mini-cal-head">
+            <div class="mini-cal-title">
+              <span x-text="MONTHS[curMonth]"></span>&nbsp;<span x-text="curYear"></span>
+              <small>Vista mensual</small>
+            </div>
+            <div class="mini-nav">
+              <button class="nav-btn" @click="navMes(-1)" type="button"><i class="fas fa-chevron-left" style="font-size:9px;"></i></button>
+              <button class="nav-btn" @click="navMes(1)"  type="button"><i class="fas fa-chevron-right" style="font-size:9px;"></i></button>
+            </div>
+          </div>
+          <div class="mini-cal-dows">
+            <template x-for="d in DOWS"><div class="mini-cal-dow" x-text="d"></div></template>
+          </div>
+          <div class="mini-cal-days">
+            <template x-for="cell in calCells()">
+              <div class="mini-cal-day"
+                :class="{ 'other': cell.other, 'today': cell.dateStr === hoy, 'selected': cell.dateStr === selectedDate }"
+                @click="if(!cell.other) selectedDate = cell.dateStr">
+                <span x-text="cell.d"></span>
+                <div class="dot-row">
+                  <template x-if="cell.hasEvt"><div class="dot"></div></template>
                 </div>
               </div>
-            </td>
-            <td>
-              @if($p['dias_tratamiento'])
-                <span class="fase-badge fase-{{ $p['fase'] ?? 1 }}">
-                  DÍA {{ $p['dias_tratamiento'] }}
+            </template>
+          </div>
+        </div>
+
+        {{-- Timeline del día ── --}}
+        <div>
+          {{-- Head --}}
+          <div class="timeline-head">
+            <div>
+              <div class="d-flex align-items-end gap-3">
+                <div class="tl-date-num" x-text="parseInt(selectedDate.split('-')[2])"></div>
+                <div>
+                  <div class="tl-weekday" x-text="WEEKDAYS[new Date(selectedDate + 'T12:00:00').getDay()]"></div>
+                  <div class="tl-month"   x-text="MONTHS[parseInt(selectedDate.split('-')[1]) - 1] + ' ' + selectedDate.split('-')[0]"></div>
+                </div>
+              </div>
+              <div class="tl-meta mt-2">
+                <span class="meta-pill busy">
+                  <i class="fas fa-calendar-alt" style="font-size:9px;"></i>
+                  <span x-text="actividadesDelDia.length + ' actividades'"></span>
                 </span>
-              @else
-                <span style="font-size:12px;color:var(--mk-text-secondary);">—</span>
+                <template x-if="actividadesDelDia.filter(a=>a.tipo_sesion==='grupo').length > 0">
+                  <span class="meta-pill">
+                    <i class="fas fa-users" style="font-size:9px;"></i>
+                    <span x-text="actividadesDelDia.filter(a=>a.tipo_sesion==='grupo').length + ' grupales'"></span>
+                  </span>
+                </template>
+                <template x-if="actividadesDelDia.filter(a=>a.tipo_evento==='recurrente').length > 0">
+                  <span class="meta-pill">
+                    <i class="fas fa-rotate-right" style="font-size:9px;"></i>
+                    <span x-text="actividadesDelDia.filter(a=>a.tipo_evento==='recurrente').length + ' semanales'"></span>
+                  </span>
+                </template>
+              </div>
+            </div>
+          </div>
+
+          {{-- Body con horas ── --}}
+          <div class="timeline-body" id="tlBody">
+
+            {{-- Línea AHORA --}}
+            <template x-if="selectedDate === hoy && nowTopPx >= 0">
+              <div class="now-line" :style="'top:' + nowTopPx + 'px'"></div>
+            </template>
+
+            {{-- Sin actividades --}}
+            <template x-if="actividadesDelDia.length === 0">
+              <div class="tl-empty">
+                <i class="fas fa-moon"></i>
+                <h5>Sin actividades</h5>
+                <span style="font-size:12px;">No hay actividades programadas para este día.</span>
+              </div>
+            </template>
+
+            {{-- Filas por hora --}}
+            <template x-if="actividadesDelDia.length > 0">
+              <div>
+                <template x-for="h in HOURS">
+                  <div class="tl-row">
+                    <div class="tl-hour"><span x-text="h + ':00'"></span></div>
+                    <div class="tl-slot">
+                      <template x-for="a in actividadesEnSlot(h)">
+                        <div class="appt" :style="'border-left-color:' + a.color">
+                          <div class="appt-avatar" :style="'background:' + a.color">
+                            <i class="fas" :class="a.tipo_sesion === 'grupo' ? 'fa-users' : 'fa-user'"></i>
+                          </div>
+                          <div class="appt-main">
+                            <div class="appt-top">
+                              <span class="appt-time" x-text="a.hora_inicio + ' — ' + a.hora_fin"></span>
+                              <span class="appt-dur"  x-text="'· ' + durStr(a)"></span>
+                              <span class="appt-badge b-grupo" x-show="a.tipo_sesion === 'grupo'">Grupal</span>
+                              <span class="appt-badge b-ind"   x-show="a.tipo_sesion === 'individual'">Individual</span>
+                              <span class="appt-badge b-rec"   x-show="a.tipo_evento === 'recurrente'"><i class="fas fa-rotate-right me-1" style="font-size:8px;"></i>Semanal</span>
+                            </div>
+                            <div class="appt-title" x-text="a.titulo"></div>
+                          </div>
+                        </div>
+                      </template>
+                    </div>
+                  </div>
+                </template>
+              </div>
+            </template>
+
+          </div>{{-- /timeline-body --}}
+        </div>
+      </div>{{-- /ag-grid --}}
+    </div>
+  </div>
+
+  {{-- ── Avisos (derecha) ── --}}
+  <div class="col-lg-4">
+    <div class="content-card animate-in" id="avisosCard">
+      <div class="card-header-custom">
+        <h5 class="mb-0">
+          <i class="fas fa-bell me-2" style="color:var(--mk-primary);"></i>
+          Avisos Pendientes
+          @if(($avisos ?? collect())->count())
+            <span class="aviso-badge ms-2" id="avisoBadge">{{ $avisos->count() }}</span>
+          @endif
+        </h5>
+        <button class="btn btn-outline-mk btn-sm" onclick="location.reload()">
+          <i class="fas fa-rotate-right"></i>
+        </button>
+      </div>
+      <div class="card-body" id="avisosBody" style="padding:0 18px;max-height:560px;overflow-y:auto;">
+
+        @forelse($avisos ?? [] as $aviso)
+        <div class="aviso-row" id="aviso-{{ $aviso->id }}">
+          <div class="aviso-icon {{ $aviso->tipo === 'sesion_individual' ? 'aviso-icon-sesion' : 'aviso-icon-consejero' }}">
+            <i class="fas {{ $aviso->tipo === 'sesion_individual' ? 'fa-calendar-plus' : 'fa-user-plus' }}"></i>
+          </div>
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:12px;font-weight:700;color:var(--mk-text);">
+              @if($aviso->tipo === 'sesion_individual') Sesión individual
+              @else Consejero asignado
               @endif
-            </td>
-            <td style="min-width:200px;">
-              <form method="POST"
-                    action="{{ route('CLI.Expedientes.asignar', $p['id']) }}"
-                    class="d-flex align-items-center gap-1">
-                @csrf
-                <select name="terapeuta_id"
-                        class="form-select form-select-sm"
-                        style="font-size:11px;max-width:140px;"
-                        onchange="this.form.submit()">
-                  <option value="">
-                    {{ $terapeuta ? $terapeuta->nombre . ' ' . ($terapeuta->apellido ?? '') : '— Sin asignar —' }}
-                  </option>
-                  @foreach($todoPersonal ?? [] as $tp)
-                    <option value="{{ $tp->id }}"
-                      {{ $terapeuta && $terapeuta->personal_id == $tp->id ? 'selected' : '' }}>
-                      {{ $tp->nombre }} {{ $tp->apellido ?? '' }}
-                    </option>
-                  @endforeach
-                </select>
-              </form>
-            </td>
-            <td>
-              @if($p['estado_slug'] === 'en_espera')
-                <span class="badge badge-status badge-pending">En Espera</span>
-              @elseif($p['estado_slug'] === 'en_sesion')
-                <span class="badge badge-status badge-en-sesion">En Sesión</span>
-              @else
-                <span class="badge badge-status badge-active">Completado</span>
+            </div>
+            <div style="font-size:11px;color:var(--mk-text-secondary);margin-top:2px;">
+              <strong>{{ $aviso->solicitadoPor?->name ?? 'Terapeuta' }}</strong>
+              · {{ $aviso->created_at->diffForHumans() }}
+            </div>
+            <div style="font-size:12px;font-weight:600;color:var(--mk-text);margin-top:3px;">"{{ $aviso->titulo }}"</div>
+            @if($aviso->descripcion)
+              <div style="font-size:11px;color:var(--mk-text-secondary);margin-top:2px;">{{ $aviso->descripcion }}</div>
+            @endif
+            @if($aviso->tipo === 'sesion_individual' && $aviso->referencia_id)
+              @php $act = \App\Models\ActividadCalendario::find((int) $aviso->referencia_id); @endphp
+              @if($act)
+                <div style="font-size:11px;color:var(--mk-text-secondary);margin-top:3px;">
+                  <i class="fas fa-clock me-1"></i>
+                  @if($act->fecha) {{ $act->fecha->isoFormat('ddd D MMM') }} @endif
+                  · {{ substr($act->hora_inicio, 0, 5) }} – {{ substr($act->hora_fin, 0, 5) }}
+                </div>
               @endif
-            </td>
-            <td class="text-end">
-              <a href="{{ route('CLI.Expedientes.show', $p['id']) }}"
-                 class="btn btn-sm btn-primary-mk">
-                <i class="fas fa-folder-open me-1"></i>Ver Expediente
-              </a>
-            </td>
-          </tr>
-          @empty
-          <tr>
-            <td colspan="5" class="text-center py-5" style="color:var(--mk-text-secondary);font-size:13px;">
-              <i class="fas fa-inbox d-block mb-2" style="font-size:28px;color:#DEE2E6;"></i>
-              No hay pacientes registrados en el sistema
-            </td>
-          </tr>
-          @endforelse
+            @endif
+            <div class="aviso-actions">
+              @if($aviso->tipo === 'sesion_individual' && $aviso->referencia_id)
+              <button class="btn-aprobar" onclick="accionAviso({{ $aviso->id }}, {{ $aviso->referencia_id }}, 'approve')">
+                <i class="fas fa-check me-1"></i>Aprobar
+              </button>
+              <button class="btn-rechazar" onclick="accionAviso({{ $aviso->id }}, {{ $aviso->referencia_id }}, 'reject')">
+                <i class="fas fa-times me-1"></i>Rechazar
+              </button>
+              @endif
+            </div>
+          </div>
+        </div>
+        @empty
+        <div class="text-center py-5" style="color:var(--mk-text-secondary);font-size:13px;" id="avisosEmpty">
+          <i class="fas fa-check-circle d-block mb-2" style="font-size:28px;color:#16A34A;"></i>
+          Sin avisos pendientes.
+        </div>
+        @endforelse
 
-        </tbody>
-      </table>
+      </div>
     </div>
   </div>
 
-  {{-- Footer / paginación --}}
-  <div class="d-flex justify-content-between align-items-center px-4 py-3" style="border-top:1px solid #F0F0F0;">
-    <span style="font-size:12px;color:var(--mk-text-secondary);font-weight:500;letter-spacing:0.3px;">
-      MOSTRANDO <span id="conteoVisible">{{ count($pacientesLista ?? []) }}</span> DE {{ count($pacientesLista ?? []) }} PACIENTES
-    </span>
-    @if(isset($pacientesLista) && method_exists($pacientesLista, 'links'))
-      {{ $pacientesLista->links() }}
-    @else
-      <nav>
-        <ul class="pagination pagination-sm mb-0">
-          <li class="page-item disabled"><a class="page-link">Anterior</a></li>
-          <li class="page-item active">
-            <a class="page-link" style="background:var(--mk-primary);border-color:var(--mk-primary);">1</a>
-          </li>
-          <li class="page-item"><a class="page-link">2</a></li>
-          <li class="page-item"><a class="page-link">Siguiente</a></li>
-        </ul>
-      </nav>
-    @endif
-  </div>
+</div>{{-- /row --}}
 
-</div>
-
-{{-- ── Offcanvas Filtros ── --}}
-<div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasFiltros">
-  <div class="offcanvas-header" style="border-bottom:1px solid #F0F0F0;">
-    <h6 class="offcanvas-title fw-bold">Filtros</h6>
-    <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
-  </div>
-  <div class="offcanvas-body">
-    <div class="mb-3">
-      <label class="form-label fw-semibold" style="font-size:12px;text-transform:uppercase;letter-spacing:0.4px;">Origen</label>
-      <select class="form-select form-select-sm">
-        <option value="">Todos</option>
-        <option>Admisiones</option>
-        <option>Urgencias</option>
-      </select>
+{{-- ── Modal: Confirmar + Resultado aviso ── --}}
+<div class="modal fade" id="avisoModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+  <div class="modal-dialog modal-dialog-centered" style="max-width:400px;">
+    <div class="modal-content" style="border-radius:18px;border:none;box-shadow:0 24px 64px rgba(0,0,0,.18);">
+      <div class="modal-body text-center p-5" id="avisoModalBody"></div>
     </div>
-    <div class="mb-3">
-      <label class="form-label fw-semibold" style="font-size:12px;text-transform:uppercase;letter-spacing:0.4px;">Estado</label>
-      <select class="form-select form-select-sm">
-        <option value="">Todos</option>
-        <option>En Espera</option>
-        <option>En Sesión</option>
-        <option>Completado</option>
-      </select>
-    </div>
-    <button class="btn btn-primary-mk w-100">Aplicar</button>
   </div>
 </div>
 
 @endsection
 
 @push('scripts')
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 <script>
-  function hexToRgba(hex, a) {
-    const r = parseInt(hex.slice(1,3),16);
-    const g = parseInt(hex.slice(3,5),16);
-    const b = parseInt(hex.slice(5,7),16);
-    return `rgba(${r},${g},${b},${a})`;
-  }
+const CSRF         = '{{ csrf_token() }}';
+const APPROVE_TPL  = '{{ route("CLI.Calendario.approve", ["actividad" => "__ID__"]) }}';
+const REJECT_TPL   = '{{ route("CLI.Calendario.reject",  ["actividad" => "__ID__"]) }}';
+const SLOT_H       = 72;
 
-  document.querySelectorAll('.kpi-selectable').forEach(card => {
-    card.addEventListener('click', function() {
-      const accent = this.dataset.accent;
-      document.querySelectorAll('.kpi-selectable').forEach(c => {
-        c.classList.remove('selected');
-        c.style.background = '';
-        c.querySelector('.kpi-value') && (c.querySelector('.kpi-value').style.color = '');
-      });
-      this.classList.add('selected');
-      this.style.background = hexToRgba(accent, 0.10);
-      if (this.querySelector('.kpi-value')) {
-        this.querySelector('.kpi-value').style.color = accent;
+function agendaHomeApp(eventos, hoy, anio, mes, agendaUrl) {
+  return {
+    eventos, hoy, agendaUrl,
+    selectedDate: hoy,
+    curYear: anio, curMonth: mes,
+    nowTopPx: -1,
+    HOURS: [8,9,10,11,12,13,14,15,16],
+    MONTHS:   ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'],
+    WEEKDAYS: ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'],
+    DOWS: ['D','L','M','M','J','V','S'],
+
+    init() {
+      this._calcNowTop();
+      setInterval(() => this._calcNowTop(), 60000);
+    },
+
+    get actividadesDelDia() {
+      return this.eventos
+        .filter(e => e.fecha === this.selectedDate)
+        .sort((a,b) => a.hora_inicio.localeCompare(b.hora_inicio));
+    },
+
+    actividadesEnSlot(h) {
+      return this.actividadesDelDia.filter(a => parseInt(a.hora_inicio.split(':')[0]) === h);
+    },
+
+    durStr(a) {
+      const [hI, mI] = a.hora_inicio.split(':').map(Number);
+      const [hF, mF] = a.hora_fin.split(':').map(Number);
+      const mins = (hF * 60 + mF) - (hI * 60 + mI);
+      if (mins <= 0) return '';
+      const h = Math.floor(mins / 60), m = mins % 60;
+      return h > 0 ? (m > 0 ? `${h}h ${m}min` : `${h}h`) : `${m}min`;
+    },
+
+    _calcNowTop() {
+      const now = new Date(), h = now.getHours(), m = now.getMinutes();
+      if (h < 8 || h > 16) { this.nowTopPx = -1; return; }
+      this.nowTopPx = (h - 8) * SLOT_H + (m / 60) * SLOT_H;
+    },
+
+    navMes(delta) {
+      let m = this.curMonth + delta, y = this.curYear;
+      if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; }
+      window.location.href = this.agendaUrl + '?anio=' + y + '&mes=' + (m + 1);
+    },
+
+    calCells() {
+      const first       = new Date(this.curYear, this.curMonth, 1);
+      const startDow    = first.getDay();
+      const daysInMonth = new Date(this.curYear, this.curMonth + 1, 0).getDate();
+      const daysPrev    = new Date(this.curYear, this.curMonth, 0).getDate();
+      const cells = [];
+      for (let i = startDow - 1; i >= 0; i--) {
+        const y  = this.curMonth === 0 ? this.curYear - 1 : this.curYear;
+        const mo = this.curMonth === 0 ? 11 : this.curMonth - 1;
+        cells.push({ d: daysPrev - i, other: true, dateStr: this._p4(y)+'-'+this._p2(mo+1)+'-'+this._p2(daysPrev-i), hasEvt: false });
       }
-    });
+      for (let d = 1; d <= daysInMonth; d++) {
+        const ds = this._p4(this.curYear)+'-'+this._p2(this.curMonth+1)+'-'+this._p2(d);
+        cells.push({ d, other: false, dateStr: ds, hasEvt: this.eventos.some(e => e.fecha === ds) });
+      }
+      let e2 = 1;
+      while (cells.length < 42) {
+        const y  = this.curMonth === 11 ? this.curYear + 1 : this.curYear;
+        const mo = this.curMonth === 11 ? 0 : this.curMonth + 1;
+        cells.push({ d: e2, other: true, dateStr: this._p4(y)+'-'+this._p2(mo+1)+'-'+this._p2(e2), hasEvt: false });
+        e2++;
+      }
+      return cells;
+    },
+    _p2(n) { return String(n).padStart(2,'0'); },
+    _p4(n) { return String(n).padStart(4,'0'); },
+  };
+}
+
+// ── Aprobar / Rechazar aviso ──
+let _avisoId = null, _actId = null, _accion = null;
+
+function accionAviso(avisoId, actividadId, accion) {
+  _avisoId = avisoId; _actId = actividadId; _accion = accion;
+  const esAprobar   = accion === 'approve';
+  const iconColor   = esAprobar ? '#2563EB' : '#DC2626';
+  const iconClass   = esAprobar ? 'fa-calendar-check' : 'fa-calendar-xmark';
+  const iconBg      = esAprobar ? 'rgba(37,99,235,.1)' : 'rgba(220,38,38,.1)';
+  const accionLabel = esAprobar ? 'Aprobar sesión' : 'Rechazar sesión';
+  const desc        = esAprobar
+    ? 'La sesión individual será aprobada y aparecerá en la agenda.'
+    : 'La sesión individual será rechazada y el terapeuta será notificado.';
+
+  document.getElementById('avisoModalBody').innerHTML = `
+    <div style="width:64px;height:64px;border-radius:50%;background:${iconBg};display:flex;align-items:center;justify-content:center;margin:0 auto 18px;">
+      <i class="fas ${iconClass}" style="font-size:30px;color:${iconColor};"></i>
+    </div>
+    <h5 style="font-weight:700;color:#111827;margin-bottom:8px;">${accionLabel}</h5>
+    <p style="color:#6B7280;font-size:13px;margin-bottom:0;">${desc}</p>
+    <div style="display:flex;gap:10px;justify-content:center;margin-top:24px;">
+      <button class="btn" style="background:#F3F4F6;color:#374151;font-weight:600;border-radius:10px;padding:8px 22px;font-size:13px;" data-bs-dismiss="modal">Cancelar</button>
+      <button class="btn" style="background:${iconColor};color:#fff;font-weight:700;border-radius:10px;padding:8px 22px;font-size:13px;" onclick="confirmarAviso()">
+        <i class="fas fa-check me-1"></i>Confirmar
+      </button>
+    </div>
+  `;
+  bootstrap.Modal.getOrCreateInstance(document.getElementById('avisoModal')).show();
+}
+
+async function confirmarAviso() {
+  const tpl = _accion === 'approve' ? APPROVE_TPL : REJECT_TPL;
+  const url  = tpl.replace('__ID__', _actId);
+  const res  = await fetch(url, {
+    method: 'POST',
+    headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': CSRF },
   });
 
-  function filtrar(btn, estado) {
-    document.querySelectorAll('.filter-tab').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-
-    const filas = document.querySelectorAll('#tablaBody tr[data-estado]');
-    let visibles = 0;
-    filas.forEach(fila => {
-      const mostrar = estado === 'todos' || fila.dataset.estado === estado;
-      fila.classList.toggle('hidden-row', !mostrar);
-      if (mostrar) visibles++;
-    });
-    document.getElementById('conteoVisible').textContent = visibles;
+  if (res.ok) {
+    const esAprobar = _accion === 'approve';
+    document.getElementById('avisoModalBody').innerHTML = `
+      <div style="width:64px;height:64px;border-radius:50%;background:${esAprobar ? 'rgba(22,163,74,.1)' : 'rgba(220,38,38,.1)'};display:flex;align-items:center;justify-content:center;margin:0 auto 18px;">
+        <i class="fas ${esAprobar ? 'fa-check-circle' : 'fa-times-circle'}" style="font-size:32px;color:${esAprobar ? '#16A34A' : '#DC2626'};"></i>
+      </div>
+      <h5 style="font-weight:700;color:#111827;margin-bottom:8px;">${esAprobar ? 'Sesión aprobada' : 'Sesión rechazada'}</h5>
+      <p style="color:#6B7280;font-size:13px;margin-bottom:0;">
+        ${esAprobar ? 'La sesión fue aprobada y ya aparece en la agenda clínica.' : 'La solicitud fue rechazada correctamente.'}
+      </p>
+      <button class="btn btn-primary-mk mt-4 px-5" onclick="cerrarYLimpiar()">Aceptar</button>
+    `;
+  } else {
+    const data = await res.json().catch(() => ({}));
+    document.getElementById('avisoModalBody').innerHTML = `
+      <div style="width:64px;height:64px;border-radius:50%;background:rgba(220,38,38,.1);display:flex;align-items:center;justify-content:center;margin:0 auto 18px;">
+        <i class="fas fa-exclamation-triangle" style="font-size:32px;color:#DC2626;"></i>
+      </div>
+      <h5 style="font-weight:700;color:#111827;margin-bottom:8px;">Ocurrió un error</h5>
+      <p style="color:#6B7280;font-size:13px;margin-bottom:0;">${data.error ?? 'No se pudo procesar la acción. Intenta de nuevo.'}</p>
+      <button class="btn btn-primary-mk mt-4 px-5" data-bs-dismiss="modal">Cerrar</button>
+    `;
   }
+}
+
+function cerrarYLimpiar() {
+  bootstrap.Modal.getInstance(document.getElementById('avisoModal')).hide();
+  const row = document.getElementById('aviso-' + _avisoId);
+  if (row) {
+    row.style.transition = 'opacity .35s, max-height .35s';
+    row.style.opacity = '0';
+    setTimeout(() => {
+      row.remove();
+      const body  = document.getElementById('avisosBody');
+      const badge = document.getElementById('avisoBadge');
+      if (!body.querySelectorAll('.aviso-row').length) {
+        body.innerHTML = `<div class="text-center py-5" style="color:var(--mk-text-secondary);font-size:13px;">
+          <i class="fas fa-check-circle d-block mb-2" style="font-size:28px;color:#16A34A;"></i>Sin avisos pendientes.</div>`;
+      }
+      if (badge) {
+        const n = parseInt(badge.textContent) - 1;
+        n <= 0 ? badge.remove() : (badge.textContent = n);
+      }
+    }, 350);
+  }
+}
+
+// ── KPI highlight ──
+function hexToRgba(hex, a) {
+  const r=parseInt(hex.slice(1,3),16), g=parseInt(hex.slice(3,5),16), b=parseInt(hex.slice(5,7),16);
+  return `rgba(${r},${g},${b},${a})`;
+}
+document.querySelectorAll('.kpi-selectable').forEach(card => {
+  card.addEventListener('click', function () {
+    document.querySelectorAll('.kpi-selectable').forEach(c => {
+      c.classList.remove('selected'); c.style.background = '';
+      c.querySelector('.kpi-value') && (c.querySelector('.kpi-value').style.color = '');
+    });
+    const accent = this.dataset.accent;
+    this.classList.add('selected');
+    this.style.background = hexToRgba(accent, 0.10);
+    if (this.querySelector('.kpi-value')) this.querySelector('.kpi-value').style.color = accent;
+  });
+});
 </script>
 @endpush

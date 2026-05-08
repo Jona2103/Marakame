@@ -56,6 +56,7 @@
 .d-cancelada { background: var(--cit-danger); }
 .d-reprogramada { background: var(--cit-warning); }
 .d-noasistio { background: var(--mk-text-light); }
+.d-acuerdo   { background: #6F42C1; }
 .mini-cal-day.selected .dot { background: rgba(255,255,255,.85) !important; }
 
 .legend {
@@ -231,11 +232,91 @@
 @media (max-width: 768px) {
   .cal-grid, .cal-grid.has-detail { grid-template-columns: 1fr; }
 }
+
+/* ── Avisos panel ── */
+.avisos-panel {
+  background: #fff; border: 1px solid #DEE2E6; border-radius: var(--mk-radius);
+  margin-bottom: 14px; overflow: hidden; box-shadow: var(--mk-shadow-sm);
+}
+.avisos-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 16px; cursor: pointer;
+  background: linear-gradient(90deg, rgba(139,26,43,.04), transparent);
+  border-bottom: 1px solid #F0F0F0;
+}
+.avisos-panel.collapsed .avisos-head { border-bottom: 0; }
+.avisos-title { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 700; color: var(--mk-text); }
+.avisos-count { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 10px; letter-spacing: .5px; text-transform: uppercase; }
+.avisos-body { padding: 12px 16px 14px; }
+.avisos-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; }
+.avisos-col-head { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+.aviso-card { display: flex; gap: 10px; padding: 10px 12px; margin-bottom: 8px; border-radius: var(--mk-radius); background: var(--mk-bg); border-left: 3px solid transparent; }
+.aviso-card.vencido  { border-left-color: #B6364A; background: rgba(182,54,74,.04); }
+.aviso-card.proximo  { border-left-color: var(--mk-primary); background: rgba(139,26,43,.04); }
+.aviso-icon { width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; }
+.aviso-body { flex: 1; min-width: 0; }
+.aviso-nombre { font-size: 13px; font-weight: 600; color: var(--mk-text); line-height: 1.2; }
+.aviso-meta { font-size: 11px; color: var(--mk-text-secondary); margin-top: 3px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.aviso-tipo { font-weight: 600; }
+.aviso-vencido { color: #B6364A; font-weight: 700; }
+.aviso-prox { color: var(--mk-primary); font-weight: 700; }
+.aviso-sugerencia { font-size: 11px; color: var(--mk-text-secondary); margin-top: 4px; display: flex; align-items: center; gap: 4px; font-style: italic; }
+.aviso-actions { display: flex; gap: 6px; margin-top: 8px; }
+.aviso-btn { font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 6px; border: 0; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; text-decoration: none; line-height: 1.4; }
+.aviso-btn.primary { background: var(--mk-primary); color: #fff; }
+.aviso-btn.primary:hover { background: var(--mk-primary-dark); }
+.aviso-btn.ghost { background: #fff; color: var(--mk-text-secondary); border: 1px solid #DEE2E6; }
+.aviso-btn.ghost:hover { background: var(--mk-bg); color: var(--mk-text); }
+
+/* ── Acuerdos en timeline ── */
+.acuerdos-row { margin: 8px 12px 14px; padding: 10px 12px; background: rgba(111,66,193,.05); border: 1px dashed rgba(111,66,193,.3); border-radius: var(--mk-radius); }
+.acuerdos-row-head { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #6F42C1; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+.acuerdos-count { background: #6F42C1; color: #fff; font-size: 9px; padding: 1px 6px; border-radius: 8px; margin-left: auto; letter-spacing: .3px; }
+.acuerdos-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.acuerdo-chip { display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid rgba(111,66,193,.25); border-radius: var(--mk-radius); padding: 6px 8px; min-width: 200px; }
+.acuerdo-chip .ac-ic { width: 26px; height: 26px; border-radius: 50%; flex-shrink: 0; background: rgba(111,66,193,.12); color: #6F42C1; display: flex; align-items: center; justify-content: center; font-size: 11px; }
+.ac-body { flex: 1; min-width: 0; }
+.ac-name { font-size: 12px; font-weight: 600; color: var(--mk-text); line-height: 1.2; }
+.ac-tipo { font-size: 10px; color: var(--mk-text-secondary); }
+.ac-actions { display: flex; gap: 3px; }
+.ac-btn { width: 24px; height: 24px; border-radius: 5px; border: 0; background: transparent; color: var(--mk-text-secondary); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; text-decoration: none; }
+.ac-btn:hover { background: rgba(111,66,193,.10); color: #6F42C1; }
+
+/* ── Toggle solo míos ── */
+.solo-mios-toggle { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: 11px; font-weight: 600; color: var(--mk-text-secondary); user-select: none; padding: 4px 10px; border-radius: 12px; background: var(--mk-bg); border: 1px solid #DEE2E6; }
+.solo-mios-toggle.active { background: var(--mk-primary); color: #fff; border-color: var(--mk-primary); }
+.solo-mios-toggle input { display: none; }
+/* ── Cards compactas (próximos) ── */
+.aviso-cards-grid { display: grid; gap: 8px; }
+.aviso-card-compact { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: rgba(139,26,43,.04); border-left: 3px solid var(--mk-primary); border-radius: var(--mk-radius); }
+.aviso-icon-sm { width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; }
+.aviso-body-sm { flex: 1; min-width: 0; }
+.aviso-nombre-sm { font-size: 12px; font-weight: 600; color: var(--mk-text); line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.aviso-meta-sm { font-size: 10px; color: var(--mk-text-secondary); display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 2px; }
+.aviso-meta-sm .aviso-tipo { font-weight: 600; }
+.aviso-meta-sm .aviso-prox { color: var(--mk-primary); font-weight: 700; }
+.aviso-actions-sm { display: flex; gap: 4px; flex-shrink: 0; }
+.aviso-btn-icon { width: 26px; height: 26px; border-radius: 6px; border: 0; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; text-decoration: none; }
+.aviso-btn-icon.primary { background: var(--mk-primary); color: #fff; }
+.aviso-btn-icon.primary:hover { background: var(--mk-primary-dark); }
+.aviso-btn-icon.ghost { background: #fff; color: var(--mk-text-secondary); border: 1px solid #DEE2E6; }
+.aviso-btn-icon.ghost:hover { background: var(--mk-bg); color: var(--mk-text); }
+@media (max-width: 700px) { .aviso-cards-grid { grid-template-columns: 1fr !important; } }
+
+.rango-select { font-size: 11px; font-weight: 600; padding: 4px 22px 4px 10px; border-radius: 12px; border: 1px solid #DEE2E6; background: var(--mk-bg); color: var(--mk-text-secondary); cursor: pointer; appearance: none; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'><path d='M2 4l3 3 3-3' stroke='%236B5555' fill='none' stroke-width='1.5'/></svg>"); background-repeat: no-repeat; background-position: right 6px center; }
+.rango-select:focus { outline: 1px solid var(--mk-primary); }
+.rango-group { display: inline-flex; align-items: center; gap: 4px; padding: 2px 4px 2px 10px; background: #fff; border: 1px solid #DEE2E6; border-radius: 14px; }
+.rango-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--mk-text-secondary); display: inline-flex; align-items: center; gap: 4px; }
+.rango-group .rango-select { border: 0; background-color: transparent; padding: 4px 18px 4px 6px; }
+.rango-group .rango-select:focus { outline: 0; background-color: var(--mk-bg); border-radius: 6px; }
+.rango-reset { width: 22px; height: 22px; border: 0; background: transparent; color: var(--mk-text-secondary); cursor: pointer; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; }
+.rango-reset:hover { background: rgba(182,54,74,.1); color: var(--cit-danger, #B6364A); }
+.avisos-vacio { padding: 18px 14px; text-align: center; font-size: 12px; color: var(--mk-text-secondary); background: rgba(62,142,94,.04); border: 1px dashed rgba(62,142,94,.25); border-radius: var(--mk-radius); }
 </style>
 @endpush
 
 @section('content')
-<div x-data="citasApp({{ $citasJson }}, '{{ $hoy }}', {{ $anio }}, {{ $mes - 1 }}, '{{ route('ADS.Citas.index') }}')"
+<div x-data="citasApp({{ $citasJson }}, {{ $acuerdosJson ?? '[]' }}, {{ $avisosJson ?? '{\"proximos\":[],\"vencidos\":[]}' }}, '{{ $hoy }}', {{ $anio }}, {{ $mes - 1 }}, '{{ route('ADS.Citas.index') }}', '{{ route('ADS.Citas.acuerdoCumplido', ['idLlamada' => '__ID__']) }}', '{{ $usuarioNombre ?? '' }}')"
      x-init="init()"
      @keydown.escape.window="modalNuevaCita = false">
 
@@ -244,6 +325,70 @@
     <input type="hidden" name="_method" value="PATCH">
     <input type="hidden" name="status" :value="statusFormValue">
   </form>
+
+  <form x-ref="acuerdoForm" method="POST" style="display:none">
+    @csrf
+    <input type="hidden" name="_method" value="PATCH">
+    <input type="hidden" name="tipo"     :value="acuerdoFormTipo">
+    <input type="hidden" name="cumplido" :value="acuerdoFormCumplido">
+  </form>
+
+  {{-- ── Avisos: acuerdos próximos (vencidos viven en sección dedicada) ── --}}
+  <template x-if="(avisos.proximos?.length || 0) > 0">
+    <div class="avisos-panel" :class="{ 'collapsed': !avisosOpen }">
+      <div class="avisos-head">
+        <div class="avisos-title" @click="avisosOpen = !avisosOpen" style="cursor:pointer">
+          <i class="fas fa-bell" style="color:var(--mk-primary);"></i>
+          <span>Próximos acuerdos</span>
+          <span class="avisos-count" x-show="avisosFiltrados(avisos.proximos).length > 0"
+            x-text="avisosFiltrados(avisos.proximos).length + ' próximo' + (avisosFiltrados(avisos.proximos).length !== 1 ? 's' : '')"
+            style="background:var(--mk-primary);color:#fff"></span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <a href="{{ route('ADS.AvisosPasados.index') }}" class="aviso-btn ghost" style="font-size:11px;padding:5px 11px;text-decoration:none">
+            <i class="fas fa-history"></i> Ver avisos pasados
+          </a>
+          <label class="solo-mios-toggle" :class="{ active: soloMisAvisos }" x-show="usuarioNombre">
+            <input type="checkbox" x-model="soloMisAvisos">
+            <i class="fas fa-user" style="font-size:9px"></i> Solo míos
+          </label>
+          <i class="fas" :class="avisosOpen ? 'fa-chevron-up' : 'fa-chevron-down'"
+             style="color:var(--mk-text-secondary);cursor:pointer"
+             @click="avisosOpen = !avisosOpen"></i>
+        </div>
+      </div>
+      <div class="avisos-body" x-show="avisosOpen" x-transition style="display:none">
+        <div class="avisos-col-head" style="color:var(--mk-primary)">
+          <i class="fas fa-clock"></i> Próximos 4 días
+        </div>
+        <div class="aviso-cards-grid"
+             :style="cardsGridStyle(avisosFiltrados(avisos.proximos).length)">
+          <template x-for="a in avisosFiltrados(avisos.proximos)" :key="a.id_llamada + '-' + a.tipo">
+            <div class="aviso-card-compact proximo">
+              <div class="aviso-icon-sm" style="background:rgba(139,26,43,.10);color:var(--mk-primary)">
+                <i class="fas" :class="'fa-' + a.icon"></i>
+              </div>
+              <div class="aviso-body-sm">
+                <div class="aviso-nombre-sm" x-text="a.nombre"></div>
+                <div class="aviso-meta-sm">
+                  <span class="aviso-tipo" x-text="a.tipoLabel"></span>
+                  <span class="aviso-prox" x-text="a.diasRestantes === 0 ? 'hoy' : (a.diasRestantes === 1 ? 'mañana' : 'en ' + a.diasRestantes + ' d')"></span>
+                </div>
+              </div>
+              <div class="aviso-actions-sm">
+                <button type="button" class="aviso-btn-icon primary" title="Marcar cumplido" @click="marcarCumplido(a, true)">
+                  <i class="fas fa-check"></i>
+                </button>
+                <a class="aviso-btn-icon ghost" title="Ver registro" :href="rutaEditar(a.id_llamada)">
+                  <i class="fas fa-eye"></i>
+                </a>
+              </div>
+            </div>
+          </template>
+        </div>
+      </div>
+    </div>
+  </template>
 
   {{-- ── KPI Cards ── --}}
   <div class="row g-3 mb-4">
@@ -408,7 +553,37 @@
              style="display:none"
              :style="'top: ' + nowTopPx + 'px'"></div>
 
-        <template x-if="citasDelDia.length === 0">
+        {{-- Acuerdos del día (sin hora) --}}
+        <template x-if="acuerdosDelDia(selectedDate).length > 0">
+          <div class="acuerdos-row">
+            <div class="acuerdos-row-head">
+              <i class="fas fa-handshake"></i>
+              Acuerdos del día
+              <span class="acuerdos-count" x-text="acuerdosDelDia(selectedDate).length"></span>
+            </div>
+            <div class="acuerdos-chips">
+              <template x-for="a in acuerdosDelDia(selectedDate)" :key="a.id_llamada + '-' + a.tipo">
+                <div class="acuerdo-chip">
+                  <span class="ac-ic"><i class="fas" :class="'fa-' + a.icon"></i></span>
+                  <div class="ac-body">
+                    <div class="ac-name" x-text="a.nombre"></div>
+                    <div class="ac-tipo" x-text="a.tipoLabel"></div>
+                  </div>
+                  <div class="ac-actions">
+                    <button type="button" class="ac-btn" title="Marcar cumplido" @click="marcarCumplido(a, true)">
+                      <i class="fas fa-check"></i>
+                    </button>
+                    <a class="ac-btn" title="Ver registro" :href="rutaEditar(a.id_llamada)">
+                      <i class="fas fa-eye"></i>
+                    </a>
+                  </div>
+                </div>
+              </template>
+            </div>
+          </div>
+        </template>
+
+        <template x-if="citasDelDia.length === 0 && acuerdosDelDia(selectedDate).length === 0">
           <div class="tl-empty">
             <i class="fas fa-calendar-times"></i>
             <h4>Sin citas agendadas</h4>
@@ -637,9 +812,19 @@
 @push('scripts')
 <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 <script>
-function citasApp(citas, hoy, anio, mes, citasBaseUrl) {
+function citasApp(citas, acuerdos, avisos, hoy, anio, mes, citasBaseUrl, acuerdoCumplidoUrlTemplate, usuarioNombre) {
   return {
     citas,
+    acuerdos: acuerdos || [],
+    avisos: avisos || { proximos: [], vencidos: [] },
+    avisosOpen: ((avisos?.proximos?.length || 0) + (avisos?.vencidos?.length || 0)) > 0,
+    soloMisAvisos: false,
+    vencidosAnio: '',  // 'todos' | 4-digit year string
+    vencidosMes: '',   // 'todos' | '01'..'12'
+    usuarioNombre: usuarioNombre || '',
+    acuerdoCumplidoUrlTemplate,
+    acuerdoFormTipo: '',
+    acuerdoFormCumplido: '1',
     hoy,
     citasBaseUrl,
     selectedDate: hoy,
@@ -670,6 +855,10 @@ function citasApp(citas, hoy, anio, mes, citasBaseUrl) {
     init() {
       this._calcNowTop();
       this._nowTimer = setInterval(() => this._calcNowTop(), 60_000);
+      // Defaults del filtro vencidos: año/mes actuales
+      const ahora = new Date();
+      this.vencidosAnio = String(ahora.getFullYear());
+      this.vencidosMes  = this.pad2(ahora.getMonth() + 1);
     },
 
     nowTopPx: -1,
@@ -749,8 +938,10 @@ function citasApp(citas, hoy, anio, mes, citasBaseUrl) {
         const dayCitas = this.citas.filter(c => c.fecha === dateStr);
         const statusSet = {};
         dayCitas.forEach(c => { statusSet[c.status] = true; });
-        const dots = ['agendada','terminada','cancelada','reprogramada','noasistio'].filter(s => statusSet[s]).slice(0, 3);
-        cells.push({ d, other: false, dateStr, dots });
+        const hasAcuerdo = this.acuerdosDelDia(dateStr).length > 0;
+        const dots = ['agendada','terminada','cancelada','reprogramada','noasistio'].filter(s => statusSet[s]);
+        if (hasAcuerdo) dots.push('acuerdo');
+        cells.push({ d, other: false, dateStr, dots: dots.slice(0, 4) });
       }
       let extra = 1;
       while (cells.length < 42) {
@@ -821,6 +1012,94 @@ function citasApp(citas, hoy, anio, mes, citasBaseUrl) {
 
     pad2(n) { return String(n).padStart(2, '0'); },
     pad4(n) { return String(n).padStart(4, '0'); },
+
+    marcarCumplido(aviso, cumplido) {
+      this.acuerdoFormTipo = aviso.tipo;
+      this.acuerdoFormCumplido = cumplido ? '1' : '0';
+      this.$refs.acuerdoForm.action = this.acuerdoCumplidoUrlTemplate.replace('__ID__', aviso.id_llamada);
+      this.$nextTick(() => this.$refs.acuerdoForm.submit());
+    },
+
+    rutaEditar(idLlamada) {
+      return '{{ url('ADS/Admisiones') }}/' + idLlamada + '/editar';
+    },
+
+    formatFecha(fecha) {
+      if (!fecha) return '';
+      const d = new Date(fecha + 'T12:00:00');
+      return this.pad2(d.getDate()) + '/' + this.pad2(d.getMonth() + 1);
+    },
+
+    acuerdosDelDia(dateStr) {
+      return this.acuerdos.filter(a => a.fecha === dateStr && !a.cumplido);
+    },
+
+    _esMio(a) {
+      if (!this.usuarioNombre) return true;
+      const u = this.usuarioNombre.toLowerCase().trim();
+      const q = (a.quienAtendio || '').toLowerCase().trim();
+      return q && q.includes(u);
+    },
+
+    avisosFiltrados(lista) {
+      if (!this.soloMisAvisos) return lista;
+      return lista.filter(a => this._esMio(a));
+    },
+
+    cardsGridStyle(n) {
+      let cols = 1;
+      if (n === 2)              cols = 2;
+      else if (n >= 3 && n % 2) cols = 3;
+      else if (n >= 4)          cols = 2;
+      return `grid-template-columns: repeat(${cols}, minmax(0, 1fr));`;
+    },
+
+    vencidosFiltrados() {
+      let lista = this.avisosFiltrados(this.avisos.vencidos || []);
+      const a = this.vencidosAnio;
+      const m = this.vencidosMes;
+      if ((a === '' || a === 'todos') && (m === '' || m === 'todos')) return lista;
+      return lista.filter(v => {
+        if (!v.fecha) return false;
+        const [yy, mm] = v.fecha.split('-');
+        if (a && a !== 'todos' && yy !== a) return false;
+        if (m && m !== 'todos' && mm !== m) return false;
+        return true;
+      });
+    },
+
+    vencidosAniosDisponibles() {
+      const set = new Set();
+      const hoyAnio = new Date().getFullYear();
+      (this.avisos.vencidos || []).forEach(v => {
+        if (v.fecha) set.add(v.fecha.split('-')[0]);
+      });
+      set.add(String(hoyAnio));
+      return [...set].sort((x, y) => parseInt(y) - parseInt(x));
+    },
+
+    // Meses válidos del año seleccionado: 1..12, sin pasar el mes actual si es el año actual.
+    vencidosMesesDisponibles() {
+      const hoy = new Date();
+      const hoyAnio = hoy.getFullYear();
+      const hoyMes  = hoy.getMonth() + 1;
+      const sel = parseInt(this.vencidosAnio, 10);
+      const limite = (sel === hoyAnio) ? hoyMes : 12;
+      const meses = [];
+      for (let i = 1; i <= limite; i++) {
+        meses.push({ val: this.pad2(i), label: this.MESES_NOMBRE[i - 1] });
+      }
+      return meses;
+    },
+
+    onAnioChange() {
+      // Si el mes seleccionado quedó fuera del rango válido del año, resetear.
+      if (!this.vencidosMes || this.vencidosMes === 'todos') return;
+      const validos = this.vencidosMesesDisponibles().map(m => m.val);
+      if (!validos.includes(this.vencidosMes)) this.vencidosMes = 'todos';
+    },
+
+    MESES_NOMBRE: ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'],
   };
 }
 </script>

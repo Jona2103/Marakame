@@ -4,14 +4,19 @@ namespace App\Http\Controllers\Modulos\ADS;
 
 use App\Http\Controllers\Controller;
 use App\Models\Admission;
+use App\Models\Aviso;
 use App\Models\Patient;
+use App\Traits\RegistraEtapaAspirante;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Barryvdh\DomPDF\Facade\Pdf;
 
 class AdmisionController extends Controller
 {
+    use RegistraEtapaAspirante;
+
     // ─────────────────────────────────────────────────────────────────
     // INDEX — muestra registro_llamada (no el modelo Admission antiguo)
     // ─────────────────────────────────────────────────────────────────
@@ -29,6 +34,10 @@ class AdmisionController extends Controller
                 'rl.hora',
                 'rl.quien_atendio',
                 'rl.status',
+                'asp.id_aspirante',
+                'asp.etapa',
+                'asp.redireccionado',
+                'asp.etapa_actualizado_en',
                 'psol.nombre as solicitante_nombre',
                 'pasp.nombre as aspirante_nombre'
             )
@@ -36,6 +45,23 @@ class AdmisionController extends Controller
 
         if ($status = $request->input('status')) {
             $query->where('rl.status', $status);
+        }
+
+        if ($etapa = $request->input('etapa')) {
+            if ($etapa === 'redireccionado') {
+                $query->where('asp.redireccionado', true);
+            } else {
+                $query->where('asp.etapa', (int) $etapa)
+                      ->where('asp.redireccionado', false);
+            }
+        }
+
+        if ($search = $request->input('search')) {
+            $query->where(function ($q) use ($search) {
+                $q->where('rl.folio', 'like', "%{$search}%")
+                  ->orWhere('psol.nombre', 'like', "%{$search}%")
+                  ->orWhere('pasp.nombre', 'like', "%{$search}%");
+            });
         }
 
         $llamadas = $query->paginate(15);
@@ -49,7 +75,37 @@ class AdmisionController extends Controller
             ->flip()
             ->all();
 
-        return view('modulos.ads.admisiones.index', compact('llamadas', 'idsConSocio'));
+        // Determinar cuáles tienen costo de tratamiento pagado (paciente con recibo status=paid)
+        $idsConReciboPagado = DB::table('registro_llamada as rl')
+            ->join('aspirante as asp', 'rl.id_aspirante', '=', 'asp.id_aspirante')
+            ->join('patients as p', 'p.id_aspirante', '=', 'asp.id_aspirante')
+            ->join('receipts as r', 'r.patient_id', '=', 'p.id')
+            ->whereIn('rl.id_llamada', $llamadas->pluck('id_llamada'))
+            ->where('r.status', 'paid')
+            ->whereNull('p.deleted_at')
+            ->whereNull('r.deleted_at')
+            ->select('rl.id_llamada')
+            ->get()
+            ->pluck('id_llamada')
+            ->flip()
+            ->all();
+
+        // Determinar cuáles tienen recibo pendiente (tiene recibo pero aún no pagado)
+        $idsConReciboPendiente = DB::table('registro_llamada as rl')
+            ->join('aspirante as asp', 'rl.id_aspirante', '=', 'asp.id_aspirante')
+            ->join('patients as p', 'p.id_aspirante', '=', 'asp.id_aspirante')
+            ->join('receipts as r', 'r.patient_id', '=', 'p.id')
+            ->whereIn('rl.id_llamada', $llamadas->pluck('id_llamada'))
+            ->where('r.status', '!=', 'paid')
+            ->whereNull('p.deleted_at')
+            ->whereNull('r.deleted_at')
+            ->select('rl.id_llamada')
+            ->get()
+            ->pluck('id_llamada')
+            ->flip()
+            ->all();
+
+        return view('modulos.ads.admisiones.index', compact('llamadas', 'idsConSocio', 'idsConReciboPagado', 'idsConReciboPendiente'));
     }
 
     // ─────────────────────────────────────────────────────────────────
@@ -197,6 +253,16 @@ class AdmisionController extends Controller
     {
         $llamada = DB::table('registro_llamada')->where('id_llamada', $idLlamada)->firstOrFail();
 
+        $aspirante = DB::table('aspirante')
+            ->where('id_aspirante', $llamada->id_aspirante)
+            ->first();
+
+        if (!$aspirante || $aspirante->etapa < 4 || $aspirante->redireccionado) {
+            return redirect()
+                ->route('ADS.Admisiones.show', $idLlamada)
+                ->with('error', 'El estudio socioeconómico solo está disponible a partir de la etapa 4.');
+        }
+
         $solicitante = DB::table('solicitante')
             ->where('id_solicitante', $llamada->id_solicitante)
             ->first();
@@ -205,13 +271,9 @@ class AdmisionController extends Controller
             ? DB::table('persona')->where('id_persona', $solicitante->id_persona)->first()
             : null;
 
-        $aspirante = DB::table('aspirante')
-            ->where('id_aspirante', $llamada->id_aspirante)
+        $personaAspirante = DB::table('persona')
+            ->where('id_persona', $aspirante->id_persona)
             ->first();
-
-        $personaAspirante = $aspirante
-            ? DB::table('persona')->where('id_persona', $aspirante->id_persona)->first()
-            : null;
 
         return view('modulos.ads.admisiones.socioeconomico', compact(
             'llamada', 'solicitante', 'personaSolicitante', 'aspirante', 'personaAspirante'
@@ -223,6 +285,15 @@ class AdmisionController extends Controller
     // ─────────────────────────────────────────────────────────────────
     public function storeSocioeconomico(Request $request, string $idLlamada)
     {
+        $llamadaCheck = DB::table('registro_llamada')->where('id_llamada', $idLlamada)->firstOrFail();
+        $aspCheck     = DB::table('aspirante')->where('id_aspirante', $llamadaCheck->id_aspirante)->first();
+
+        if (!$aspCheck || $aspCheck->etapa < 4 || $aspCheck->redireccionado) {
+            return redirect()
+                ->route('ADS.Admisiones.show', $idLlamada)
+                ->with('error', 'El estudio socioeconómico solo está disponible a partir de la etapa 4.');
+        }
+
         $request->validate([
             'tel_fijo'              => ['nullable', 'regex:/^[0-9]{10}$/'],
             'celular_se'            => ['nullable', 'regex:/^[0-9]{10}$/'],
@@ -569,51 +640,35 @@ class AdmisionController extends Controller
     // ─────────────────────────────────────────────────────────────────
     public function buscarPorNombre(Request $request)
     {
-        $nombre = $request->input('nombre', '');
+        $nombre = trim($request->input('nombre', ''));
 
-        $personaAspirante = DB::table('persona')
-            ->where('nombre', 'like', "%{$nombre}%")
-            ->whereExists(fn ($q) =>
-                $q->select(DB::raw(1))
-                  ->from('aspirante')
-                  ->whereColumn('aspirante.id_persona', 'persona.id_persona')
+        if (strlen($nombre) < 2) {
+            return response()->json([]);
+        }
+
+        $resultados = DB::table('persona as p')
+            ->join('aspirante as asp', 'asp.id_persona', '=', 'p.id_persona')
+            ->leftJoin('registro_llamada as rl', 'rl.id_aspirante', '=', 'asp.id_aspirante')
+            ->leftJoin('solicitante as sol', 'rl.id_solicitante', '=', 'sol.id_solicitante')
+            ->leftJoin('persona as psol', 'sol.id_persona', '=', 'psol.id_persona')
+            ->where('p.nombre', 'like', "%{$nombre}%")
+            ->select(
+                'asp.id_aspirante',
+                'asp.etapa',
+                'asp.redireccionado',
+                'p.nombre',
+                'p.telefono',
+                'p.celular',
+                'rl.folio',
+                'rl.id_llamada',
+                'psol.telefono as tel_aval',
+                'psol.celular as cel_aval'
             )
-            ->first();
+            ->orderBy('p.nombre')
+            ->limit(10)
+            ->get();
 
-        if (!$personaAspirante) {
-            return response()->json([
-                'found'   => false,
-                'message' => 'No se encontró ningún prospecto con ese nombre.',
-            ], 404);
-        }
-
-        $aspirante = DB::table('aspirante')
-            ->where('id_persona', $personaAspirante->id_persona)
-            ->first();
-
-        $llamada = DB::table('registro_llamada')
-            ->where('id_llamada', $personaAspirante->id_llamada)
-            ->first();
-
-        $personaSolicitante = null;
-        if ($aspirante) {
-            $solicitante = DB::table('solicitante')
-                ->where('id_solicitante', $aspirante->id_solicitante)
-                ->first();
-            if ($solicitante) {
-                $personaSolicitante = DB::table('persona')
-                    ->where('id_persona', $solicitante->id_persona)
-                    ->first();
-            }
-        }
-
-        return response()->json([
-            'found'               => true,
-            'persona_aspirante'   => $personaAspirante,
-            'persona_solicitante' => $personaSolicitante,
-            'aspirante'           => $aspirante,
-            'llamada'             => $llamada,
-        ]);
+        return response()->json($resultados);
     }
 
     // ─────────────────────────────────────────────────────────────────
@@ -638,9 +693,38 @@ class AdmisionController extends Controller
             ? DB::table('socioeconomico')->where('id_solicitante', $solicitante->id_solicitante)->first()
             : null;
 
+        $etapaBitacora = $aspirante
+            ? DB::table('etapa_bitacora as eb')
+                ->leftJoin('users as u', 'eb.id_user', '=', 'u.id')
+                ->where('eb.id_aspirante', $aspirante->id_aspirante)
+                ->select('eb.*', 'u.name as usuario_nombre')
+                ->orderByDesc('eb.created_at')
+                ->get()
+            : collect();
+
+        $citasAspirante = $aspirante
+            ? DB::table('citas')
+                ->where('id_aspirante', $aspirante->id_aspirante)
+                ->orderByDesc('fecha_hora')
+                ->get()
+            : collect();
+
+        $pacienteRegistrado = $aspirante
+            ? Patient::where('id_aspirante', $aspirante->id_aspirante)->first()
+            : null;
+
+        $avisoActual = $aspirante
+            ? DB::table('avisos')
+                ->where('id_aspirante', $aspirante->id_aspirante)
+                ->where('tipo', 'valoracion_medica')
+                ->orderByDesc('created_at')
+                ->first()
+            : null;
+
         return view('modulos.ads.admisiones.show', compact(
             'llamada', 'solicitante', 'personaSolicitante',
-            'aspirante', 'personaAspirante', 'socioeconomico'
+            'aspirante', 'personaAspirante', 'socioeconomico',
+            'etapaBitacora', 'citasAspirante', 'pacienteRegistrado', 'avisoActual'
         ));
     }
 
@@ -1078,11 +1162,208 @@ class AdmisionController extends Controller
     }
 
     // ─────────────────────────────────────────────────────────────────
-    // HELPER
+    // UPDATE ETAPA — actualiza la etapa del proceso del aspirante
+    // ─────────────────────────────────────────────────────────────────
+    public function updateEtapa(Request $request, string $idLlamada)
+    {
+        $request->validate(['etapa' => 'required|integer|min:1|max:7']);
+
+        $llamada  = DB::table('registro_llamada')->where('id_llamada', $idLlamada)->firstOrFail();
+        $aspirante = DB::table('aspirante')->where('id_aspirante', $llamada->id_aspirante)->first();
+
+        DB::table('aspirante')
+            ->where('id_aspirante', $llamada->id_aspirante)
+            ->update([
+                'etapa'               => $request->etapa,
+                'etapa_actualizado_en' => now(),
+                'etapa_actualizado_por' => Auth::id(),
+                'updated_at'          => now(),
+            ]);
+
+        if ($aspirante) {
+            $this->insertarEtapaBitacora($aspirante->id_aspirante, $aspirante->etapa, $request->etapa);
+        }
+
+        return response()->json(['ok' => true, 'etapa' => $request->etapa]);
+    }
+
+    // ─────────────────────────────────────────────────────────────────
+    // AVANZAR ETAPA — avanza al siguiente paso en el proceso
+    // ─────────────────────────────────────────────────────────────────
+    public function avanzarEtapa(Request $request, string $idLlamada)
+    {
+        $request->validate(['notas' => 'nullable|string|max:500']);
+
+        $llamada  = DB::table('registro_llamada')->where('id_llamada', $idLlamada)->firstOrFail();
+        $aspirante = DB::table('aspirante')->where('id_aspirante', $llamada->id_aspirante)->first();
+
+        if (!$aspirante || $aspirante->redireccionado || $aspirante->etapa >= 7) {
+            return back()->with('error', 'No se puede avanzar la etapa de este aspirante.');
+        }
+
+        $nuevaEtapa = $aspirante->etapa + 1;
+
+        $this->avanzarEtapaAspirante($aspirante, $nuevaEtapa, $request->input('notas'));
+
+        if ($nuevaEtapa === 7) {
+            Aviso::crearSiNoActivo('ingreso_clinico', $aspirante->id_aspirante, $idLlamada);
+        }
+
+        return back()->with('success', 'Etapa avanzada correctamente.');
+    }
+
+    // ─────────────────────────────────────────────────────────────────
+    // REDIRECCIONAR — marca al aspirante como redireccionado a otra institución
+    // ─────────────────────────────────────────────────────────────────
+    public function redireccionarAspirante(Request $request, string $idLlamada)
+    {
+        $request->validate(['notas' => 'nullable|string|max:500']);
+
+        $llamada  = DB::table('registro_llamada')->where('id_llamada', $idLlamada)->firstOrFail();
+        $aspirante = DB::table('aspirante')->where('id_aspirante', $llamada->id_aspirante)->first();
+
+        if (!$aspirante) abort(404);
+
+        DB::table('aspirante')
+            ->where('id_aspirante', $aspirante->id_aspirante)
+            ->update([
+                'redireccionado'       => true,
+                'etapa_actualizado_en' => now(),
+                'etapa_actualizado_por' => Auth::id(),
+                'updated_at'           => now(),
+            ]);
+
+        $this->insertarEtapaBitacora(
+            $aspirante->id_aspirante,
+            $aspirante->etapa,
+            $aspirante->etapa,
+            true,
+            $request->input('notas')
+        );
+
+        return back()->with('success', 'Aspirante marcado como redireccionado a otra institución.');
+    }
+
+    // ─────────────────────────────────────────────────────────────────
+    // ESTADÍSTICAS — panel para jefe de depto de admisiones
+    // ─────────────────────────────────────────────────────────────────
+    public function estadisticas()
+    {
+        $etapasConfig = [
+            1 => 'Solicitar información',
+            2 => 'Cita de primera vez',
+            3 => 'Valoración médica',
+            4 => 'Estudio socioeconómico',
+            5 => 'Laboratoriales',
+            6 => 'Cita de ingreso',
+            7 => 'Firma de documentos',
+        ];
+
+        $porEtapa = DB::table('aspirante')
+            ->where('redireccionado', false)
+            ->select('etapa', DB::raw('COUNT(*) as total'))
+            ->groupBy('etapa')
+            ->pluck('total', 'etapa');
+
+        $redireccionados = DB::table('aspirante')->where('redireccionado', true)->count();
+        $total           = DB::table('aspirante')->count();
+        $enProceso       = $total - $redireccionados - ($porEtapa->get(7, 0));
+        $admitidos       = $porEtapa->get(7, 0);
+
+        // Aspirantes estancados: misma etapa sin actualizar por más de 30 días
+        $estancados = DB::table('aspirante as asp')
+            ->join('registro_llamada as rl', 'rl.id_aspirante', '=', 'asp.id_aspirante')
+            ->join('persona as p', 'asp.id_persona', '=', 'p.id_persona')
+            ->where('asp.redireccionado', false)
+            ->where('asp.etapa', '<', 7)
+            ->where(function ($q) {
+                $q->whereNull('asp.etapa_actualizado_en')
+                  ->orWhere('asp.etapa_actualizado_en', '<', now()->subDays(30));
+            })
+            ->select(
+                'asp.id_aspirante',
+                'asp.etapa',
+                'asp.etapa_actualizado_en',
+                'p.nombre',
+                'rl.id_llamada',
+                'rl.folio',
+                'rl.fecha as fecha_registro'
+            )
+            ->orderBy('asp.etapa_actualizado_en')
+            ->limit(30)
+            ->get();
+
+        // Evolución mensual: cuántos llegaron a etapa 7 en los últimos 6 meses
+        $conversionMensual = DB::table('etapa_bitacora')
+            ->where('etapa_nueva', 7)
+            ->where('redireccionado', false)
+            ->where('created_at', '>=', now()->subMonths(6))
+            ->select(
+                DB::raw("DATE_FORMAT(created_at, '%Y-%m') as mes"),
+                DB::raw('COUNT(*) as admitidos')
+            )
+            ->groupBy('mes')
+            ->orderBy('mes')
+            ->get();
+
+        return view('modulos.ads.admisiones.estadisticas', compact(
+            'etapasConfig', 'porEtapa', 'redireccionados',
+            'total', 'enProceso', 'admitidos', 'estancados', 'conversionMensual'
+        ));
+    }
+
+    // ─────────────────────────────────────────────────────────────────
+    // HELPERS
     // ─────────────────────────────────────────────────────────────────
     private function parseMoney(?string $value): ?float
     {
         if ($value === null || $value === '') return null;
         return (float) preg_replace('/[^0-9.]/', '', $value);
+    }
+
+    // ─────────────────────────────────────────────────────────────────
+    // RENOTIFICAR MÉDICO — crea un nuevo aviso cuando el anterior fue rechazado
+    // ─────────────────────────────────────────────────────────────────
+    public function renotificarMedico(string $idLlamada)
+    {
+        $llamada  = DB::table('registro_llamada')->where('id_llamada', $idLlamada)->firstOrFail();
+        $aspirante = DB::table('aspirante')->where('id_aspirante', $llamada->id_aspirante)->first();
+
+        if (!$aspirante || $aspirante->redireccionado || (int) $aspirante->etapa !== 3) {
+            return back()->with('error', 'No es posible enviar una nueva notificación médica en este momento.');
+        }
+
+        $ultimoAviso = DB::table('avisos')
+            ->where('id_aspirante', $aspirante->id_aspirante)
+            ->where('tipo', 'valoracion_medica')
+            ->orderByDesc('created_at')
+            ->first();
+
+        if (!$ultimoAviso || $ultimoAviso->status !== 'rechazado') {
+            return back()->with('error', 'Solo se puede renotificar cuando el aviso anterior fue rechazado.');
+        }
+
+        $this->crearAvisoMedico($aspirante->id_aspirante, $idLlamada);
+
+        return back()->with('success', 'Nueva notificación enviada al área médica.');
+    }
+
+    public function crearAvisoMedico(
+        string $idAspirante,
+        ?string $idLlamada,
+        ?string $idCita = null,
+        ?string $fechaHoraCita = null
+    ): void {
+        Aviso::crearSiNoActivo('valoracion_medica', $idAspirante, $idLlamada, $idCita, $fechaHoraCita);
+    }
+
+    public function crearAvisoClinico(
+        string $idAspirante,
+        ?string $idLlamada,
+        ?string $idCita = null,
+        ?string $fechaHoraCita = null,
+        string $tipo = 'ingreso_clinico'
+    ): void {
+        Aviso::crearSiNoActivo($tipo, $idAspirante, $idLlamada, $idCita, $fechaHoraCita);
     }
 }

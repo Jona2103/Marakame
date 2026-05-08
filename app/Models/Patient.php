@@ -12,6 +12,7 @@ class Patient extends Model
 
     protected $fillable = [
         'folio',
+        'id_aspirante',
         'first_name',
         'last_name',
         'middle_name',

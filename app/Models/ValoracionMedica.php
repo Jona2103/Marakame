@@ -10,6 +10,7 @@ class ValoracionMedica extends Model
 
     protected $fillable = [
         'patient_id',
+        'id_aspirante',
         'medico_id',
         'cedula_profesional',
         'fecha_hora',
