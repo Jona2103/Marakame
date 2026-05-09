@@ -134,4 +134,21 @@ class PersonalController extends Controller
         return redirect()->route('ADM.Personal.show', $personal)
             ->with('success', 'Datos de personal actualizados.');
     }
+
+    public function baja(Request $request, Personal $personal)
+    {
+        $request->validate([
+            'motivo_baja' => 'required|string|max:500',
+            'fecha_baja'  => 'required|date',
+        ]);
+
+        $personal->update(['activo' => false]);
+
+        if ($personal->id_usuario) {
+            User::where('id_usuario', $personal->id_usuario)->update(['activo' => false]);
+        }
+
+        return redirect()->route('ADM.Personal.show', $personal)
+            ->with('success', "Baja registrada para {$personal->nombre} {$personal->apellido}.");
+    }
 }

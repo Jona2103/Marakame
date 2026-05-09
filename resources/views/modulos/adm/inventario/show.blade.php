@@ -19,7 +19,7 @@
 <div class="row g-3">
   <div class="col-lg-4">
     {{-- KPI Stock --}}
-    <div class="kpi-card mb-3" style="{{ $inventario->isBajoStock() ? 'border-left:4px solid var(--mk-danger);' : 'border-left:4px solid var(--mk-success);' }}">
+    <div class="kpi-card mb-3" style="height:auto;{{ $inventario->isBajoStock() ? 'border-left:4px solid var(--mk-danger);' : 'border-left:4px solid var(--mk-success);' }}">
       <div class="kpi-icon {{ $inventario->isBajoStock() ? 'icon-danger' : 'icon-success' }}"><i class="fas fa-boxes"></i></div>
       <div class="kpi-value">
         {{ $inventario->stock_actual }}

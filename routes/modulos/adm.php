@@ -2,10 +2,12 @@
 
 use App\Http\Controllers\Modulos\ADM\ConciliacionController;
 use App\Http\Controllers\Modulos\ADM\FacturaGlobalController;
+use App\Http\Controllers\Modulos\ADM\IncidenciaController;
 use App\Http\Controllers\Modulos\ADM\SuministroController;
 use App\Http\Controllers\Modulos\ADM\InventarioController;
 use App\Http\Controllers\Modulos\ADM\NominaController;
 use App\Http\Controllers\Modulos\ADM\OrdenCompraController;
+use App\Http\Controllers\Modulos\ADM\PermisoController;
 use App\Http\Controllers\Modulos\ADM\PersonalController;
 use App\Http\Controllers\Modulos\ADM\ProveedorController;
 use App\Http\Controllers\Modulos\ADM\ReciboController;
@@ -116,6 +118,8 @@ Route::middleware(['auth'])
             Route::resource('Personal', PersonalController::class)
                 ->parameters(['Personal' => 'personal'])
                 ->except(['destroy']);
+            Route::post('Personal/{personal}/baja', [PersonalController::class, 'baja'])
+                ->name('Personal.baja');
 
             Route::resource('Nomina', NominaController::class)
                 ->except(['edit', 'update'])
@@ -130,5 +134,17 @@ Route::middleware(['auth'])
                 ->name('Nomina.authorizePayment');
             Route::post('Nomina/{nomina}/firmar', [NominaController::class, 'sign'])
                 ->name('Nomina.sign');
+
+            Route::resource('Incidencias', IncidenciaController::class)
+                ->parameters(['Incidencias' => 'incidencia'])
+                ->only(['index', 'create', 'store', 'show', 'destroy']);
+
+            Route::resource('Permisos', PermisoController::class)
+                ->parameters(['Permisos' => 'permiso'])
+                ->only(['index', 'create', 'store', 'show']);
+            Route::post('Permisos/{permiso}/aprobar', [PermisoController::class, 'aprobar'])
+                ->name('Permisos.aprobar');
+            Route::post('Permisos/{permiso}/rechazar', [PermisoController::class, 'rechazar'])
+                ->name('Permisos.rechazar');
         });
     });
