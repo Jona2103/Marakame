@@ -6,6 +6,11 @@ use Illuminate\Database\Eloquent\Model;
 
 class Suministro extends Model
 {
+    const CATEGORIAS_MEDICAS = [
+        'Insumos Médicos',
+        // Futuros: 'Medicamentos', 'Material de Curación', 'Reactivos'
+    ];
+
     protected $table = 'suministros';
 
     protected $fillable = [
@@ -34,5 +39,10 @@ class Suministro extends Model
     public function scopeCategoria($query, string $categoria)
     {
         return $query->where('categoria', $categoria);
+    }
+
+    public function scopeCategoriasMedicas($query)
+    {
+        return $query->whereIn('categoria', self::CATEGORIAS_MEDICAS);
     }
 }

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Modulos\MED\AtencionPersonalController;
+use App\Http\Controllers\Modulos\MED\RequisicionController;
 use App\Http\Controllers\Modulos\MED\AvisosMedicosController;
 use App\Http\Controllers\Modulos\MED\HistoriaClinicaController;
 use App\Http\Controllers\Modulos\MED\MedicamentoControladoController;
@@ -52,4 +53,17 @@ Route::middleware(['auth', 'permission:medical,read'])
 
         Route::get('AvisosMedicos', [AvisosMedicosController::class, 'index'])->name('AvisosMedicos.index');
         Route::post('AvisosMedicos/{idAviso}/resolver', [AvisosMedicosController::class, 'resolver'])->name('AvisosMedicos.resolver');
+
+        Route::resource('Requisiciones', RequisicionController::class)
+            ->only(['index', 'create', 'store', 'show', 'destroy'])
+            ->parameters(['Requisiciones' => 'requisicion']);
+
+        Route::post('Requisiciones/{requisicion}/aprobar', [RequisicionController::class, 'approve'])
+            ->name('Requisiciones.approve');
+
+        Route::post('Requisiciones/{requisicion}/rechazar', [RequisicionController::class, 'reject'])
+            ->name('Requisiciones.reject');
+
+        Route::post('Suministros/quick-store', [RequisicionController::class, 'quickStoreSuministro'])
+            ->name('Suministros.quickStore');
     });

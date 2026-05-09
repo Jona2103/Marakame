@@ -12,25 +12,33 @@ class Requisicion extends Model
     protected $table = 'requisiciones';
 
     protected $fillable = [
-        'folio_requisicion', 'fecha_solicitud', 'area_solicitante',
-        'numero_consecutivo', 'justificacion',
+        'folio_requisicion', 'fecha_solicitud', 'fecha_necesaria', 'area_solicitante',
+        'numero_consecutivo', 'justificacion', 'total_estimado',
+        'origen_clinico_type', 'origen_clinico_id',
         'aprobacion_jefe_area', 'jefe_area_usuario_id', 'jefe_area_aprobado_en',
         'aprobacion_administracion', 'administracion_usuario_id', 'administracion_aprobado_en',
         'aprobacion_direccion', 'direccion_usuario_id', 'direccion_aprobado_en',
-        'estatus', 'creado_por',
+        'estatus', 'motivo_rechazo', 'creado_por',
     ];
 
     protected function casts(): array
     {
         return [
-            'fecha_solicitud'          => 'date',
-            'aprobacion_jefe_area'     => 'boolean',
-            'aprobacion_administracion'=> 'boolean',
-            'aprobacion_direccion'     => 'boolean',
-            'jefe_area_aprobado_en'    => 'datetime',
-            'administracion_aprobado_en' => 'datetime',
-            'direccion_aprobado_en'    => 'datetime',
+            'fecha_solicitud'           => 'date',
+            'fecha_necesaria'           => 'date',
+            'total_estimado'            => 'decimal:2',
+            'aprobacion_jefe_area'      => 'boolean',
+            'aprobacion_administracion' => 'boolean',
+            'aprobacion_direccion'      => 'boolean',
+            'jefe_area_aprobado_en'     => 'datetime',
+            'administracion_aprobado_en'=> 'datetime',
+            'direccion_aprobado_en'     => 'datetime',
         ];
+    }
+
+    public function origenClinico()
+    {
+        return $this->morphTo('origen_clinico');
     }
 
     public function articulos()

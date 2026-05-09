@@ -60,6 +60,13 @@ class Personal extends Model
         return $this->belongsTo(Role::class, 'rol_clave', 'clave');
     }
 
+    public static function jefeMedicoActivo(): ?self
+    {
+        return self::where('rol_clave', 'jefe_medico')
+            ->where('activo', true)
+            ->first();
+    }
+
     public function getRolConfigAttribute(): array
     {
         if (! $this->rol_clave) {
