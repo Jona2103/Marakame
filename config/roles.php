@@ -440,7 +440,12 @@ return [
         ],
         'agenda_clinica'    => ['jefe_clinico', 'consejero_asignado', 'coterapeuta', 'terapeuta_post', 'terapeuta_grupo'],
         'requisiciones_cli' => ['jefe_clinico'],
-        'requisiciones_ter' => ['coterapeuta', 'terapeuta_grupo', 'terapeuta_post', 'consejero_asignado'],
+        'requisiciones_ter' => ['coterapeuta', 'terapeuta_grupo', 'terapeuta_post', 'consejero_asignado', 'psicologo', 'psychologist', 'encargada_familia'],
+        'requisiciones_med' => [
+            'jefe_medico', 'medico', 'nutriologo', 'enfermero',
+            'doctor', 'nutritionist', 'nurse',
+            'director', 'director_admin',
+        ],
     ],
 
     /*
@@ -581,6 +586,12 @@ return [
                 ['label' => 'Personal',     'route' => 'ADM.Personal.index',     'icon' => 'icon-pacientes.png',  'prefix' => 'ADM.Personal'],
                 ['label' => 'Incidencias',  'route' => 'ADM.Incidencias.index',  'icon' => 'icon-documentos.png', 'prefix' => 'ADM.Incidencias'],
                 ['label' => 'Permisos',     'route' => 'ADM.Permisos.index',     'icon' => 'icon-documentos.png', 'prefix' => 'ADM.Permisos'],
+            ],
+        ],
+        [
+            'key'   => 'requisiciones_med',
+            'items' => [
+                ['label' => 'Requisiciones', 'route' => 'MED.Requisiciones.index', 'icon' => 'icon-documentos.png', 'prefix' => 'MED.Requisiciones'],
             ],
         ],
         [

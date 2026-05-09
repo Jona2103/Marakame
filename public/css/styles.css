@@ -651,6 +651,7 @@ display: block;
   color: white;
   font-weight: 600;
   font-size: 13px;
+  letter-spacing: 0.2px;
   padding: 9px 20px;
   border-radius: var(--mk-radius);
   transition: var(--mk-transition);
@@ -664,12 +665,35 @@ display: block;
   box-shadow: 0 4px 12px rgba(var(--mk-primary-rgb), 0.3);
 }
 
+.btn-primary-mk:active {
+  transform: translateY(0);
+  box-shadow: none;
+  background: var(--mk-primary-dark);
+  border-color: var(--mk-primary-dark);
+  color: white;
+}
+
+.btn-primary-mk:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(var(--mk-primary-rgb), 0.2);
+}
+
+.btn-primary-mk:disabled,
+.btn-primary-mk.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+  pointer-events: none;
+}
+
 .btn-accent-mk {
   background: var(--mk-accent);
   border-color: var(--mk-accent);
   color: white;
   font-weight: 600;
   font-size: 13px;
+  letter-spacing: 0.2px;
   padding: 9px 20px;
   border-radius: var(--mk-radius);
   transition: var(--mk-transition);
@@ -683,12 +707,26 @@ display: block;
   box-shadow: 0 4px 12px rgba(var(--mk-accent-rgb), 0.3);
 }
 
+.btn-accent-mk:active {
+  transform: translateY(0);
+  box-shadow: none;
+  background: var(--mk-accent-dark);
+  border-color: var(--mk-accent-dark);
+  color: white;
+}
+
+.btn-accent-mk:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(var(--mk-accent-rgb), 0.25);
+}
+
 .btn-outline-mk {
   background: transparent;
   border: 1.5px solid var(--mk-primary);
   color: var(--mk-primary);
   font-weight: 600;
   font-size: 13px;
+  letter-spacing: 0.2px;
   padding: 9px 20px;
   border-radius: var(--mk-radius);
   transition: var(--mk-transition);
@@ -696,7 +734,47 @@ display: block;
 
 .btn-outline-mk:hover {
   background: var(--mk-primary);
+  border-color: var(--mk-primary);
   color: white;
+}
+
+.btn-outline-mk:active {
+  background: var(--mk-primary-dark);
+  border-color: var(--mk-primary-dark);
+  color: white;
+}
+
+.btn-outline-mk:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(var(--mk-primary-rgb), 0.15);
+}
+
+/* Tertiary / ghost — for cancel and low-hierarchy actions */
+.btn-ghost-mk {
+  background: transparent;
+  border: none;
+  color: var(--mk-text-secondary);
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.2px;
+  padding: 9px 20px;
+  border-radius: var(--mk-radius);
+  transition: var(--mk-transition);
+}
+
+.btn-ghost-mk:hover {
+  background: rgba(0, 0, 0, 0.05);
+  color: var(--mk-text);
+}
+
+.btn-ghost-mk:active {
+  background: rgba(0, 0, 0, 0.09);
+  color: var(--mk-text);
+}
+
+.btn-ghost-mk:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.1);
 }
 
 /* ---- Quick Action Buttons ---- */

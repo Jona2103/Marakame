@@ -38,8 +38,8 @@
   border:1.5px solid rgba(22,163,74,.25);
 }
 .action-panel-title {
-  font-size:12px; font-weight:800; letter-spacing:.6px;
-  text-transform:uppercase; margin-bottom:14px;
+  font-size:12px; font-weight:800; letter-spacing:.4px;
+  margin-bottom:14px;
   display:flex; align-items:center; gap:8px;
 }
 .qty-input {
@@ -67,9 +67,26 @@
 </div>
 
 @if(session('success'))
-  <div class="alert alert-success mt-3 d-print-none" style="border-radius:10px;font-size:13px;">
-    <i class="fas fa-check-circle me-2"></i>{{ session('success') }}
+<div class="content-card animate-in mt-3 mb-0 d-print-none"
+     style="border:1.5px solid rgba(22,163,74,.25);background:rgba(22,163,74,.04);">
+  <div class="card-body" style="padding:14px 20px;">
+    <div class="d-flex align-items-start gap-3">
+      <div style="width:38px;height:38px;border-radius:50%;background:rgba(22,163,74,.12);
+                  display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+        <i class="fas fa-check-circle" style="color:#16A34A;font-size:17px;"></i>
+      </div>
+      <div>
+        <div style="font-size:13px;font-weight:700;color:#16A34A;margin-bottom:2px;">
+          Requisición enviada exitosamente
+        </div>
+        <div style="font-size:12px;color:var(--mk-text-secondary);">
+          {{ session('success') }}.
+          El Jefe de Área recibirá la solicitud para su revisión.
+        </div>
+      </div>
+    </div>
   </div>
+</div>
 @endif
 @if(session('error'))
   <div class="alert alert-danger mt-3 d-print-none" style="border-radius:10px;font-size:13px;">
@@ -139,8 +156,8 @@
           </div>
         </div>
         @if($requisicion->justificacion)
-        <div class="mt-3 p-3" style="background:#F9F9F9;border-radius:10px;border-left:3px solid var(--mk-primary);">
-          <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--mk-text-secondary);margin-bottom:6px;">Justificación</div>
+        <div class="mt-3 p-3" style="background:#F9F9F9;border-radius:10px;border:1px solid #EBEBEB;">
+          <div style="font-size:11px;font-weight:700;letter-spacing:.3px;color:var(--mk-text-secondary);margin-bottom:6px;">Justificación</div>
           <div style="font-size:13px;line-height:1.7;">{{ $requisicion->justificacion }}</div>
         </div>
         @endif
@@ -323,7 +340,7 @@
         </a>
       </div>
     @elseif($esRechazada)
-      <div class="content-card mb-4" style="border-top:3px solid #DC2626;">
+      <div class="content-card mb-4" style="background:rgba(220,53,69,.05);border:1.5px solid rgba(220,53,69,.25);">
         <div class="card-body text-center" style="color:#DC2626;">
           <i class="fas fa-times-circle mb-2" style="font-size:28px;"></i>
           <div style="font-size:13px;font-weight:700;">Requisición Rechazada</div>
