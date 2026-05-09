@@ -29,9 +29,34 @@ class ExpedienteController extends Controller
         return $personal ?? DB::table('personal')->select('id')->first();
     }
 
+    private const ROLES_TER = ['coterapeuta', 'terapeuta_grupo', 'terapeuta_post', 'consejero_asignado'];
+
+    private function personalId(): ?string
+    {
+        $row = DB::table('personal')
+            ->join('usuarios', 'personal.id_usuario', '=', 'usuarios.id_usuario')
+            ->where('usuarios.correo', auth()->user()->email)
+            ->value('personal.id');
+
+        return $row;
+    }
+
+    private function expedientesAsignados(string $personalId): array
+    {
+        return DB::table('SESION')
+            ->where('ID_PERSONAL', $personalId)
+            ->pluck('ID_EXPEDIENTE')
+            ->unique()
+            ->values()
+            ->all();
+    }
+
     public function index()
     {
-        $expedientes = $this->joinChain()
+        $rolClave = auth()->user()?->personal?->rol_clave ?? '';
+        $esTerapeuta = in_array($rolClave, self::ROLES_TER);
+
+        $query = $this->joinChain()
             ->select(
                 'EXPEDIENTE.UUID',
                 'EXPEDIENTE.STATUS_ATENCION',
@@ -42,14 +67,31 @@ class ExpedienteController extends Controller
                 'persona.edad',
                 'persona.sexo'
             )
-            ->orderByDesc('EXPEDIENTE.FECHA_APERTURA')
-            ->paginate(15);
+            ->orderByDesc('EXPEDIENTE.FECHA_APERTURA');
+
+        if ($esTerapeuta) {
+            $pid = $this->personalId();
+            if ($pid) {
+                $query->whereIn('EXPEDIENTE.UUID', $this->expedientesAsignados($pid));
+            } else {
+                $query->whereRaw('1 = 0'); // No personal record — show nothing
+            }
+        }
+
+        $expedientes = $query->paginate(15);
 
         return view('modulos.cli.expediente.index', compact('expedientes'));
     }
 
     public function show(string $uuid)
     {
+        $rolClave = auth()->user()?->personal?->rol_clave ?? '';
+        if (in_array($rolClave, self::ROLES_TER)) {
+            $pid = $this->personalId();
+            $permitido = $pid && in_array($uuid, $this->expedientesAsignados($pid));
+            abort_if(!$permitido, 403, 'No tienes acceso a este expediente.');
+        }
+
         $expediente = $this->joinChain()
             ->where('EXPEDIENTE.UUID', $uuid)
             ->select(

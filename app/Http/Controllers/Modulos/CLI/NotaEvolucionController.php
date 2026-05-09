@@ -7,28 +7,96 @@ use App\Models\Admission;
 use App\Models\EvolutionNote;
 use App\Models\Patient;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class NotaEvolucionController extends Controller
 {
+    private const ROLES_TER = ['coterapeuta', 'terapeuta_grupo', 'terapeuta_post', 'consejero_asignado'];
+
+    private function personalId(): ?string
+    {
+        return DB::table('personal')
+            ->join('usuarios', 'personal.id_usuario', '=', 'usuarios.id_usuario')
+            ->where('usuarios.correo', auth()->user()->email)
+            ->value('personal.id');
+    }
+
     public function index(Request $request)
     {
-        $query = EvolutionNote::with('patient', 'author');
+        $expedienteId = $request->input('expediente_id');
+        $tabActivo    = $request->input('tab', 'Psicología');
 
-        if ($patientId = $request->input('patient_id')) {
-            $query->where('patient_id', $patientId);
+        $rolClave    = auth()->user()?->personal?->rol_clave ?? '';
+        $esTerapeuta = in_array($rolClave, self::ROLES_TER);
+
+        $expQuery = DB::table('EXPEDIENTE')
+            ->join('pacientes', 'EXPEDIENTE.ID_PACIENTE_FK', '=', 'pacientes.id_paciente')
+            ->join('aspirante', 'pacientes.id_aspirante',    '=', 'aspirante.id_aspirante')
+            ->join('persona',   'aspirante.id_persona',      '=', 'persona.id_persona')
+            ->select('EXPEDIENTE.UUID', 'persona.nombre', 'EXPEDIENTE.STATUS_ATENCION')
+            ->orderByDesc('EXPEDIENTE.FECHA_APERTURA');
+
+        if ($esTerapeuta) {
+            $pid = $this->personalId();
+            if ($pid) {
+                $asignados = DB::table('SESION')
+                    ->where('ID_PERSONAL', $pid)
+                    ->pluck('ID_EXPEDIENTE')
+                    ->unique()
+                    ->values()
+                    ->all();
+                $expQuery->whereIn('EXPEDIENTE.UUID', $asignados);
+            } else {
+                $expQuery->whereRaw('1 = 0');
+            }
         }
 
-        if ($type = $request->input('note_type')) {
-            $query->ofType($type);
+        $expedientes = $expQuery->get();
+
+        $expediente = null;
+        $sesionesTab = [];
+        $tabNames = ['Psicología', 'Consejería', 'Familia', 'Evaluaciones', 'Seguimiento'];
+
+        if ($expedienteId) {
+            // Terapeutas can only query expedientes they appear in
+            if ($esTerapeuta && !$expedientes->contains('UUID', $expedienteId)) {
+                $expedienteId = null;
+            }
         }
 
-        if ($request->boolean('unsigned')) {
-            $query->unsigned();
+        if ($expedienteId) {
+            $expediente = DB::table('EXPEDIENTE')
+                ->join('pacientes', 'EXPEDIENTE.ID_PACIENTE_FK', '=', 'pacientes.id_paciente')
+                ->join('aspirante', 'pacientes.id_aspirante',    '=', 'aspirante.id_aspirante')
+                ->join('persona',   'aspirante.id_persona',      '=', 'persona.id_persona')
+                ->where('EXPEDIENTE.UUID', $expedienteId)
+                ->select('EXPEDIENTE.UUID', 'EXPEDIENTE.STATUS_ATENCION', 'persona.nombre')
+                ->first();
+
+            foreach ($tabNames as $tab) {
+                $sesionesTab[$tab] = DB::table('SESION')
+                    ->leftJoin('personal', 'SESION.ID_PERSONAL', '=', 'personal.id')
+                    ->where('SESION.ID_EXPEDIENTE', $expedienteId)
+                    ->where('SESION.TIPO_SESION', 'LIKE', $tab . '%')
+                    ->select(
+                        'SESION.UUID as sesion_uuid',
+                        'SESION.FECHA',
+                        'SESION.TIPO_SESION',
+                        'SESION.DESCRIPCION',
+                        'SESION.OBSERVACIONES',
+                        'SESION.DURACION_MINUTOS',
+                        'personal.nombre as terapeuta_nombre',
+                        'personal.apellido as terapeuta_apellido'
+                    )
+                    ->orderByDesc('SESION.FECHA')
+                    ->get();
+            }
         }
 
-        $notes = $query->orderByDesc('note_date')->paginate(15);
-
-        return view('modulos.cli.notas.index', compact('notes'));
+        return view('modulos.cli.notas.index', compact(
+            'expedientes', 'expediente', 'expedienteId',
+            'sesionesTab', 'tabNames', 'tabActivo'
+        ));
     }
 
     public function create(Request $request)

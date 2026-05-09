@@ -1,6 +1,6 @@
 @php
   $user = Auth::user();
-  $role = $user->role ?? 'guest';
+  $role = $user->personal?->rol_clave ?? $user->role ?? 'guest';
   $homeRoute = $user?->homeRoute() ?? 'dashboard';
   $sidebarSections = config('roles.sidebar_sections');
   $sidebarMenu = config('roles.sidebar_menu');
@@ -24,6 +24,9 @@
     @foreach($sidebarMenu as $group)
       @if(in_array($role, $sidebarSections[$group['key']] ?? []))
         @foreach($group['items'] as $item)
+          @if(in_array($role, $item['exclude_roles'] ?? []))
+            @continue
+          @endif
           @php
             $targetRoute = $item['route'] === 'dashboard' ? $homeRoute : $item['route'];
             $isActive = $item['route'] === 'dashboard'

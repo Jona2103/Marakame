@@ -81,6 +81,12 @@
 .btn-rechazar { background:transparent; color:#DC2626; border:1.5px solid #DC2626; border-radius:8px; padding:4px 14px; font-size:11px; font-weight:700; cursor:pointer; transition:background .15s; }
 .btn-rechazar:hover { background:rgba(220,38,38,.08); }
 .aviso-badge  { display:inline-flex; align-items:center; justify-content:center; background:#DC2626; color:#fff; border-radius:50%; width:20px; height:20px; font-size:11px; font-weight:700; flex-shrink:0; }
+.aviso-icon-eliminacion { background:rgba(220,38,38,.1); color:#DC2626; }
+
+/* ── Delete button on event cards ── */
+.btn-del-appt { background:none; border:none; color:#DC2626; opacity:0; cursor:pointer; padding:4px 6px; border-radius:6px; transition:opacity .15s, background .15s; flex-shrink:0; align-self:center; }
+.appt:hover .btn-del-appt { opacity:1; }
+.btn-del-appt:hover { background:rgba(220,38,38,.1); }
 
 /* ── KPI ── */
 .kpi-selectable { cursor:pointer; border-top:none !important; transition:background .25s, transform .2s, box-shadow .2s !important; }
@@ -260,6 +266,9 @@
                             </div>
                             <div class="appt-title" x-text="a.titulo"></div>
                           </div>
+                          <button class="btn-del-appt" @click.stop="eliminarSesion(a.actividadId)" title="Eliminar sesión">
+                            <i class="fas fa-trash-alt" style="font-size:12px;"></i>
+                          </button>
                         </div>
                       </template>
                     </div>
@@ -292,13 +301,21 @@
       <div class="card-body" id="avisosBody" style="padding:0 18px;max-height:560px;overflow-y:auto;">
 
         @forelse($avisos ?? [] as $aviso)
+        @php
+          [$iconClass, $iconFa] = match($aviso->tipo) {
+            'sesion_individual'     => ['aviso-icon-sesion',      'fa-calendar-plus'],
+            'solicitud_eliminacion' => ['aviso-icon-eliminacion',  'fa-trash-alt'],
+            default                 => ['aviso-icon-consejero',    'fa-user-plus'],
+          };
+        @endphp
         <div class="aviso-row" id="aviso-{{ $aviso->id }}">
-          <div class="aviso-icon {{ $aviso->tipo === 'sesion_individual' ? 'aviso-icon-sesion' : 'aviso-icon-consejero' }}">
-            <i class="fas {{ $aviso->tipo === 'sesion_individual' ? 'fa-calendar-plus' : 'fa-user-plus' }}"></i>
+          <div class="aviso-icon {{ $iconClass }}">
+            <i class="fas {{ $iconFa }}"></i>
           </div>
           <div style="flex:1;min-width:0;">
             <div style="font-size:12px;font-weight:700;color:var(--mk-text);">
               @if($aviso->tipo === 'sesion_individual') Sesión individual
+              @elseif($aviso->tipo === 'solicitud_eliminacion') Solicitud de eliminación
               @else Consejero asignado
               @endif
             </div>
@@ -310,7 +327,7 @@
             @if($aviso->descripcion)
               <div style="font-size:11px;color:var(--mk-text-secondary);margin-top:2px;">{{ $aviso->descripcion }}</div>
             @endif
-            @if($aviso->tipo === 'sesion_individual' && $aviso->referencia_id)
+            @if(in_array($aviso->tipo, ['sesion_individual', 'solicitud_eliminacion']) && $aviso->referencia_id)
               @php $act = \App\Models\ActividadCalendario::find((int) $aviso->referencia_id); @endphp
               @if($act)
                 <div style="font-size:11px;color:var(--mk-text-secondary);margin-top:3px;">
@@ -326,6 +343,13 @@
                 <i class="fas fa-check me-1"></i>Aprobar
               </button>
               <button class="btn-rechazar" onclick="accionAviso({{ $aviso->id }}, {{ $aviso->referencia_id }}, 'reject')">
+                <i class="fas fa-times me-1"></i>Rechazar
+              </button>
+              @elseif($aviso->tipo === 'solicitud_eliminacion' && $aviso->referencia_id)
+              <button class="btn-aprobar" style="background:#DC2626;" onclick="accionEliminacion({{ $aviso->id }}, {{ $aviso->referencia_id }}, 'approve')">
+                <i class="fas fa-trash me-1"></i>Aprobar eliminación
+              </button>
+              <button class="btn-rechazar" onclick="accionEliminacion({{ $aviso->id }}, {{ $aviso->referencia_id }}, 'reject')">
                 <i class="fas fa-times me-1"></i>Rechazar
               </button>
               @endif
@@ -354,14 +378,26 @@
   </div>
 </div>
 
+{{-- ── Modal: Eliminar sesión del calendario ── --}}
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+  <div class="modal-dialog modal-dialog-centered" style="max-width:400px;">
+    <div class="modal-content" style="border-radius:18px;border:none;box-shadow:0 24px 64px rgba(0,0,0,.18);">
+      <div class="modal-body text-center p-5" id="deleteModalBody"></div>
+    </div>
+  </div>
+</div>
+
 @endsection
 
 @push('scripts')
 <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 <script>
-const CSRF         = '{{ csrf_token() }}';
-const APPROVE_TPL  = '{{ route("CLI.Calendario.approve", ["actividad" => "__ID__"]) }}';
-const REJECT_TPL   = '{{ route("CLI.Calendario.reject",  ["actividad" => "__ID__"]) }}';
+const CSRF             = '{{ csrf_token() }}';
+const APPROVE_TPL      = '{{ route("CLI.Calendario.approve",       ["actividad" => "__ID__"]) }}';
+const REJECT_TPL       = '{{ route("CLI.Calendario.reject",        ["actividad" => "__ID__"]) }}';
+const DELETE_TPL       = '{{ route("CLI.Calendario.destroy",       ["actividad" => "__ID__"]) }}';
+const APPROVE_DEL_TPL  = '{{ route("CLI.Calendario.approveDelete", ["actividad" => "__ID__"]) }}';
+const REJECT_DEL_TPL   = '{{ route("CLI.Calendario.rejectDelete",  ["actividad" => "__ID__"]) }}';
 const SLOT_H       = 72;
 
 function agendaHomeApp(eventos, hoy, anio, mes, agendaUrl) {
@@ -503,9 +539,10 @@ async function confirmarAviso() {
   }
 }
 
-function cerrarYLimpiar() {
+function cerrarYLimpiar(avisoId) {
+  const id = avisoId ?? _avisoId;
   bootstrap.Modal.getInstance(document.getElementById('avisoModal')).hide();
-  const row = document.getElementById('aviso-' + _avisoId);
+  const row = document.getElementById('aviso-' + id);
   if (row) {
     row.style.transition = 'opacity .35s, max-height .35s';
     row.style.opacity = '0';
@@ -522,6 +559,122 @@ function cerrarYLimpiar() {
         n <= 0 ? badge.remove() : (badge.textContent = n);
       }
     }, 350);
+  }
+}
+
+// ── Eliminar sesión directamente (jefe) ──
+let _delActId = null;
+
+function eliminarSesion(actividadId) {
+  _delActId = actividadId;
+  document.getElementById('deleteModalBody').innerHTML = `
+    <div style="width:64px;height:64px;border-radius:50%;background:rgba(220,38,38,.1);display:flex;align-items:center;justify-content:center;margin:0 auto 18px;">
+      <i class="fas fa-trash-alt" style="font-size:28px;color:#DC2626;"></i>
+    </div>
+    <h5 style="font-weight:700;color:#111827;margin-bottom:8px;">Eliminar sesión</h5>
+    <p style="color:#6B7280;font-size:13px;margin-bottom:0;">Esta acción eliminará la sesión del calendario clínico y notificará al equipo terapéutico.</p>
+    <div style="display:flex;gap:10px;justify-content:center;margin-top:24px;">
+      <button class="btn" style="background:#F3F4F6;color:#374151;font-weight:600;border-radius:10px;padding:8px 22px;font-size:13px;" data-bs-dismiss="modal">Cancelar</button>
+      <button class="btn" style="background:#DC2626;color:#fff;font-weight:700;border-radius:10px;padding:8px 22px;font-size:13px;" onclick="confirmarEliminar()">
+        <i class="fas fa-trash-alt me-1"></i>Eliminar
+      </button>
+    </div>
+  `;
+  bootstrap.Modal.getOrCreateInstance(document.getElementById('deleteModal')).show();
+}
+
+async function confirmarEliminar() {
+  const url = DELETE_TPL.replace('__ID__', _delActId);
+  const res = await fetch(url, {
+    method: 'DELETE',
+    headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': CSRF },
+  });
+  if (res.ok) {
+    document.getElementById('deleteModalBody').innerHTML = `
+      <div style="width:64px;height:64px;border-radius:50%;background:rgba(22,163,74,.1);display:flex;align-items:center;justify-content:center;margin:0 auto 18px;">
+        <i class="fas fa-check-circle" style="font-size:32px;color:#16A34A;"></i>
+      </div>
+      <h5 style="font-weight:700;color:#111827;margin-bottom:8px;">Sesión eliminada</h5>
+      <p style="color:#6B7280;font-size:13px;margin-bottom:0;">La sesión fue eliminada y el equipo clínico fue notificado.</p>
+      <button class="btn btn-primary-mk mt-4 px-5" onclick="cerrarDelete()">Aceptar</button>
+    `;
+  } else {
+    const data = await res.json().catch(() => ({}));
+    document.getElementById('deleteModalBody').innerHTML = `
+      <div style="width:64px;height:64px;border-radius:50%;background:rgba(220,38,38,.1);display:flex;align-items:center;justify-content:center;margin:0 auto 18px;">
+        <i class="fas fa-exclamation-triangle" style="font-size:32px;color:#DC2626;"></i>
+      </div>
+      <h5 style="font-weight:700;color:#111827;margin-bottom:8px;">Error</h5>
+      <p style="color:#6B7280;font-size:13px;margin-bottom:0;">${data.error ?? 'No se pudo eliminar. Intenta de nuevo.'}</p>
+      <button class="btn btn-primary-mk mt-4 px-5" data-bs-dismiss="modal">Cerrar</button>
+    `;
+  }
+}
+
+function cerrarDelete() {
+  bootstrap.Modal.getInstance(document.getElementById('deleteModal')).hide();
+  location.reload();
+}
+
+// ── Aprobar / Rechazar solicitud de eliminación ──
+let _elimAvisoId = null, _elimActId = null, _elimAccion = null;
+
+function accionEliminacion(avisoId, actividadId, accion) {
+  _elimAvisoId = avisoId; _elimActId = actividadId; _elimAccion = accion;
+  const esAprobar  = accion === 'approve';
+  const color      = esAprobar ? '#DC2626' : '#6B7280';
+  const icon       = esAprobar ? 'fa-trash-alt' : 'fa-ban';
+  const bg         = esAprobar ? 'rgba(220,38,38,.1)' : 'rgba(107,114,128,.1)';
+  const label      = esAprobar ? 'Aprobar eliminación' : 'Rechazar solicitud';
+  const desc       = esAprobar
+    ? 'La sesión será eliminada del calendario y el equipo clínico será notificado.'
+    : 'La solicitud de eliminación será rechazada y el terapeuta será notificado.';
+
+  document.getElementById('avisoModalBody').innerHTML = `
+    <div style="width:64px;height:64px;border-radius:50%;background:${bg};display:flex;align-items:center;justify-content:center;margin:0 auto 18px;">
+      <i class="fas ${icon}" style="font-size:30px;color:${color};"></i>
+    </div>
+    <h5 style="font-weight:700;color:#111827;margin-bottom:8px;">${label}</h5>
+    <p style="color:#6B7280;font-size:13px;margin-bottom:0;">${desc}</p>
+    <div style="display:flex;gap:10px;justify-content:center;margin-top:24px;">
+      <button class="btn" style="background:#F3F4F6;color:#374151;font-weight:600;border-radius:10px;padding:8px 22px;font-size:13px;" data-bs-dismiss="modal">Cancelar</button>
+      <button class="btn" style="background:${color};color:#fff;font-weight:700;border-radius:10px;padding:8px 22px;font-size:13px;" onclick="confirmarEliminacion()">
+        <i class="fas fa-check me-1"></i>Confirmar
+      </button>
+    </div>
+  `;
+  bootstrap.Modal.getOrCreateInstance(document.getElementById('avisoModal')).show();
+}
+
+async function confirmarEliminacion() {
+  const tpl = _elimAccion === 'approve' ? APPROVE_DEL_TPL : REJECT_DEL_TPL;
+  const url = tpl.replace('__ID__', _elimActId);
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': CSRF },
+  });
+  if (res.ok) {
+    const esAprobar = _elimAccion === 'approve';
+    document.getElementById('avisoModalBody').innerHTML = `
+      <div style="width:64px;height:64px;border-radius:50%;background:${esAprobar ? 'rgba(22,163,74,.1)' : 'rgba(107,114,128,.1)'};display:flex;align-items:center;justify-content:center;margin:0 auto 18px;">
+        <i class="fas ${esAprobar ? 'fa-check-circle' : 'fa-ban'}" style="font-size:32px;color:${esAprobar ? '#16A34A' : '#6B7280'};"></i>
+      </div>
+      <h5 style="font-weight:700;color:#111827;margin-bottom:8px;">${esAprobar ? 'Sesión eliminada' : 'Solicitud rechazada'}</h5>
+      <p style="color:#6B7280;font-size:13px;margin-bottom:0;">
+        ${esAprobar ? 'La sesión fue eliminada y el equipo clínico fue notificado.' : 'La solicitud de eliminación fue rechazada.'}
+      </p>
+      <button class="btn btn-primary-mk mt-4 px-5" onclick="cerrarYLimpiar(${_elimAvisoId})">Aceptar</button>
+    `;
+  } else {
+    const data = await res.json().catch(() => ({}));
+    document.getElementById('avisoModalBody').innerHTML = `
+      <div style="width:64px;height:64px;border-radius:50%;background:rgba(220,38,38,.1);display:flex;align-items:center;justify-content:center;margin:0 auto 18px;">
+        <i class="fas fa-exclamation-triangle" style="font-size:32px;color:#DC2626;"></i>
+      </div>
+      <h5 style="font-weight:700;color:#111827;margin-bottom:8px;">Ocurrió un error</h5>
+      <p style="color:#6B7280;font-size:13px;margin-bottom:0;">${data.error ?? 'No se pudo procesar la acción.'}</p>
+      <button class="btn btn-primary-mk mt-4 px-5" data-bs-dismiss="modal">Cerrar</button>
+    `;
   }
 }
 
