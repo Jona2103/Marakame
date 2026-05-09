@@ -155,19 +155,124 @@ class CalendarioController extends Controller
     {
         $rolClave = auth()->user()->personal?->rol_clave ?? '';
         $esJefe   = $rolClave === 'jefe_clinico';
-        $uuid     = auth()->user()->id_usuario;
 
-        if (!$esJefe && $actividad->creado_por !== $uuid) {
+        if (!$esJefe) {
             return response()->json(['error' => 'Sin permiso.'], 403);
         }
 
-        if (!$esJefe && $actividad->tipo_sesion === 'grupo') {
-            return response()->json(['error' => 'Solo el Jefe Clínico puede eliminar actividades grupales.'], 403);
+        $titulo = $actividad->titulo;
+        $actividad->delete();
+
+        // Notify all clinical staff
+        $this->notificarPersonalClinico(
+            'sesion_eliminada',
+            $titulo,
+            'El Jefe Clínico eliminó esta sesión del calendario clínico.',
+        );
+
+        return response()->json(['ok' => true]);
+    }
+
+    public function requestDelete(ActividadCalendario $actividad): JsonResponse
+    {
+        $rolClave = auth()->user()->personal?->rol_clave ?? '';
+        $uuid     = auth()->user()->id_usuario;
+
+        if (!in_array($rolClave, self::$rolesTer)) {
+            return response()->json(['error' => 'Sin permiso.'], 403);
         }
+
+        if ($actividad->creado_por !== $uuid) {
+            return response()->json(['error' => 'Solo puedes solicitar eliminar tus propias sesiones.'], 403);
+        }
+
+        $yaExiste = NotificacionJefe::where('referencia_id', $actividad->id)
+            ->where('tipo', 'solicitud_eliminacion')
+            ->where('estatus', 'pendiente')
+            ->exists();
+
+        if ($yaExiste) {
+            return response()->json(['ok' => true, 'yaEnviado' => true]);
+        }
+
+        NotificacionJefe::create([
+            'tipo'           => 'solicitud_eliminacion',
+            'titulo'         => $actividad->titulo,
+            'descripcion'    => 'El terapeuta solicita eliminar esta sesión del calendario.',
+            'para_rol'       => 'jefe_clinico',
+            'solicitado_por' => $uuid,
+            'referencia_id'  => $actividad->id,
+            'estatus'        => 'pendiente',
+        ]);
+
+        return response()->json(['ok' => true, 'yaEnviado' => false]);
+    }
+
+    public function approveDeleteRequest(ActividadCalendario $actividad): JsonResponse
+    {
+        $rolClave = auth()->user()->personal?->rol_clave ?? '';
+        if ($rolClave !== 'jefe_clinico') {
+            return response()->json(['error' => 'Sin permiso.'], 403);
+        }
+
+        $titulo = $actividad->titulo;
+
+        NotificacionJefe::where('referencia_id', $actividad->id)
+            ->where('tipo', 'solicitud_eliminacion')
+            ->where('estatus', 'pendiente')
+            ->update([
+                'estatus'      => 'aprobado',
+                'atendido_por' => auth()->user()->id_usuario,
+                'atendido_en'  => now(),
+            ]);
 
         $actividad->delete();
 
+        $this->notificarPersonalClinico(
+            'sesion_eliminada',
+            $titulo,
+            'El Jefe Clínico aprobó la eliminación de esta sesión.',
+        );
+
         return response()->json(['ok' => true]);
+    }
+
+    public function rejectDeleteRequest(ActividadCalendario $actividad): JsonResponse
+    {
+        $rolClave = auth()->user()->personal?->rol_clave ?? '';
+        if ($rolClave !== 'jefe_clinico') {
+            return response()->json(['error' => 'Sin permiso.'], 403);
+        }
+
+        NotificacionJefe::where('referencia_id', $actividad->id)
+            ->where('tipo', 'solicitud_eliminacion')
+            ->where('estatus', 'pendiente')
+            ->update([
+                'estatus'      => 'rechazado',
+                'atendido_por' => auth()->user()->id_usuario,
+                'atendido_en'  => now(),
+            ]);
+
+        return response()->json(['ok' => true]);
+    }
+
+    private function notificarPersonalClinico(string $tipo, string $titulo, string $descripcion): void
+    {
+        $uuids = \Illuminate\Support\Facades\DB::table('personal')
+            ->whereIn('rol_clave', self::$rolesTer)
+            ->pluck('id_usuario');
+
+        foreach ($uuids as $uuid) {
+            NotificacionJefe::create([
+                'tipo'                  => $tipo,
+                'titulo'                => $titulo,
+                'descripcion'           => $descripcion,
+                'para_rol'              => 'terapeuta',
+                'solicitado_por'        => $uuid,
+                'estatus'               => 'informativo',
+                'leido_por_solicitante' => false,
+            ]);
+        }
     }
 
     private function toFcEvent(ActividadCalendario $act, string $date): array

@@ -151,21 +151,89 @@ class ModuleDashboardController extends Controller
         $rolClave = auth()->user()?->personal?->rol_clave ?? '';
 
         if (in_array($rolClave, $rolesTerapeuticos)) {
-            $uuid      = auth()->user()->id_usuario;
-            $total     = \App\Models\Requisicion::where('creado_por', $uuid)->count();
-            $pendientes = \App\Models\Requisicion::where('creado_por', $uuid)
-                ->where('estatus', 'pendiente_jefe')->count();
-            $aprobadas  = \App\Models\Requisicion::where('creado_por', $uuid)
-                ->where('estatus', 'aprobada')->count();
+            $uuid = auth()->user()->id_usuario;
 
-            $respuestas = \App\Models\NotificacionJefe::with('atendidoPor.personal')
+            $total      = \App\Models\Requisicion::where('creado_por', $uuid)->count();
+            $pendientes = \App\Models\Requisicion::where('creado_por', $uuid)->where('estatus', 'pendiente_jefe')->count();
+            $aprobadas  = \App\Models\Requisicion::where('creado_por', $uuid)->where('estatus', 'aprobada')->count();
+
+            // Responses from jefe (approved/rejected) + broadcast sesion_eliminada (informativo)
+            $respuestas = \App\Models\NotificacionJefe::with('atendidoPor')
                 ->where('solicitado_por', $uuid)
-                ->whereIn('estatus', ['aprobado', 'rechazado'])
                 ->where('leido_por_solicitante', false)
-                ->orderByDesc('atendido_en')
+                ->where(function ($q) {
+                    $q->whereIn('estatus', ['aprobado', 'rechazado'])
+                      ->orWhere(function ($q2) {
+                          $q2->where('estatus', 'informativo')
+                             ->where('tipo', 'sesion_eliminada');
+                      });
+                })
+                ->orderByDesc('created_at')
                 ->get();
 
-            return view('modulos.cli.ter.home', compact('total', 'pendientes', 'aprobadas', 'respuestas'));
+            // Session requests still awaiting jefe decision
+            $sesionesPendientes = \App\Models\NotificacionJefe::where('solicitado_por', $uuid)
+                ->where('estatus', 'pendiente')
+                ->orderByDesc('created_at')
+                ->get();
+
+            // Agenda events for mini-calendar
+            $hoyStr    = $now->toDateString();
+            $anioHome  = $now->year;
+            $mesHome   = $now->month;
+            $inicioMes = $now->copy()->startOfMonth();
+            $finMes    = $now->copy()->endOfMonth();
+
+            $actividadesHome = \App\Models\ActividadCalendario::where('activo', true)
+                ->where('estatus', 'aprobada')->get();
+
+            $eventosHome = [];
+            $miUuid = auth()->user()->id_usuario;
+
+            foreach ($actividadesHome as $act) {
+                if ($act->tipo_evento === 'recurrente') {
+                    $cursor = $inicioMes->copy();
+                    while ($cursor->lte($finMes)) {
+                        if ($cursor->isoWeekday() === $act->dia_semana) {
+                            $eventosHome[] = [
+                                'id'          => "act_{$act->id}_{$cursor->toDateString()}",
+                                'actividadId' => $act->id,
+                                'creadoPor'   => $act->creado_por,
+                                'tipoEvento'  => $act->tipo_evento,
+                                'fecha'       => $cursor->toDateString(),
+                                'titulo'      => $act->titulo,
+                                'tipo_sesion' => $act->tipo_sesion,
+                                'hora_inicio' => substr($act->hora_inicio, 0, 5),
+                                'hora_fin'    => substr($act->hora_fin, 0, 5),
+                                'color'       => $act->color,
+                            ];
+                        }
+                        $cursor->addDay();
+                    }
+                } else {
+                    if ($act->fecha && $act->fecha->between($inicioMes, $finMes)) {
+                        $eventosHome[] = [
+                            'id'          => "act_{$act->id}_{$act->fecha->toDateString()}",
+                            'actividadId' => $act->id,
+                            'creadoPor'   => $act->creado_por,
+                            'tipoEvento'  => $act->tipo_evento,
+                            'fecha'       => $act->fecha->toDateString(),
+                            'titulo'      => $act->titulo,
+                            'tipo_sesion' => $act->tipo_sesion,
+                            'hora_inicio' => substr($act->hora_inicio, 0, 5),
+                            'hora_fin'    => substr($act->hora_fin, 0, 5),
+                            'color'       => $act->color,
+                        ];
+                    }
+                }
+            }
+            $eventosHomeJson = json_encode(array_values($eventosHome));
+
+            return view('modulos.cli.ter.home', compact(
+                'total', 'pendientes', 'aprobadas',
+                'respuestas', 'sesionesPendientes',
+                'eventosHomeJson', 'hoyStr', 'anioHome', 'mesHome', 'miUuid'
+            ));
         }
 
         $rolesTerapeuticos = ['consejero_asignado', 'coterapeuta', 'terapeuta_post', 'terapeuta_grupo'];
@@ -176,7 +244,8 @@ class ModuleDashboardController extends Controller
 
         $avisos = \App\Models\NotificacionJefe::with('solicitadoPor')
             ->where('para_rol', 'jefe_clinico')
-            ->where('estatus', 'pendiente')
+            ->whereIn('estatus', ['pendiente'])
+            ->orderByRaw("FIELD(tipo, 'solicitud_eliminacion', 'sesion_individual') DESC")
             ->orderByDesc('created_at')
             ->get();
 
@@ -198,6 +267,9 @@ class ModuleDashboardController extends Controller
                     if ($cursor->isoWeekday() === $act->dia_semana) {
                         $eventosHome[] = [
                             'id'          => "act_{$act->id}_{$cursor->toDateString()}",
+                            'actividadId' => $act->id,
+                            'creadoPor'   => $act->creado_por,
+                            'tipoEvento'  => $act->tipo_evento,
                             'fecha'       => $cursor->toDateString(),
                             'titulo'      => $act->titulo,
                             'tipo_sesion' => $act->tipo_sesion,
@@ -212,6 +284,9 @@ class ModuleDashboardController extends Controller
                 if ($act->fecha && $act->fecha->between($inicioMes, $finMes)) {
                     $eventosHome[] = [
                         'id'          => "act_{$act->id}_{$act->fecha->toDateString()}",
+                        'actividadId' => $act->id,
+                        'creadoPor'   => $act->creado_por,
+                        'tipoEvento'  => $act->tipo_evento,
                         'fecha'       => $act->fecha->toDateString(),
                         'titulo'      => $act->titulo,
                         'tipo_sesion' => $act->tipo_sesion,

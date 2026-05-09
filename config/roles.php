@@ -393,7 +393,8 @@ return [
         ],
         'clinica' => [
             'director', 'doctor', 'psicologo', 'nurse',
-            'jefe_clinico', 'encargada_familia', 'jefe_medico', 'medico',
+            'jefe_clinico', 'consejero_asignado', 'coterapeuta', 'terapeuta_post', 'terapeuta_grupo',
+            'encargada_familia', 'jefe_medico', 'medico',
             'enfermero', 'director_admin',
         ],
         'medico' => [
@@ -437,7 +438,7 @@ return [
             'unidad_juridica', 'unidad_transparencia', 'asistente_direccion',
             'director_admin', 'encargado_difusion',
         ],
-        'agenda_clinica'    => ['jefe_clinico'],
+        'agenda_clinica'    => ['jefe_clinico', 'consejero_asignado', 'coterapeuta', 'terapeuta_post', 'terapeuta_grupo'],
         'requisiciones_cli' => ['jefe_clinico'],
         'requisiciones_ter' => ['coterapeuta', 'terapeuta_grupo', 'terapeuta_post', 'consejero_asignado'],
     ],
@@ -524,7 +525,8 @@ return [
             'key'   => 'clinica',
             'items' => [
                 ['label' => 'Expediente Clínico', 'route' => 'CLI.Expedientes.index', 'icon' => 'icon-documentos.png', 'prefix' => 'CLI.Expedientes'],
-                ['label' => 'Planes Tratamiento', 'route' => 'CLI.Planes.index',      'icon' => 'icon-valoracion.png', 'prefix' => 'CLI.Planes'],
+                ['label' => 'Planes Tratamiento', 'route' => 'CLI.Planes.index',      'icon' => 'icon-valoracion.png', 'prefix' => 'CLI.Planes',
+                 'exclude_roles' => ['jefe_clinico']],
                 ['label' => 'Notas Evolución',    'route' => 'CLI.Notas.index',       'icon' => 'icon-documentos.png', 'prefix' => 'CLI.Notas'],
             ],
         ],

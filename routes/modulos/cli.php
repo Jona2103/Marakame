@@ -57,4 +57,7 @@ Route::middleware(['auth', 'permission:clinical,read'])
         Route::post('Calendario/{actividad}/approve', [CalendarioController::class, 'approve'])->name('Calendario.approve');
         Route::post('Calendario/{actividad}/reject',  [CalendarioController::class, 'reject'])->name('Calendario.reject');
         Route::delete('Calendario/{actividad}', [CalendarioController::class, 'destroy'])->name('Calendario.destroy');
+        Route::post('Calendario/{actividad}/solicitar-eliminacion', [CalendarioController::class, 'requestDelete'])->name('Calendario.requestDelete');
+        Route::post('Calendario/{actividad}/approve-delete', [CalendarioController::class, 'approveDeleteRequest'])->name('Calendario.approveDelete');
+        Route::post('Calendario/{actividad}/reject-delete',  [CalendarioController::class, 'rejectDeleteRequest'])->name('Calendario.rejectDelete');
     });
