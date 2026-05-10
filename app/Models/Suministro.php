@@ -11,6 +11,17 @@ class Suministro extends Model
         // Futuros: 'Medicamentos', 'Material de Curación', 'Reactivos'
     ];
 
+    const CATEGORIAS = [
+        'Insumos Médicos',
+        'Papelería',
+        'Artículos de Aseo',
+        'Alimentos',
+        'Ferretería',
+        'Mobiliario',
+        'Electrónica',
+        'Otros',
+    ];
+
     protected $table = 'suministros';
 
     protected $fillable = [
