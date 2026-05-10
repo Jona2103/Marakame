@@ -90,6 +90,18 @@
           value="{{ old('medicamento') }}" required>
       </div>
 
+      <div class="col-md-7">
+        <label class="mk-label">Descontar del Inventario Médico (Opcional)</label>
+        <select name="inventario_medico_id" class="form-select">
+          <option value="">-- No descontar de inventario --</option>
+          @foreach($medicamentosInventario as $inv)
+            <option value="{{ $inv->id }}" {{ old('inventario_medico_id') == $inv->id ? 'selected' : '' }}>
+              {{ $inv->nombre }} - {{ $inv->presentacion }} (Stock: {{ $inv->stock_actual }})
+            </option>
+          @endforeach
+        </select>
+      </div>
+
       <div class="col-md-3">
         <label class="mk-label">Presentación</label>
         <input type="text" name="presentacion" class="form-control" maxlength="100"

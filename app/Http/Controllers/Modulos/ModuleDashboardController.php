@@ -322,6 +322,7 @@ class ModuleDashboardController extends Controller
                 ['label' => 'Valoración médica', 'route' => 'MED.ValoracionMedica.index',       'icon' => 'fa-stethoscope'],
                 ['label' => 'Historia clínica',  'route' => 'MED.HistoriaClinica.index',        'icon' => 'fa-file-medical'],
                 ['label' => 'Nota de evolución', 'route' => 'MED.NotaEvolucion.index',          'icon' => 'fa-notes-medical'],
+                ['label' => 'Inventario Médico', 'route' => 'MED.InventarioMedico.index',       'icon' => 'fa-medkit'],
                 ['label' => 'Medicamentos',      'route' => 'MED.MedicamentoControlado.index',  'icon' => 'fa-pills'],
                 ['label' => 'Referencias',       'route' => 'MED.ReferenciaMedica.index',       'icon' => 'fa-share-square'],
                 ['label' => 'Atención personal', 'route' => 'MED.AtencionPersonal.index',       'icon' => 'fa-user-nurse'],
