@@ -1,137 +1,267 @@
 @extends('layouts.clinical')
 @section('title', 'Requisición ' . $requisicion->folio_requisicion)
-@section('page-title', 'Requisición')
+@section('page-title', 'Detalle de Requisición')
 
 @section('content')
-<div class="page-header d-print-none">
-  <div class="d-flex justify-content-between align-items-start">
-    <div>
-      <nav aria-label="breadcrumb"><ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="{{ route('ADS.dashboard') }}">Admisiones</a></li>
-        <li class="breadcrumb-item"><a href="{{ route('ADS.Requisiciones.index') }}">Requisiciones</a></li>
-        <li class="breadcrumb-item active">{{ $requisicion->folio_requisicion }}</li>
-      </ol></nav>
-      <h1>{{ $requisicion->folio_requisicion }}</h1>
-      <p class="text-muted small">Admisiones · {{ $requisicion->fecha_solicitud?->format('d/m/Y') ?? '—' }}</p>
-    </div>
-    <button onclick="window.print()" class="btn btn-outline-secondary btn-sm d-print-none">
-      <i class="fas fa-print me-1"></i>Imprimir
-    </button>
-  </div>
-</div>
 
-@if(session('success'))<div class="alert alert-success d-print-none">{{ session('success') }}</div>@endif
+@php
+use Carbon\Carbon;
+$hoy = Carbon::now()->startOfDay();
+$fnec = $requisicion->fecha_necesaria;
+$fnecVencida = $fnec && $fnec->lt($hoy) && ! in_array($requisicion->estatus, ['aprobada','rechazada']);
 
-{{-- Estado de aprobación --}}
-<div class="content-card mb-3 d-print-none">
-  <div class="card-body">
-    @php
-      $etiquetas = ['pendiente_administracion' => 'En revisión por Administración', 'pendiente_direccion' => 'En revisión por Dirección', 'aprobada' => 'Aprobada', 'rechazada' => 'Rechazada'];
-      $iconos    = ['pendiente_administracion' => 'fa-hourglass-half text-warning', 'pendiente_direccion' => 'fa-hourglass-half text-warning', 'aprobada' => 'fa-check-circle text-success', 'rechazada' => 'fa-times-circle text-danger'];
-    @endphp
-    <div class="d-flex align-items-center gap-3">
-      <div style="width:46px;height:46px;border-radius:50%;background:var(--mk-bg);border:2px solid #DEE2E6;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-        <i class="fas {{ $iconos[$requisicion->estatus] ?? 'fa-circle text-muted' }}" style="font-size:20px;"></i>
-      </div>
-      <div>
-        <div style="font-size:14px;font-weight:700;color:var(--mk-text);">
-          {{ $etiquetas[$requisicion->estatus] ?? $requisicion->estatus }}
+$pasos = [
+    [
+        'label'  => 'Solicitud creada',
+        'meta'   => 'Admisiones · ' . Carbon::parse($requisicion->fecha_solicitud)->isoFormat('D MMM YYYY')
+                  . ' · ' . ($requisicion->creadoPor?->name ?: 'Sin nombre'),
+        'estado' => 'ok',
+        'icon'   => 'fa-paper-plane',
+    ],
+    [
+        'label'  => 'Recursos Materiales',
+        'meta'   => $requisicion->aprobacion_administracion
+            ? 'Aprobado el ' . ($requisicion->administracion_aprobado_en?->isoFormat('D MMM YYYY') ?? 'fecha desconocida')
+            : ($requisicion->estatus === 'rechazada'
+                ? 'Rechazada' . ($requisicion->motivo_rechazo ? ': ' . $requisicion->motivo_rechazo : '')
+                : ($requisicion->estatus === 'pendiente_administracion' ? 'En revisión' : 'Pendiente')),
+        'estado' => $requisicion->aprobacion_administracion ? 'ok'
+            : ($requisicion->estatus === 'rechazada'             ? 'err'
+            : ($requisicion->estatus === 'pendiente_administracion' ? 'wait' : 'no')),
+        'icon'   => 'fa-boxes',
+    ],
+    [
+        'label'  => 'Dirección',
+        'meta'   => $requisicion->aprobacion_direccion
+            ? 'Aprobado el ' . ($requisicion->direccion_aprobado_en?->isoFormat('D MMM YYYY') ?? 'fecha desconocida')
+            : ($requisicion->estatus === 'pendiente_direccion' ? 'En revisión' : 'Pendiente'),
+        'estado' => $requisicion->aprobacion_direccion ? 'ok'
+            : ($requisicion->estatus === 'pendiente_direccion' ? 'wait' : 'no'),
+        'icon'   => 'fa-building',
+    ],
+];
+@endphp
+
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+        <div>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-1">
+                    <li class="breadcrumb-item">
+                        <a href="{{ route('ADS.Requisiciones.index') }}">Requisiciones</a>
+                    </li>
+                    <li class="breadcrumb-item active">{{ $requisicion->folio_requisicion }}</li>
+                </ol>
+            </nav>
+            <h1 class="mb-0">{{ $requisicion->folio_requisicion }}</h1>
         </div>
-        <div style="font-size:12px;color:var(--mk-text-secondary);margin-top:2px;">
-          @if($requisicion->estatus === 'pendiente_administracion')
-            Tu requisición fue enviada y está en espera de revisión por Administración.
-          @elseif($requisicion->estatus === 'pendiente_direccion')
-            Administración aprobó la requisición, pendiente de autorización por Dirección.
-          @elseif($requisicion->estatus === 'aprobada')
-            La requisición ha sido aprobada por Dirección.
-          @elseif($requisicion->estatus === 'rechazada')
-            La requisición fue rechazada.
-          @endif
+        <x-mk-status-pill :status="$requisicion->estatus" />
+    </div>
+</div>
+
+<div class="row g-4">
+
+    {{-- ── Columna principal ── --}}
+    <div class="col-lg-8">
+
+        {{-- Encabezado --}}
+        <div class="content-card animate-in mb-4">
+            <div class="card-body p-4">
+                <div style="display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--mk-text-secondary);">
+                    <span>
+                        <i class="fas fa-calendar me-1"></i>
+                        Solicitud: {{ Carbon::parse($requisicion->fecha_solicitud)->isoFormat('D [de] MMMM [de] YYYY') }}
+                    </span>
+                    @if($fnec)
+                    <span @if($fnecVencida) style="color:#DC2626;" @endif>
+                        <i class="fas fa-calendar-alt me-1"></i>
+                        Necesaria: {{ $fnec->isoFormat('D [de] MMMM [de] YYYY') }}
+                        @if($fnecVencida)
+                            <span style="font-size:11px;background:rgba(239,68,68,.12);color:#DC2626;border-radius:4px;padding:1px 6px;font-weight:600;margin-left:4px;">Vencida</span>
+                        @endif
+                    </span>
+                    @endif
+                    <span>
+                        <i class="fas fa-user me-1"></i>
+                        {{ $requisicion->creadoPor?->name ?: 'Sin nombre' }}
+                    </span>
+                </div>
+
+                @if($requisicion->justificacion)
+                <div style="border-top:1px solid #F0F0F0;margin-top:16px;padding-top:16px;">
+                    <div style="font-size:11px;font-weight:600;color:var(--mk-text-secondary);letter-spacing:0.2px;margin-bottom:8px;">Justificación</div>
+                    <p style="font-size:13px;line-height:1.7;color:var(--mk-text);margin:0;">{{ $requisicion->justificacion }}</p>
+                </div>
+                @endif
+
+                @if($requisicion->motivo_rechazo)
+                <div style="background:rgba(220,38,38,.04);border:1px solid rgba(220,38,38,.2);border-radius:8px;padding:14px;margin-top:16px;">
+                    <div style="font-size:11px;font-weight:600;color:#B91C1C;letter-spacing:0.2px;margin-bottom:6px;">
+                        <i class="fas fa-times-circle me-1"></i>Motivo de rechazo
+                    </div>
+                    <p style="font-size:13px;line-height:1.7;color:var(--mk-text);margin:0;">{{ $requisicion->motivo_rechazo }}</p>
+                </div>
+                @endif
+            </div>
         </div>
-      </div>
+
+        {{-- Artículos --}}
+        <div class="content-card animate-in animate-delay-1">
+            <div class="card-header-custom">
+                <h5 class="mb-0">
+                    <i class="fas fa-boxes me-2" style="color:var(--mk-primary);"></i>
+                    Artículos solicitados
+                </h5>
+                @if($requisicion->total_estimado !== null)
+                <span style="font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--mk-primary);">
+                    ${{ number_format((float) $requisicion->total_estimado, 2) }}
+                </span>
+                @endif
+            </div>
+            <div class="card-body p-0">
+                @if($requisicion->articulos->isEmpty())
+                <div class="text-center py-5" style="color:var(--mk-text-secondary);font-size:13px;">
+                    <i class="fas fa-box-open d-block mb-2" style="font-size:28px;opacity:.4;"></i>
+                    Sin artículos registrados.
+                </div>
+                @else
+                <div class="table-responsive">
+                    <table class="table mk-table mb-0">
+                        <caption class="sr-only">Artículos de la requisición</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col" style="width:36px;">#</th>
+                                <th scope="col">Producto</th>
+                                <th scope="col">Unidad</th>
+                                <th scope="col" class="text-end">Cant. solicitada</th>
+                                @if(in_array($requisicion->estatus, ['pendiente_administracion','pendiente_direccion','aprobada']))
+                                <th scope="col" class="text-end">Cant. aprobada</th>
+                                @endif
+                                <th scope="col" class="text-end">Precio unit.</th>
+                                <th scope="col" class="text-end">Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($requisicion->articulos as $i => $art)
+                            <tr>
+                                <td style="color:var(--mk-text-secondary);font-size:12px;font-weight:600;">{{ $i + 1 }}</td>
+                                <td>
+                                    <div style="font-weight:600;font-size:13px;word-break:break-word;">
+                                        {{ $art->nombre_producto ?: $art->descripcion }}
+                                    </div>
+                                    @if($art->descripcion && $art->nombre_producto)
+                                    <div style="font-size:11px;color:var(--mk-text-secondary);">{{ $art->descripcion }}</div>
+                                    @endif
+                                    @if($art->suministro)
+                                    <div style="font-size:11px;color:var(--mk-text-secondary);margin-top:2px;">
+                                        <i class="fas fa-link me-1"></i>{{ $art->suministro->clave }}
+                                    </div>
+                                    @endif
+                                </td>
+                                <td style="font-size:13px;">{{ $art->unidad }}</td>
+                                <td class="text-end" style="font-variant-numeric:tabular-nums;font-weight:700;">
+                                    {{ $art->cantidad_solicitada }}
+                                </td>
+                                @if(in_array($requisicion->estatus, ['pendiente_administracion','pendiente_direccion','aprobada']))
+                                <td class="text-end" style="font-variant-numeric:tabular-nums;font-weight:700;color:#16A34A;">
+                                    {{ $art->cantidad_aprobada ?? 'Por definir' }}
+                                </td>
+                                @endif
+                                <td class="text-end" style="font-variant-numeric:tabular-nums;font-size:13px;">
+                                    @if($art->precio_unitario !== null)
+                                        ${{ number_format((float) $art->precio_unitario, 2) }}
+                                    @else
+                                        <span style="color:var(--mk-text-secondary);">—</span>
+                                    @endif
+                                </td>
+                                <td class="text-end" style="font-variant-numeric:tabular-nums;font-size:13px;font-weight:600;">
+                                    @if($art->subtotal !== null)
+                                        ${{ number_format((float) $art->subtotal, 2) }}
+                                    @else
+                                        <span style="color:var(--mk-text-secondary);">—</span>
+                                    @endif
+                                </td>
+                            </tr>
+                            @endforeach
+                        </tbody>
+                        @if($requisicion->total_estimado !== null)
+                        <tfoot>
+                            <tr style="background:#F8FAFC;border-top:2px solid #E2E8F0;">
+                                <td colspan="{{ in_array($requisicion->estatus, ['pendiente_administracion','pendiente_direccion','aprobada']) ? 6 : 5 }}"
+                                    style="padding:10px 12px;font-size:12px;color:var(--mk-text-secondary);font-weight:600;text-align:right;">
+                                    Total estimado
+                                </td>
+                                <td style="padding:10px 12px;text-align:right;font-weight:800;font-size:16px;font-variant-numeric:tabular-nums;color:var(--mk-primary);">
+                                    ${{ number_format((float) $requisicion->total_estimado, 2) }}
+                                </td>
+                            </tr>
+                        </tfoot>
+                        @endif
+                    </table>
+                </div>
+                @endif
+            </div>
+        </div>
+
     </div>
 
-    {{-- Progreso visual --}}
-    <div class="workflow-stepper mt-4">
-      <div class="step step-completed">
-        <div class="step-icon"><i class="fas fa-check" style="font-size:12px;"></i></div>
-        <div class="step-label">Enviada</div>
-        <div class="step-meta">Admisiones</div>
-      </div>
-      <div class="step {{ $requisicion->aprobacion_administracion ? 'step-completed' : ($requisicion->estatus === 'pendiente_administracion' ? 'step-active' : 'step-pending') }}">
-        <div class="step-icon">{{ $requisicion->aprobacion_administracion ? '✓' : '2' }}</div>
-        <div class="step-label">Administración</div>
-        @if($requisicion->administracion)
-          <div class="step-meta">{{ $requisicion->administracion->name }}<br>{{ $requisicion->administracion_aprobado_en?->format('d/m/Y') }}</div>
-        @endif
-      </div>
-      <div class="step {{ $requisicion->aprobacion_direccion ? 'step-completed' : ($requisicion->estatus === 'pendiente_direccion' ? 'step-active' : 'step-pending') }}">
-        <div class="step-icon">{{ $requisicion->aprobacion_direccion ? '✓' : '3' }}</div>
-        <div class="step-label">Dirección</div>
-        @if($requisicion->direccion)
-          <div class="step-meta">{{ $requisicion->direccion->name }}<br>{{ $requisicion->direccion_aprobado_en?->format('d/m/Y') }}</div>
-        @endif
-      </div>
+    {{-- ── Sidebar derecho ── --}}
+    <div class="col-lg-4">
+
+        {{-- Timeline --}}
+        <div class="content-card animate-in animate-delay-1 mb-3">
+            <div class="card-header-custom">
+                <h5 class="mb-0">
+                    <i class="fas fa-route me-2" style="color:var(--mk-primary);"></i>
+                    Estado de aprobación
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="workflow-stepper">
+                    @foreach($pasos as $paso)
+                    @php
+                        $cls = match($paso['estado']) {
+                            'ok'   => 'step-completed',
+                            'wait' => 'step-active',
+                            default => 'step-pending',
+                        };
+                        $ico = match($paso['estado']) {
+                            'ok'   => 'fa-check',
+                            'wait' => 'fa-hourglass-half',
+                            'err'  => 'fa-times',
+                            default => $paso['icon'],
+                        };
+                        $isErr = $paso['estado'] === 'err';
+                    @endphp
+                    <div class="step {{ $cls }}">
+                        <div class="step-icon"
+                             @if($isErr) style="background:#DC2626;border-color:#DC2626;color:white;" @endif>
+                            <i class="fas {{ $ico }}"></i>
+                        </div>
+                        <div class="step-label"
+                             @if($isErr) style="color:#DC2626;" @endif>
+                            {{ $paso['label'] }}
+                        </div>
+                        @if(!empty($paso['meta']))
+                        <div class="step-meta">{{ $paso['meta'] }}</div>
+                        @endif
+                    </div>
+                    @endforeach
+                </div>
+            </div>
+        </div>
+
+        {{-- Acciones secundarias --}}
+        <div class="d-flex flex-column gap-2">
+            <button onclick="window.print()" class="btn btn-outline-mk btn-sm">
+                <i class="fas fa-print me-2"></i>Imprimir
+            </button>
+            <a href="{{ route('ADS.Requisiciones.index') }}" class="btn btn-outline-mk btn-sm">
+                <i class="fas fa-arrow-left me-2"></i>Volver a Requisiciones
+            </a>
+        </div>
+
     </div>
-  </div>
 </div>
 
-<div class="row g-3">
-  <div class="col-lg-8">
-    {{-- Artículos --}}
-    <div class="content-card mb-3">
-      <div class="card-header-custom">
-        <h5><i class="fas fa-list me-2 text-muted"></i>Artículos Solicitados</h5>
-      </div>
-      <div class="card-body p-0">
-        <table class="table mk-table mb-0">
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>Descripción</th>
-              <th>Unidad</th>
-              <th class="text-center">Cant. Solicitada</th>
-              <th class="text-center">Cant. Aprobada</th>
-            </tr>
-          </thead>
-          <tbody>
-            @foreach($requisicion->articulos as $i => $art)
-            <tr>
-              <td>{{ $i + 1 }}</td>
-              <td>{{ $art->descripcion }}</td>
-              <td>{{ $art->unidad }}</td>
-              <td class="text-center">{{ $art->cantidad_solicitada }}</td>
-              <td class="text-center">{{ $art->cantidad_aprobada ?? '—' }}</td>
-            </tr>
-            @endforeach
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    {{-- Justificación --}}
-    <div class="content-card mb-3">
-      <div class="card-header-custom"><h5>Justificación</h5></div>
-      <div class="card-body"><p class="mb-0">{{ $requisicion->justificacion }}</p></div>
-    </div>
-  </div>
-
-  <div class="col-lg-4">
-    {{-- Info --}}
-    <div class="content-card mb-3">
-      <div class="card-body">
-        <table class="table table-sm table-borderless mb-0" style="font-size:13px;">
-          <tr><td class="text-muted">Folio:</td><td><strong>{{ $requisicion->folio_requisicion }}</strong></td></tr>
-          <tr><td class="text-muted">Área:</td><td>{{ $requisicion->area_solicitante }}</td></tr>
-          <tr><td class="text-muted">Consecutivo:</td><td>{{ $requisicion->numero_consecutivo }}</td></tr>
-          <tr><td class="text-muted">Fecha:</td><td>{{ $requisicion->fecha_solicitud?->format('d/m/Y') ?? '—' }}</td></tr>
-          <tr><td class="text-muted">Solicitante:</td><td>{{ $requisicion->creadoPor->name ?? '—' }}</td></tr>
-        </table>
-      </div>
-    </div>
-    <a href="{{ route('ADS.Requisiciones.index') }}" class="btn btn-outline-secondary w-100 d-print-none">
-      <i class="fas fa-arrow-left me-2"></i>Volver a Requisiciones
-    </a>
-  </div>
-</div>
 @endsection

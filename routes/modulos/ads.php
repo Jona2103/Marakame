@@ -81,5 +81,8 @@ Route::middleware(['auth', 'permission:admissions,read'])
             Route::resource('Requisiciones', RequisicionController::class)
                 ->only(['index', 'create', 'store', 'show'])
                 ->parameters(['Requisiciones' => 'requisicion']);
+
+            Route::post('Suministros/quick-store', [RequisicionController::class, 'quickStoreSuministro'])
+                ->name('Suministros.quickStore');
         });
     });
