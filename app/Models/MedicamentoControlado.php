@@ -19,6 +19,7 @@ class MedicamentoControlado extends Model
     const VIAS = ['VO', 'IV', 'IM', 'SC', 'SL', 'INH', 'TPC'];
 
     protected $fillable = [
+        'inventario_medico_id',
         'patient_id',
         'admission_id',
         'registrado_por',
@@ -56,6 +57,11 @@ class MedicamentoControlado extends Model
     public function patient()
     {
         return $this->belongsTo(Patient::class);
+    }
+
+    public function inventarioMedico()
+    {
+        return $this->belongsTo(InventarioMedico::class, 'inventario_medico_id');
     }
 
     public function admission()

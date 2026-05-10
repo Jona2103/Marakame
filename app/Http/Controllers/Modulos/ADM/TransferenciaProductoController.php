@@ -98,6 +98,21 @@ class TransferenciaProductoController extends Controller
             return back()->with('error', "Stock insuficiente. Existencia actual: {$item->stock_actual} {$item->unidad}.");
         }
 
+        if ($transferenciaProducto->area_destino === 'Departamento Médico') {
+            $medInventario = \App\Models\InventarioMedico::where('inventario_id', $item->id)->first();
+            if ($medInventario) {
+                \App\Models\MovimientoInventarioMedico::create([
+                    'inventario_medico_id' => $medInventario->id,
+                    'tipo_movimiento'      => 'entrada',
+                    'cantidad'             => $transferenciaProducto->cantidad * $medInventario->cantidad_por_caja,
+                    'tipo_referencia'      => 'TransferenciaProducto',
+                    'referencia_id'        => $transferenciaProducto->id,
+                    'notas'                => 'Entrada desde Almacén General (Folio: ' . $transferenciaProducto->folio . ')',
+                    'creado_por'           => $request->user()->id_usuario,
+                ]);
+            }
+        }
+
         // Registrar salida para descontar stock (el artículo sale físicamente de almacén)
         MovimientoInventario::create([
             'inventario_id'   => $item->id,
