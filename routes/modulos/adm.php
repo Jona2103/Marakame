@@ -70,9 +70,13 @@ Route::middleware(['auth'])
                 ->parameters(['Suministros' => 'suministro']);
             Route::patch('Suministros/{suministro}/toggle', [SuministroController::class, 'toggleActivo'])
                 ->name('Suministros.toggleActivo');
+            Route::patch('Suministros/{suministro}/precio', [SuministroController::class, 'updatePrecio'])
+                ->name('Suministros.updatePrecio');
 
             Route::resource('Proveedores', ProveedorController::class)
                 ->parameters(['Proveedores' => 'proveedor']);
+            Route::post('Proveedores/{proveedor}/suministros', [ProveedorController::class, 'syncSuministros'])
+                ->name('Proveedores.syncSuministros');
 
             Route::resource('RecepcionesAlmacen', RecepcionAlmacenController::class)
                 ->except(['edit', 'update', 'destroy'])

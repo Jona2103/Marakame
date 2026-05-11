@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Modulos\ADM;
 
 use App\Http\Controllers\Controller;
 use App\Models\Proveedor;
+use App\Models\Suministro;
 use Illuminate\Http\Request;
 
 class ProveedorController extends Controller
@@ -24,7 +25,7 @@ class ProveedorController extends Controller
             $query->where('activo', true);
         }
 
-        $proveedors = $query->orderBy('nombre')->paginate(20);
+        $proveedores = $query->orderBy('nombre')->paginate(20);
 
         return view('modulos.adm.proveedores.index', compact('proveedores'));
     }
@@ -65,9 +66,14 @@ class ProveedorController extends Controller
 
     public function show(Proveedor $proveedor)
     {
-        $proveedor->load('creadoPor');
+        $proveedor->load(['creadoPor', 'suministros']);
 
-        return view('modulos.adm.proveedores.show', ['proveedor' => $proveedor]);
+        $todosSuministros = Suministro::activos()
+            ->orderBy('categoria')
+            ->orderBy('nombre')
+            ->get(['id', 'clave', 'nombre', 'categoria', 'unidad', 'precio_referencia']);
+
+        return view('modulos.adm.proveedores.show', compact('proveedor', 'todosSuministros'));
     }
 
     public function edit(Proveedor $proveedor)
@@ -110,5 +116,24 @@ class ProveedorController extends Controller
 
         return redirect()->route('ADM.Proveedores.index')
             ->with('success', 'Proveedor eliminado del catálogo.');
+    }
+
+    public function syncSuministros(Request $request, Proveedor $proveedor)
+    {
+        $validated = $request->validate([
+            'suministros'            => 'nullable|array',
+            'suministros.*.id'       => 'required|exists:suministros,id',
+            'suministros.*.precio'   => 'required|numeric|min:0',
+        ]);
+
+        $syncData = [];
+        foreach (($validated['suministros'] ?? []) as $item) {
+            $syncData[(int) $item['id']] = ['precio' => (float) $item['precio']];
+        }
+
+        $proveedor->suministros()->sync($syncData);
+
+        return redirect()->route('ADM.Proveedores.show', $proveedor)
+            ->with('success', 'Catálogo de suministros actualizado correctamente.');
     }
 }

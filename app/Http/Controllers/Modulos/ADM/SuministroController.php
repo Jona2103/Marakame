@@ -85,6 +85,17 @@ class SuministroController extends Controller
             ->with('success', "Artículo \"{$suministro->nombre}\" actualizado.");
     }
 
+    public function updatePrecio(Request $request, Suministro $suministro)
+    {
+        $request->validate([
+            'precio_referencia' => 'required|numeric|min:0',
+        ]);
+
+        $suministro->update(['precio_referencia' => $request->precio_referencia]);
+
+        return back()->with('success', "Precio de \"{$suministro->nombre}\" actualizado a $" . number_format((float)$request->precio_referencia, 2) . '.');
+    }
+
     public function toggleActivo(Suministro $suministro)
     {
         $suministro->update(['activo' => !$suministro->activo]);

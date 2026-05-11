@@ -77,7 +77,8 @@
               </td>
             </tr>
           @endif
-          <tr class="{{ !$s->activo ? 'text-muted' : '' }}">
+          @php $sinPrecio = !$s->precio_referencia || (float)$s->precio_referencia == 0; @endphp
+          <tr class="{{ !$s->activo ? 'text-muted' : '' }} {{ $sinPrecio && $s->activo ? 'fila-sin-precio' : '' }}">
             <td><code style="font-size:11px;">{{ $s->clave }}</code></td>
             <td>
               {{ $s->nombre }}
@@ -87,7 +88,43 @@
             </td>
             <td>{{ $s->categoria }}</td>
             <td>{{ $s->unidad }}</td>
-            <td class="text-end">{{ $s->precio_referencia ? '$'.number_format((float)$s->precio_referencia,2) : '—' }}</td>
+            <td class="text-end"
+                x-data="{ open: false }"
+                style="min-width:140px;">
+              {{-- Precio visible --}}
+              <span x-show="!open" @click="open=true"
+                    title="Clic para editar precio"
+                    style="cursor:pointer;">
+                @if($sinPrecio)
+                  <span class="badge bg-warning text-dark">Sin precio</span>
+                @else
+                  ${{ number_format((float)$s->precio_referencia, 2) }}
+                @endif
+              </span>
+              {{-- Inline edit --}}
+              <form x-show="open" x-cloak
+                    method="POST"
+                    action="{{ route('ADM.Suministros.updatePrecio', $s) }}"
+                    class="d-flex gap-1 justify-content-end align-items-center">
+                @csrf @method('PATCH')
+                <div class="input-group input-group-sm" style="width:120px;">
+                  <span class="input-group-text">$</span>
+                  <input type="number" name="precio_referencia"
+                         class="form-control form-control-sm"
+                         step="0.01" min="0"
+                         value="{{ number_format((float)$s->precio_referencia, 2, '.', '') }}"
+                         required x-ref="inp"
+                         @keydown.escape="open=false">
+                </div>
+                <button type="submit" class="btn btn-success btn-sm px-2" title="Guardar">
+                  <i class="fas fa-check"></i>
+                </button>
+                <button type="button" class="btn btn-outline-secondary btn-sm px-2"
+                        title="Cancelar" @click="open=false">
+                  <i class="fas fa-times"></i>
+                </button>
+              </form>
+            </td>
             <td>
               <span class="badge bg-{{ $s->activo ? 'success' : 'secondary' }}">
                 {{ $s->activo ? 'Activo' : 'Inactivo' }}
@@ -119,6 +156,9 @@
 
 @push('styles')
 <style>
+  [x-cloak] { display: none !important; }
+  .fila-sin-precio { background: #fffbeb !important; }
+  .fila-sin-precio:hover { background: #fef3c7 !important; }
   .act-row { display: flex; gap: 4px; opacity: .45; transition: opacity .15s; justify-content: center; }
   tr:hover .act-row { opacity: 1; }
   .act-btn {

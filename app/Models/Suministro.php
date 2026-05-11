@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Suministro extends Model
 {
@@ -19,6 +20,13 @@ class Suministro extends Model
             'activo'            => 'boolean',
             'precio_referencia' => 'decimal:2',
         ];
+    }
+
+    public function proveedores(): BelongsToMany
+    {
+        return $this->belongsToMany(Proveedor::class, 'proveedor_suministro')
+                    ->withPivot('precio')
+                    ->withTimestamps();
     }
 
     public function articulosRequisicion()

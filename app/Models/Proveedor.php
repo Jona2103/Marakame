@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Proveedor extends Model
@@ -39,5 +40,14 @@ class Proveedor extends Model
     public function creadoPor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'creado_por');
+    }
+
+    public function suministros(): BelongsToMany
+    {
+        return $this->belongsToMany(Suministro::class, 'proveedor_suministro')
+                    ->withPivot('precio')
+                    ->withTimestamps()
+                    ->orderBy('categoria')
+                    ->orderBy('nombre');
     }
 }
