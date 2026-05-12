@@ -42,6 +42,14 @@ Route::middleware(['auth', 'permission:medical,read'])
         Route::get('NotaEvolucion/{nota}/pdf', [NotaEvolucionController::class, 'pdf'])
             ->name('NotaEvolucion.pdf');
 
+        Route::get('InventarioMedico/{InventarioMedico}/kardex', [App\Http\Controllers\Modulos\MED\InventarioMedicoController::class, 'kardex'])->name('InventarioMedico.kardex');
+        Route::post('InventarioMedico/{InventarioMedico}/movimiento', [App\Http\Controllers\Modulos\MED\InventarioMedicoController::class, 'storeMovimiento'])->name('InventarioMedico.movimiento.store');
+        Route::get('InventarioMedico/dispensar', [App\Http\Controllers\Modulos\MED\DispensacionMaterialController::class, 'create'])->name('InventarioMedico.dispense.create');
+        Route::post('InventarioMedico/dispensar', [App\Http\Controllers\Modulos\MED\DispensacionMaterialController::class, 'store'])->name('InventarioMedico.dispense.store');
+        
+        Route::resource('InventarioMedico', App\Http\Controllers\Modulos\MED\InventarioMedicoController::class)
+            ->parameters(['InventarioMedico' => 'InventarioMedico']);
+
         Route::resource('MedicamentoControlado', MedicamentoControladoController::class)
             ->only(['index', 'create', 'store', 'show']);
 

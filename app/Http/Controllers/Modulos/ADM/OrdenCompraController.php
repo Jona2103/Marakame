@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\OrdenCompra;
 use App\Models\ArticuloOrdenCompra;
 use App\Models\Cotizacion;
+use App\Models\Proveedor;
 use App\Models\Requisicion;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -27,15 +28,34 @@ class OrdenCompraController extends Controller
 
     public function create()
     {
-        $requisiciones = Requisicion::aprobada()->with('articulos')->orderByDesc('id')->get();
+        $requisiciones = Requisicion::aprobada()
+            ->with(['articulos.suministro.proveedores'])
+            ->orderByDesc('id')
+            ->get();
+        $proveedores   = Proveedor::where('activo', true)
+            ->with('suministros')
+            ->orderBy('nombre')
+            ->get();
 
-        return view('modulos.adm.ordenes_compra.create', compact('requisiciones'));
+        // Catálogo completo de suministros para búsqueda por id Y por nombre (cuando suministro_id es null)
+        $suministrosCatalogo = \App\Models\Suministro::activos()
+            ->get(['id', 'nombre', 'precio_referencia'])
+            ->map(fn($s) => [
+                'id'     => $s->id,
+                'nombre' => $s->nombre,
+                'precio' => (float) ($s->precio_referencia ?? 0),
+            ])
+            ->values()
+            ->toArray();
+
+        return view('modulos.adm.ordenes_compra.create', compact('requisiciones', 'proveedores', 'suministrosCatalogo'));
     }
 
     public function store(Request $request)
     {
         $validated = $request->validate([
             'requisicion_id'   => 'required|exists:requisiciones,id',
+            'proveedor_id'     => 'nullable|exists:proveedores,id',
             'proveedor_nombre' => 'required|string|max:255',
             'proveedor_rfc'    => 'nullable|string|max:13',
             'es_compra_mayor'  => 'boolean',
@@ -64,6 +84,7 @@ class OrdenCompraController extends Controller
         $orden = OrdenCompra::create([
             'folio_orden'      => $folio,
             'requisicion_id'   => $validated['requisicion_id'],
+            'proveedor_id'     => $validated['proveedor_id'] ?? null,
             'proveedor_nombre' => $validated['proveedor_nombre'],
             'proveedor_rfc'    => $validated['proveedor_rfc'] ?? null,
             'fecha_orden'      => now()->toDateString(),

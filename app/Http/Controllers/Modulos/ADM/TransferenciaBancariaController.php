@@ -29,7 +29,31 @@ class TransferenciaBancariaController extends Controller
             ->with('ordenCompra.requisicion')
             ->orderByDesc('fecha_pago_programada')->get();
 
-        return view('modulos.adm.transferencias_bancarias.create', compact('recepciones'));
+        $rfcs    = $recepciones->map(fn($r) => $r->ordenCompra?->proveedor_rfc)->filter()->unique()->values();
+        $nombres = $recepciones->map(fn($r) => $r->ordenCompra?->proveedor_nombre)->filter()->unique()->values();
+
+        $porRfc    = \App\Models\Proveedor::whereIn('rfc', $rfcs)->get()->keyBy('rfc');
+        $porNombre = \App\Models\Proveedor::whereIn('nombre', $nombres)->get()->keyBy('nombre');
+
+        $proveedorData = $recepciones->mapWithKeys(function ($r) use ($porRfc, $porNombre) {
+            $rfc    = $r->ordenCompra?->proveedor_rfc;
+            $nombre = $r->ordenCompra?->proveedor_nombre;
+
+            $proveedor = ($rfc ? $porRfc->get($rfc) : null)
+                ?? ($nombre ? $porNombre->get($nombre) : null);
+
+            return [
+                $r->id => [
+                    'razon_social'        => $proveedor?->nombre ?? $nombre ?? '',
+                    'cuenta_beneficiario' => $proveedor?->cuenta_bancaria ?? '',
+                    'clabe'               => $proveedor?->clabe ?? '',
+                    'rfc'                 => $proveedor?->rfc ?? $rfc ?? '',
+                    'monto'               => (float) ($r->monto_ajustado ?? $r->monto_factura ?? 0),
+                ],
+            ];
+        });
+
+        return view('modulos.adm.transferencias_bancarias.create', compact('recepciones', 'proveedorData'));
     }
 
     public function store(Request $request)
@@ -41,7 +65,7 @@ class TransferenciaBancariaController extends Controller
             'cuenta_beneficiario'        => 'required|string|max:30',
             'clabe_beneficiario'         => 'required|string|size:18',
             'rfc_beneficiario'           => 'required|string|max:13',
-            'moneda'                     => 'required|string|size:3',
+            'moneda'                     => 'required|string|in:MXN',
             'monto_transferencia'        => 'required|numeric|min:0.01',
             'monto_iva'                  => 'nullable|numeric|min:0',
             'fecha_transferencia'        => 'required|date',
