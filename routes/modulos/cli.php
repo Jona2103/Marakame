@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Modulos\CLI\AgendaController;
+use App\Http\Controllers\Modulos\CLI\InventarioPertenenciasController;
 use App\Http\Controllers\Modulos\CLI\CalendarioController;
 use App\Http\Controllers\Modulos\CLI\ExpedienteController;
 use App\Http\Controllers\Modulos\CLI\NotaEvolucionController;
@@ -20,6 +21,8 @@ Route::middleware(['auth', 'permission:clinical,read'])
         Route::resource('Expedientes', ExpedienteController::class)->only(['index', 'show']);
         Route::post('Expedientes/{uuid}/asignar', [ExpedienteController::class, 'asignar'])
             ->name('Expedientes.asignar');
+        Route::post('Expedientes/{uuid}/asignar-consejero', [ExpedienteController::class, 'asignarConsejero'])
+            ->name('Expedientes.asignarConsejero');
         Route::post('Expedientes/{uuid}/extender', [ExpedienteController::class, 'extender'])
             ->name('Expedientes.extender');
 
@@ -47,6 +50,12 @@ Route::middleware(['auth', 'permission:clinical,read'])
         Route::resource('TerRequisiciones', RequisicionTerController::class)
             ->only(['index', 'create', 'store', 'show'])
             ->parameters(['TerRequisiciones' => 'requisicion']);
+
+        Route::resource('InventarioPertenencias', InventarioPertenenciasController::class)
+            ->only(['index', 'create', 'store', 'show'])
+            ->parameters(['InventarioPertenencias' => 'inventarioPertenencia']);
+        Route::get('InventarioPertenencias/{inventarioPertenencia}/pdf', [InventarioPertenenciasController::class, 'pdf'])
+            ->name('InventarioPertenencias.pdf');
 
         Route::post('Notificaciones/{notificacion}/leer', [CalendarioController::class, 'marcarLeida'])
             ->name('Notificaciones.leer');

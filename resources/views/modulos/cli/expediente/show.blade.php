@@ -329,6 +329,53 @@
         @endif
       </div>
 
+      {{-- Divider --}}
+      <div style="width:1px;background:rgba(255,255,255,.25);height:52px;"></div>
+
+      {{-- Consejero Asignado --}}
+      <div>
+        <div style="font-size:10px;font-weight:700;letter-spacing:.8px;opacity:.65;text-transform:uppercase;margin-bottom:6px;">
+          Consejero Asignado
+        </div>
+        @if($consejeroAsignado)
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <div style="width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.2);color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;border:1.5px solid rgba(255,255,255,.35);flex-shrink:0;">
+              {{ mb_strtoupper(mb_substr($consejeroAsignado->nombre, 0, 1)) }}{{ mb_strtoupper(mb_substr($consejeroAsignado->apellido ?? '', 0, 1)) }}
+            </div>
+            <div style="font-size:13px;font-weight:700;">{{ $consejeroAsignado->nombre }} {{ $consejeroAsignado->apellido ?? '' }}</div>
+          </div>
+        @else
+          <div style="font-size:12px;opacity:.55;margin-bottom:8px;">
+            <i class="fas fa-user-slash me-1"></i>Sin asignar
+          </div>
+        @endif
+
+        @if(in_array(auth()->user()->personal?->rol_clave ?? '', ['jefe_clinico', 'director', 'psicologo']))
+        <form method="POST" action="{{ route('CLI.Expedientes.asignarConsejero', $expediente->UUID) }}" class="d-flex gap-2 align-items-center">
+          @csrf
+          <select name="consejero_id"
+                  style="border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:4px 10px;font-size:12px;background:rgba(255,255,255,.14);color:#fff;outline:none;max-width:160px;">
+            <option value="" style="color:#333;">— Cambiar —</option>
+            @foreach($todosConsejeros as $c)
+              <option value="{{ $c->id }}" style="color:#333;"
+                      {{ $consejeroAsignado && $consejeroAsignado->id == $c->id ? 'selected' : '' }}>
+                {{ $c->nombre }} {{ $c->apellido ?? '' }}
+              </option>
+            @endforeach
+            @if($todosConsejeros->isEmpty())
+              <option disabled style="color:#999;">Sin consejeros registrados</option>
+            @endif
+          </select>
+          <button type="submit"
+                  style="background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.35);border-radius:8px;padding:5px 13px;font-size:12px;font-weight:600;color:#fff;cursor:pointer;white-space:nowrap;transition:background .15s;"
+                  onmouseover="this.style.background='rgba(255,255,255,.3)'"
+                  onmouseout="this.style.background='rgba(255,255,255,.18)'">
+            <i class="fas fa-user-check me-1"></i>Asignar
+          </button>
+        </form>
+        @endif
+      </div>
+
     </div>
   </div>
 </div>
