@@ -36,6 +36,9 @@
 .btn-aprobar:hover { background:#138040; }
 .btn-rechazar { background:transparent; color:#DC2626; border:1.5px solid #DC2626; border-radius:7px; padding:4px 14px; font-size:12px; font-weight:600; cursor:pointer; }
 .btn-rechazar:hover { background:rgba(220,38,38,.08); }
+.sol-icon-eliminacion { background:rgba(220,38,38,.1) !important; color:#DC2626 !important; }
+.btn-eliminar-danger { background:#DC2626 !important; }
+.btn-eliminar-danger:hover { background:#b91c1c !important; }
 </style>
 @endpush
 
@@ -121,10 +124,15 @@
   </div>
   <div class="card-body" style="padding:0 20px;" id="solBody">
     @foreach(json_decode($pendientesJson) as $s)
+    @php $esElim = ($s->tipo ?? '') === 'solicitud_eliminacion'; @endphp
     <div class="sol-row" id="sol-{{ $s->id }}">
-      <div class="sol-icon"><i class="fas fa-calendar-plus"></i></div>
+      <div class="sol-icon {{ $esElim ? 'sol-icon-eliminacion' : '' }}">
+        <i class="fas {{ $esElim ? 'fa-trash-alt' : 'fa-calendar-plus' }}"></i>
+      </div>
       <div style="flex:1;min-width:0;">
-        <div style="font-size:13px;font-weight:700;color:var(--mk-text);">Solicitud de sesión individual</div>
+        <div style="font-size:13px;font-weight:700;color:var(--mk-text);">
+          {{ $esElim ? 'Solicitud de eliminación' : 'Solicitud de sesión individual' }}
+        </div>
         <div style="font-size:12px;color:var(--mk-text-secondary);margin-top:2px;">
           <strong>{{ $s->solicitante }}</strong> &nbsp;·&nbsp; {{ $s->hace }}
         </div>
@@ -140,10 +148,12 @@
         @endif
         <div class="sol-actions">
           @if($s->referenciaId)
-          <button class="btn-aprobar" onclick="accionSol({{ $s->id }}, {{ $s->referenciaId }}, 'approve')">
-            <i class="fas fa-check me-1"></i>Aprobar
+          <button class="btn-aprobar{{ $esElim ? ' btn-eliminar-danger' : '' }}"
+                  onclick="accionSol({{ $s->id }}, {{ $s->referenciaId }}, 'approve', '{{ $s->tipo }}')">
+            <i class="fas fa-check me-1"></i>{{ $esElim ? 'Aprobar eliminación' : 'Aprobar' }}
           </button>
-          <button class="btn-rechazar" onclick="accionSol({{ $s->id }}, {{ $s->referenciaId }}, 'reject')">
+          <button class="btn-rechazar"
+                  onclick="accionSol({{ $s->id }}, {{ $s->referenciaId }}, 'reject', '{{ $s->tipo }}')">
             <i class="fas fa-times me-1"></i>Rechazar
           </button>
           @endif
@@ -198,7 +208,7 @@
         <div class="row g-3">
           <div class="col-6">
             <label class="form-label">Tipo de sesión <span style="color:var(--mk-primary)">*</span></label>
-            <select id="aTipoSesion" class="form-select">
+            <select id="aTipoSesion" class="form-select" onchange="toggleTipoSesion()">
               <option value="grupo">Grupal</option>
               <option value="individual">Individual</option>
             </select>
@@ -209,6 +219,29 @@
               <option value="recurrente">Semanal (recurrente)</option>
               <option value="puntual">Fecha específica</option>
             </select>
+          </div>
+        </div>
+
+        {{-- Patient selector (individual sessions) --}}
+        <div id="campoExpediente" style="display:none;">
+          <label class="form-label">Paciente <span style="color:var(--mk-primary)">*</span></label>
+          <select id="aExpedienteId" class="form-select">
+            <option value="">— Seleccionar paciente —</option>
+          </select>
+          <div style="font-size:11px;color:var(--mk-text-secondary);margin-top:4px;">
+            <i class="fas fa-info-circle me-1"></i>El título se completará automáticamente al elegir paciente.
+          </div>
+        </div>
+
+        {{-- Therapist multi-select (grupo + jefe only) --}}
+        <div id="campoTerapeutas" style="display:none;">
+          <label class="form-label">Terapeutas asignados</label>
+          <div id="terapeutasList"
+               style="max-height:150px;overflow-y:auto;border:1px solid #E5E7EB;border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:4px;">
+            <div style="color:#999;font-size:12px;text-align:center;padding:8px;">Cargando terapeutas…</div>
+          </div>
+          <div style="font-size:11px;color:var(--mk-text-secondary);margin-top:4px;">
+            <i class="fas fa-info-circle me-1"></i>Se validará que ninguno tenga conflicto de horario.
           </div>
         </div>
 
@@ -268,16 +301,85 @@
   </div>
 </div>
 
+{{-- ── Modal: Eliminar sesión (body dinámico, igual a home) ── --}}
+<div class="modal fade" id="modalConfirmDel" tabindex="-1" data-bs-backdrop="static">
+  <div class="modal-dialog modal-dialog-centered" style="max-width:420px;">
+    <div class="modal-content" style="border-radius:16px;border:none;box-shadow:0 20px 60px rgba(0,0,0,.15);">
+      <div class="modal-body text-center p-5" id="delModalBody"></div>
+    </div>
+  </div>
+</div>
+
+{{-- ── Modal: Confirmar acción sobre solicitud ── --}}
+<div class="modal fade" id="modalConfirmSol" tabindex="-1" data-bs-backdrop="static">
+  <div class="modal-dialog modal-dialog-centered" style="max-width:420px;">
+    <div class="modal-content" style="border-radius:16px;border:none;box-shadow:0 20px 60px rgba(0,0,0,.15);">
+      <div class="modal-header" style="border-bottom:1px solid #F0F0F0;padding:16px 20px;">
+        <h6 class="modal-title fw-bold mb-0">
+          <i class="fas fa-question-circle me-2" style="color:#D97706;"></i>Confirmar acción
+        </h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" style="padding:20px;">
+        <p style="font-size:13px;color:var(--mk-text);margin:0;" id="confirmSolMsg"></p>
+        <div class="alert alert-danger py-2 px-3 mt-3 mb-0" style="font-size:12px;border-radius:8px;display:none;" id="confirmSolError"></div>
+      </div>
+      <div class="modal-footer" style="border-top:1px solid #F0F0F0;padding:12px 20px;">
+        <button type="button" class="btn btn-outline-mk" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" id="btnConfirmSol"
+                style="color:#fff;border:none;border-radius:8px;padding:7px 18px;font-size:13px;font-weight:600;cursor:pointer;"
+                onclick="ejecutarSol()">
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+{{-- ── Modal: Error ── --}}
+<div class="modal fade" id="modalError" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered" style="max-width:380px;">
+    <div class="modal-content" style="border-radius:16px;border:none;box-shadow:0 20px 60px rgba(0,0,0,.15);">
+      <div class="modal-body text-center p-5">
+        <div style="width:64px;height:64px;border-radius:50%;background:rgba(220,38,38,.1);display:flex;align-items:center;justify-content:center;margin:0 auto 18px;">
+          <i class="fas fa-exclamation-triangle" style="font-size:28px;color:#DC2626;"></i>
+        </div>
+        <h5 style="font-weight:700;color:#111827;margin-bottom:10px;">Error</h5>
+        <p id="modalErrorMsg" style="color:#6B7280;font-size:13px;margin-bottom:0;"></p>
+        <button class="btn btn-primary-mk mt-4 px-5" data-bs-dismiss="modal">Aceptar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+{{-- ── Modal: Éxito al guardar actividad ── --}}
+<div class="modal fade" id="modalGuardarOk" tabindex="-1" data-bs-backdrop="static">
+  <div class="modal-dialog modal-dialog-centered" style="max-width:380px;">
+    <div class="modal-content" style="border-radius:16px;border:none;box-shadow:0 20px 60px rgba(0,0,0,.15);">
+      <div class="modal-body text-center p-5" id="guardarOkBody"></div>
+    </div>
+  </div>
+</div>
+
 @endsection
 
 @push('scripts')
 <script src='https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.js'></script>
 <script src='https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/locales/es.js'></script>
 <script>
-const CSRF        = '{{ csrf_token() }}';
-const EVENTOS_URL = '{{ route('CLI.Calendario.eventos') }}';
-const STORE_URL   = '{{ route('CLI.Calendario.store') }}';
-const DELETE_BASE = '{{ url('CLI/Calendario') }}';
+const CSRF            = '{{ csrf_token() }}';
+const EVENTOS_URL     = '{{ route('CLI.Calendario.eventos') }}';
+const STORE_URL       = '{{ route('CLI.Calendario.store') }}';
+const PACIENTES_URL   = '{{ route('CLI.Calendario.pacientes') }}';
+const TERAPEUTAS_URL  = '{{ route('CLI.Calendario.terapeutas') }}';
+const DELETE_TPL      = '{{ route("CLI.Calendario.destroy",       ["actividad" => "__ID__"]) }}';
+const APPROVE_TPL     = '{{ route("CLI.Calendario.approve",       ["actividad" => "__ID__"]) }}';
+const REJECT_TPL      = '{{ route("CLI.Calendario.reject",        ["actividad" => "__ID__"]) }}';
+const APPROVE_DEL_TPL = '{{ route("CLI.Calendario.approveDelete", ["actividad" => "__ID__"]) }}';
+const REJECT_DEL_TPL  = '{{ route("CLI.Calendario.rejectDelete",  ["actividad" => "__ID__"]) }}';
+const ES_JEFE         = {{ $esJefe ? 'true' : 'false' }};
+const ES_TERAPEUTA    = {{ $esTerapeuta ? 'true' : 'false' }};
+
+let _pacientes = [], _terapeutas = [];
 
 let _calendar;
 let _selectedDate = null;
@@ -311,6 +413,29 @@ document.addEventListener('DOMContentLoaded', function () {
 
   // Set first color selected
   document.querySelector('#colorPicker .color-btn[data-color="#8B1A2B"]').style.borderColor = '#333';
+
+  // Role-based form setup
+  const tipoSesionSel = document.getElementById('aTipoSesion');
+  if (ES_TERAPEUTA) {
+    tipoSesionSel.value = 'individual';
+    tipoSesionSel.disabled = true;
+  }
+  toggleTipoSesion();
+
+  // Pre-load catalogs
+  cargarPacientes();
+  if (ES_JEFE) cargarTerapeutas();
+
+  // Auto-fill title when patient is selected
+  document.getElementById('aExpedienteId').addEventListener('change', function () {
+    if (this.value) {
+      const nombre = this.options[this.selectedIndex].dataset.nombre ?? this.options[this.selectedIndex].text;
+      const tituloEl = document.getElementById('aTitulo');
+      if (!tituloEl.value || tituloEl.value.startsWith('Sesión con ')) {
+        tituloEl.value = 'Sesión con ' + nombre;
+      }
+    }
+  });
 });
 
 // ── Day modal ──
@@ -349,6 +474,7 @@ function openDayModal(dateStr) {
               <div style="font-size:11px;color:var(--mk-text-secondary);margin-top:1px;">
                 ${timeStr(e.start)} – ${timeStr(e.end)} · <span style="text-transform:capitalize;">${e.extendedProps.tipo_sesion}</span>
               </div>
+              ${e.extendedProps.paciente_nombre ? `<div style="font-size:11px;color:#2563EB;margin-top:2px;"><i class="fas fa-user me-1"></i>${e.extendedProps.paciente_nombre}</div>` : ''}
               ${e.extendedProps.descripcion ? `<div style="font-size:11px;color:var(--mk-text-secondary);margin-top:3px;">${e.extendedProps.descripcion}</div>` : ''}
             </div>
             <button type="button"
@@ -374,10 +500,58 @@ document.getElementById('btnNuevaActDia').addEventListener('click', function () 
   abrirModalNuevaActividad();
 });
 
+function mostrarError(msg) {
+  document.getElementById('modalErrorMsg').textContent = msg;
+  bootstrap.Modal.getOrCreateInstance(document.getElementById('modalError')).show();
+}
+
+function toggleTipoSesion() {
+  const tipo = document.getElementById('aTipoSesion').value;
+  document.getElementById('campoExpediente').style.display  = tipo === 'individual' ? '' : 'none';
+  document.getElementById('campoTerapeutas').style.display  = (tipo === 'grupo' && ES_JEFE) ? '' : 'none';
+}
+
+async function cargarPacientes() {
+  try {
+    const res = await fetch(PACIENTES_URL, { headers: { Accept: 'application/json' } });
+    _pacientes = await res.json();
+    const sel = document.getElementById('aExpedienteId');
+    sel.innerHTML = '<option value="">— Seleccionar paciente —</option>' +
+      _pacientes.map(p => `<option value="${p.UUID}" data-nombre="${p.nombre}">${p.nombre}</option>`).join('');
+  } catch {}
+}
+
+async function cargarTerapeutas() {
+  try {
+    const res = await fetch(TERAPEUTAS_URL, { headers: { Accept: 'application/json' } });
+    _terapeutas = await res.json();
+    const list = document.getElementById('terapeutasList');
+    if (!_terapeutas.length) {
+      list.innerHTML = '<div style="color:#999;font-size:12px;text-align:center;padding:8px;">Sin terapeutas registrados.</div>';
+      return;
+    }
+    list.innerHTML = _terapeutas.map(t => `
+      <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;padding:4px 6px;border-radius:6px;transition:background .1s;">
+        <input type="checkbox" class="ter-check" value="${t.id}"
+               style="width:14px;height:14px;cursor:pointer;accent-color:var(--mk-primary);">
+        <span style="flex:1;">${t.nombre}${t.apellido ? ' ' + t.apellido : ''}</span>
+        <span style="font-size:10px;color:#999;">${t.rol_clave.replace(/_/g,' ')}</span>
+      </label>`).join('');
+  } catch {}
+}
+
 function abrirModalNuevaActividad() {
   document.getElementById('aError').style.display = 'none';
   document.getElementById('aTitulo').value = '';
   document.getElementById('aDescripcion').value = '';
+  document.getElementById('aExpedienteId').value = '';
+  document.querySelectorAll('.ter-check').forEach(c => c.checked = false);
+  const tipoSesionSel = document.getElementById('aTipoSesion');
+  if (ES_TERAPEUTA) {
+    tipoSesionSel.value = 'individual';
+    tipoSesionSel.disabled = true;
+  }
+  toggleTipoSesion();
   bootstrap.Modal.getOrCreateInstance(document.getElementById('modalActividad')).show();
 }
 
@@ -420,10 +594,20 @@ document.getElementById('btnGuardar').addEventListener('click', async function (
   btn.disabled = true;
   btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Guardando...';
 
+  const expedienteId  = document.getElementById('aExpedienteId').value;
+  const terapeutasIds = Array.from(document.querySelectorAll('.ter-check:checked')).map(c => parseInt(c.value));
+
+  // Therapist must pick a patient
+  if (ES_TERAPEUTA && tipoSesion === 'individual' && !expedienteId) {
+    errEl.textContent = 'Debes seleccionar un paciente.'; errEl.style.display = 'block'; return;
+  }
+
   const payload = { titulo, tipo_evento: tipoEvento, tipo_sesion: tipoSesion,
     hora_inicio: horaInicio, hora_fin: horaFin, descripcion, color };
   if (tipoEvento === 'recurrente') payload.dia_semana = parseInt(diaSemana);
   else payload.fecha = fecha;
+  if (tipoSesion === 'individual' && expedienteId) payload.expediente_id = expedienteId;
+  if (tipoSesion === 'grupo' && terapeutasIds.length) payload.terapeutas_ids = terapeutasIds;
 
   try {
     const res = await fetch(STORE_URL, {
@@ -433,22 +617,33 @@ document.getElementById('btnGuardar').addEventListener('click', async function (
     });
     const data = await res.json();
     if (!res.ok) {
-      errEl.textContent = data.error ?? (data.errors ? Object.values(data.errors).flat().join(' ') : 'Error al guardar.');
-      errEl.style.display = 'block'; return;
+      const msg = data.error ?? (data.errors ? Object.values(data.errors).flat().join(' ') : 'Error al guardar.');
+      bootstrap.Modal.getInstance(document.getElementById('modalActividad'))?.hide();
+      mostrarError(msg);
+      return;
     }
     bootstrap.Modal.getInstance(document.getElementById('modalActividad'))?.hide();
     if (data.pendiente) {
-      const banner = document.createElement('div');
-      banner.className = 'alert alert-warning d-flex align-items-center gap-2 animate-in';
-      banner.style.cssText = 'font-size:13px;border-radius:10px;margin-bottom:16px;';
-      banner.innerHTML = '<i class="fas fa-hourglass-half flex-shrink-0"></i><span><strong>Sesión enviada al Jefe Clínico.</strong> Aparecerá en el calendario una vez aprobada.</span>';
-      document.getElementById('calendarioAgenda').closest('.content-card').before(banner);
-      setTimeout(() => banner.remove(), 6000);
+      document.getElementById('guardarOkBody').innerHTML = `
+        <div style="width:64px;height:64px;border-radius:50%;background:rgba(217,119,6,.12);display:flex;align-items:center;justify-content:center;margin:0 auto 18px;">
+          <i class="fas fa-hourglass-half" style="font-size:28px;color:#D97706;"></i>
+        </div>
+        <h5 style="font-weight:700;color:#111827;margin-bottom:8px;">Solicitud enviada</h5>
+        <p style="color:#6B7280;font-size:13px;margin-bottom:0;">Tu sesión fue enviada al Jefe Clínico. Aparecerá en el calendario una vez aprobada.</p>
+        <button class="btn btn-primary-mk mt-4 px-5" data-bs-dismiss="modal">Aceptar</button>`;
     } else {
-      _calendar.refetchEvents();
+      document.getElementById('guardarOkBody').innerHTML = `
+        <div style="width:64px;height:64px;border-radius:50%;background:rgba(22,163,74,.1);display:flex;align-items:center;justify-content:center;margin:0 auto 18px;">
+          <i class="fas fa-check-circle" style="font-size:32px;color:#16A34A;"></i>
+        </div>
+        <h5 style="font-weight:700;color:#111827;margin-bottom:8px;">Actividad registrada</h5>
+        <p style="color:#6B7280;font-size:13px;margin-bottom:0;">La actividad fue agregada correctamente al calendario clínico.</p>
+        <button class="btn btn-primary-mk mt-4 px-5" onclick="cerrarGuardarOk()">Aceptar</button>`;
     }
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalGuardarOk')).show();
   } catch {
-    errEl.textContent = 'Error de conexión.'; errEl.style.display = 'block';
+    bootstrap.Modal.getInstance(document.getElementById('modalActividad'))?.hide();
+    mostrarError('Error de conexión. Intenta de nuevo.');
   } finally {
     btn.disabled = false;
     btn.innerHTML = '<i class="fas fa-check me-1"></i>Guardar actividad';
@@ -456,40 +651,141 @@ document.getElementById('btnGuardar').addEventListener('click', async function (
 });
 
 // ── Delete ──
-async function deleteActividad(actividadId, tipoEvento, titulo) {
-  const msg = tipoEvento === 'recurrente'
-    ? `¿Eliminar "${titulo}"? Se eliminará de todos los días en que aparece.`
-    : `¿Eliminar "${titulo}"?`;
-  if (!confirm(msg)) return;
+let _pendingDeleteId = null;
 
-  const res = await fetch(DELETE_BASE + '/' + actividadId, {
+function deleteActividad(actividadId, tipoEvento, titulo) {
+  _pendingDeleteId = actividadId;
+  const msg = tipoEvento === 'recurrente'
+    ? `¿Eliminar "<strong>${titulo}</strong>"? Se eliminará de todos los días en que aparece.`
+    : `¿Eliminar "<strong>${titulo}</strong>"?`;
+  document.getElementById('delModalBody').innerHTML = `
+    <div style="width:64px;height:64px;border-radius:50%;background:rgba(220,38,38,.1);display:flex;align-items:center;justify-content:center;margin:0 auto 18px;">
+      <i class="fas fa-trash-alt" style="font-size:28px;color:#DC2626;"></i>
+    </div>
+    <h5 style="font-weight:700;color:#111827;margin-bottom:10px;">Eliminar sesión</h5>
+    <p style="color:#6B7280;font-size:13px;margin-bottom:0;">${msg}</p>
+    <div style="display:flex;gap:10px;justify-content:center;margin-top:24px;">
+      <button class="btn btn-outline-mk" data-bs-dismiss="modal">Cancelar</button>
+      <button style="background:#DC2626;color:#fff;border:none;border-radius:8px;padding:8px 22px;font-size:13px;font-weight:700;cursor:pointer;" onclick="ejecutarDelete()">
+        <i class="fas fa-trash me-1"></i>Eliminar
+      </button>
+    </div>`;
+  bootstrap.Modal.getOrCreateInstance(document.getElementById('modalConfirmDel')).show();
+}
+
+async function ejecutarDelete() {
+  const body = document.getElementById('delModalBody');
+  body.innerHTML = `<div class="py-3"><i class="fas fa-spinner fa-spin" style="font-size:32px;color:var(--mk-primary);"></i></div>`;
+
+  const url = DELETE_TPL.replace('__ID__', _pendingDeleteId);
+  const res = await fetch(url, {
     method: 'DELETE',
     headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': CSRF },
   });
+
   if (res.ok) {
-    bootstrap.Modal.getInstance(document.getElementById('modalDia'))?.hide();
-    _calendar.refetchEvents();
+    body.innerHTML = `
+      <div style="width:64px;height:64px;border-radius:50%;background:rgba(22,163,74,.1);display:flex;align-items:center;justify-content:center;margin:0 auto 18px;">
+        <i class="fas fa-check-circle" style="font-size:32px;color:#16A34A;"></i>
+      </div>
+      <h5 style="font-weight:700;color:#111827;margin-bottom:8px;">Sesión eliminada</h5>
+      <p style="color:#6B7280;font-size:13px;margin-bottom:0;">La sesión fue eliminada y el equipo clínico fue notificado.</p>
+      <button class="btn btn-primary-mk mt-4 px-5" onclick="cerrarModalDel()">Aceptar</button>`;
   } else {
     const data = await res.json().catch(() => ({}));
-    alert(data.error ?? 'Error al eliminar.');
+    body.innerHTML = `
+      <div style="width:64px;height:64px;border-radius:50%;background:rgba(220,38,38,.1);display:flex;align-items:center;justify-content:center;margin:0 auto 18px;">
+        <i class="fas fa-exclamation-triangle" style="font-size:32px;color:#DC2626;"></i>
+      </div>
+      <h5 style="font-weight:700;color:#111827;margin-bottom:8px;">Error</h5>
+      <p style="color:#6B7280;font-size:13px;margin-bottom:0;">${data.error ?? 'No se pudo eliminar. Intenta de nuevo.'}</p>
+      <button class="btn btn-outline-mk mt-4 px-5" data-bs-dismiss="modal">Cerrar</button>`;
   }
 }
 
+function cerrarModalDel() {
+  bootstrap.Modal.getInstance(document.getElementById('modalConfirmDel'))?.hide();
+  bootstrap.Modal.getInstance(document.getElementById('modalDia'))?.hide();
+  _calendar.refetchEvents();
+}
+
 // ── Aprobar/Rechazar solicitud ──
-async function accionSol(solId, actividadId, accion) {
-  if (!confirm(`¿Deseas ${accion === 'approve' ? 'aprobar' : 'rechazar'} esta solicitud?`)) return;
-  const res = await fetch(DELETE_BASE + '/' + actividadId + '/' + accion, {
+let _pendingSolId = null, _pendingSolActividadId = null, _pendingSolAccion = null, _pendingSolTipo = null;
+
+function accionSol(solId, actividadId, accion, tipo) {
+  _pendingSolId = solId;
+  _pendingSolActividadId = actividadId;
+  _pendingSolAccion = accion;
+  _pendingSolTipo = tipo;
+
+  const esAprobacion  = accion === 'approve';
+  const esEliminacion = tipo === 'solicitud_eliminacion';
+
+  let msg;
+  if (esEliminacion && esAprobacion)
+    msg = '¿Confirmas aprobar la <strong>eliminación</strong> de esta sesión? La acción no se puede deshacer.';
+  else if (esEliminacion)
+    msg = '¿Confirmas <strong>rechazar</strong> la solicitud de eliminación?';
+  else if (esAprobacion)
+    msg = '¿Confirmas <strong>aprobar</strong> esta solicitud de sesión individual?';
+  else
+    msg = '¿Confirmas <strong>rechazar</strong> esta solicitud de sesión individual?';
+
+  document.getElementById('confirmSolMsg').innerHTML = msg;
+  document.getElementById('confirmSolError').style.display = 'none';
+
+  const btnConfirm = document.getElementById('btnConfirmSol');
+  if (esEliminacion && esAprobacion) {
+    btnConfirm.style.background = '#DC2626';
+    btnConfirm.innerHTML = '<i class="fas fa-trash me-1"></i>Aprobar eliminación';
+  } else if (esAprobacion) {
+    btnConfirm.style.background = '#16A34A';
+    btnConfirm.innerHTML = '<i class="fas fa-check me-1"></i>Aprobar';
+  } else {
+    btnConfirm.style.background = '#DC2626';
+    btnConfirm.innerHTML = '<i class="fas fa-times me-1"></i>Rechazar';
+  }
+
+  bootstrap.Modal.getOrCreateInstance(document.getElementById('modalConfirmSol')).show();
+}
+
+async function ejecutarSol() {
+  const errEl = document.getElementById('confirmSolError');
+  errEl.style.display = 'none';
+  const btn = document.getElementById('btnConfirmSol');
+  btn.disabled = true;
+  const origHtml = btn.innerHTML;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Procesando...';
+
+  let url;
+  if (_pendingSolTipo === 'solicitud_eliminacion') {
+    url = (_pendingSolAccion === 'approve' ? APPROVE_DEL_TPL : REJECT_DEL_TPL).replace('__ID__', _pendingSolActividadId);
+  } else {
+    url = (_pendingSolAccion === 'approve' ? APPROVE_TPL : REJECT_TPL).replace('__ID__', _pendingSolActividadId);
+  }
+
+  const res = await fetch(url, {
     method: 'POST',
     headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': CSRF },
   });
+  btn.disabled = false;
+  btn.innerHTML = origHtml;
+
   if (res.ok) {
-    const row = document.getElementById('sol-' + solId);
-    if (row) { row.style.opacity = '0'; row.style.transition = 'opacity .3s'; setTimeout(() => { row.remove(); }, 300); }
-    if (accion === 'approve') _calendar.refetchEvents();
+    bootstrap.Modal.getInstance(document.getElementById('modalConfirmSol'))?.hide();
+    const row = document.getElementById('sol-' + _pendingSolId);
+    if (row) { row.style.opacity = '0'; row.style.transition = 'opacity .3s'; setTimeout(() => row.remove(), 300); }
+    if (_pendingSolAccion === 'approve') _calendar.refetchEvents();
   } else {
     const data = await res.json().catch(() => ({}));
-    alert(data.error ?? 'Error.');
+    bootstrap.Modal.getInstance(document.getElementById('modalConfirmSol'))?.hide();
+    mostrarError(data.error ?? 'Error al procesar la solicitud.');
   }
+}
+
+function cerrarGuardarOk() {
+  bootstrap.Modal.getInstance(document.getElementById('modalGuardarOk'))?.hide();
+  _calendar.refetchEvents();
 }
 
 function timeStr(iso) { return ((iso || '').split('T')[1] || '').substring(0, 5); }

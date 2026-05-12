@@ -126,6 +126,17 @@ class SesionController extends Controller
             ]);
         }
 
+        // No two sessions for the same patient at the exact same date+time
+        $duplicate = DB::table('SESION')
+            ->where('ID_EXPEDIENTE', $validated['expediente_id'])
+            ->where('FECHA', $validated['session_date'])
+            ->exists();
+        if ($duplicate) {
+            return back()->withInput()->withErrors([
+                'session_date' => 'Ya existe una sesión registrada para este paciente en esa fecha y hora.',
+            ]);
+        }
+
         $personal = $this->personalActual();
         if (!$personal) {
             return back()->withInput()->withErrors([
@@ -182,6 +193,27 @@ class SesionController extends Controller
             ->first();
 
         return view('modulos.cli.sesiones.show', compact('sesion', 'expediente'));
+    }
+
+    public function pdf(string $uuid)
+    {
+        $sesion = DB::table('SESION')
+            ->leftJoin('personal', 'SESION.ID_PERSONAL', '=', 'personal.id')
+            ->where('SESION.UUID', $uuid)
+            ->select('SESION.*', 'personal.nombre as terapeuta_nombre', 'personal.apellido as terapeuta_apellido')
+            ->first();
+
+        abort_if(!$sesion, 404);
+
+        $expediente = $this->queryExpedienteConNombre()
+            ->where('EXPEDIENTE.UUID', $sesion->ID_EXPEDIENTE)
+            ->select('EXPEDIENTE.*', 'persona.nombre as nombre_paciente')
+            ->first();
+
+        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('modulos.cli.sesiones.pdf', compact('sesion', 'expediente'))
+            ->setPaper('letter', 'portrait');
+
+        return $pdf->stream('sesion_' . substr($uuid, 0, 8) . '.pdf');
     }
 
     public function edit(string $uuid)

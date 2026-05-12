@@ -380,6 +380,12 @@
       </div>
       <div class="modal-body" style="padding:16px 20px;">
         <div class="mb-3">
+          <label class="form-label fw-semibold" style="font-size:12px;text-transform:uppercase;letter-spacing:.4px;">Paciente *</label>
+          <select id="sExpedienteId" class="form-select">
+            <option value="">— Seleccionar paciente —</option>
+          </select>
+        </div>
+        <div class="mb-3">
           <label class="form-label fw-semibold" style="font-size:12px;text-transform:uppercase;letter-spacing:.4px;">Título *</label>
           <input type="text" id="sTitulo" class="form-control" placeholder="Ej. Sesión individual con paciente">
         </div>
@@ -401,8 +407,6 @@
           <label class="form-label fw-semibold" style="font-size:12px;text-transform:uppercase;letter-spacing:.4px;">Descripción</label>
           <textarea id="sDescripcion" class="form-control" rows="2" placeholder="Notas adicionales (opcional)"></textarea>
         </div>
-        <div id="sError" class="alert alert-danger py-2 px-3 mb-0"
-             style="font-size:12px;border-radius:8px;display:none;"></div>
       </div>
       <div class="modal-footer" style="border-top:1px solid #F0F0F0;padding:12px 20px;">
         <button type="button" class="btn btn-outline-mk" data-bs-dismiss="modal">Cancelar</button>
@@ -414,15 +418,52 @@
   </div>
 </div>
 
+{{-- Modal: Error --}}
+<div class="modal fade" id="modalError" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered" style="max-width:380px;">
+    <div class="modal-content" style="border-radius:16px;border:none;box-shadow:0 20px 60px rgba(0,0,0,.15);">
+      <div class="modal-body text-center p-5">
+        <div style="width:64px;height:64px;border-radius:50%;background:rgba(220,38,38,.1);display:flex;align-items:center;justify-content:center;margin:0 auto 18px;">
+          <i class="fas fa-exclamation-triangle" style="font-size:28px;color:#DC2626;"></i>
+        </div>
+        <h5 style="font-weight:700;color:#111827;margin-bottom:10px;">Error</h5>
+        <p id="modalErrorMsg" style="color:#6B7280;font-size:13px;margin-bottom:0;"></p>
+        <button class="btn btn-primary-mk mt-4 px-5" data-bs-dismiss="modal">Aceptar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 @endsection
 
 @push('scripts')
 <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 <script>
-const CSRF        = '{{ csrf_token() }}';
-const STORE_URL   = '{{ route('CLI.Calendario.store') }}';
-const REQ_DEL_TPL = '{{ route("CLI.Calendario.requestDelete", ["actividad" => "__ID__"]) }}';
-const MI_UUID     = '{{ $miUuid }}';
+const CSRF          = '{{ csrf_token() }}';
+const STORE_URL     = '{{ route('CLI.Calendario.store') }}';
+const PACIENTES_URL = '{{ route('CLI.Calendario.pacientes') }}';
+const REQ_DEL_TPL   = '{{ route("CLI.Calendario.requestDelete", ["actividad" => "__ID__"]) }}';
+const MI_UUID       = '{{ $miUuid }}';
+
+// Load patients for the session modal
+(async () => {
+  try {
+    const res  = await fetch(PACIENTES_URL, { headers: { Accept: 'application/json' } });
+    const data = await res.json();
+    const sel  = document.getElementById('sExpedienteId');
+    sel.innerHTML = '<option value="">— Seleccionar paciente —</option>' +
+      data.map(p => `<option value="${p.UUID}" data-nombre="${p.nombre}">${p.nombre}</option>`).join('');
+    sel.addEventListener('change', function () {
+      if (this.value) {
+        const nombre  = this.options[this.selectedIndex].dataset.nombre ?? this.options[this.selectedIndex].text;
+        const tituloEl = document.getElementById('sTitulo');
+        if (!tituloEl.value || tituloEl.value.startsWith('Sesión con ')) {
+          tituloEl.value = 'Sesión con ' + nombre;
+        }
+      }
+    });
+  } catch {}
+})();
 const SLOT_H    = 72;
 
 function agendaHomeApp(eventos, hoy, anio, mes, agendaUrl) {
@@ -501,23 +542,31 @@ function agendaHomeApp(eventos, hoy, anio, mes, agendaUrl) {
   };
 }
 
+function mostrarError(msg) {
+  document.getElementById('modalErrorMsg').textContent = msg;
+  bootstrap.Modal.getOrCreateInstance(document.getElementById('modalError')).show();
+}
+
 function abrirNuevaSesion() {
-  document.getElementById('sError').style.display = 'none';
+  document.getElementById('sExpedienteId').value = '';
+  document.getElementById('sTitulo').value = '';
+  document.getElementById('sDescripcion').value = '';
   bootstrap.Modal.getOrCreateInstance(document.getElementById('modalSesion')).show();
 }
 
 document.getElementById('btnGuardarSesion').addEventListener('click', async function () {
-  const titulo     = document.getElementById('sTitulo').value.trim();
-  const fecha      = document.getElementById('sFecha').value;
-  const horaInicio = document.getElementById('sHoraInicio').value;
-  const horaFin    = document.getElementById('sHoraFin').value;
-  const descripcion = document.getElementById('sDescripcion').value.trim();
-  const errEl      = document.getElementById('sError');
-  errEl.style.display = 'none';
-
+  const expedienteId = document.getElementById('sExpedienteId').value;
+  const titulo       = document.getElementById('sTitulo').value.trim();
+  const fecha        = document.getElementById('sFecha').value;
+  const horaInicio   = document.getElementById('sHoraInicio').value;
+  const horaFin      = document.getElementById('sHoraFin').value;
+  const descripcion  = document.getElementById('sDescripcion').value.trim();
+  if (!expedienteId) {
+    mostrarError('Debes seleccionar un paciente antes de continuar.');
+    return;
+  }
   if (!titulo || !fecha || !horaInicio || !horaFin) {
-    errEl.textContent = 'Completa los campos requeridos.';
-    errEl.style.display = 'block';
+    mostrarError('Completa todos los campos requeridos antes de enviar.');
     return;
   }
 
@@ -529,13 +578,14 @@ document.getElementById('btnGuardarSesion').addEventListener('click', async func
     const res = await fetch(STORE_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': CSRF },
-      body: JSON.stringify({ titulo, tipo_evento: 'puntual', tipo_sesion: 'individual', fecha, hora_inicio: horaInicio, hora_fin: horaFin, descripcion }),
+      body: JSON.stringify({ titulo, tipo_evento: 'puntual', tipo_sesion: 'individual', fecha, hora_inicio: horaInicio, hora_fin: horaFin, descripcion, expediente_id: expedienteId }),
     });
 
     const data = await res.json();
     if (!res.ok) {
-      errEl.textContent = data.error ?? 'Error al guardar.';
-      errEl.style.display = 'block';
+      bootstrap.Modal.getInstance(document.getElementById('modalSesion'))?.hide();
+      const msg = data.error ?? data.message ?? (data.errors ? Object.values(data.errors).flat().join(' ') : 'Error al guardar. Intenta de nuevo.');
+      mostrarError(msg);
       return;
     }
 
@@ -560,8 +610,8 @@ document.getElementById('btnGuardarSesion').addEventListener('click', async func
     document.getElementById('sTitulo').value = '';
     document.getElementById('sDescripcion').value = '';
   } catch {
-    errEl.textContent = 'Error de conexión.';
-    errEl.style.display = 'block';
+    bootstrap.Modal.getInstance(document.getElementById('modalSesion'))?.hide();
+    mostrarError('Error de conexión. Intenta de nuevo.');
   } finally {
     btn.disabled = false;
     btn.innerHTML = '<i class="fas fa-paper-plane me-2"></i>Enviar al Jefe Clínico';

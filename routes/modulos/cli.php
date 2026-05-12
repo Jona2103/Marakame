@@ -24,6 +24,7 @@ Route::middleware(['auth', 'permission:clinical,read'])
             ->name('Expedientes.extender');
 
         Route::resource('Sesiones', SesionController::class);
+        Route::get('Sesiones/{uuid}/pdf', [SesionController::class, 'pdf'])->name('Sesiones.pdf');
 
         Route::resource('Planes', PlanTratamientoController::class)
             ->parameters(['Planes' => 'plane']);
@@ -52,7 +53,9 @@ Route::middleware(['auth', 'permission:clinical,read'])
 
         Route::get('Agenda', [AgendaController::class, 'index'])->name('Agenda.index');
 
-        Route::get('Calendario/eventos', [CalendarioController::class, 'eventos'])->name('Calendario.eventos');
+        Route::get('Calendario/eventos',    [CalendarioController::class, 'eventos'])->name('Calendario.eventos');
+        Route::get('Calendario/pacientes',  [CalendarioController::class, 'pacientes'])->name('Calendario.pacientes');
+        Route::get('Calendario/terapeutas', [CalendarioController::class, 'terapeutas'])->name('Calendario.terapeutas');
         Route::post('Calendario', [CalendarioController::class, 'store'])->name('Calendario.store');
         Route::post('Calendario/{actividad}/approve', [CalendarioController::class, 'approve'])->name('Calendario.approve');
         Route::post('Calendario/{actividad}/reject',  [CalendarioController::class, 'reject'])->name('Calendario.reject');

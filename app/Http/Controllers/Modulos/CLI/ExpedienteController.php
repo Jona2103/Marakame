@@ -184,8 +184,10 @@ class ExpedienteController extends Controller
                 ->first();
         }
 
+        $rolesClinico = ['consejero_asignado', 'coterapeuta', 'terapeuta_post', 'encargada_familia', 'terapeuta_grupo'];
         $todoPersonal = DB::table('personal')
-            ->select('id', 'nombre', 'apellido')
+            ->whereIn('rol_clave', $rolesClinico)
+            ->select('id', 'nombre', 'apellido', 'rol_clave')
             ->orderBy('nombre')
             ->get();
 
