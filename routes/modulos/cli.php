@@ -6,7 +6,6 @@ use App\Http\Controllers\Modulos\CLI\ExpedienteController;
 use App\Http\Controllers\Modulos\CLI\NotaEvolucionController;
 use App\Http\Controllers\Modulos\CLI\PlanTratamientoController;
 use App\Http\Controllers\Modulos\CLI\RequisicionCliController;
-use App\Http\Controllers\Modulos\CLI\RequisicionTerController;
 use App\Http\Controllers\Modulos\CLI\SesionController;
 use App\Http\Controllers\Modulos\ModuleDashboardController;
 use Illuminate\Support\Facades\Route;
@@ -37,15 +36,12 @@ Route::middleware(['auth', 'permission:clinical,read'])
             ->name('Notas.sign');
 
         Route::resource('Requisiciones', RequisicionCliController::class)
-            ->only(['index', 'create', 'store', 'show']);
+            ->only(['index', 'create', 'store', 'show', 'destroy'])
+            ->parameters(['Requisiciones' => 'requisicion']);
         Route::post('Requisiciones/{requisicion}/aprobar',  [RequisicionCliController::class, 'approve'])
             ->name('Requisiciones.approve');
         Route::post('Requisiciones/{requisicion}/rechazar', [RequisicionCliController::class, 'reject'])
             ->name('Requisiciones.reject');
-
-        Route::resource('TerRequisiciones', RequisicionTerController::class)
-            ->only(['index', 'create', 'store', 'show'])
-            ->parameters(['TerRequisiciones' => 'requisicion']);
 
         Route::post('Notificaciones/{notificacion}/leer', [CalendarioController::class, 'marcarLeida'])
             ->name('Notificaciones.leer');

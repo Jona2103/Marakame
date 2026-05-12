@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Modulos\ADM;
 use App\Http\Controllers\Controller;
 use App\Models\ArticuloRequisicion;
 use App\Models\Suministro;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class SuministroController extends Controller
@@ -92,6 +93,60 @@ class SuministroController extends Controller
         $accion = $suministro->activo ? 'activado' : 'desactivado';
 
         return back()->with('success', "Artículo \"{$suministro->nombre}\" {$accion}.");
+    }
+
+    public function quickStore(Request $request): JsonResponse
+    {
+        $user = auth()->user();
+        $autorizado = $user->hasPermission('warehouse', 'full')
+            || $user->hasPermission('clinical', 'full')
+            || $user->hasPermission('medical', 'full')
+            || $user->hasPermission('admissions', 'full');
+        abort_if(! $autorizado, 403);
+
+        $categorias = Suministro::CATEGORIAS;
+
+        $validated = $request->validate([
+            'clave'             => ['required', 'string', 'max:30', 'unique:suministros,clave'],
+            'nombre'            => ['required', 'string', 'max:255'],
+            'descripcion'       => ['nullable', 'string', 'max:1000'],
+            'categoria'         => ['required', 'string', 'in:' . implode(',', $categorias)],
+            'unidad'            => ['required', 'string', 'max:50'],
+            'precio_referencia' => ['nullable', 'numeric', 'min:0'],
+        ], [
+            'clave.required'     => 'La clave es obligatoria.',
+            'clave.unique'       => 'Ya existe un suministro con esa clave.',
+            'clave.max'          => 'La clave no puede tener más de 30 caracteres.',
+            'nombre.required'    => 'El nombre del artículo es obligatorio.',
+            'categoria.required' => 'Selecciona una categoría.',
+            'categoria.in'       => 'La categoría no es válida.',
+            'unidad.required'    => 'La unidad de medida es obligatoria.',
+        ]);
+
+        $suministro = Suministro::create([
+            'clave'             => strtoupper($validated['clave']),
+            'nombre'            => $validated['nombre'],
+            'descripcion'       => $validated['descripcion'] ?? null,
+            'categoria'         => $validated['categoria'],
+            'unidad'            => $validated['unidad'],
+            'precio_referencia' => $validated['precio_referencia'] ?? null,
+            'activo'            => true,
+        ]);
+
+        return response()->json([
+            'success'    => true,
+            'suministro' => [
+                'id'                => $suministro->id,
+                'clave'             => $suministro->clave,
+                'nombre'            => $suministro->nombre,
+                'descripcion'       => $suministro->descripcion,
+                'categoria'         => $suministro->categoria,
+                'unidad'            => $suministro->unidad,
+                'precio_referencia' => $suministro->precio_referencia !== null
+                    ? (float) $suministro->precio_referencia
+                    : null,
+            ],
+        ], 201);
     }
 
     public function destroy(Suministro $suministro)
