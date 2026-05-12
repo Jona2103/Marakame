@@ -17,11 +17,11 @@
   line-height: 1.7; color: var(--mk-text-secondary);
 }
 .help-section strong { color: var(--mk-text); }
-.mismatch-hint {
+.invalid-cat {
   display: none; font-size: 11px; font-weight: 500;
-  color: #856404; margin-top: 3px;
+  color: #DC2626; margin-top: 3px;
 }
-.mismatch-hint.visible { display: block; }
+.invalid-cat.visible { display: block; }
 </style>
 @endpush
 
@@ -52,12 +52,13 @@
 {{-- Guía rápida --}}
 <div class="collapse mb-3" id="helpSection">
   <div class="help-section">
-    <strong>Área Solicitante:</strong> El departamento que necesita los artículos (ej. Almacén, Clínico, Médico).<br>
-    <strong>Artículos:</strong> Busca en el catálogo para vincular el artículo al inventario. Si no aparece, escríbelo libremente.<br>
-    <strong>Unidad de medida:</strong> La medida del artículo, no el área destino. Ej: Pieza, Caja, Kg, Litro, Frasco.<br>
-    <strong>Justificación:</strong> Explica para qué se usará y cuándo. Ej: <em>«Necesario para alimentación de 45 pacientes en Unidad 1, semana 12–18 mayo. Stock actual agotado.»</em><br>
-    <strong>Flujo de aprobación:</strong> La requisición pasa por Jefe de Área → Administración → Dirección antes de generar una orden de compra.<br>
-    <strong>Ventana de recepción:</strong> Los martes de 9:00 a 15:00. Fuera de ese horario la solicitud queda registrada y se procesa en la próxima ventana.
+    <strong>Área Solicitante:</strong> El departamento que necesita los artículos.<br>
+    <strong>Fecha necesaria:</strong> Para cuándo se requieren los artículos (opcional).<br>
+    <strong>Artículos:</strong> <strong style="color:#DC2626;">Obligatorio elegir del catálogo</strong> — esto permite que la Orden de Compra asigne automáticamente al proveedor correcto. Si no existe, <a href="{{ route('ADM.Suministros.create') }}" target="_blank">agrégalo al catálogo</a> primero.<br>
+    <strong>Precio:</strong> Opcional. Se llena automáticamente desde el catálogo y se usa para estimar el total.<br>
+    <strong>Justificación:</strong> Explica para qué se usará. Ej: <em>«Alimentación 45 pacientes Unidad 1, semana 12–18 mayo.»</em><br>
+    <strong>Flujo de aprobación:</strong> Jefe de Área → Administración → Dirección antes de generar Orden de Compra.<br>
+    <strong>Ventana de recepción:</strong> Martes 9:00–15:00 (advertencia, no bloquea).
   </div>
 </div>
 
@@ -67,6 +68,17 @@
   <strong>Ventana de recepción cerrada.</strong>
   Las requisiciones se reciben los <strong>martes de 9:00 a 15:00</strong>.
   La solicitud quedará registrada y será procesada en la próxima ventana.
+</div>
+@endif
+
+@if($errors->any())
+<div class="alert alert-danger mb-3">
+  <strong><i class="fas fa-exclamation-triangle me-1"></i>Revisa los datos:</strong>
+  <ul class="mb-0 mt-1">
+    @foreach($errors->all() as $error)
+      <li>{{ $error }}</li>
+    @endforeach
+  </ul>
 </div>
 @endif
 
@@ -86,25 +98,25 @@
               <label class="form-label" for="area_solicitante">
                 Área Solicitante <span class="text-danger">*</span>
               </label>
-              <select
-                id="area_solicitante"
-                name="area_solicitante"
-                class="form-select @error('area_solicitante') is-invalid @enderror"
-                aria-describedby="area_error"
-                required>
+              <select id="area_solicitante" name="area_solicitante"
+                      class="form-select @error('area_solicitante') is-invalid @enderror" required>
                 <option value="">Seleccionar área...</option>
                 @foreach($areas as $area)
                   <option value="{{ $area }}" {{ old('area_solicitante') === $area ? 'selected' : '' }}>{{ $area }}</option>
                 @endforeach
               </select>
-              @error('area_solicitante')
-                <div id="area_error" class="invalid-feedback">{{ $message }}</div>
-              @enderror
             </div>
-            <div class="col-md-6">
-              <label class="form-label">Fecha</label>
+            <div class="col-md-3">
+              <label class="form-label">Fecha solicitud</label>
               <input type="text" class="form-control" value="{{ now()->format('d/m/Y') }}"
                      style="background:#F8F9FA;color:var(--mk-text-secondary);" readonly>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label" for="fecha_necesaria">Fecha necesaria</label>
+              <input type="date" id="fecha_necesaria" name="fecha_necesaria"
+                     class="form-control @error('fecha_necesaria') is-invalid @enderror"
+                     value="{{ old('fecha_necesaria') }}"
+                     min="{{ now()->toDateString() }}">
             </div>
           </div>
         </div>
@@ -116,7 +128,7 @@
           <h5 class="mb-0"><i class="fas fa-list me-2 text-muted"></i>Artículos Solicitados</h5>
           <div class="d-flex gap-2 align-items-center">
             <span style="font-size:11px;font-weight:500;color:var(--mk-text-secondary);">
-              <i class="fas fa-info-circle me-1"></i>Busca en el catálogo o escribe libremente
+              <i class="fas fa-info-circle me-1"></i>Obligatorio elegir del catálogo
             </span>
             <button type="button" class="btn btn-sm btn-outline-mk" id="btnAgregarArticulo">
               <i class="fas fa-plus me-1"></i>Agregar
@@ -126,48 +138,72 @@
         <div class="card-body p-0">
           <datalist id="catalogoSuministros">
             @foreach($suministros as $s)
-              <option value="{{ $s->nombre }}" data-id="{{ $s->id }}" data-unidad="{{ $s->unidad }}">
+              <option value="{{ $s->nombre }}" data-id="{{ $s->id }}"
+                      data-unidad="{{ $s->unidad }}"
+                      data-precio="{{ $s->precio_referencia ?? 0 }}">
             @endforeach
           </datalist>
 
           <table class="table mk-table mb-0" id="tablaArticulos">
             <thead>
               <tr>
-                <th>Producto</th>
-                <th style="width:90px;">Cantidad</th>
-                <th style="width:130px;">Unidad de medida</th>
+                <th>Producto *</th>
+                <th style="width:90px;">Cantidad *</th>
+                <th style="width:120px;">Unidad *</th>
+                <th style="width:130px;">Precio unitario</th>
+                <th style="width:130px;">Subtotal</th>
                 <th style="width:40px;"></th>
               </tr>
             </thead>
             <tbody id="articulosBody">
               <tr class="fila-articulo">
                 <td>
-                  <input type="text"
-                         name="articulos[0][descripcion]"
+                  <input type="text" name="articulos[0][descripcion]"
                          class="form-control form-control-sm campo-descripcion"
                          list="catalogoSuministros"
-                         placeholder="Escribir o buscar del catálogo..."
+                         placeholder="Buscar en catálogo..."
                          autocomplete="off" required>
                   <input type="hidden" name="articulos[0][suministro_id]" class="campo-suministro-id">
-                  <span class="mismatch-hint"><i class="fas fa-exclamation-triangle me-1"></i>No encontrado en catálogo, se registrará como texto libre</span>
+                  <span class="invalid-cat">
+                    <i class="fas fa-times-circle me-1"></i>Debe seleccionarse del catálogo
+                  </span>
                 </td>
                 <td>
                   <input type="number" name="articulos[0][cantidad]"
-                         class="form-control form-control-sm" min="1" max="500" value="1" required>
+                         class="form-control form-control-sm campo-cantidad"
+                         min="1" max="500" value="1" required>
                 </td>
                 <td>
                   <input type="text" name="articulos[0][unidad]"
                          class="form-control form-control-sm campo-unidad"
-                         placeholder="Pieza, Caja, Kg..." required>
+                         placeholder="Pieza, Kg..." required>
                 </td>
                 <td>
-                  <button type="button" class="btn btn-sm btn-outline-danger btn-eliminar d-none"
-                          aria-label="Eliminar artículo">
+                  <div class="input-group input-group-sm">
+                    <span class="input-group-text">$</span>
+                    <input type="number" name="articulos[0][precio_unitario]"
+                           class="form-control campo-precio"
+                           min="0" step="0.01" placeholder="0.00">
+                  </div>
+                </td>
+                <td>
+                  <input type="text" class="form-control form-control-sm campo-subtotal"
+                         readonly value="$0.00">
+                </td>
+                <td>
+                  <button type="button" class="btn btn-sm btn-outline-danger btn-eliminar d-none">
                     <i class="fas fa-trash"></i>
                   </button>
                 </td>
               </tr>
             </tbody>
+            <tfoot>
+              <tr>
+                <td colspan="4" class="text-end"><strong>Total Estimado</strong></td>
+                <td><strong>$<span id="totalEstimado">0.00</span></strong></td>
+                <td></td>
+              </tr>
+            </tfoot>
           </table>
         </div>
         @if($suministros->isEmpty())
@@ -187,27 +223,16 @@
           <h5><i class="fas fa-align-left me-2 text-muted"></i>Justificación</h5>
         </div>
         <div class="card-body">
-          <textarea
-            name="justificacion"
-            id="justificacion"
-            class="form-control @error('justificacion') is-invalid @enderror"
-            aria-describedby="just_error just_hint"
-            rows="3" required
-            placeholder="Ej: Necesario para alimentación de 45 pacientes en Unidad 1, semana 12–18 mayo. Stock actual agotado.">{{ old('justificacion') }}</textarea>
-          @error('justificacion')
-            <div id="just_error" class="invalid-feedback">{{ $message }}</div>
-          @enderror
-          <div id="just_hint" style="font-size:11px;color:var(--mk-text-secondary);margin-top:4px;">
-            Describe la necesidad, el uso específico y el área destino. Una justificación clara acelera la aprobación.
-          </div>
+          <textarea name="justificacion" id="justificacion"
+                    class="form-control @error('justificacion') is-invalid @enderror"
+                    rows="3" required
+                    placeholder="Ej: Alimentación 45 pacientes Unidad 1, semana 12–18 mayo. Stock agotado.">{{ old('justificacion') }}</textarea>
         </div>
       </div>
 
     </div>
 
     <div class="col-lg-4">
-
-      {{-- Flujo de aprobación --}}
       <div class="content-card animate-in animate-delay-1 mb-3">
         <div class="card-header-custom">
           <h5><i class="fas fa-tasks me-2 text-muted"></i>Flujo de Aprobación</h5>
@@ -232,9 +257,6 @@
               <div class="step-label">Dirección</div>
             </div>
           </div>
-          <p style="font-size:12px;color:var(--mk-text-secondary);margin-top:16px;margin-bottom:0;">
-            Al guardar, la requisición pasa a revisión del Jefe de Área.
-          </p>
         </div>
       </div>
 
@@ -242,45 +264,74 @@
         <button type="submit" class="btn btn-primary-mk" id="btnEnviar">
           <i class="fas fa-paper-plane me-2"></i>Enviar Requisición
         </button>
-        <a href="{{ route('ADM.Requisiciones.index') }}" class="btn btn-ghost-mk" id="btnCancelar">
-          Cancelar
-        </a>
+        <a href="{{ route('ADM.Requisiciones.index') }}" class="btn btn-ghost-mk" id="btnCancelar">Cancelar</a>
       </div>
-
     </div>
   </div>
 </form>
 
 @push('scripts')
 <script>
-// Mapa de suministros indexados por nombre para búsqueda O(1)
+// Catálogo de suministros indexado por nombre
 const suministrosMap = {};
 @foreach($suministros as $s)
-suministrosMap[{{ json_encode($s->nombre) }}] = { id: {{ $s->id }}, unidad: {{ json_encode($s->unidad) }} };
+suministrosMap[{{ json_encode($s->nombre) }}] = {
+  id:     {{ $s->id }},
+  unidad: {{ json_encode($s->unidad) }},
+  precio: {{ (float) ($s->precio_referencia ?? 0) }}
+};
 @endforeach
 
-function initFila(fila) {
+function resolverFila(fila) {
   const inputDesc  = fila.querySelector('.campo-descripcion');
   const inputId    = fila.querySelector('.campo-suministro-id');
   const inputUnid  = fila.querySelector('.campo-unidad');
-  const mismatch   = fila.querySelector('.mismatch-hint');
+  const inputPrec  = fila.querySelector('.campo-precio');
+  const invalidMsg = fila.querySelector('.invalid-cat');
 
-  function resolverCatalogo() {
-    const val = inputDesc.value.trim();
-    const match = val ? suministrosMap[val] : null;
-    if (match) {
-      inputId.value   = match.id;
-      inputUnid.value = match.unidad;
-      if (mismatch) mismatch.classList.remove('visible');
-    } else {
-      inputId.value = '';
-      // Solo mostrar aviso si hay texto y no vacío
-      if (mismatch) mismatch.classList.toggle('visible', val.length > 0);
+  const val   = inputDesc.value.trim();
+  const match = val ? suministrosMap[val] : null;
+
+  if (match) {
+    inputId.value    = match.id;
+    inputUnid.value  = match.unidad;
+    if (!inputPrec.value || parseFloat(inputPrec.value) === 0) {
+      inputPrec.value = match.precio.toFixed(2);
     }
+    invalidMsg.classList.remove('visible');
+    inputDesc.classList.remove('is-invalid');
+  } else {
+    inputId.value = '';
+    invalidMsg.classList.toggle('visible', val.length > 0);
+    if (val.length > 0) inputDesc.classList.add('is-invalid');
+    else inputDesc.classList.remove('is-invalid');
   }
+  recalcularSubtotal(fila);
+}
 
-  inputDesc.addEventListener('change', resolverCatalogo);
-  inputDesc.addEventListener('input', resolverCatalogo);
+function recalcularSubtotal(fila) {
+  const cant   = parseFloat(fila.querySelector('.campo-cantidad').value) || 0;
+  const precio = parseFloat(fila.querySelector('.campo-precio').value)   || 0;
+  const sub    = cant * precio;
+  fila.querySelector('.campo-subtotal').value = '$' + sub.toFixed(2);
+  recalcularTotal();
+}
+
+function recalcularTotal() {
+  let total = 0;
+  document.querySelectorAll('.fila-articulo').forEach(function(f) {
+    const cant   = parseFloat(f.querySelector('.campo-cantidad').value) || 0;
+    const precio = parseFloat(f.querySelector('.campo-precio').value)   || 0;
+    total += cant * precio;
+  });
+  document.getElementById('totalEstimado').textContent = total.toFixed(2);
+}
+
+function initFila(fila) {
+  fila.querySelector('.campo-descripcion').addEventListener('input',  () => resolverFila(fila));
+  fila.querySelector('.campo-descripcion').addEventListener('change', () => resolverFila(fila));
+  fila.querySelector('.campo-cantidad').addEventListener('input', () => recalcularSubtotal(fila));
+  fila.querySelector('.campo-precio').addEventListener('input',  () => recalcularSubtotal(fila));
 }
 
 document.querySelectorAll('.fila-articulo').forEach(initFila);
@@ -292,26 +343,35 @@ document.getElementById('btnAgregarArticulo').addEventListener('click', function
   fila.className = 'fila-articulo';
   fila.innerHTML = `
     <td>
-      <input type="text"
-             name="articulos[${contador}][descripcion]"
+      <input type="text" name="articulos[${contador}][descripcion]"
              class="form-control form-control-sm campo-descripcion"
-             list="catalogoSuministros"
-             placeholder="Escribir o buscar del catálogo..."
+             list="catalogoSuministros" placeholder="Buscar en catálogo..."
              autocomplete="off" required>
       <input type="hidden" name="articulos[${contador}][suministro_id]" class="campo-suministro-id">
-      <span class="mismatch-hint"><i class="fas fa-exclamation-triangle me-1"></i>No encontrado en catálogo, se registrará como texto libre</span>
+      <span class="invalid-cat"><i class="fas fa-times-circle me-1"></i>Debe seleccionarse del catálogo</span>
     </td>
     <td>
       <input type="number" name="articulos[${contador}][cantidad]"
-             class="form-control form-control-sm" min="1" max="500" value="1" required>
+             class="form-control form-control-sm campo-cantidad"
+             min="1" max="500" value="1" required>
     </td>
     <td>
       <input type="text" name="articulos[${contador}][unidad]"
              class="form-control form-control-sm campo-unidad"
-             placeholder="Pieza, Caja, Kg..." required>
+             placeholder="Pieza, Kg..." required>
     </td>
     <td>
-      <button type="button" class="btn btn-sm btn-outline-danger btn-eliminar" aria-label="Eliminar artículo">
+      <div class="input-group input-group-sm">
+        <span class="input-group-text">$</span>
+        <input type="number" name="articulos[${contador}][precio_unitario]"
+               class="form-control campo-precio" min="0" step="0.01" placeholder="0.00">
+      </div>
+    </td>
+    <td>
+      <input type="text" class="form-control form-control-sm campo-subtotal" readonly value="$0.00">
+    </td>
+    <td>
+      <button type="button" class="btn btn-sm btn-outline-danger btn-eliminar">
         <i class="fas fa-trash"></i>
       </button>
     </td>
@@ -327,6 +387,7 @@ document.getElementById('articulosBody').addEventListener('click', function(e) {
   if (e.target.closest('.btn-eliminar')) {
     e.target.closest('tr').remove();
     actualizarBotones();
+    recalcularTotal();
   }
 });
 
@@ -338,14 +399,29 @@ function actualizarBotones() {
   });
 }
 
-// Guard: advertir si hay cambios sin guardar al abandonar la página
+// Validación al enviar: todos los artículos deben tener suministro_id
+document.getElementById('formRequisicion').addEventListener('submit', function(e) {
+  let valido = true;
+  document.querySelectorAll('.fila-articulo').forEach(function(f) {
+    const sumId = f.querySelector('.campo-suministro-id').value;
+    if (!sumId) {
+      valido = false;
+      f.querySelector('.invalid-cat').classList.add('visible');
+      f.querySelector('.campo-descripcion').classList.add('is-invalid');
+    }
+  });
+  if (!valido) {
+    e.preventDefault();
+    alert('Todos los artículos deben seleccionarse del catálogo. Las filas marcadas no son válidas.');
+  }
+});
+
+// Guard: cambios sin guardar
 let formDirty = false;
 document.getElementById('formRequisicion').addEventListener('input', () => { formDirty = true; });
 document.getElementById('formRequisicion').addEventListener('submit', () => { formDirty = false; });
 document.getElementById('btnCancelar').addEventListener('click', function(e) {
-  if (formDirty) {
-    if (!confirm('Hay cambios sin guardar. ¿Descartar y salir?')) e.preventDefault();
-  }
+  if (formDirty && !confirm('Hay cambios sin guardar. ¿Descartar y salir?')) e.preventDefault();
 });
 window.addEventListener('beforeunload', function(e) {
   if (formDirty) { e.preventDefault(); e.returnValue = ''; }
