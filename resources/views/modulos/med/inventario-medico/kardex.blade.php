@@ -92,15 +92,27 @@
           @csrf
           <div class="mb-3">
             <label class="form-label text-muted fw-bold" style="font-size: 0.75rem; text-transform: uppercase;">Tipo *</label>
-            <select name="tipo_movimiento" class="form-select border-light bg-light shadow-none" required>
+            <select name="tipo_movimiento" id="tipo_movimiento" class="form-select border-light bg-light shadow-none" required>
               <option value="entrada">Entrada (+)</option>
               <option value="salida">Salida (-)</option>
               <option value="ajuste">Ajuste de inventario (=)</option>
             </select>
           </div>
+
+          <div class="mb-3" id="modo_ingreso_container" style="display: none;">
+            <label class="form-label text-muted fw-bold" style="font-size: 0.75rem; text-transform: uppercase;">Modo de Ingreso</label>
+            <select name="modo_ingreso" id="modo_ingreso" class="form-select border-light bg-light shadow-none">
+              <option value="unidades">Por Unidades</option>
+              <option value="cajas">Por Caja(s)</option>
+            </select>
+          </div>
+
           <div class="mb-3">
-            <label class="form-label text-muted fw-bold" style="font-size: 0.75rem; text-transform: uppercase;">Cantidad *</label>
-            <input type="number" name="cantidad" class="form-control border-light bg-light shadow-none" min="1" placeholder="Ej. 10" required>
+            <label class="form-label text-muted fw-bold" style="font-size: 0.75rem; text-transform: uppercase;" id="lbl_cantidad">Cantidad *</label>
+            <input type="number" name="cantidad" id="input_cantidad" class="form-control border-light bg-light shadow-none" min="1" placeholder="Ej. 10" required>
+            <small class="text-muted" id="help_cantidad" style="display:none; font-size: 11px; margin-top: 5px;">
+               <i class="fas fa-info-circle me-1"></i>Equivale a <span id="calc_unidades" class="fw-bold">0</span> unidades ({{ $item->cantidad_por_caja }} un/caja).
+            </small>
           </div>
           <div class="mb-4">
             <label class="form-label text-muted fw-bold" style="font-size: 0.75rem; text-transform: uppercase;">Notas</label>
@@ -164,7 +176,7 @@
                 @endif
               </td>
               <td class="py-3 px-4 text-muted" style="font-size: 0.85rem;">
-                <i class="fas fa-user-circle me-1"></i>{{ $mov->creadoPor->personal->nombre_completo ?? 'Sistema' }}
+                <i class="fas fa-user-circle me-1"></i>{{ $mov->creadoPor->personal->nombre . ' ' . $mov->creadoPor->personal->apellido ?? 'Sistema' }}
               </td>
             </tr>
             @empty
@@ -199,4 +211,54 @@
     box-shadow: 0 0 0 3px rgba(123,28,46,0.12) !important;
   }
 </style>
+@endpush
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const tipoSelect = document.getElementById('tipo_movimiento');
+  const modoIngresoContainer = document.getElementById('modo_ingreso_container');
+  const modoIngresoSelect = document.getElementById('modo_ingreso');
+  const lblCantidad = document.getElementById('lbl_cantidad');
+  const helpCantidad = document.getElementById('help_cantidad');
+  const calcUnidades = document.getElementById('calc_unidades');
+  const inputCantidad = document.getElementById('input_cantidad');
+
+  const cantidadPorCaja = {{ $item->cantidad_por_caja }};
+
+  function toggleModoIngreso() {
+    if (tipoSelect.value === 'entrada') {
+      modoIngresoContainer.style.display = 'block';
+      actualizarModo();
+    } else {
+      modoIngresoContainer.style.display = 'none';
+      modoIngresoSelect.value = 'unidades';
+      actualizarModo();
+    }
+  }
+
+  function actualizarModo() {
+    if (modoIngresoSelect.value === 'cajas' && tipoSelect.value === 'entrada') {
+      lblCantidad.textContent = 'Número de Cajas *';
+      helpCantidad.style.display = 'block';
+    } else {
+      lblCantidad.textContent = 'Cantidad (Unidades) *';
+      helpCantidad.style.display = 'none';
+    }
+    calcularUnidades();
+  }
+
+  function calcularUnidades() {
+    const val = parseInt(inputCantidad.value) || 0;
+    calcUnidades.textContent = val * cantidadPorCaja;
+  }
+
+  tipoSelect.addEventListener('change', toggleModoIngreso);
+  modoIngresoSelect.addEventListener('change', actualizarModo);
+  inputCantidad.addEventListener('input', calcularUnidades);
+
+  // Inicializar
+  toggleModoIngreso();
+});
+</script>
 @endpush
