@@ -114,7 +114,7 @@ class ExpedienteController extends Controller
 
         abort_if(!$expediente, 404);
 
-        $specialTypes = ['Asignación Terapéutica', 'Extensión de Tratamiento'];
+        $specialTypes = ['Asignación Terapéutica', 'Asignación de Consejero', 'Extensión de Tratamiento'];
 
         $totalSesiones = DB::table('SESION')
             ->where('ID_EXPEDIENTE', $uuid)
@@ -184,10 +184,25 @@ class ExpedienteController extends Controller
                 ->first();
         }
 
-        $rolesClinico = ['consejero_asignado', 'coterapeuta', 'terapeuta_post', 'encargada_familia', 'terapeuta_grupo'];
+        // Assigned consejero
+        $consejeroAsignado = DB::table('SESION')
+            ->join('personal', 'SESION.ID_PERSONAL', '=', 'personal.id')
+            ->where('SESION.ID_EXPEDIENTE', $uuid)
+            ->where('SESION.TIPO_SESION', 'Asignación de Consejero')
+            ->select('personal.id', 'personal.nombre', 'personal.apellido')
+            ->orderByDesc('SESION.FECHA')
+            ->first();
+
+        $rolesTerapeutas = ['coterapeuta', 'terapeuta_post', 'encargada_familia', 'terapeuta_grupo'];
         $todoPersonal = DB::table('personal')
-            ->whereIn('rol_clave', $rolesClinico)
+            ->whereIn('rol_clave', $rolesTerapeutas)
             ->select('id', 'nombre', 'apellido', 'rol_clave')
+            ->orderBy('nombre')
+            ->get();
+
+        $todosConsejeros = DB::table('personal')
+            ->where('rol_clave', 'consejero_asignado')
+            ->select('id', 'nombre', 'apellido')
             ->orderBy('nombre')
             ->get();
 
@@ -196,6 +211,7 @@ class ExpedienteController extends Controller
             'tabNames', 'sesionesTab',
             'diasTratamiento', 'fechaApertura', 'sessionDates',
             'terapeutaAsignado', 'todoPersonal',
+            'consejeroAsignado', 'todosConsejeros',
             'extendido', 'maxDiasTratamiento'
         ));
     }
@@ -229,6 +245,37 @@ class ExpedienteController extends Controller
         ]);
 
         return back()->with('success', 'Terapeuta asignado exitosamente.');
+    }
+
+    public function asignarConsejero(Request $request, string $uuid)
+    {
+        $request->validate(['consejero_id' => 'required|string']);
+
+        $personal = DB::table('personal')->where('id', $request->consejero_id)->first();
+        abort_if(!$personal, 404);
+
+        $expediente = DB::table('EXPEDIENTE')->where('UUID', $uuid)->first();
+        abort_if(!$expediente, 404);
+
+        $sesionUuid = (string) Str::uuid();
+
+        DB::table('SESION')->insert([
+            'UUID'             => $sesionUuid,
+            'ID_EXPEDIENTE'    => $uuid,
+            'ID_PERSONAL'      => $request->consejero_id,
+            'FECHA'            => now(),
+            'TIPO_SESION'      => 'Asignación de Consejero',
+            'DESCRIPCION'      => 'Consejero asignado al caso por el Jefe Clínico.',
+            'OBSERVACIONES'    => null,
+            'DURACION_MINUTOS' => 0,
+        ]);
+
+        DB::table('HIST_SESIONES')->insert([
+            'ID_EXPEDIENTE' => $uuid,
+            'ID_SESION'     => $sesionUuid,
+        ]);
+
+        return back()->with('success', 'Consejero asignado exitosamente.');
     }
 
     public function extender(string $uuid)

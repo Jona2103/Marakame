@@ -438,7 +438,8 @@ return [
             'unidad_juridica', 'unidad_transparencia', 'asistente_direccion',
             'director_admin', 'encargado_difusion',
         ],
-        'agenda_clinica'    => ['jefe_clinico', 'consejero_asignado', 'coterapeuta', 'terapeuta_post', 'terapeuta_grupo'],
+        'agenda_clinica'        => ['jefe_clinico', 'consejero_asignado', 'coterapeuta', 'terapeuta_post', 'terapeuta_grupo'],
+        'inventario_pertenencias' => ['consejero_asignado'],
         'requisiciones_cli' => ['jefe_clinico'],
         'requisiciones_ter' => ['coterapeuta', 'terapeuta_grupo', 'terapeuta_post', 'consejero_asignado', 'psicologo', 'psychologist', 'encargada_familia'],
         'requisiciones_med' => [
@@ -598,6 +599,12 @@ return [
             'key'   => 'agenda_clinica',
             'items' => [
                 ['label' => 'Agendar actividades', 'route' => 'CLI.Agenda.index', 'icon' => 'icon-citas.png', 'prefix' => 'CLI.Agenda'],
+            ],
+        ],
+        [
+            'key'   => 'inventario_pertenencias',
+            'items' => [
+                ['label' => 'Inv. Pertenencias', 'route' => 'CLI.InventarioPertenencias.index', 'icon' => 'icon-documentos.png', 'prefix' => 'CLI.InventarioPertenencias'],
             ],
         ],
         [
