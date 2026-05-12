@@ -168,7 +168,7 @@ tr:hover .act-row { opacity: 1; }
 
             <td>
               @if($patient->primary_diagnosis_cie10)
-                <span class="mk-badge" style="background:rgba(108,117,125,.1);color:#495057;font-family:monospace;">
+                <span class="mk-badge" style="background:rgba(108,117,125,.1);color:#495057;font-variant-numeric:tabular-nums;letter-spacing:0.3px;">
                   {{ $patient->primary_diagnosis_cie10 }}
                 </span>
               @else

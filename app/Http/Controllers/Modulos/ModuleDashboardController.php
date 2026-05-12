@@ -141,7 +141,39 @@ class ModuleDashboardController extends Controller
             ->values()
             ->toArray();
 
-        return view('modulos.ads.dashboard', compact('kpis', 'ingresos', 'visitsData'));
+        $actividadReciente = collect()
+            ->merge(
+                Admission::with('patient')
+                    ->orderByDesc('created_at')
+                    ->limit(6)
+                    ->get()
+                    ->map(fn (Admission $a) => [
+                        'dot'  => 'success',
+                        'icon' => 'fa-user-plus',
+                        'text' => 'Ingreso registrado',
+                        'bold' => $a->patient?->full_name,
+                        'meta' => ($a->patient?->folio ?? ('MK-' . $a->id)) . ' · Admisiones',
+                        'time' => $a->created_at,
+                    ])
+            )
+            ->merge(
+                Cita::orderByDesc('created_at')
+                    ->limit(6)
+                    ->get()
+                    ->map(fn (Cita $c) => [
+                        'dot'  => 'primary',
+                        'icon' => 'fa-calendar-check',
+                        'text' => 'Cita agendada',
+                        'bold' => null,
+                        'meta' => Carbon::parse($c->fecha_hora)->isoFormat('D MMM · H:mm') . ' · Admisiones',
+                        'time' => $c->created_at,
+                    ])
+            )
+            ->sortByDesc('time')
+            ->take(5)
+            ->values();
+
+        return view('modulos.ads.dashboard', compact('kpis', 'ingresos', 'visitsData', 'actividadReciente'));
     }
 
     public function cli(): View
