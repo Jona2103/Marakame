@@ -59,6 +59,8 @@ Route::middleware(['auth'])
                 ->name('Requisiciones.approve');
             Route::post('Requisiciones/{requisicion}/rechazar', [RequisicionController::class, 'reject'])
                 ->name('Requisiciones.reject');
+            Route::get('Requisiciones/{requisicion}/imprimir', [RequisicionController::class, 'print'])
+                ->name('Requisiciones.print');
 
             Route::resource('OrdenesCompra', OrdenCompraController::class)
                 ->except(['edit', 'update'])

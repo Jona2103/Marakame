@@ -48,24 +48,37 @@ class OrdenCompraController extends Controller
             ->values()
             ->toArray();
 
-        return view('modulos.adm.ordenes_compra.create', compact('requisiciones', 'proveedores', 'suministrosCatalogo'));
+        // Datos de proveedores para la UI dinámica (evita @json() multilínea en Blade)
+        $proveedoresJs = $proveedores->map(fn($p) => [
+            'id'               => $p->id,
+            'nombre'           => $p->nombre,
+            'nombre_comercial' => $p->nombre_comercial ?? '',
+            'rfc'              => $p->rfc ?? '',
+            'precios'          => $p->suministros->pluck('pivot.precio', 'id')->toArray(),
+        ])->values()->toArray();
+
+        return view('modulos.adm.ordenes_compra.create', compact('requisiciones', 'proveedores', 'suministrosCatalogo', 'proveedoresJs'));
     }
 
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'requisicion_id'   => 'required|exists:requisiciones,id',
-            'proveedor_id'     => 'nullable|exists:proveedores,id',
-            'proveedor_nombre' => 'required|string|max:255',
-            'proveedor_rfc'    => 'nullable|string|max:13',
-            'es_compra_mayor'  => 'boolean',
-            'justificacion'    => 'required|string',
-            'articulos'              => 'required|array|min:1',
-            'articulos.*.descripcion'=> 'required|string|max:255',
-            'articulos.*.unidad'     => 'required|string|max:50',
-            'articulos.*.cantidad'   => 'required|integer|min:1',
-            'articulos.*.precio'     => 'required|numeric|min:0',
+            'requisicion_id'           => 'required|exists:requisiciones,id',
+            'es_compra_mayor'          => 'boolean',
+            'justificacion'            => 'required|string',
+            'proveedores'              => 'required|array|min:1',
+            'proveedores.*.nombre'     => 'required|string|max:255',
+            'proveedores.*.rfc'        => 'nullable|string|max:13',
+            'proveedores.*.id'         => 'nullable|exists:proveedores,id',
+            'articulos'                           => 'required|array|min:1',
+            'articulos.*.descripcion'             => 'required|string|max:255',
+            'articulos.*.unidad'                  => 'required|string|max:50',
+            'articulos.*.cantidad'                => 'required|integer|min:1',
+            'articulos.*.precio'                  => 'required|numeric|min:0',
             'articulos.*.articulo_requisicion_id' => 'nullable|exists:articulos_requisicion,id',
+            'articulos.*.proveedor_id'            => 'nullable|exists:proveedores,id',
+            'articulos.*.proveedor_nombre'        => 'nullable|string|max:255',
+            'articulos.*.proveedor_rfc'           => 'nullable|string|max:13',
         ]);
 
         $requisicion = Requisicion::findOrFail($validated['requisicion_id']);
@@ -81,17 +94,22 @@ class OrdenCompraController extends Controller
 
         $esMayor = $request->boolean('es_compra_mayor');
 
+        $todasProvs  = array_values($validated['proveedores']);
+        $primaryProv = $todasProvs[0];
+        $extraProvs  = count($todasProvs) > 1 ? array_slice($todasProvs, 1) : null;
+
         $orden = OrdenCompra::create([
-            'folio_orden'      => $folio,
-            'requisicion_id'   => $validated['requisicion_id'],
-            'proveedor_id'     => $validated['proveedor_id'] ?? null,
-            'proveedor_nombre' => $validated['proveedor_nombre'],
-            'proveedor_rfc'    => $validated['proveedor_rfc'] ?? null,
-            'fecha_orden'      => now()->toDateString(),
-            'es_compra_mayor'  => $esMayor,
-            'justificacion'    => $validated['justificacion'],
-            'estatus'          => $esMayor ? 'pendiente_cotizaciones' : 'cotizada',
-            'creado_por'       => $request->user()->id_usuario,
+            'folio_orden'       => $folio,
+            'requisicion_id'    => $validated['requisicion_id'],
+            'proveedor_id'      => $primaryProv['id'] ?? null,
+            'proveedor_nombre'  => $primaryProv['nombre'],
+            'proveedor_rfc'     => $primaryProv['rfc'] ?? null,
+            'proveedores_extra' => $extraProvs,
+            'fecha_orden'       => now()->toDateString(),
+            'es_compra_mayor'   => $esMayor,
+            'justificacion'     => $validated['justificacion'],
+            'estatus'           => $esMayor ? 'pendiente_cotizaciones' : 'cotizada',
+            'creado_por'        => $request->user()->id_usuario,
         ]);
 
         $total = 0;
@@ -100,6 +118,9 @@ class OrdenCompraController extends Controller
             ArticuloOrdenCompra::create([
                 'orden_compra_id'         => $orden->id,
                 'articulo_requisicion_id' => $art['articulo_requisicion_id'] ?? null,
+                'proveedor_id'            => $art['proveedor_id'] ?? null,
+                'proveedor_nombre'        => $art['proveedor_nombre'] ?? null,
+                'proveedor_rfc'           => $art['proveedor_rfc'] ?? null,
                 'descripcion'             => $art['descripcion'],
                 'unidad'                  => $art['unidad'],
                 'cantidad'                => (int) $art['cantidad'],
