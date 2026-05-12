@@ -11,8 +11,16 @@ use Illuminate\View\View;
 
 class AgendaController extends Controller
 {
+    private static array $rolesTer = [
+        'coterapeuta', 'terapeuta_grupo', 'terapeuta_post', 'consejero_asignado',
+    ];
+
     public function index(Request $request): View
     {
+        $rolClave    = auth()->user()->personal?->rol_clave ?? '';
+        $esJefe      = $rolClave === 'jefe_clinico';
+        $esTerapeuta = in_array($rolClave, self::$rolesTer);
+
         $now  = Carbon::now();
         $anio = (int) $request->query('anio', $now->year);
         $mes  = (int) $request->query('mes',  $now->month);
@@ -78,6 +86,8 @@ class AgendaController extends Controller
             'hoy'            => $hoy,
             'anio'           => $anio,
             'mes'            => $mes,
+            'esJefe'         => $esJefe,
+            'esTerapeuta'    => $esTerapeuta,
         ]);
     }
 

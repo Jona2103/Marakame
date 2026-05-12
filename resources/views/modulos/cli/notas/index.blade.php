@@ -324,13 +324,9 @@
             {{ $terapeuta }}
           </span>
           <div class="session-foot-btns">
-            <a href="{{ route('CLI.Sesiones.show', $s->sesion_uuid) }}"
-               class="btn-card-action" style="color:{{ $color }};" title="Ver">
-              <i class="fas fa-eye"></i>
-            </a>
-            <a href="{{ route('CLI.Sesiones.show', $s->sesion_uuid) }}"
-               class="btn-card-action" style="color:#16A34A;" title="Imprimir">
-              <i class="fas fa-print"></i>
+            <a href="{{ route('CLI.Sesiones.pdf', $s->sesion_uuid) }}"
+               class="btn-card-action" style="color:{{ $color }};" title="Ver PDF" target="_blank">
+              <i class="fas fa-file-pdf"></i>
             </a>
           </div>
         </div>

@@ -178,31 +178,6 @@
 .kpi-mini-val { font-size: 20px; font-weight: 800; color: var(--mk-text); line-height: 1; margin-bottom: 3px; }
 .kpi-mini-lbl { font-size: 9px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: var(--mk-text-secondary); }
 
-/* ── Therapist card ─────────────────────────────── */
-.therapist-avatar {
-  width: 42px; height: 42px; border-radius: 50%;
-  background: rgba(var(--mk-primary-rgb),.1);
-  color: var(--mk-primary); font-size: 14px; font-weight: 700;
-  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-}
-
-/* ── Action buttons ─────────────────────────────── */
-.accion-btn {
-  display: flex; align-items: center; gap: 10px;
-  padding: 12px 16px; border-radius: 10px; font-size: 13px; font-weight: 600;
-  text-decoration: none; cursor: pointer; transition: all .15s;
-  border: 1.5px solid; width: 100%; text-align: left;
-}
-.accion-btn-primary {
-  background: var(--mk-primary); color: #fff; border-color: var(--mk-primary);
-}
-.accion-btn-primary:hover { opacity: .88; color: #fff; }
-.accion-btn-outline {
-  background: transparent; color: var(--mk-text); border-color: #E5E5E5;
-}
-.accion-btn-outline:hover { border-color: var(--mk-primary); color: var(--mk-primary); background: rgba(var(--mk-primary-rgb),.04); }
-.accion-btn i { font-size: 16px; width: 20px; text-align: center; flex-shrink: 0; }
-
 /* Print */
 @media print {
   .no-print { display: none !important; }
@@ -298,9 +273,62 @@
         @endif
       </div>
     </div>
-    <div class="no-print text-end" style="opacity:.8;font-size:12px;line-height:1.6;">
-      <div style="font-size:22px;font-weight:800;">{{ $totalSesiones }}</div>
-      <div>sesiones</div>
+    {{-- Right: sesiones + terapeuta asignado --}}
+    <div class="d-flex align-items-center gap-4 no-print" style="flex-shrink:0;">
+
+      {{-- Sesiones count --}}
+      <div class="text-end" style="opacity:.8;font-size:12px;line-height:1.6;">
+        <div style="font-size:22px;font-weight:800;">{{ $totalSesiones }}</div>
+        <div>sesiones</div>
+      </div>
+
+      {{-- Divider --}}
+      <div style="width:1px;background:rgba(255,255,255,.25);height:52px;"></div>
+
+      {{-- Terapeuta Asignado --}}
+      <div>
+        <div style="font-size:10px;font-weight:700;letter-spacing:.8px;opacity:.65;text-transform:uppercase;margin-bottom:6px;">
+          Terapeuta Asignado
+        </div>
+        @if($terapeutaAsignado)
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <div style="width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.2);color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;border:1.5px solid rgba(255,255,255,.35);flex-shrink:0;">
+              {{ mb_strtoupper(mb_substr($terapeutaAsignado->nombre, 0, 1)) }}{{ mb_strtoupper(mb_substr($terapeutaAsignado->apellido ?? '', 0, 1)) }}
+            </div>
+            <div style="font-size:13px;font-weight:700;">{{ $terapeutaAsignado->nombre }} {{ $terapeutaAsignado->apellido ?? '' }}</div>
+          </div>
+        @else
+          <div style="font-size:12px;opacity:.55;margin-bottom:8px;">
+            <i class="fas fa-user-slash me-1"></i>Sin asignar
+          </div>
+        @endif
+
+        @if(in_array(auth()->user()->personal?->rol_clave ?? '', ['jefe_clinico', 'director', 'psicologo']))
+        <form method="POST" action="{{ route('CLI.Expedientes.asignar', $expediente->UUID) }}" class="d-flex gap-2 align-items-center">
+          @csrf
+          <select name="terapeuta_id"
+                  style="border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:4px 10px;font-size:12px;background:rgba(255,255,255,.14);color:#fff;outline:none;max-width:160px;">
+            <option value="" style="color:#333;">— Cambiar —</option>
+            @foreach($todoPersonal as $p)
+              <option value="{{ $p->id }}" style="color:#333;"
+                      {{ $terapeutaAsignado && $terapeutaAsignado->id == $p->id ? 'selected' : '' }}>
+                {{ $p->nombre }} {{ $p->apellido ?? '' }}
+              </option>
+            @endforeach
+            @if($todoPersonal->isEmpty())
+              <option disabled style="color:#999;">Sin terapeutas registrados</option>
+            @endif
+          </select>
+          <button type="submit"
+                  style="background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.35);border-radius:8px;padding:5px 13px;font-size:12px;font-weight:600;color:#fff;cursor:pointer;white-space:nowrap;transition:background .15s;"
+                  onmouseover="this.style.background='rgba(255,255,255,.3)'"
+                  onmouseout="this.style.background='rgba(255,255,255,.18)'">
+            <i class="fas fa-user-check me-1"></i>Asignar
+          </button>
+        </form>
+        @endif
+      </div>
+
     </div>
   </div>
 </div>
@@ -433,9 +461,9 @@
                 @endif
               </div>
               <div class="session-actions no-print">
-                <a href="{{ route('CLI.Sesiones.show', $s->sesion_uuid) }}"
-                   class="btn btn-sm btn-outline-secondary" title="Ver sesión">
-                  <i class="fas fa-eye"></i>
+                <a href="{{ route('CLI.Sesiones.pdf', $s->sesion_uuid) }}"
+                   class="btn btn-sm btn-outline-secondary" title="Ver PDF de sesión" target="_blank">
+                  <i class="fas fa-file-pdf"></i>
                 </a>
               </div>
             </div>
@@ -443,12 +471,6 @@
             <div class="empty-tab">
               <i class="fas fa-file-medical-alt"></i>
               Sin sesiones de <strong>{{ $tab }}</strong> registradas.
-              <div class="mt-3 no-print">
-                <a href="{{ route('CLI.Sesiones.create', ['expediente_id' => $expediente->UUID, 'tab' => $tab]) }}"
-                   class="btn btn-sm btn-primary-mk">
-                  <i class="fas fa-plus me-1"></i>Registrar primera sesión
-                </a>
-              </div>
             </div>
           @endforelse
 
@@ -495,81 +517,6 @@
             Apertura: {{ \Carbon\Carbon::parse($expediente->FECHA_APERTURA)->format('d M Y') }}
           </div>
         @endif
-      </div>
-    </div>
-
-    {{-- Terapeuta Asignado --}}
-    <div class="content-card animate-in animate-delay-1 mb-4">
-      <div class="card-header-custom">
-        <h5 class="mb-0">
-          <i class="fas fa-user-tie me-2" style="color:var(--mk-primary);"></i>
-          Terapeuta Asignado
-        </h5>
-      </div>
-      <div class="card-body">
-        @if($terapeutaAsignado)
-          <div class="d-flex align-items-center gap-3 mb-3">
-            <div class="therapist-avatar">
-              {{ mb_strtoupper(mb_substr($terapeutaAsignado->nombre, 0, 1)) }}{{ mb_strtoupper(mb_substr($terapeutaAsignado->apellido ?? '', 0, 1)) }}
-            </div>
-            <div>
-              <div style="font-size:14px;font-weight:700;">{{ $terapeutaAsignado->nombre }} {{ $terapeutaAsignado->apellido ?? '' }}</div>
-              <div style="font-size:11px;color:var(--mk-text-secondary);">Terapeuta del caso</div>
-            </div>
-          </div>
-        @else
-          <p style="font-size:13px;color:var(--mk-text-secondary);" class="mb-3">
-            <i class="fas fa-user-slash me-1"></i> Sin terapeuta asignado.
-          </p>
-        @endif
-
-        @if(in_array(auth()->user()->role ?? '', ['jefe_clinico', 'director', 'psicologo']))
-        <form method="POST" action="{{ route('CLI.Expedientes.asignar', $expediente->UUID) }}" class="no-print">
-          @csrf
-          <select name="terapeuta_id" class="form-select form-select-sm mb-2">
-            <option value="">— Cambiar terapeuta —</option>
-            @foreach($todoPersonal as $p)
-              <option value="{{ $p->id }}" {{ $terapeutaAsignado && $terapeutaAsignado->id == $p->id ? 'selected' : '' }}>
-                {{ $p->nombre }} {{ $p->apellido ?? '' }}
-              </option>
-            @endforeach
-          </select>
-          <button type="submit" class="btn btn-sm btn-outline-mk w-100">
-            <i class="fas fa-user-check me-1"></i>Asignar
-          </button>
-        </form>
-        @endif
-      </div>
-    </div>
-
-    {{-- Acciones Rápidas --}}
-    <div class="content-card animate-in animate-delay-2 no-print">
-      <div class="card-header-custom">
-        <h5 class="mb-0">
-          <i class="fas fa-bolt me-2" style="color:var(--mk-primary);"></i>
-          Acciones
-        </h5>
-      </div>
-      <div class="card-body d-grid gap-2">
-        <a href="{{ route('CLI.Sesiones.create', ['expediente_id' => $expediente->UUID]) }}"
-           class="accion-btn accion-btn-primary">
-          <i class="fas fa-pen-to-square"></i>
-          <span>Nueva Sesión</span>
-        </a>
-        <a href="{{ route('CLI.Planes.create') }}?patient={{ $expediente->id_paciente }}"
-           class="accion-btn accion-btn-outline">
-          <i class="fas fa-clipboard-list" style="color:var(--mk-primary);"></i>
-          <span>Plan de Tratamiento</span>
-        </a>
-        <a href="{{ route('CLI.Sesiones.index', ['expediente_id' => $expediente->UUID]) }}"
-           class="accion-btn accion-btn-outline">
-          <i class="fas fa-list-ul" style="color:var(--mk-primary);"></i>
-          <span>Historial de Sesiones</span>
-        </a>
-        <button class="accion-btn accion-btn-outline" onclick="window.print()">
-          <i class="fas fa-print" style="color:#555;"></i>
-          <span>Imprimir Expediente</span>
-        </button>
       </div>
     </div>
 
