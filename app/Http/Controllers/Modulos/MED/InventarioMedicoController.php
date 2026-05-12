@@ -133,12 +133,21 @@ class InventarioMedicoController extends Controller
     {
         $validated = $request->validate([
             'tipo_movimiento' => 'required|in:entrada,salida,ajuste',
+            'modo_ingreso'    => 'nullable|in:unidades,cajas',
             'cantidad'        => 'required|integer|min:0',
             'notas'           => 'nullable|string|max:500',
             'paciente_id'     => 'nullable|exists:patients,id',
         ]);
 
-        if ($validated['tipo_movimiento'] === 'salida' && $InventarioMedico->stock_actual < $validated['cantidad']) {
+        $cantidad_final = $validated['cantidad'];
+
+        if ($validated['tipo_movimiento'] === 'entrada' && ($validated['modo_ingreso'] ?? 'unidades') === 'cajas') {
+            $cantidad_final = $validated['cantidad'] * $InventarioMedico->cantidad_por_caja;
+            $notas_adicionales = "Ingresado: {$validated['cantidad']} caja(s) de {$InventarioMedico->cantidad_por_caja} unid.";
+            $validated['notas'] = !empty($validated['notas']) ? $validated['notas'] . ' | ' . $notas_adicionales : $notas_adicionales;
+        }
+
+        if ($validated['tipo_movimiento'] === 'salida' && $InventarioMedico->stock_actual < $cantidad_final) {
             return back()->with('error', 'Stock insuficiente para registrar esta salida.');
         }
 
@@ -148,7 +157,7 @@ class InventarioMedicoController extends Controller
         MovimientoInventarioMedico::create([
             'inventario_medico_id' => $InventarioMedico->id,
             'tipo_movimiento'      => $validated['tipo_movimiento'],
-            'cantidad'             => $validated['cantidad'],
+            'cantidad'             => $cantidad_final,
             'tipo_referencia'      => $tipo_referencia,
             'referencia_id'        => $referencia_id,
             'notas'                => $validated['notas'] ?? ucfirst($validated['tipo_movimiento']) . ' registrada manualmente',

@@ -142,6 +142,8 @@ document.addEventListener('DOMContentLoaded', function () {
     const tipoSelect = document.getElementById('tipo-select');
     const presentacionContainer = document.getElementById('presentacion-container');
     const presentacionSelect = document.getElementById('presentacion-select');
+    const inventarioSelect = document.querySelector('select[name="inventario_id"]');
+    const cantidadCajaInput = document.querySelector('input[name="cantidad_por_caja"]');
 
     function togglePresentacion() {
         if (tipoSelect.value === 'material_medico') {
@@ -149,6 +151,23 @@ document.addEventListener('DOMContentLoaded', function () {
         } else {
             presentacionContainer.style.display = 'block';
         }
+    }
+
+    // Auto-extraer número de la opción seleccionada del almacén general
+    if (inventarioSelect && cantidadCajaInput) {
+        inventarioSelect.addEventListener('change', function() {
+            if (this.value) {
+                const selectedText = this.options[this.selectedIndex].text;
+                // Buscar el primer número en el texto (ej: "SKU - 12 cápsulas" -> 12)
+                const match = selectedText.match(/\b(\d+)\b/);
+                if (match) {
+                    cantidadCajaInput.value = match[1];
+                    // Efecto visual para indicar que se auto-completó
+                    cantidadCajaInput.style.backgroundColor = '#e8f0fe';
+                    setTimeout(() => cantidadCajaInput.style.backgroundColor = '', 1000);
+                }
+            }
+        });
     }
 
     tipoSelect.addEventListener('change', togglePresentacion);
