@@ -1,5 +1,5 @@
 <x-auth-shell :title="config('app.name', 'Instituto Marakame')" card-max-width="28rem">
-    <img class="logo-tarjeta" src="{{ asset('images/login/logo_marakame.png') }}" alt="Instituto Marakame"
+    <img class="logo-tarjeta" src="{{ asset('images/logos/escudo_nay.png') }}" alt="Instituto Marakame"
          onerror="this.style.display='none'">
     <p class="subtitulo-tarjeta">Plataforma Clínica</p>
 

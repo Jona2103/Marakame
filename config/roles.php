@@ -511,8 +511,6 @@ return [
         [
             'key'   => 'admisiones',
             'items' => [
-                ['label' => 'Pacientes',     'route' => 'ADS.Pacientes.index',     'icon' => 'icon-pacientes.png',  'prefix' => 'ADS.Pacientes',
-                 'exclude_roles' => ['receptionist', 'recepcion']],
                 ['label' => 'Admisiones',    'route' => 'ADS.Admisiones.index',    'icon' => 'icon-admisiones.png', 'prefix' => 'ADS.Admisiones',
                  'exclude_roles' => ['receptionist', 'recepcion']],
                 ['label' => 'Citas',         'route' => 'ADS.Citas.index',         'icon' => 'icon-citas.png',      'prefix' => 'ADS.Citas'],

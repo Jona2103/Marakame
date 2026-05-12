@@ -670,6 +670,10 @@
     color: #fff !important;
     font-weight: 500 !important;
   }
+  .step-btn.visited:not(.active) {
+    background: rgba(139,26,43,.06) !important;
+    color: var(--mk-primary) !important;
+  }
   .step-btn-disabled {
     opacity: 0.55;
   }
@@ -740,20 +744,31 @@ document.addEventListener('DOMContentLoaded', function () {
     return errors;
   }
 
+  // ── Visited step tracking ───────────────────────────────────
+  const visitedSteps = new Set(['s1']);
+
   // ── Navegación entre pasos ──────────────────────────────────
   function showSection(id, fromNav) {
-    // Si se navega hacia adelante con btn-next, validar sección actual
-    // fromNav = true significa clic directo en tab (se permite sin validación estricta salvo s4 warning)
+    visitedSteps.add(id);
     document.querySelectorAll('.form-section').forEach(s => s.classList.add('d-none'));
     document.querySelectorAll('.step-btn').forEach(b => {
+      const target = b.dataset.target;
       b.classList.remove('active');
-      b.style.background = b.dataset.target === 's5' ? '#f0f0f0' : '#fff';
-      b.style.color      = b.dataset.target === 's5' ? '#aaa' : '#6B5555';
+      if (visitedSteps.has(target) && target !== id) {
+        b.classList.add('visited');
+        b.style.background = '';
+        b.style.color      = '';
+      } else if (!visitedSteps.has(target)) {
+        b.classList.remove('visited');
+        b.style.background = target === 's5' ? '#f0f0f0' : '#fff';
+        b.style.color      = target === 's5' ? '#aaa' : '#6B5555';
+      }
       b.style.fontWeight = '400';
     });
     document.getElementById(id)?.classList.remove('d-none');
     const btn = document.querySelector(`.step-btn[data-target="${id}"]`);
     if (btn) {
+      btn.classList.remove('visited');
       btn.classList.add('active');
       btn.style.background = 'var(--mk-primary)';
       btn.style.color = '#fff';
