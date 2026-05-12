@@ -4,154 +4,193 @@
 
 @push('styles')
 <style>
-.req-status { display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:.3px; }
-.req-status-pendiente { background:rgba(245,158,11,.12);color:#D97706; }
-.req-status-direccion  { background:rgba(37,99,235,.12); color:#2563EB; }
-.req-status-aprobada   { background:rgba(22,163,74,.12); color:#16A34A; }
-.req-status-rechazada  { background:rgba(239,68,68,.12); color:#DC2626; }
-.tbl-toolbar { display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 20px;border-bottom:1px solid #F0F0F0; }
-.tbl-search-wrap { position:relative; }
-.tbl-search-wrap i { position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--mk-text-secondary);font-size:12px;pointer-events:none; }
-.tbl-search { border:1px solid #E5E7EB;border-radius:10px;padding:7px 14px 7px 34px;font-size:13px;color:var(--mk-text);outline:none;transition:border-color .15s;background:#FAFAFA;width:260px; }
-.tbl-search:focus { border-color:var(--mk-primary);background:#fff; }
-.tbl-filters { display:flex;gap:8px;align-items:center; }
-.tbl-select { border:1px solid #E5E7EB;border-radius:10px;padding:7px 32px 7px 12px;font-size:13px;color:var(--mk-text);background:#FAFAFA;outline:none;cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center; }
-.tbl-act { display:flex;gap:4px;justify-content:flex-end;opacity:.45;transition:opacity .15s; }
-tr:hover .tbl-act { opacity:1; }
-.tbl-btn { width:32px;height:32px;border-radius:8px;background:transparent;border:1px solid #E5E7EB;display:inline-flex;align-items:center;justify-content:center;color:var(--mk-text-secondary);font-size:12px;text-decoration:none;cursor:pointer;transition:all .15s;flex-shrink:0; }
-.tbl-btn:hover { border-color:var(--mk-primary);color:var(--mk-primary);background:rgba(139,26,43,.06); }
+.filter-toggle-group { display:flex; gap:4px; }
+.filter-toggle {
+    padding:5px 12px; font-size:12px; font-weight:600; border-radius:6px;
+    border:1px solid #E2E8F0; background:transparent; color:var(--mk-text-secondary);
+    cursor:pointer; text-decoration:none; transition:all .15s; white-space:nowrap;
+    line-height:1.4; display:inline-flex; align-items:center; gap:5px;
+}
+.filter-toggle:hover { border-color:var(--mk-primary); color:var(--mk-primary); background:rgba(139,26,43,.04); }
+.filter-toggle.active { background:var(--mk-primary); border-color:var(--mk-primary); color:#fff; }
+.filter-toggle .fc { display:inline-flex; align-items:center; justify-content:center;
+    min-width:16px; height:16px; padding:0 4px; border-radius:8px;
+    font-size:10px; font-weight:700; }
+.filter-toggle.active .fc { background:rgba(255,255,255,.25); color:#fff; }
+.filter-toggle:not(.active) .fc { background:rgba(239,68,68,.12); color:#DC2626; }
+
+.act-row { display:flex; gap:4px; opacity:.45; transition:opacity .15s; justify-content:center; }
+tr:hover .act-row { opacity:1; }
+.act-btn {
+    width:30px; height:30px; border-radius:8px; background:transparent;
+    border:1px solid #E2E2E2; display:inline-flex; align-items:center;
+    justify-content:center; color:var(--mk-text-secondary); cursor:pointer;
+    transition:all .15s; text-decoration:none; font-size:12px; flex-shrink:0;
+}
+.act-btn:hover { border-color:var(--mk-primary); color:var(--mk-primary); background:rgba(139,26,43,.05); }
+
+.cell-folio { font-size:13px; font-weight:700; color:var(--mk-primary); letter-spacing:.3px; }
+.date-badge-warn { background:rgba(245,158,11,.12); color:#D97706; border-radius:4px; padding:1px 6px; font-size:11px; font-weight:600; white-space:nowrap; }
+.date-badge-err  { background:rgba(239,68,68,.12);  color:#DC2626;  border-radius:4px; padding:1px 6px; font-size:11px; font-weight:600; white-space:nowrap; }
 </style>
 @endpush
 
 @section('content')
 
 <div class="page-header">
-  <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
-    <div>
-      <h1>Requisiciones Clínicas</h1>
-      <p class="mb-0" style="color:var(--mk-text-secondary);font-size:14px;margin-top:2px;">
-        Solicitudes de materiales del Departamento Clínico
-      </p>
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+        <div>
+            <nav aria-label="breadcrumb"><ol class="breadcrumb mb-1">
+                <li class="breadcrumb-item active">Requisiciones</li>
+            </ol></nav>
+            <h1 class="mb-0">Requisiciones Clínicas</h1>
+        </div>
+        @if(auth()->user()->hasPermission('clinical', 'full'))
+        <a href="{{ route('CLI.Requisiciones.create') }}" class="btn btn-primary-mk">
+            <i class="fas fa-plus me-2"></i>Nueva Requisición
+        </a>
+        @endif
     </div>
-    <a href="{{ route('CLI.Requisiciones.create') }}" class="btn btn-primary-mk">
-      <i class="fas fa-plus me-2"></i>Nueva Requisición
-    </a>
-  </div>
 </div>
 
+@if($errors->has('_jefe'))
+<div class="mb-3" role="alert"
+     style="background:rgba(220,38,38,.05);border:1px solid rgba(220,38,38,.22);border-radius:8px;padding:12px 16px;font-size:13px;color:#B91C1C;">
+    <i class="fas fa-exclamation-triangle me-2"></i>{{ $errors->first('_jefe') }}
+</div>
+@endif
+
 <div class="content-card animate-in">
-
-  {{-- Toolbar: búsqueda + filtro estado --}}
-  <div class="tbl-toolbar">
-    <div class="tbl-search-wrap">
-      <i class="fas fa-search"></i>
-      <input type="text" class="tbl-search" id="tblSearch" placeholder="Buscar por folio o solicitante...">
+    <div class="card-header-custom">
+        <div class="d-flex align-items-center gap-2">
+            <h5 class="mb-0">
+                <i class="fas fa-clipboard-list me-2" style="color:var(--mk-primary);"></i>
+                Requisiciones
+            </h5>
+            @if($requisiciones->total() > 0)
+            <span style="font-size:12px;color:var(--mk-text-secondary);font-weight:500;">
+                {{ $requisiciones->total() }}
+            </span>
+            @endif
+        </div>
+        <div class="filter-toggle-group">
+            <a href="{{ route('CLI.Requisiciones.index', ['tab' => 'mias']) }}"
+               class="filter-toggle {{ $tab === 'mias' ? 'active' : '' }}"
+               title="Solo mis requisiciones">
+                <i class="fas fa-user" style="font-size:11px;"></i>Mías
+            </a>
+            @if($esJefeClinIco)
+            <a href="{{ route('CLI.Requisiciones.index', ['tab' => 'pendientes']) }}"
+               class="filter-toggle {{ $tab === 'pendientes' ? 'active' : '' }}"
+               title="Requisiciones pendientes de mi aprobación">
+                <i class="fas fa-user-tie" style="font-size:11px;"></i>Aprobar
+                @if($pendientesCount > 0)
+                <span class="fc">{{ $pendientesCount > 99 ? '99+' : $pendientesCount }}</span>
+                @endif
+            </a>
+            @endif
+            @if($puedeVerTodas)
+            <a href="{{ route('CLI.Requisiciones.index', ['tab' => 'todas']) }}"
+               class="filter-toggle {{ $tab === 'todas' ? 'active' : '' }}"
+               title="Todas las requisiciones del departamento">
+                <i class="fas fa-layer-group" style="font-size:11px;"></i>Depto.
+            </a>
+            @endif
+        </div>
     </div>
-    <div class="tbl-filters">
-      <select class="tbl-select" id="filtroEstado" onchange="filtrarTabla()">
-        <option value="">Todos los estados</option>
-        <option value="pendiente_jefe">Pendiente (Jefe)</option>
-        <option value="pendiente_administracion">En Recursos Mat.</option>
-        <option value="pendiente_direccion">En Dirección</option>
-        <option value="aprobada">Aprobada</option>
-        <option value="rechazada">Rechazada</option>
-      </select>
+
+    <div class="card-body p-0">
+        <div class="table-container">
+            <table class="table mk-table mb-0">
+                <caption class="sr-only">Lista de requisiciones clínicas</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Folio</th>
+                        <th scope="col">Solicitante</th>
+                        <th scope="col">Fecha solicitud</th>
+                        <th scope="col">Fecha necesaria</th>
+                        <th scope="col">Total estimado</th>
+                        <th scope="col">Estado</th>
+                        <th scope="col" style="width:60px;text-align:center;">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @forelse($requisiciones as $req)
+                @php
+                    $hoy = now()->startOfDay();
+                    $fnec = $req->fecha_necesaria;
+                    $diasRestantes = $fnec ? $hoy->diffInDays($fnec, false) : null;
+                @endphp
+                <tr>
+                    <td><span class="cell-folio">{{ $req->folio_requisicion }}</span></td>
+                    <td style="font-size:13px;">
+                        @php $nombre = $req->creadoPor?->name ?: 'Sin nombre'; @endphp
+                        <div style="font-weight:600;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="{{ $nombre }}">{{ $nombre }}</div>
+                        @if($req->creadoPor?->personal?->puesto)
+                            <div style="font-size:11px;color:var(--mk-text-secondary);">{{ $req->creadoPor->personal->puesto }}</div>
+                        @endif
+                    </td>
+                    <td style="font-size:13px;">{{ \Carbon\Carbon::parse($req->fecha_solicitud)->format('d M Y') }}</td>
+                    <td style="font-size:13px;">
+                        @if($fnec)
+                            {{ $fnec->format('d M Y') }}
+                            @if(! in_array($req->estatus, ['aprobada','rechazada']))
+                                @if($diasRestantes !== null && $diasRestantes < 0)
+                                    <span class="date-badge-err ms-1">Vencida</span>
+                                @elseif($diasRestantes !== null && $diasRestantes <= 3)
+                                    <span class="date-badge-warn ms-1">{{ $diasRestantes === 0 ? 'Hoy' : "En {$diasRestantes}d" }}</span>
+                                @endif
+                            @endif
+                        @else
+                            <span style="color:var(--mk-text-secondary);">Sin especificar</span>
+                        @endif
+                    </td>
+                    <td style="font-size:13px;font-variant-numeric:tabular-nums;">
+                        @if($req->total_estimado !== null)
+                            ${{ number_format((float) $req->total_estimado, 2) }}
+                        @else
+                            <span style="color:var(--mk-text-secondary);">Por cotizar</span>
+                        @endif
+                    </td>
+                    <td><x-mk-status-pill :status="$req->estatus" /></td>
+                    <td>
+                        <div class="act-row">
+                            <a href="{{ route('CLI.Requisiciones.show', $req) }}"
+                               class="act-btn" title="Ver detalle">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                @empty
+                <tr>
+                    <td colspan="7" class="text-center py-5" style="color:var(--mk-text-secondary);font-size:13px;">
+                        <i class="fas fa-clipboard-list d-block mb-3" style="font-size:36px;opacity:.18;color:var(--mk-text);"></i>
+                        @if($tab === 'pendientes')
+                            No hay requisiciones esperando tu aprobación.
+                        @elseif($tab === 'todas')
+                            No hay requisiciones registradas en el departamento.
+                        @else
+                            Aún no has creado ninguna requisición.
+                            @if(auth()->user()->hasPermission('clinical', 'full'))
+                                <a href="{{ route('CLI.Requisiciones.create') }}" class="d-block mt-2" style="color:var(--mk-primary);">
+                                    Crear primera requisición
+                                </a>
+                            @endif
+                        @endif
+                    </td>
+                </tr>
+                @endforelse
+                </tbody>
+            </table>
+        </div>
     </div>
-  </div>
 
-  <div class="card-body p-0">
-    <div class="table-container">
-      <table class="table mk-table mb-0">
-        <thead>
-          <tr>
-            <th>FOLIO</th>
-            <th>FECHA</th>
-            <th>SOLICITADO POR</th>
-            <th>ARTÍCULOS</th>
-            <th>ESTADO</th>
-            <th class="text-end">ACCIONES</th>
-          </tr>
-        </thead>
-        <tbody id="tablaBody">
-          @forelse($requisiciones as $req)
-          @php
-            $map = [
-              'pendiente_jefe'           => ['cls' => 'req-status-pendiente', 'label' => 'Pendiente', 'icon' => 'fa-clock'],
-              'pendiente_administracion' => ['cls' => 'req-status-pendiente', 'label' => 'En Recursos Materiales', 'icon' => 'fa-hourglass-half'],
-              'pendiente_direccion'      => ['cls' => 'req-status-direccion',  'label' => 'En Dirección', 'icon' => 'fa-building'],
-              'aprobada'                 => ['cls' => 'req-status-aprobada',   'label' => 'Aprobada', 'icon' => 'fa-check-circle'],
-              'rechazada'                => ['cls' => 'req-status-rechazada',  'label' => 'Rechazada', 'icon' => 'fa-times-circle'],
-            ];
-            $info = $map[$req->estatus] ?? ['cls' => 'req-status-pendiente', 'label' => $req->estatus, 'icon' => 'fa-circle'];
-            $search = strtolower($req->folio_requisicion . ' ' . ($req->creadoPor?->name ?? ''));
-          @endphp
-          <tr data-search="{{ $search }}" data-estatus="{{ $req->estatus }}">
-            <td>
-              <span style="font-weight:700;font-size:13px;color:var(--mk-primary);">
-                {{ $req->folio_requisicion }}
-              </span>
-            </td>
-            <td style="font-size:13px;">
-              {{ \Carbon\Carbon::parse($req->fecha_solicitud)->format('d M Y') }}
-            </td>
-            <td style="font-size:13px;">{{ $req->creadoPor?->name ?: '—' }}</td>
-            <td style="font-size:13px;">{{ $req->articulos_count }} artículo(s)</td>
-            <td>
-              <span class="req-status {{ $info['cls'] }}">
-                <i class="fas {{ $info['icon'] }}"></i>
-                {{ $info['label'] }}
-              </span>
-            </td>
-            <td>
-              <div class="tbl-act">
-                <a href="{{ route('CLI.Requisiciones.show', $req) }}"
-                   class="tbl-btn"
-                   data-bs-toggle="tooltip" data-bs-placement="top" title="Ver requisición">
-                  <i class="fas fa-eye"></i>
-                </a>
-              </div>
-            </td>
-          </tr>
-          @empty
-          <tr>
-            <td colspan="6" class="text-center py-5" style="color:var(--mk-text-secondary);font-size:13px;">
-              <i class="fas fa-clipboard d-block mb-2" style="font-size:28px;color:#DEE2E6;"></i>
-              No hay requisiciones registradas en el departamento clínico.
-            </td>
-          </tr>
-          @endforelse
-        </tbody>
-      </table>
+    @if($requisiciones->hasPages())
+    <div class="px-4 py-3" style="border-top:1px solid #F0F0F0;">
+        {{ $requisiciones->links() }}
     </div>
-  </div>
-
-  @if($requisiciones->hasPages())
-  <div class="d-flex justify-content-between align-items-center px-4 py-3" style="border-top:1px solid #F0F0F0;">
-    <span style="font-size:12px;color:var(--mk-text-secondary);font-weight:500;letter-spacing:.3px;">
-      MOSTRANDO {{ $requisiciones->firstItem() }}–{{ $requisiciones->lastItem() }} DE {{ $requisiciones->total() }}
-    </span>
-    {{ $requisiciones->links() }}
-  </div>
-  @endif
-
+    @endif
 </div>
 
 @endsection
-
-@push('scripts')
-<script>
-  document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => new bootstrap.Tooltip(el));
-
-  function filtrarTabla() {
-    const q      = document.getElementById('tblSearch').value.toLowerCase();
-    const estado = document.getElementById('filtroEstado').value;
-    document.querySelectorAll('#tablaBody tr[data-search]').forEach(tr => {
-      const matchQ = !q      || tr.dataset.search.includes(q);
-      const matchE = !estado || tr.dataset.estatus === estado;
-      tr.style.display = (matchQ && matchE) ? '' : 'none';
-    });
-  }
-
-  document.getElementById('tblSearch').addEventListener('input', filtrarTabla);
-</script>
-@endpush

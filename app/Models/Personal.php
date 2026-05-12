@@ -67,6 +67,13 @@ class Personal extends Model
             ->first();
     }
 
+    public static function jefeClinicoActivo(): ?self
+    {
+        return self::where('rol_clave', 'jefe_clinico')
+            ->where('activo', true)
+            ->first();
+    }
+
     public function getRolConfigAttribute(): array
     {
         if (! $this->rol_clave) {

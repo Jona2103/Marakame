@@ -151,4 +151,8 @@ Route::middleware(['auth'])
             Route::post('Permisos/{permiso}/rechazar', [PermisoController::class, 'rechazar'])
                 ->name('Permisos.rechazar');
         });
+
+        // ── Suministros: registro rápido (compartido entre MED, CLI, ADS) ──
+        Route::post('Suministros/quick-store', [SuministroController::class, 'quickStore'])
+            ->name('Suministros.quickStore');
     });

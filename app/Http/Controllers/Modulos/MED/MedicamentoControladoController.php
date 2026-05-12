@@ -41,14 +41,18 @@ class MedicamentoControladoController extends Controller
             $admissions = $patient?->admissions()->orderByDesc('admission_date')->get() ?? collect();
         }
 
+        $medicamentosInventario = \App\Models\InventarioMedico::where('tipo', 'medicamento')
+            ->orderBy('nombre')->get();
+
         return view('modulos.med.medicamento-controlado.create', compact(
-            'patients', 'selectedPatientId', 'admissions'
+            'patients', 'selectedPatientId', 'admissions', 'medicamentosInventario'
         ));
     }
 
     public function store(Request $request)
     {
         $validated = $request->validate([
+            'inventario_medico_id' => 'nullable|exists:inventario_medico,id,deleted_at,NULL',
             'patient_id'         => 'required|exists:patients,id,deleted_at,NULL',
             'admission_id'       => 'nullable|exists:admissions,id',
             'fecha'              => 'required|date',
@@ -66,7 +70,19 @@ class MedicamentoControladoController extends Controller
 
         $validated['registrado_por'] = $request->user()->id_usuario;
 
-        MedicamentoControlado::create($validated);
+        $registro = MedicamentoControlado::create($validated);
+
+        if (!empty($validated['inventario_medico_id'])) {
+            \App\Models\MovimientoInventarioMedico::create([
+                'inventario_medico_id' => $validated['inventario_medico_id'],
+                'tipo_movimiento'      => 'salida',
+                'cantidad'             => ceil($validated['cantidad']), // Descontar dosis enteras o manejar decimales si cambiamos la tabla
+                'tipo_referencia'      => 'MedicamentoControlado',
+                'referencia_id'        => $registro->id,
+                'notas'                => 'Administración a paciente (Folio: ' . $registro->patient->folio . ')',
+                'creado_por'           => $request->user()->id_usuario,
+            ]);
+        }
 
         return redirect()
             ->route('MED.MedicamentoControlado.index', ['patient_id' => $validated['patient_id']])
