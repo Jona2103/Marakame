@@ -225,7 +225,7 @@ $catalogoJson = $suministros->map(function($s) {
     {{-- Justificación --}}
     <div class="content-card animate-in animate-delay-1 mb-3">
       <div class="card-header-custom">
-        <h5><i class="fas fa-align-left me-2 text-muted"></i>Justificación</h5>
+        <h5><i class="fas fa-align-left me-2 text-muted"></i>Justificación <span style="font-size:11px;font-weight:400;color:var(--mk-text-secondary);">(opcional)</span></h5>
       </div>
       <div class="card-body">
         <textarea id="justificacion" name="justificacion" rows="4"
@@ -237,7 +237,7 @@ $catalogoJson = $suministros->map(function($s) {
           <div class="invalid-feedback">{{ $message }}</div>
         @enderror
         <div id="just_hint" style="font-size:11px;color:var(--mk-text-secondary);margin-top:6px;">
-          Mínimo 10 caracteres. Incluye el propósito de los materiales y su urgencia.
+          Describe el motivo de la solicitud, uso previsto y urgencia.
         </div>
       </div>
     </div>

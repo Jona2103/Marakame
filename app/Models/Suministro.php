@@ -64,4 +64,9 @@ class Suministro extends Model
     {
         return $query->whereIn('categoria', self::CATEGORIAS_MEDICAS);
     }
+
+    public function scopeCategoriasNoMedicas($query)
+    {
+        return $query->whereNotIn('categoria', self::CATEGORIAS_MEDICAS);
+    }
 }

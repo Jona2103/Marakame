@@ -105,7 +105,7 @@ $pasos = [
 
                 @if($requisicion->justificacion)
                 <div style="border-top:1px solid #F0F0F0;margin-top:16px;padding-top:16px;">
-                    <div style="font-size:11px;font-weight:600;color:var(--mk-text-secondary);letter-spacing:0.2px;margin-bottom:8px;">Justificación clínica</div>
+                    <div style="font-size:11px;font-weight:600;color:var(--mk-text-secondary);letter-spacing:0.2px;margin-bottom:8px;">Justificación</div>
                     <p style="font-size:13px;line-height:1.7;color:var(--mk-text);margin:0;">{{ $requisicion->justificacion }}</p>
                 </div>
                 @endif

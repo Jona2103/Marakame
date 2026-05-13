@@ -1,6 +1,6 @@
 @extends('layouts.clinical')
-@section('title', 'Requisiciones Médicas')
-@section('page-title', 'Requisiciones Médicas')
+@section('title', 'Requisiciones')
+@section('page-title', 'Requisiciones')
 
 @push('styles')
 <style>
@@ -43,7 +43,7 @@ tr:hover .act-row { opacity:1; }
             <nav aria-label="breadcrumb"><ol class="breadcrumb mb-1">
                 <li class="breadcrumb-item active">Requisiciones</li>
             </ol></nav>
-            <h1 class="mb-0">Requisiciones Médicas</h1>
+            <h1 class="mb-0">Requisiciones</h1>
         </div>
         @if(auth()->user()->hasPermission('medical', 'full'))
         <a href="{{ route('MED.Requisiciones.create') }}" class="btn btn-primary-mk">
@@ -102,7 +102,7 @@ tr:hover .act-row { opacity:1; }
     <div class="card-body p-0">
         <div class="table-container">
             <table class="table mk-table mb-0">
-                <caption class="sr-only">Lista de requisiciones médicas</caption>
+                <caption class="sr-only">Lista de requisiciones</caption>
                 <thead>
                     <tr>
                         <th scope="col">Folio</th>
