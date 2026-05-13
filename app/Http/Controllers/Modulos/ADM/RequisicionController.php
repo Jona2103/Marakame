@@ -20,8 +20,15 @@ class RequisicionController extends Controller
         'director', 'director_admin', 'admin',
     ];
 
-    private const ROLES_ADMINISTRACION = [
-        'jefa_administracion', 'encargada_materiales', 'asistente_contable',
+    // Recursos Materiales / Financieros: revisa cantidades, solicita cotizaciones
+    private const ROLES_MATERIALES = [
+        'encargada_materiales', 'asistente_contable', 'finance',
+        'director', 'director_admin', 'admin',
+    ];
+
+    // Jefa de Administración: revisión gerencial antes de Dirección
+    private const ROLES_JEFA_ADM = [
+        'jefa_administracion',
         'director', 'director_admin', 'admin',
     ];
 
@@ -33,19 +40,32 @@ class RequisicionController extends Controller
     {
         $query = Requisicion::with('creadoPor')->withCount('articulos');
 
-        if ($estatus = $request->input('estatus')) {
+        $estatus = $request->input('estatus');
+        $pendientesEstatuses = ['pendiente_jefe', 'pendiente_administracion', 'pendiente_jefa_adm', 'pendiente_direccion'];
+
+        if ($estatus === 'pendiente') {
+            $query->whereIn('estatus', $pendientesEstatuses);
+        } elseif ($estatus) {
             $query->where('estatus', $estatus);
         }
 
         $requisiciones = $query->orderByDesc('fecha_solicitud')->paginate(20);
 
-        $pendientes = Requisicion::whereIn('estatus', ['pendiente_jefe', 'pendiente_administracion', 'pendiente_direccion'])->count();
+        $pendientes = Requisicion::whereIn('estatus', $pendientesEstatuses)->count();
         $aprobadas  = Requisicion::where('estatus', 'aprobada')->count();
         $rechazadas = Requisicion::where('estatus', 'rechazada')->count();
         $total      = Requisicion::count();
 
+        $rolClave = $request->user()->personal?->rol_clave ?? '';
+        $miPendienteEstatus = match(true) {
+            in_array($rolClave, ['jefe_clinico', 'jefe_medico', 'jefa_admisiones'], true)           => 'pendiente_jefe',
+            $rolClave === 'jefa_administracion'                                                       => 'pendiente_jefa_adm',
+            in_array($rolClave, ['encargada_materiales', 'asistente_contable', 'finance'], true)     => 'pendiente_administracion',
+            default                                                                                   => 'pendiente',
+        };
+
         return view('modulos.adm.requisiciones.index', compact(
-            'requisiciones', 'pendientes', 'aprobadas', 'rechazadas', 'total'
+            'requisiciones', 'pendientes', 'aprobadas', 'rechazadas', 'total', 'miPendienteEstatus'
         ));
     }
 
@@ -54,39 +74,52 @@ class RequisicionController extends Controller
         $areas = ['Almacén', 'Clínico', 'Médico', 'Admisiones', 'Administración', 'Dirección'];
 
         $suministros = Suministro::activos()
+            ->categoriasNoMedicas()
             ->orderBy('categoria')
             ->orderBy('nombre')
-            ->get(['id', 'clave', 'nombre', 'categoria', 'unidad', 'precio_referencia']);
+            ->get(['id', 'clave', 'nombre', 'categoria', 'unidad', 'descripcion', 'precio_referencia']);
 
-        return view('modulos.adm.requisiciones.create', compact('areas', 'suministros'));
+        $categoriasAdm = array_values(array_diff(Suministro::CATEGORIAS, Suministro::CATEGORIAS_MEDICAS));
+
+        return view('modulos.adm.requisiciones.create', compact('areas', 'suministros', 'categoriasAdm'));
     }
 
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'area_solicitante'             => 'required|string|max:100',
-            'fecha_necesaria'              => 'nullable|date|after_or_equal:today',
-            'justificacion'                => 'required|string',
-            'articulos'                    => 'required|array|min:1',
-            'articulos.*.suministro_id'    => 'required|exists:suministros,id',
-            'articulos.*.descripcion'      => 'required|string|max:255',
-            'articulos.*.unidad'           => 'required|string|max:50',
-            'articulos.*.cantidad'         => 'required|integer|min:1',
-            'articulos.*.precio_unitario'  => 'nullable|numeric|min:0',
-        ], [
-            'area_solicitante.required'             => 'El área solicitante es obligatoria.',
-            'fecha_necesaria.after_or_equal'        => 'La fecha necesaria no puede ser anterior a hoy.',
-            'justificacion.required'                => 'La justificación es obligatoria.',
-            'articulos.required'                    => 'Debes agregar al menos un artículo.',
-            'articulos.*.suministro_id.required'    => 'Cada artículo debe seleccionarse del catálogo de suministros.',
-            'articulos.*.suministro_id.exists'      => 'El suministro seleccionado no es válido.',
-            'articulos.*.descripcion.required'      => 'Cada artículo requiere descripción.',
-            'articulos.*.cantidad.min'              => 'La cantidad mínima es 1.',
+        $accion = $request->input('accion', 'enviar');
+
+        $rules = [
+            'area_solicitante'             => ['required', 'string', 'max:100'],
+            'fecha_necesaria'              => ['nullable', 'date'],
+            'justificacion'                => ['nullable', 'string'],
+            'articulos'                    => ['required', 'array', 'min:1'],
+            'articulos.*.nombre_producto'  => ['required', 'string', 'max:200'],
+            'articulos.*.unidad'           => ['required', 'string', 'max:50'],
+            'articulos.*.descripcion'      => ['nullable', 'string', 'max:255'],
+            'articulos.*.cantidad'         => ['required', 'integer', 'min:1'],
+            'articulos.*.suministro_id'    => ['nullable', 'exists:suministros,id'],
+            'articulos.*.precio_unitario'  => ['nullable', 'numeric', 'min:0', 'max:9999999.99'],
+        ];
+
+        if ($accion === 'enviar') {
+            $rules['fecha_necesaria'] = ['required', 'date', 'after_or_equal:today'];
+        }
+
+        $validated = $request->validate($rules, [
+            'area_solicitante.required'              => 'El área solicitante es obligatoria.',
+            'fecha_necesaria.required'               => 'La fecha necesaria es obligatoria para enviar la requisición.',
+            'fecha_necesaria.after_or_equal'         => 'La fecha necesaria no puede ser anterior a hoy.',
+
+            'articulos.required'                     => 'Debes agregar al menos un artículo.',
+            'articulos.*.nombre_producto.required'   => 'El nombre del artículo es obligatorio.',
+            'articulos.*.unidad.required'            => 'La unidad de medida es obligatoria.',
+            'articulos.*.cantidad.min'               => 'La cantidad mínima es 1.',
         ]);
 
-        $anio = now()->year;
+        $anio    = now()->year;
+        $estatus = $accion === 'borrador' ? 'borrador' : 'pendiente_jefe';
 
-        DB::transaction(function () use ($validated, $request, $anio, &$requisicion) {
+        DB::transaction(function () use ($validated, $request, $anio, $estatus, &$requisicion) {
             $last = Requisicion::where('folio_requisicion', 'like', "REQ-{$anio}-%")
                 ->lockForUpdate()
                 ->orderByDesc('folio_requisicion')->value('folio_requisicion');
@@ -95,9 +128,17 @@ class RequisicionController extends Controller
 
             $consecutive = Requisicion::whereYear('fecha_solicitud', now()->year)->count() + 1;
 
-            $totalEstimado = 0;
+            $totalEstimado = null;
+            $suma = 0.0;
+            $todosSinPrecio = true;
             foreach ($validated['articulos'] as $art) {
-                $totalEstimado += (float) ($art['precio_unitario'] ?? 0) * (int) $art['cantidad'];
+                if (! empty($art['precio_unitario'] ?? null)) {
+                    $suma += (float) $art['precio_unitario'] * (int) $art['cantidad'];
+                    $todosSinPrecio = false;
+                }
+            }
+            if (! $todosSinPrecio) {
+                $totalEstimado = $suma;
             }
 
             $requisicion = Requisicion::create([
@@ -107,16 +148,17 @@ class RequisicionController extends Controller
                 'area_solicitante'   => $validated['area_solicitante'],
                 'numero_consecutivo' => $consecutive,
                 'justificacion'      => $validated['justificacion'],
-                'total_estimado'     => $totalEstimado > 0 ? $totalEstimado : null,
-                'estatus'            => 'pendiente_jefe',
+                'total_estimado'     => $totalEstimado,
+                'estatus'            => $estatus,
                 'creado_por'         => $request->user()->id_usuario,
             ]);
 
             foreach ($validated['articulos'] as $art) {
                 ArticuloRequisicion::create([
                     'requisicion_id'      => $requisicion->id,
-                    'suministro_id'       => $art['suministro_id'],
-                    'descripcion'         => $art['descripcion'],
+                    'suministro_id'       => $art['suministro_id'] ?: null,
+                    'nombre_producto'     => $art['nombre_producto'],
+                    'descripcion'         => $art['descripcion'] ?? null,
                     'unidad'              => $art['unidad'],
                     'cantidad_solicitada' => (int) $art['cantidad'],
                     'precio_unitario'     => isset($art['precio_unitario']) ? (float) $art['precio_unitario'] : null,
@@ -124,13 +166,24 @@ class RequisicionController extends Controller
             }
         });
 
+        $mensaje = $estatus === 'borrador'
+            ? "Borrador {$requisicion->folio_requisicion} guardado."
+            : "Requisición {$requisicion->folio_requisicion} enviada para aprobación.";
+
         return redirect()->route('ADM.Requisiciones.show', $requisicion)
-            ->with('success', "Requisición {$requisicion->folio_requisicion} enviada para aprobación.");
+            ->with('success', $mensaje);
     }
 
     public function show(Requisicion $requisicion)
     {
-        $requisicion->load('articulos.suministro', 'jefeArea.personal', 'administracion.personal', 'direccion.personal', 'creadoPor.personal');
+        $requisicion->load(
+            'articulos.suministro',
+            'jefeArea.personal',
+            'administracion.personal',
+            'jefaAdm.personal',
+            'direccion.personal',
+            'creadoPor.personal'
+        );
 
         return view('modulos.adm.requisiciones.show', compact('requisicion'));
     }
@@ -141,11 +194,11 @@ class RequisicionController extends Controller
             return back()->with('error', 'La requisición no está en el estado correcto para esta aprobación.');
         }
 
-        // GATE: validar rol del usuario
-        $rolClave = $request->user()->personal?->rol_clave ?? '';
+        $rolClave        = $request->user()->personal?->rol_clave ?? '';
         $rolesPermitidos = match ($nivel) {
             'jefe_area'      => self::ROLES_JEFE_AREA,
-            'administracion' => self::ROLES_ADMINISTRACION,
+            'administracion' => self::ROLES_MATERIALES,
+            'jefa_adm'       => self::ROLES_JEFA_ADM,
             'direccion'      => self::ROLES_DIRECCION,
             default          => [],
         };
@@ -154,7 +207,7 @@ class RequisicionController extends Controller
             return back()->with('error', 'No tienes permisos para aprobar este nivel.');
         }
 
-        $now = now();
+        $now    = now();
         $userId = $request->user()->id_usuario;
 
         $updates = match ($nivel) {
@@ -168,7 +221,13 @@ class RequisicionController extends Controller
                 'aprobacion_administracion'  => true,
                 'administracion_usuario_id'  => $userId,
                 'administracion_aprobado_en' => $now,
-                'estatus'                    => 'pendiente_direccion',
+                'estatus'                    => 'pendiente_jefa_adm',
+            ],
+            'jefa_adm' => [
+                'aprobacion_jefa_adm'  => true,
+                'jefa_adm_usuario_id'  => $userId,
+                'jefa_adm_aprobado_en' => $now,
+                'estatus'              => 'pendiente_direccion',
             ],
             'direccion' => [
                 'aprobacion_direccion'  => true,
@@ -179,7 +238,6 @@ class RequisicionController extends Controller
         };
 
         DB::transaction(function () use ($requisicion, $updates, $nivel, $request) {
-            // Re-verificar estado dentro de la transacción para evitar race condition
             $requisicion->refresh();
             if (!$requisicion->canBeApproved($nivel)) {
                 throw ValidationException::withMessages([
@@ -189,7 +247,7 @@ class RequisicionController extends Controller
 
             $requisicion->update($updates);
 
-            // Guardar cantidades aprobadas por artículo (solo paso administracion)
+            // Recursos Materiales ajusta cantidades aprobadas
             if ($nivel === 'administracion' && $request->has('cantidades')) {
                 foreach ($request->input('cantidades', []) as $artId => $cant) {
                     $art = ArticuloRequisicion::where('id', $artId)
@@ -202,20 +260,32 @@ class RequisicionController extends Controller
             }
         });
 
-        return back()->with('success', 'Aprobación registrada correctamente.');
+        $mensajes = [
+            'jefe_area'      => 'Aprobado como Jefe de Área. Pasa a revisión de Recursos Materiales.',
+            'administracion' => 'Revisión de Recursos Materiales completada. Pasa a la Jefa de Administración.',
+            'jefa_adm'       => 'Aprobado por Jefa de Administración. Pasa a autorización de Dirección.',
+            'direccion'      => "Requisición {$requisicion->folio_requisicion} autorizada por Dirección.",
+        ];
+
+        return back()->with('success', $mensajes[$nivel] ?? 'Aprobación registrada.');
     }
 
     public function reject(Request $request, Requisicion $requisicion)
     {
-        if (!in_array($requisicion->estatus, ['pendiente_jefe', 'pendiente_administracion', 'pendiente_direccion'])) {
+        $pendientesValidos = [
+            'pendiente_jefe', 'pendiente_administracion',
+            'pendiente_jefa_adm', 'pendiente_direccion',
+        ];
+
+        if (!in_array($requisicion->estatus, $pendientesValidos)) {
             return back()->with('error', 'Esta requisición ya no puede ser rechazada.');
         }
 
-        // GATE: validar rol según nivel pendiente actual
-        $rolClave = $request->user()->personal?->rol_clave ?? '';
+        $rolClave        = $request->user()->personal?->rol_clave ?? '';
         $rolesPermitidos = match ($requisicion->estatus) {
             'pendiente_jefe'           => self::ROLES_JEFE_AREA,
-            'pendiente_administracion' => self::ROLES_ADMINISTRACION,
+            'pendiente_administracion' => self::ROLES_MATERIALES,
+            'pendiente_jefa_adm'       => self::ROLES_JEFA_ADM,
             'pendiente_direccion'      => self::ROLES_DIRECCION,
             default                    => [],
         };
@@ -254,7 +324,7 @@ class RequisicionController extends Controller
 
     public function print(Requisicion $requisicion)
     {
-        $requisicion->load('articulos.suministro', 'jefeArea.personal', 'administracion.personal', 'direccion.personal', 'creadoPor.personal');
+        $requisicion->load('articulos.suministro', 'jefeArea.personal', 'administracion.personal', 'jefaAdm.personal', 'direccion.personal', 'creadoPor.personal');
 
         return view('modulos.adm.requisiciones.print', compact('requisicion'));
     }

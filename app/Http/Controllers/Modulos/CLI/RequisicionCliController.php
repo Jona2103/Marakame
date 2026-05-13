@@ -78,7 +78,7 @@ class RequisicionCliController extends Controller
         $accion = $request->input('accion', 'enviar');
 
         $rules = [
-            'justificacion'               => ['required', 'string', 'min:10'],
+            'justificacion'               => ['nullable', 'string'],
             'articulos'                   => ['required', 'array', 'min:1'],
             'articulos.*.nombre_producto' => ['required', 'string', 'max:200'],
             'articulos.*.unidad'          => ['required', 'string', 'max:50'],
@@ -95,8 +95,7 @@ class RequisicionCliController extends Controller
         }
 
         $validated = $request->validate($rules, [
-            'justificacion.required'               => 'La justificación es obligatoria.',
-            'justificacion.min'                    => 'La justificación debe tener al menos 10 caracteres.',
+
             'fecha_necesaria.required'             => 'La fecha necesaria es obligatoria al enviar.',
             'fecha_necesaria.after_or_equal'       => 'La fecha necesaria no puede ser anterior a hoy.',
             'articulos.required'                   => 'Agrega al menos un artículo a la requisición.',

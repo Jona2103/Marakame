@@ -28,7 +28,6 @@ tr:hover .act-row { opacity:1; }
     transition:all .15s; text-decoration:none; font-size:12px; flex-shrink:0;
 }
 .act-btn:hover { border-color:var(--mk-primary); color:var(--mk-primary); background:rgba(139,26,43,.05); }
-
 .cell-folio { font-size:13px; font-weight:700; color:var(--mk-primary); letter-spacing:.3px; }
 .date-badge-warn { background:rgba(245,158,11,.12); color:#D97706; border-radius:4px; padding:1px 6px; font-size:11px; font-weight:600; white-space:nowrap; }
 .date-badge-err  { background:rgba(239,68,68,.12);  color:#DC2626;  border-radius:4px; padding:1px 6px; font-size:11px; font-weight:600; white-space:nowrap; }

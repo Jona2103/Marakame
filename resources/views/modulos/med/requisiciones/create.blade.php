@@ -1,6 +1,6 @@
 @extends('layouts.clinical')
-@section('title', 'Nueva Requisición Médica')
-@section('page-title', 'Nueva Requisición Médica')
+@section('title', 'Nueva Requisición')
+@section('page-title', 'Nueva Requisición')
 
 @push('styles')
 <style>
@@ -139,7 +139,7 @@ $catalogoJson = $suministros->map(function($s) {
 <script type="application/json" id="suministroData">{!! $catalogoJson !!}</script>
 
 {{-- Dropdown del combobox — fuera de la tabla para no ser afectado por overflow:hidden --}}
-<div id="comboDropdown" role="listbox" aria-label="Sugerencias del catálogo médico" aria-live="polite"></div>
+<div id="comboDropdown" role="listbox" aria-label="Sugerencias del catálogo" aria-live="polite"></div>
 
 @php
     $ahora     = now();
@@ -225,7 +225,7 @@ $catalogoJson = $suministros->map(function($s) {
     {{-- Justificación clínica --}}
     <div class="content-card animate-in animate-delay-1 mb-3">
       <div class="card-header-custom">
-        <h5><i class="fas fa-align-left me-2 text-muted"></i>Justificación Clínica <span style="font-size:11px;font-weight:400;color:var(--mk-text-secondary);">(opcional)</span></h5>
+        <h5><i class="fas fa-align-left me-2 text-muted"></i>Justificación <span style="font-size:11px;font-weight:400;color:var(--mk-text-secondary);">(opcional)</span></h5>
       </div>
       <div class="card-body">
         <textarea id="justificacion" name="justificacion" rows="4"
@@ -237,7 +237,7 @@ $catalogoJson = $suministros->map(function($s) {
           <div class="invalid-feedback">{{ $message }}</div>
         @enderror
         <div id="just_hint" style="font-size:11px;color:var(--mk-text-secondary);margin-top:6px;">
-          Describe el motivo, uso clínico y urgencia. Si incluyes medicamentos: agrega diagnóstico, dosis y duración prevista.
+          Describe el motivo de la solicitud, uso previsto y urgencia.
         </div>
       </div>
     </div>
@@ -505,7 +505,7 @@ $catalogoJson = $suministros->map(function($s) {
             </label>
             <select id="qsCategoria" class="form-select form-select-sm">
               <option value="">Selecciona...</option>
-              @foreach(\App\Models\Suministro::CATEGORIAS_MEDICAS as $cat)
+              @foreach(\App\Models\Suministro::CATEGORIAS as $cat)
               <option value="{{ $cat }}">{{ $cat }}</option>
               @endforeach
             </select>

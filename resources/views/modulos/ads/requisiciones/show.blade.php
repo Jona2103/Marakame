@@ -63,9 +63,8 @@ $pasos = [
         <div>
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb mb-1">
-                    <li class="breadcrumb-item">
-                        <a href="{{ route('ADS.Requisiciones.index') }}">Requisiciones</a>
-                    </li>
+                    <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Inicio</a></li>
+                    <li class="breadcrumb-item"><a href="{{ route('ADS.Requisiciones.index') }}">Requisiciones</a></li>
                     <li class="breadcrumb-item active">{{ $requisicion->folio_requisicion }}</li>
                 </ol>
             </nav>
