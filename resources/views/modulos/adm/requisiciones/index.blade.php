@@ -184,7 +184,7 @@ tr:hover .act-row { opacity:1; }
                             <span class="text-muted">—</span>
                         @endif
                     </td>
-                    <td><x-mk-status-pill :status="$r->estatus" /></td>
+                    <td><x-mk-status-pill :status="$r->estatus" :rechazadaEnNivel="$r->rechazada_en_nivel" /></td>
                     <td>
                         <div class="act-row">
                             <a href="{{ route('ADM.Requisiciones.show', $r) }}" class="act-btn" title="Ver detalle">

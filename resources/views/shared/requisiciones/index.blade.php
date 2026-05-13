@@ -40,17 +40,7 @@ tr:hover .act-row { opacity:1; }
 @section('content')
 
 <div class="page-header">
-    <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
-        <div>
-            <nav aria-label="breadcrumb"><ol class="breadcrumb mb-1">
-                <li class="breadcrumb-item active">Requisiciones</li>
-            </ol></nav>
-            <h1 class="mb-0">Requisiciones</h1>
-            <div style="font-size:12px;color:var(--mk-text-secondary);margin-top:4px;">
-                Tu área: <strong>{{ $areaUser['nombre'] }}</strong>
-                · Tu jefe: <strong>{{ $areaUser['jefe_label'] }}</strong>
-            </div>
-        </div>
+    <div class="d-flex justify-content-end">
         <a href="{{ route('Requisiciones.create') }}" class="btn btn-primary-mk">
             <i class="fas fa-plus me-2"></i>Nueva Requisición
         </a>
@@ -178,7 +168,7 @@ tr:hover .act-row { opacity:1; }
                             <span style="color:var(--mk-text-secondary);">Por cotizar</span>
                         @endif
                     </td>
-                    <td><x-mk-status-pill :status="$req->estatus" /></td>
+                    <td><x-mk-status-pill :status="$req->estatus" :rechazadaEnNivel="$req->rechazada_en_nivel" /></td>
                     <td>
                         <div class="act-row">
                             <a href="{{ route('Requisiciones.show', $req) }}"

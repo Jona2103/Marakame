@@ -365,6 +365,10 @@ $catalogoJson = $suministros->map(function($s) {
           </div>
           <div class="step step-pending">
             <div class="step-icon">3</div>
+            <div class="step-label">Administración</div>
+          </div>
+          <div class="step step-pending">
+            <div class="step-icon">4</div>
             <div class="step-label">Dirección</div>
           </div>
         </div>

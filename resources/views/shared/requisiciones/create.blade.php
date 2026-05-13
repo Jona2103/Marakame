@@ -149,21 +149,6 @@ $catalogoJson = $suministros->map(function($s) {
       </div>
     </div>
 
-    <div class="content-card animate-in animate-delay-1 mb-3">
-      <div class="card-header-custom">
-        <h5><i class="fas fa-align-left me-2 text-muted"></i>Justificación <span class="text-danger">*</span></h5>
-      </div>
-      <div class="card-body">
-        <textarea id="justificacion" name="justificacion" rows="4"
-                  class="form-control @error('justificacion') is-invalid @enderror"
-                  maxlength="2000"
-                  placeholder="Describe el motivo, urgencia y uso previsto.">{{ old('justificacion') }}</textarea>
-        @error('justificacion')<div class="invalid-feedback">{{ $message }}</div>@enderror
-        <div style="font-size:11px;color:var(--mk-text-secondary);margin-top:6px;">
-          Mínimo 10 caracteres.
-        </div>
-      </div>
-    </div>
 
     <div class="content-card animate-in animate-delay-2 mb-3">
       <div class="card-header-custom d-flex justify-content-between align-items-center">
@@ -264,6 +249,19 @@ $catalogoJson = $suministros->map(function($s) {
       </div>
     </div>
 
+    <div class="content-card animate-in animate-delay-3 mb-3">
+      <div class="card-header-custom">
+        <h5><i class="fas fa-align-left me-2 text-muted"></i>Justificación <span style="font-size:11px;color:var(--mk-text-secondary);font-weight:400;">(Opcional)</span></h5>
+      </div>
+      <div class="card-body">
+        <textarea id="justificacion" name="justificacion" rows="3"
+                  class="form-control @error('justificacion') is-invalid @enderror"
+                  maxlength="2000"
+                  placeholder="Describe el motivo, urgencia y uso previsto (opcional).">{{ old('justificacion') }}</textarea>
+        @error('justificacion')<div class="invalid-feedback">{{ $message }}</div>@enderror
+      </div>
+    </div>
+
   </div>
 
   <div class="col-lg-4">
@@ -277,7 +275,8 @@ $catalogoJson = $suministros->map(function($s) {
           <div class="workflow-stepper">
             <div class="step step-active"><div class="step-icon">1</div><div class="step-label">Solicitante</div><div class="step-meta">En elaboración</div></div>
             <div class="step step-pending"><div class="step-icon">2</div><div class="step-label">Rec. Materiales</div></div>
-            <div class="step step-pending"><div class="step-icon">3</div><div class="step-label">Dirección</div></div>
+            <div class="step step-pending"><div class="step-icon">3</div><div class="step-label">Administración</div></div>
+            <div class="step step-pending"><div class="step-icon">4</div><div class="step-label">Dirección</div></div>
           </div>
           <p style="font-size:12px;color:var(--mk-text-secondary);margin-top:16px;margin-bottom:0;">
             Como {{ $areaUser['jefe_label'] }}, tu solicitud pasa directamente a Recursos Materiales.
@@ -287,7 +286,8 @@ $catalogoJson = $suministros->map(function($s) {
             <div class="step step-active"><div class="step-icon">1</div><div class="step-label">Solicitante</div><div class="step-meta">En elaboración</div></div>
             <div class="step step-pending"><div class="step-icon">2</div><div class="step-label">{{ $areaUser['jefe_label'] }}</div><div class="step-meta">{{ $jefe->nombre }}</div></div>
             <div class="step step-pending"><div class="step-icon">3</div><div class="step-label">Rec. Materiales</div></div>
-            <div class="step step-pending"><div class="step-icon">4</div><div class="step-label">Dirección</div></div>
+            <div class="step step-pending"><div class="step-icon">4</div><div class="step-label">Administración</div></div>
+            <div class="step step-pending"><div class="step-icon">5</div><div class="step-label">Dirección</div></div>
           </div>
           <p style="font-size:12px;color:var(--mk-text-secondary);margin-top:16px;margin-bottom:0;">
             Al enviar, la solicitud irá a revisión de
@@ -298,7 +298,8 @@ $catalogoJson = $suministros->map(function($s) {
             <div class="step step-active"><div class="step-icon">1</div><div class="step-label">Solicitante</div><div class="step-meta">En elaboración</div></div>
             <div class="step step-pending"><div class="step-icon">2</div><div class="step-label">{{ $areaUser['jefe_label'] }}</div><div class="step-meta" style="color:#DC2626;">Sin asignar</div></div>
             <div class="step step-pending"><div class="step-icon">3</div><div class="step-label">Rec. Materiales</div></div>
-            <div class="step step-pending"><div class="step-icon">4</div><div class="step-label">Dirección</div></div>
+            <div class="step step-pending"><div class="step-icon">4</div><div class="step-label">Administración</div></div>
+            <div class="step step-pending"><div class="step-icon">5</div><div class="step-label">Dirección</div></div>
           </div>
           <p style="font-size:12px;color:var(--mk-text-secondary);margin-top:16px;margin-bottom:0;">
             Guarda como borrador; podrás enviar cuando Dirección asigne un jefe.
