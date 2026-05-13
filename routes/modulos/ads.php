@@ -5,6 +5,7 @@ use App\Http\Controllers\Modulos\ADS\CitasController;
 use App\Http\Controllers\Modulos\ADS\PacienteController;
 use App\Http\Controllers\Modulos\ADS\RequisicionController;
 use App\Http\Controllers\Modulos\ModuleDashboardController;
+use App\Http\Controllers\Modulos\Shared\JefeIncidenciaController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'permission:admissions,read'])
@@ -82,7 +83,19 @@ Route::middleware(['auth', 'permission:admissions,read'])
                 ->only(['index', 'create', 'store', 'show'])
                 ->parameters(['Requisiciones' => 'requisicion']);
 
+            Route::post('Requisiciones/{requisicion}/aprobar', [RequisicionController::class, 'approve'])
+                ->name('Requisiciones.approve');
+            Route::post('Requisiciones/{requisicion}/rechazar', [RequisicionController::class, 'reject'])
+                ->name('Requisiciones.reject');
+
             Route::post('Suministros/quick-store', [RequisicionController::class, 'quickStoreSuministro'])
                 ->name('Suministros.quickStore');
+
+            // Incidencias del personal — solo para la Jefa de Admisiones (ver shared/JefeIncidenciaController)
+            Route::resource('Incidencias', JefeIncidenciaController::class)
+                ->only(['index', 'create', 'store', 'show', 'destroy'])
+                ->parameters(['Incidencias' => 'incidencia']);
+            Route::post('Incidencias/{incidencia}/justificar', [JefeIncidenciaController::class, 'justificar'])
+                ->name('Incidencias.justificar');
         });
     });

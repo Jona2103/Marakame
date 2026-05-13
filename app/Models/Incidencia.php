@@ -15,10 +15,15 @@ class Incidencia extends Model
         'fecha',
         'descripcion',
         'registrado_por',
+        'justificada',
+        'justificada_en',
+        'justificada_por',
     ];
 
     protected $casts = [
-        'fecha' => 'date',
+        'fecha'          => 'date',
+        'justificada'    => 'boolean',
+        'justificada_en' => 'datetime',
     ];
 
     public function personal(): BelongsTo
@@ -29,5 +34,10 @@ class Incidencia extends Model
     public function registradoPor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'registrado_por', 'id_usuario');
+    }
+
+    public function justificadaPor(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'justificada_por', 'id_usuario');
     }
 }

@@ -10,6 +10,7 @@ use App\Http\Controllers\Modulos\CLI\PlanTratamientoController;
 use App\Http\Controllers\Modulos\CLI\RequisicionCliController;
 use App\Http\Controllers\Modulos\CLI\SesionController;
 use App\Http\Controllers\Modulos\ModuleDashboardController;
+use App\Http\Controllers\Modulos\Shared\JefeIncidenciaController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'permission:clinical,read'])
@@ -69,6 +70,13 @@ Route::middleware(['auth', 'permission:clinical,read'])
             ->name('NotificacionesIngreso.marcarLeida');
 
         Route::get('Agenda', [AgendaController::class, 'index'])->name('Agenda.index');
+
+        // Incidencias del personal — solo para el Jefe Clínico (ver shared/JefeIncidenciaController)
+        Route::resource('Incidencias', JefeIncidenciaController::class)
+            ->only(['index', 'create', 'store', 'show', 'destroy'])
+            ->parameters(['Incidencias' => 'incidencia']);
+        Route::post('Incidencias/{incidencia}/justificar', [JefeIncidenciaController::class, 'justificar'])
+            ->name('Incidencias.justificar');
 
         Route::get('Calendario/eventos',    [CalendarioController::class, 'eventos'])->name('Calendario.eventos');
         Route::get('Calendario/pacientes',  [CalendarioController::class, 'pacientes'])->name('Calendario.pacientes');

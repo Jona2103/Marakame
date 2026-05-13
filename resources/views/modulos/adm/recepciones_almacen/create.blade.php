@@ -27,20 +27,32 @@
                 <option value="">Seleccionar orden autorizada...</option>
                 @foreach($ordenes as $o)
                   <option value="{{ $o->id }}" {{ old('orden_compra_id', request('orden_compra_id')) == $o->id ? 'selected' : '' }}
-                    data-proveedor="{{ $o->proveedor_nombre }}" data-articulos="{{ $o->articulos->toJson() }}">
-                    {{ $o->folio_orden }} — {{ $o->proveedor_nombre }} ({{ $o->requisicion->folio_requisicion ?? '—' }})
+                    data-proveedor="{{ $o->proveedor_nombre }}"
+                    data-proveedor-rfc="{{ $o->proveedor_rfc }}"
+                    data-folio-orden="{{ $o->folio_orden }}"
+                    data-monto-total="{{ $o->monto_total }}"
+                    data-articulos="{{ $o->articulos->toJson() }}">
+                    {{ $o->proveedor_nombre }} — {{ $o->requisicion->folio_requisicion ?? '—' }}
                   </option>
                 @endforeach
               </select>
             </div>
+            <div class="col-md-6">
+              <label class="form-label">Proveedor</label>
+              <input type="text" id="proveedorNombre" class="form-control" value="" readonly>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">RFC</label>
+              <input type="text" id="proveedorRfc" class="form-control" value="" readonly>
+            </div>
             <div class="col-md-4">
-              <label class="form-label">Número de Factura del Proveedor *</label>
-              <input type="text" name="numero_factura_proveedor" class="form-control" value="{{ old('numero_factura_proveedor') }}" required>
+              <label class="form-label">Orden de Compra *</label>
+              <input type="text" name="numero_factura_proveedor" id="numeroFacturaProveedor" class="form-control" value="{{ old('numero_factura_proveedor') }}" readonly required>
             </div>
             <div class="col-md-4">
               <label class="form-label">Monto Factura *</label>
               <div class="input-group"><span class="input-group-text">$</span>
-                <input type="number" name="monto_factura" class="form-control" value="{{ old('monto_factura') }}" step="0.01" min="0.01" required>
+                <input type="number" name="monto_factura" id="montoFactura" class="form-control" value="{{ old('monto_factura') }}" step="0.01" min="0.01" required>
               </div>
             </div>
             <div class="col-md-4">
@@ -135,6 +147,12 @@ function poblarDesdeOrden(articulos) {
 
 document.getElementById('selOrden').addEventListener('change', function () {
   const opt = this.options[this.selectedIndex];
+
+  document.getElementById('proveedorNombre').value      = opt.dataset.proveedor    ?? '';
+  document.getElementById('proveedorRfc').value         = opt.dataset.proveedorRfc ?? '';
+  document.getElementById('numeroFacturaProveedor').value = opt.dataset.folioOrden ?? '';
+  document.getElementById('montoFactura').value         = opt.dataset.montoTotal   ?? '';
+
   if (!opt.value) return;
 
   let articulos = [];

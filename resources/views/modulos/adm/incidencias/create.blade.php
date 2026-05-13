@@ -66,6 +66,24 @@
               @error('descripcion')<div class="invalid-feedback">{{ $message }}</div>@enderror
             </div>
 
+            <div class="col-12">
+              <div class="form-check form-switch" style="padding-left:3em;">
+                <input class="form-check-input" type="checkbox" role="switch"
+                       id="justificadaSwitch" name="justificada" value="1"
+                       {{ old('justificada') ? 'checked' : '' }}
+                       style="width:3em;height:1.6em;cursor:pointer;">
+                <label class="form-check-label ms-2" for="justificadaSwitch" style="cursor:pointer;">
+                  <strong style="color:#16A34A;">
+                    <i class="fas fa-check-circle me-1"></i>Marcar como JUSTIFICADO
+                  </strong>
+                  <br>
+                  <small class="text-muted">
+                    Activa esta opción si la incidencia ya cuenta con justificación válida.
+                  </small>
+                </label>
+              </div>
+            </div>
+
           </div>
         </div>
       </div>

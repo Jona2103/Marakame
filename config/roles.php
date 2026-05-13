@@ -440,13 +440,25 @@ return [
         ],
         'agenda_clinica'        => ['jefe_clinico', 'consejero_asignado', 'coterapeuta', 'terapeuta_post', 'terapeuta_grupo'],
         'inventario_pertenencias' => ['consejero_asignado'],
-        'requisiciones_cli' => ['jefe_clinico'],
-        'requisiciones_ter' => ['coterapeuta', 'terapeuta_grupo', 'terapeuta_post', 'consejero_asignado', 'psicologo', 'psychologist', 'encargada_familia'],
-        'requisiciones_med' => [
+
+        // Requisiciones unificadas — visible para CUALQUIER usuario autenticado
+        'requisiciones_global' => [
+            'director', 'doctor', 'psychologist', 'nurse', 'social_worker', 'nutritionist',
+            'receptionist', 'finance', 'legal', 'admin',
+            'jefe_clinico', 'consejero_asignado', 'coterapeuta', 'terapeuta_post',
+            'encargada_familia', 'terapeuta_grupo', 'psicologo',
             'jefe_medico', 'medico', 'nutriologo', 'enfermero',
-            'doctor', 'nutritionist', 'nurse',
-            'director', 'director_admin',
+            'jefa_admisiones', 'asesora', 'encargada_prevencion', 'recepcion',
+            'director_admin', 'jefa_administracion', 'asistente_contable',
+            'asistente_direccion', 'chofer_direccion', 'encargada_rh',
+            'encargada_materiales', 'unidad_juridica', 'unidad_transparencia',
+            'encargado_difusion',
         ],
+
+        // Incidencias del personal — accesible para cada jefe de área
+        'incidencias_cli' => ['jefe_clinico'],
+        'incidencias_med' => ['jefe_medico'],
+        'incidencias_ads' => ['jefa_admisiones'],
     ],
 
     /*
@@ -515,7 +527,6 @@ return [
                 ['label' => 'Admisiones',    'route' => 'ADS.Admisiones.index',    'icon' => 'icon-admisiones.png', 'prefix' => 'ADS.Admisiones',
                  'exclude_roles' => ['receptionist', 'recepcion']],
                 ['label' => 'Citas',         'route' => 'ADS.Citas.index',         'icon' => 'icon-citas.png',      'prefix' => 'ADS.Citas'],
-                ['label' => 'Requisiciones', 'route' => 'ADS.Requisiciones.index', 'icon' => 'icon-documentos.png', 'prefix' => 'ADS.Requisiciones'],
             ],
         ],
         [
@@ -559,10 +570,10 @@ return [
         [
             'key'   => 'recursos_materiales',
             'items' => [
-                ['label' => 'Requisiciones',  'route' => 'ADM.Requisiciones.index',  'icon' => 'icon-documentos.png', 'prefix' => 'ADM.Requisiciones'],
-                ['label' => 'Órdenes Compra', 'route' => 'ADM.OrdenesCompra.index',  'icon' => 'icon-documentos.png', 'prefix' => 'ADM.OrdenesCompra'],
-                ['label' => 'Suministros',    'route' => 'ADM.Suministros.index',    'icon' => 'icon-almacen.png',    'prefix' => 'ADM.Suministros'],
-                ['label' => 'Proveedores',    'route' => 'ADM.Proveedores.index',    'icon' => 'icon-documentos.png', 'prefix' => 'ADM.Proveedores'],
+                ['label' => 'Bandeja Materiales', 'route' => 'ADM.Requisiciones.index',  'icon' => 'icon-documentos.png', 'prefix' => 'ADM.Requisiciones'],
+                ['label' => 'Órdenes Compra',     'route' => 'ADM.OrdenesCompra.index',  'icon' => 'icon-documentos.png', 'prefix' => 'ADM.OrdenesCompra'],
+                ['label' => 'Suministros',        'route' => 'ADM.Suministros.index',    'icon' => 'icon-almacen.png',    'prefix' => 'ADM.Suministros'],
+                ['label' => 'Proveedores',        'route' => 'ADM.Proveedores.index',    'icon' => 'icon-documentos.png', 'prefix' => 'ADM.Proveedores'],
             ],
         ],
         [
@@ -589,9 +600,9 @@ return [
             ],
         ],
         [
-            'key'   => 'requisiciones_med',
+            'key'   => 'requisiciones_global',
             'items' => [
-                ['label' => 'Requisiciones', 'route' => 'MED.Requisiciones.index', 'icon' => 'icon-documentos.png', 'prefix' => 'MED.Requisiciones'],
+                ['label' => 'Requisiciones', 'route' => 'Requisiciones.index', 'icon' => 'icon-documentos.png', 'prefix' => 'Requisiciones'],
             ],
         ],
         [
@@ -607,15 +618,21 @@ return [
             ],
         ],
         [
-            'key'   => 'requisiciones_cli',
+            'key'   => 'incidencias_cli',
             'items' => [
-                ['label' => 'Mis Requisiciones', 'route' => 'CLI.Requisiciones.index',  'icon' => 'icon-documentos.png', 'prefix' => 'CLI.Requisiciones'],
+                ['label' => 'Incidencias Personal', 'route' => 'CLI.Incidencias.index', 'icon' => 'icon-documentos.png', 'prefix' => 'CLI.Incidencias'],
             ],
         ],
         [
-            'key'   => 'requisiciones_ter',
+            'key'   => 'incidencias_med',
             'items' => [
-                ['label' => 'Mis Solicitudes', 'route' => 'CLI.TerRequisiciones.index', 'icon' => 'icon-documentos.png', 'prefix' => 'CLI.TerRequisiciones'],
+                ['label' => 'Incidencias Personal', 'route' => 'MED.Incidencias.index', 'icon' => 'icon-documentos.png', 'prefix' => 'MED.Incidencias'],
+            ],
+        ],
+        [
+            'key'   => 'incidencias_ads',
+            'items' => [
+                ['label' => 'Incidencias Personal', 'route' => 'ADS.Incidencias.index', 'icon' => 'icon-documentos.png', 'prefix' => 'ADS.Incidencias'],
             ],
         ],
         [

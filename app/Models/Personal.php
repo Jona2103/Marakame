@@ -74,6 +74,20 @@ class Personal extends Model
             ->first();
     }
 
+    public static function jefaAdmisionesActiva(): ?self
+    {
+        return self::where('rol_clave', 'jefa_admisiones')
+            ->where('activo', true)
+            ->first();
+    }
+
+    public static function jefaAdministracionActiva(): ?self
+    {
+        return self::where('rol_clave', 'jefa_administracion')
+            ->where('activo', true)
+            ->first();
+    }
+
     public function getRolConfigAttribute(): array
     {
         if (! $this->rol_clave) {
