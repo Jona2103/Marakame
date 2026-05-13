@@ -198,6 +198,19 @@
         <p style="white-space:pre-wrap;">{{ $valoracion->observaciones }}</p>
       </div>
       @endif
+      @if($valoracion->apto === false)
+      <div class="col-12">
+        <div class="alert alert-warning mb-0 d-flex justify-content-between align-items-center" style="font-size:13px;">
+          <span>
+            <i class="fas fa-share-from-square me-2"></i>
+            El paciente fue marcado como no apto. Consulta las instituciones sugeridas para su redirección.
+          </span>
+          <a href="{{ route('MED.ValoracionMedica.redireccion', $valoracion) }}" class="btn btn-sm btn-warning">
+            Ver instituciones
+          </a>
+        </div>
+      </div>
+      @endif
     </div>
   </div>
 </div>

@@ -4,41 +4,68 @@ namespace App\Http\Controllers\Modulos\ADS;
 
 use App\Http\Controllers\Controller;
 use App\Models\ArticuloRequisicion;
+use App\Models\Personal;
 use App\Models\Requisicion;
 use App\Models\Suministro;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class RequisicionController extends Controller
 {
+    private function esJefaAdmisiones(): bool
+    {
+        return auth()->user()?->personal?->rol_clave === 'jefa_admisiones';
+    }
+
     private function puedeVerTodas(): bool
     {
-        $rolClave = auth()->user()->personal?->rol_clave ?? '';
+        $rolClave = auth()->user()?->personal?->rol_clave ?? '';
         return in_array($rolClave, ['jefa_admisiones', 'director', 'director_admin'], true);
     }
 
     public function index(Request $request)
     {
-        $user          = auth()->user();
-        $puedeVerTodas = $this->puedeVerTodas();
-        $tab           = $request->get('tab', 'mias');
+        $user            = auth()->user();
+        $esJefa          = $this->esJefaAdmisiones();
+        $puedeVerTodas   = $this->puedeVerTodas();
+
+        $pendientesCount = 0;
+        if ($esJefa) {
+            $pendientesCount = Requisicion::where('area_solicitante', 'Admisiones')
+                ->where('estatus', 'pendiente_jefe')
+                ->where('creado_por', '!=', $user->id_usuario)
+                ->count();
+        }
+
+        $tab = $request->get('tab', 'mias');
+        if (! $request->has('tab') && $esJefa && $pendientesCount > 0) {
+            $tab = 'pendientes';
+        }
 
         $query = Requisicion::with('creadoPor.personal')
             ->withCount('articulos')
             ->where('area_solicitante', 'Admisiones')
             ->orderByDesc('fecha_solicitud');
 
-        if ($tab === 'todas') {
-            abort_if(! $puedeVerTodas, 403);
-        } else {
-            $tab = 'mias';
-            $query->where('creado_por', $user->id_usuario);
+        switch ($tab) {
+            case 'pendientes':
+                abort_if(! $esJefa, 403);
+                $query->where('estatus', 'pendiente_jefe')
+                      ->where('creado_por', '!=', $user->id_usuario);
+                break;
+            case 'todas':
+                abort_if(! $puedeVerTodas, 403);
+                break;
+            default:
+                $tab = 'mias';
+                $query->where('creado_por', $user->id_usuario);
         }
 
         $requisiciones = $query->paginate(15)->withQueryString();
 
         return view('modulos.ads.requisiciones.index', compact(
-            'requisiciones', 'tab', 'puedeVerTodas'
+            'requisiciones', 'tab', 'puedeVerTodas', 'esJefa', 'pendientesCount'
         ));
     }
 
@@ -51,12 +78,19 @@ class RequisicionController extends Controller
             ->orderBy('nombre')
             ->get(['id', 'clave', 'nombre', 'categoria', 'unidad', 'descripcion', 'precio_referencia']);
 
-        return view('modulos.ads.requisiciones.create', compact('suministros'));
+        $esJefa          = $this->esJefaAdmisiones();
+        $jefaAdmisiones  = Personal::jefaAdmisionesActiva();
+
+        return view('modulos.ads.requisiciones.create', compact(
+            'suministros', 'esJefa', 'jefaAdmisiones'
+        ));
     }
 
     public function store(Request $request)
     {
         abort_if(! auth()->user()->hasPermission('admissions', 'full'), 403);
+
+        $esJefa = $this->esJefaAdmisiones();
 
         $validated = $request->validate([
             'justificacion'               => ['required', 'string', 'min:10'],
@@ -104,16 +138,35 @@ class RequisicionController extends Controller
             $totalEstimado = $suma;
         }
 
+        if ($esJefa) {
+            $estatus        = 'pendiente_administracion';
+            $aprobacionJefe = true;
+            $jefeAprobadoEn = now();
+        } else {
+            $jefa = Personal::jefaAdmisionesActiva();
+            if (! $jefa) {
+                return back()
+                    ->withErrors(['_jefe' => 'No hay Jefa de Admisiones asignada. Solicita a Dirección que asigne una antes de enviar la requisición.'])
+                    ->withInput();
+            }
+            $estatus        = 'pendiente_jefe';
+            $aprobacionJefe = false;
+            $jefeAprobadoEn = null;
+        }
+
         $requisicion = Requisicion::create([
-            'folio_requisicion'  => $folio,
-            'fecha_solicitud'    => now()->toDateString(),
-            'fecha_necesaria'    => $validated['fecha_necesaria'],
-            'area_solicitante'   => 'Admisiones',
-            'numero_consecutivo' => $consecutivo,
-            'justificacion'      => $validated['justificacion'],
-            'total_estimado'     => $totalEstimado,
-            'estatus'            => 'pendiente_administracion',
-            'creado_por'         => $user->id_usuario,
+            'folio_requisicion'     => $folio,
+            'fecha_solicitud'       => now()->toDateString(),
+            'fecha_necesaria'       => $validated['fecha_necesaria'],
+            'area_solicitante'      => 'Admisiones',
+            'numero_consecutivo'    => $consecutivo,
+            'justificacion'         => $validated['justificacion'],
+            'total_estimado'        => $totalEstimado,
+            'estatus'               => $estatus,
+            'aprobacion_jefe_area'  => $aprobacionJefe,
+            'jefe_area_aprobado_en' => $jefeAprobadoEn,
+            'jefe_area_usuario_id'  => null,
+            'creado_por'            => $user->id_usuario,
         ]);
 
         foreach ($validated['articulos'] as $art) {
@@ -128,8 +181,31 @@ class RequisicionController extends Controller
             ]);
         }
 
+        if ($estatus === 'pendiente_jefe') {
+            $desc = "{$user->name} solicitó {$folio}";
+            if ($totalEstimado !== null) {
+                $desc .= ' por $' . number_format($totalEstimado, 2) . ' MXN';
+            }
+            $desc .= '.';
+            DB::table('notificaciones_jefe')->insert([
+                'tipo'           => 'requisicion_ads_pendiente',
+                'titulo'         => 'Requisición de Admisiones pendiente de aprobación',
+                'descripcion'    => $desc,
+                'para_rol'       => 'jefa_admisiones',
+                'solicitado_por' => $user->id_usuario,
+                'referencia_id'  => $requisicion->id,
+                'estatus'        => 'pendiente',
+                'created_at'     => now(),
+                'updated_at'     => now(),
+            ]);
+        }
+
+        $msg = $estatus === 'pendiente_administracion'
+            ? "Requisición {$folio} enviada a Recursos Materiales."
+            : "Requisición {$folio} enviada a la Jefa de Admisiones para su revisión.";
+
         return redirect()->route('ADS.Requisiciones.show', $requisicion)
-            ->with('success', "Requisición {$folio} enviada a Recursos Materiales.");
+            ->with('success', $msg);
     }
 
     public function show(Requisicion $requisicion)
@@ -141,9 +217,51 @@ class RequisicionController extends Controller
             'creadoPor.personal',
         ]);
 
-        $esCreador = $requisicion->creado_por === auth()->user()->id_usuario;
+        $esJefa       = $this->esJefaAdmisiones();
+        $esCreador    = $requisicion->creado_por === auth()->user()->id_usuario;
+        $puedeAprobar = $esJefa && $requisicion->estatus === 'pendiente_jefe';
 
-        return view('modulos.ads.requisiciones.show', compact('requisicion', 'esCreador'));
+        return view('modulos.ads.requisiciones.show', compact(
+            'requisicion', 'esCreador', 'esJefa', 'puedeAprobar'
+        ));
+    }
+
+    public function approve(Requisicion $requisicion)
+    {
+        abort_if(! $this->esJefaAdmisiones(), 403);
+        abort_if($requisicion->area_solicitante !== 'Admisiones', 403);
+        abort_if($requisicion->estatus !== 'pendiente_jefe', 422);
+
+        $requisicion->update([
+            'aprobacion_jefe_area'  => true,
+            'jefe_area_aprobado_en' => now(),
+            'estatus'               => 'pendiente_administracion',
+        ]);
+
+        return redirect()->route('ADS.Requisiciones.show', $requisicion)
+            ->with('success', "Requisición {$requisicion->folio_requisicion} aprobada y enviada a Recursos Materiales.");
+    }
+
+    public function reject(Request $request, Requisicion $requisicion)
+    {
+        abort_if(! $this->esJefaAdmisiones(), 403);
+        abort_if($requisicion->area_solicitante !== 'Admisiones', 403);
+        abort_if($requisicion->estatus !== 'pendiente_jefe', 422);
+
+        $request->validate([
+            'motivo_rechazo' => ['required', 'string', 'min:15', 'max:500'],
+        ], [
+            'motivo_rechazo.required' => 'El motivo de rechazo es obligatorio.',
+            'motivo_rechazo.min'      => 'El motivo debe tener al menos 15 caracteres.',
+        ]);
+
+        $requisicion->update([
+            'estatus'        => 'rechazada',
+            'motivo_rechazo' => $request->input('motivo_rechazo'),
+        ]);
+
+        return redirect()->route('ADS.Requisiciones.show', $requisicion)
+            ->with('success', "Requisición {$requisicion->folio_requisicion} rechazada.");
     }
 
     public function quickStoreSuministro(Request $request): JsonResponse

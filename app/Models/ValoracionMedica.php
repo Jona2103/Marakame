@@ -40,6 +40,7 @@ class ValoracionMedica extends Model
         'tratamiento_sugerido',
         'observaciones',
         'apto',
+        'redireccion_clinica',
     ];
 
     protected function casts(): array

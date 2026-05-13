@@ -9,6 +9,7 @@ use App\Http\Controllers\Modulos\CLI\PlanTratamientoController;
 use App\Http\Controllers\Modulos\CLI\RequisicionCliController;
 use App\Http\Controllers\Modulos\CLI\SesionController;
 use App\Http\Controllers\Modulos\ModuleDashboardController;
+use App\Http\Controllers\Modulos\Shared\JefeIncidenciaController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'permission:clinical,read'])
@@ -47,10 +48,6 @@ Route::middleware(['auth', 'permission:clinical,read'])
         Route::post('Requisiciones/{requisicion}/rechazar', [RequisicionCliController::class, 'reject'])
             ->name('Requisiciones.reject');
 
-        Route::resource('TerRequisiciones', RequisicionTerController::class)
-            ->only(['index', 'create', 'store', 'show'])
-            ->parameters(['TerRequisiciones' => 'requisicion']);
-
         Route::resource('InventarioPertenencias', InventarioPertenenciasController::class)
             ->only(['index', 'create', 'store', 'show'])
             ->parameters(['InventarioPertenencias' => 'inventarioPertenencia']);
@@ -61,6 +58,13 @@ Route::middleware(['auth', 'permission:clinical,read'])
             ->name('Notificaciones.leer');
 
         Route::get('Agenda', [AgendaController::class, 'index'])->name('Agenda.index');
+
+        // Incidencias del personal — solo para el Jefe Clínico (ver shared/JefeIncidenciaController)
+        Route::resource('Incidencias', JefeIncidenciaController::class)
+            ->only(['index', 'create', 'store', 'show', 'destroy'])
+            ->parameters(['Incidencias' => 'incidencia']);
+        Route::post('Incidencias/{incidencia}/justificar', [JefeIncidenciaController::class, 'justificar'])
+            ->name('Incidencias.justificar');
 
         Route::get('Calendario/eventos',    [CalendarioController::class, 'eventos'])->name('Calendario.eventos');
         Route::get('Calendario/pacientes',  [CalendarioController::class, 'pacientes'])->name('Calendario.pacientes');

@@ -407,6 +407,9 @@
           <span class="mk-chip">Pendiente</span>
         </label>
       </div>
+      <div class="form-text mt-2" style="font-size:11px;">
+        Si seleccionas <strong>No es apto</strong>, al guardar se te mostrarán instituciones sugeridas para redirigir al paciente.
+      </div>
     </div>
   </div>
 

@@ -143,6 +143,8 @@
             <th>FECHA</th>
             <th>EMPLEADO</th>
             <th>TIPO</th>
+            <th>JUSTIFICADA</th>
+            <th>REGISTRADO POR</th>
             <th>DESCRIPCIÓN</th>
             <th class="text-end">ACCIONES</th>
           </tr>
@@ -157,6 +159,11 @@
               'ausencia_temporal'   => ['cls' => 'ib-ausencia_temporal',   'label' => 'Ausencia Temporal'],
               default               => ['cls' => 'ib-retardo',             'label' => $inc->tipo],
             };
+            $justificada = (bool) $inc->justificada;
+            $registrador = $inc->registradoPor;
+            $registradorNombre = $registrador?->personal
+                ? trim(($registrador->personal->nombre ?? '') . ' ' . ($registrador->personal->apellido ?? ''))
+                : ($registrador?->correo ?? '—');
           @endphp
           <tr>
             <td style="font-size:13px;white-space:nowrap;">{{ $inc->fecha?->format('d/m/Y') }}</td>
@@ -167,6 +174,25 @@
             </td>
             <td>
               <span class="inc-badge {{ $tipoLabel['cls'] }}">{{ $tipoLabel['label'] }}</span>
+            </td>
+            <td>
+              @if($justificada)
+                <span class="inc-badge" style="background:rgba(22,163,74,.12);color:#16A34A;">
+                  <i class="fas fa-check-circle"></i> JUSTIFICADO
+                </span>
+              @else
+                <span class="inc-badge" style="background:rgba(220,38,38,.10);color:#DC2626;">
+                  <i class="fas fa-times-circle"></i> NO JUSTIFICADO
+                </span>
+              @endif
+            </td>
+            <td style="font-size:13px;">
+              <span style="font-weight:600;">{{ $registradorNombre ?: '—' }}</span>
+              @if($registrador?->personal?->rol_clave)
+                <br><span style="font-size:11px;color:var(--mk-text-secondary);">
+                  {{ config('roles.labels')[$registrador->personal->rol_clave] ?? $registrador->personal->rol_clave }}
+                </span>
+              @endif
             </td>
             <td style="font-size:13px;color:var(--mk-text-secondary);">
               {{ $inc->descripcion ? Str::limit($inc->descripcion, 60) : '—' }}
@@ -186,7 +212,7 @@
           </tr>
           @empty
           <tr>
-            <td colspan="5" class="text-center py-5" style="color:var(--mk-text-secondary);font-size:13px;">
+            <td colspan="7" class="text-center py-5" style="color:var(--mk-text-secondary);font-size:13px;">
               <i class="fas fa-inbox d-block mb-2" style="font-size:28px;color:#DEE2E6;"></i>
               No hay incidencias registradas
             </td>

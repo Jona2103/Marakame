@@ -2,6 +2,13 @@
 @section('title', 'Requisición ' . $requisicion->folio_requisicion)
 @section('page-title', 'Detalle de Requisición')
 
+@push('styles')
+<style>
+.reject-form { display:none; }
+.reject-form.open { display:block; }
+</style>
+@endpush
+
 @section('content')
 
 @php
@@ -19,15 +26,24 @@ $pasos = [
         'icon'   => 'fa-paper-plane',
     ],
     [
+        'label'  => 'Jefa de Admisiones',
+        'meta'   => $requisicion->aprobacion_jefe_area
+            ? 'Aprobado el ' . ($requisicion->jefe_area_aprobado_en?->isoFormat('D MMM YYYY') ?? 'fecha desconocida')
+            : ($requisicion->estatus === 'rechazada'
+                ? 'Rechazada' . ($requisicion->motivo_rechazo ? ': ' . $requisicion->motivo_rechazo : '')
+                : ($requisicion->estatus === 'pendiente_jefe' ? 'En revisión' : 'Pendiente')),
+        'estado' => $requisicion->aprobacion_jefe_area ? 'ok'
+            : ($requisicion->estatus === 'rechazada'  ? 'err'
+            : ($requisicion->estatus === 'pendiente_jefe' ? 'wait' : 'no')),
+        'icon'   => 'fa-user-tie',
+    ],
+    [
         'label'  => 'Recursos Materiales',
         'meta'   => $requisicion->aprobacion_administracion
             ? 'Aprobado el ' . ($requisicion->administracion_aprobado_en?->isoFormat('D MMM YYYY') ?? 'fecha desconocida')
-            : ($requisicion->estatus === 'rechazada'
-                ? 'Rechazada' . ($requisicion->motivo_rechazo ? ': ' . $requisicion->motivo_rechazo : '')
-                : ($requisicion->estatus === 'pendiente_administracion' ? 'En revisión' : 'Pendiente')),
+            : ($requisicion->estatus === 'pendiente_administracion' ? 'En revisión' : 'Pendiente'),
         'estado' => $requisicion->aprobacion_administracion ? 'ok'
-            : ($requisicion->estatus === 'rechazada'             ? 'err'
-            : ($requisicion->estatus === 'pendiente_administracion' ? 'wait' : 'no')),
+            : ($requisicion->estatus === 'pendiente_administracion' ? 'wait' : 'no'),
         'icon'   => 'fa-boxes',
     ],
     [
@@ -208,6 +224,71 @@ $pasos = [
     {{-- ── Sidebar derecho ── --}}
     <div class="col-lg-4">
 
+        {{-- Panel aprobar / rechazar (Jefa de Admisiones cuando pendiente_jefe) --}}
+        @if($puedeAprobar)
+        <div class="content-card animate-in mb-4"
+             style="border:1.5px solid #D97706;background:rgba(245,158,11,.03);">
+            <div class="card-body p-4">
+                <div style="font-size:12px;font-weight:700;color:#D97706;margin-bottom:10px;">
+                    <i class="fas fa-user-tie me-2"></i>Revisión de la Jefa de Admisiones
+                </div>
+                <p style="font-size:13px;color:var(--mk-text-secondary);line-height:1.6;margin-bottom:16px;">
+                    <strong>{{ $requisicion->creadoPor?->name }}</strong>
+                    envió esta solicitud para tu revisión. Al aprobarla pasará directamente a Recursos Materiales.
+                </p>
+
+                <form method="POST"
+                      action="{{ route('ADS.Requisiciones.approve', $requisicion) }}"
+                      class="mb-3"
+                      onsubmit="this.querySelector('[type=submit]').disabled=true;">
+                    @csrf
+                    <button type="submit" class="btn btn-primary-mk w-100">
+                        <i class="fas fa-check me-2"></i>Aprobar y enviar a Recursos Materiales
+                    </button>
+                </form>
+
+                <button type="button" id="btnRechazar"
+                        class="btn w-100"
+                        style="border:1.5px solid #DC2626;color:#DC2626;background:transparent;border-radius:var(--mk-radius);font-size:13px;font-weight:600;padding:9px;"
+                        onclick="document.querySelector('.reject-form').classList.toggle('open');this.style.display='none';">
+                    <i class="fas fa-times me-2"></i>Rechazar solicitud
+                </button>
+
+                <div class="reject-form mt-3">
+                    <form method="POST"
+                          action="{{ route('ADS.Requisiciones.reject', $requisicion) }}"
+                          onsubmit="document.getElementById('btnConfirmarRechazo').disabled=true;">
+                        @csrf
+                        <label for="motivo_rechazo" style="font-size:12px;font-weight:600;color:var(--mk-text-secondary);margin-bottom:6px;display:block;">
+                            Motivo de rechazo (obligatorio)
+                        </label>
+                        <textarea id="motivo_rechazo" name="motivo_rechazo" rows="3"
+                                  class="form-control mb-2 @error('motivo_rechazo') is-invalid @enderror"
+                                  placeholder="Describe por qué se rechaza esta solicitud."
+                                  minlength="15" maxlength="500"
+                                  oninput="document.getElementById('btnConfirmarRechazo').disabled = this.value.trim().length < 15">{{ old('motivo_rechazo') }}</textarea>
+                        @error('motivo_rechazo')
+                            <div class="invalid-feedback d-block">{{ $message }}</div>
+                        @enderror
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                            <button type="submit" id="btnConfirmarRechazo"
+                                    class="btn btn-sm"
+                                    style="background:#DC2626;color:#fff;border:none;border-radius:var(--mk-radius);font-size:12px;font-weight:600;padding:7px 14px;"
+                                    disabled>
+                                Confirmar rechazo
+                            </button>
+                            <button type="button"
+                                    onclick="document.querySelector('.reject-form').classList.remove('open');document.getElementById('btnRechazar').style.display='';"
+                                    class="btn btn-sm btn-outline-mk">
+                                Cancelar
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        @endif
+
         {{-- Timeline --}}
         <div class="content-card animate-in animate-delay-1 mb-3">
             <div class="card-header-custom">
@@ -263,5 +344,12 @@ $pasos = [
 
     </div>
 </div>
+
+@if($errors->has('motivo_rechazo'))
+<script>
+document.querySelector('.reject-form').classList.add('open');
+document.getElementById('btnRechazar').style.display = 'none';
+</script>
+@endif
 
 @endsection

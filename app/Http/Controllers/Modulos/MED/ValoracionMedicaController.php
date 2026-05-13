@@ -199,10 +199,70 @@ class ValoracionMedicaController extends Controller
 
         $valoracion = ValoracionMedica::create($validated);
 
+        if ($esApto === false) {
+            return redirect()
+                ->route('MED.ValoracionMedica.redireccion', $valoracion)
+                ->with('success', 'Valoración registrada. El paciente fue marcado como no apto; selecciona una institución para redirigirlo.');
+        }
+
         return redirect()
             ->route('MED.ValoracionMedica.show', $valoracion)
             ->with('success', 'Valoración médica registrada.' .
                 ($esApto === true ? ' El aspirante fue registrado como paciente y avanzado a Estudio Socioeconómico.' : ''));
+    }
+
+    public function redireccion(ValoracionMedica $valoracion_medica)
+    {
+        abort_if($valoracion_medica->apto !== false, 404);
+
+        $valoracion_medica->load('patient');
+
+        $instituciones = [
+            [
+                'nombre'      => 'CESAME — Centro Estatal de Salud Mental Nayarit',
+                'descripcion' => 'Centro especializado en atención psiquiátrica y de salud mental del estado de Nayarit. Hospitalización breve, consulta externa y manejo de pacientes con trastornos psiquiátricos graves o comorbilidad psiquiátrica no controlada.',
+                'ubicacion'   => 'Carretera Tepic - Xalisco Km 5, Col. La Cantera, Tepic, Nayarit.',
+                'telefono'    => '(311) 211-5060',
+                'icono'       => 'fa-brain',
+            ],
+            [
+                'nombre'      => 'Hospital Civil de Tepic "Dr. Antonio González Guevara"',
+                'descripcion' => 'Hospital público con servicio de psiquiatría y atención a pacientes con comorbilidades médicas que requieren manejo hospitalario antes de iniciar tratamiento de adicciones.',
+                'ubicacion'   => 'Av. Insurgentes y Palmar de los Cocos s/n, Col. Fray Junípero Serra, Tepic, Nayarit.',
+                'telefono'    => '(311) 213-1924',
+                'icono'       => 'fa-hospital',
+            ],
+            [
+                'nombre'      => 'Centros de Integración Juvenil (CIJ) Tepic',
+                'descripcion' => 'Tratamiento ambulatorio especializado en adicciones para adolescentes y adultos. Modelo profesional con orientación familiar y seguimiento psicológico.',
+                'ubicacion'   => 'Calle Tamarindo #56, Col. San Juan, Tepic, Nayarit.',
+                'telefono'    => '(311) 213-4567',
+                'icono'       => 'fa-people-group',
+            ],
+            [
+                'nombre'      => 'CAPA "Nueva Vida" Nayarit',
+                'descripcion' => 'Centro de Atención Primaria en Adicciones de la Secretaría de Salud. Atención preventiva y de baja intensidad para uso experimental o de inicio.',
+                'ubicacion'   => 'Av. de la Cultura s/n, Ciudad del Valle, Tepic, Nayarit.',
+                'telefono'    => '(311) 210-0050',
+                'icono'       => 'fa-house-medical',
+            ],
+            [
+                'nombre'      => 'Hospital General de Zona No. 1 IMSS Tepic',
+                'descripcion' => 'Atención médica y psiquiátrica para derechohabientes del IMSS. Recomendado cuando el paciente requiere desintoxicación supervisada o presenta cuadro médico agudo.',
+                'ubicacion'   => 'Av. Aguamilpa #100, Col. Cd. del Valle, Tepic, Nayarit.',
+                'telefono'    => '(311) 211-0700',
+                'icono'       => 'fa-hospital',
+            ],
+            [
+                'nombre'      => 'Hospital ISSSTE "Aquiles Calles Ramírez" Tepic',
+                'descripcion' => 'Hospital del ISSSTE con servicios de psiquiatría, urgencias y consulta externa. Recomendado para derechohabientes que requieren manejo médico previo o atención de comorbilidad.',
+                'ubicacion'   => 'Av. Insurgentes #1080, Col. Fray Junípero Serra, Tepic, Nayarit.',
+                'telefono'    => '(311) 211-2350',
+                'icono'       => 'fa-hospital-user',
+            ],
+        ];
+
+        return view('modulos.med.valoracion-medica.redireccion', compact('valoracion_medica', 'instituciones'));
     }
 
     public function show(ValoracionMedica $valoracion_medica)

@@ -1,0 +1,517 @@
+<?php
+
+namespace App\Http\Controllers\Modulos\Shared;
+
+use App\Http\Controllers\Controller;
+use App\Models\ArticuloRequisicion;
+use App\Models\Personal;
+use App\Models\Requisicion;
+use App\Models\Suministro;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Controlador unificado de requisiciones.
+ *
+ * Cualquier usuario autenticado puede crear una requisición de suministros.
+ * El sistema detecta su área a partir del `rol_clave` y enruta la aprobación
+ * al jefe correspondiente: jefe_clinico, jefe_medico, jefa_admisiones o
+ * jefa_administracion. Solo ese jefe puede aprobar/rechazar.
+ */
+class RequisicionController extends Controller
+{
+    private const ROLES_ADMINISTRACION = [
+        'jefa_administracion', 'encargada_materiales', 'asistente_contable',
+        'director', 'director_admin', 'admin',
+    ];
+
+    private const ROLES_DIRECCION = [
+        'director', 'director_admin', 'admin',
+    ];
+
+    private const AREAS = [
+        'CLI' => [
+            'nombre'       => 'Clínico',
+            'jefe_rol'     => 'jefe_clinico',
+            'jefe_label'   => 'Jefe Clínico',
+            'jefe_method'  => 'jefeClinicoActivo',
+            'tipo_notif'   => 'requisicion_cli_pendiente',
+            'folio_prefix' => 'CLI-REQ',
+            'roles'        => [
+                'jefe_clinico', 'consejero_asignado', 'coterapeuta', 'terapeuta_post',
+                'encargada_familia', 'terapeuta_grupo', 'psicologo', 'psychologist',
+            ],
+        ],
+        'MED' => [
+            'nombre'       => 'Médico',
+            'jefe_rol'     => 'jefe_medico',
+            'jefe_label'   => 'Jefe Médico',
+            'jefe_method'  => 'jefeMedicoActivo',
+            'tipo_notif'   => 'requisicion_med_pendiente',
+            'folio_prefix' => 'MED-REQ',
+            'roles'        => [
+                'jefe_medico', 'medico', 'doctor',
+                'enfermero', 'nurse',
+                'nutriologo', 'nutritionist',
+            ],
+        ],
+        'ADS' => [
+            'nombre'       => 'Admisiones',
+            'jefe_rol'     => 'jefa_admisiones',
+            'jefe_label'   => 'Jefa de Admisiones',
+            'jefe_method'  => 'jefaAdmisionesActiva',
+            'tipo_notif'   => 'requisicion_ads_pendiente',
+            'folio_prefix' => 'ADS-REQ',
+            'roles'        => [
+                'jefa_admisiones', 'asesora', 'social_worker',
+                'receptionist', 'recepcion', 'encargada_prevencion',
+            ],
+        ],
+        'ADM' => [
+            'nombre'       => 'Administración',
+            'jefe_rol'     => 'jefa_administracion',
+            'jefe_label'   => 'Jefa de Administración',
+            'jefe_method'  => 'jefaAdministracionActiva',
+            'tipo_notif'   => 'requisicion_admin_pendiente',
+            'folio_prefix' => 'ADM-REQ',
+            'roles'        => [
+                'jefa_administracion', 'asistente_contable', 'encargada_rh',
+                'encargada_materiales', 'asistente_direccion', 'chofer_direccion',
+                'finance', 'unidad_juridica', 'legal', 'unidad_transparencia',
+                'encargado_difusion', 'director', 'director_admin', 'admin',
+            ],
+        ],
+    ];
+
+    private function areaDelUsuario(): array
+    {
+        $rolClave = auth()->user()?->personal?->rol_clave;
+        foreach (self::AREAS as $code => $area) {
+            if (in_array($rolClave, $area['roles'], true)) {
+                return ['codigo' => $code] + $area;
+            }
+        }
+        return ['codigo' => 'ADM'] + self::AREAS['ADM'];
+    }
+
+    private function areaDeRequisicion(Requisicion $req): array
+    {
+        foreach (self::AREAS as $code => $area) {
+            if ($area['nombre'] === $req->area_solicitante) {
+                return ['codigo' => $code] + $area;
+            }
+        }
+        return ['codigo' => 'ADM'] + self::AREAS['ADM'];
+    }
+
+    private function esJefeDeArea(array $area): bool
+    {
+        return auth()->user()?->personal?->rol_clave === $area['jefe_rol'];
+    }
+
+    private function esSupervisor(): bool
+    {
+        $rol = auth()->user()?->personal?->rol_clave;
+        return in_array($rol, ['director', 'director_admin', 'admin'], true);
+    }
+
+    private function puedeAprobarAdmin(): bool
+    {
+        $rol = auth()->user()?->personal?->rol_clave;
+        return in_array($rol, self::ROLES_ADMINISTRACION, true);
+    }
+
+    private function puedeAprobarDireccion(): bool
+    {
+        $rol = auth()->user()?->personal?->rol_clave;
+        return in_array($rol, self::ROLES_DIRECCION, true);
+    }
+
+    public function index(Request $request)
+    {
+        $user           = auth()->user();
+        $areaUser       = $this->areaDelUsuario();
+        $esJefe         = $this->esJefeDeArea($areaUser);
+        $esSuper        = $this->esSupervisor();
+        $puedeAdmin     = $this->puedeAprobarAdmin();
+        $puedeDireccion = $this->puedeAprobarDireccion();
+
+        $pendientesCount = $esJefe
+            ? Requisicion::where('area_solicitante', $areaUser['nombre'])
+                ->where('estatus', 'pendiente_jefe')
+                ->where('creado_por', '!=', $user->id_usuario)
+                ->count()
+            : 0;
+
+        $pendientesAdminCount = $puedeAdmin
+            ? Requisicion::where('estatus', 'pendiente_administracion')->count()
+            : 0;
+
+        $pendientesDireccionCount = $puedeDireccion
+            ? Requisicion::where('estatus', 'pendiente_direccion')->count()
+            : 0;
+
+        $tab = $request->get('tab', 'mias');
+        if (! $request->has('tab')) {
+            if ($esJefe && $pendientesCount > 0) {
+                $tab = 'pendientes';
+            } elseif ($puedeDireccion && $pendientesDireccionCount > 0) {
+                $tab = 'direccion';
+            } elseif ($puedeAdmin && $pendientesAdminCount > 0) {
+                $tab = 'admin';
+            }
+        }
+
+        $query = Requisicion::with('creadoPor.personal')
+            ->withCount('articulos')
+            ->orderByDesc('fecha_solicitud');
+
+        switch ($tab) {
+            case 'pendientes':
+                abort_if(! $esJefe, 403);
+                $query->where('area_solicitante', $areaUser['nombre'])
+                      ->where('estatus', 'pendiente_jefe')
+                      ->where('creado_por', '!=', $user->id_usuario);
+                break;
+            case 'admin':
+                abort_if(! $puedeAdmin, 403);
+                $query->where('estatus', 'pendiente_administracion');
+                break;
+            case 'direccion':
+                abort_if(! $puedeDireccion, 403);
+                $query->where('estatus', 'pendiente_direccion');
+                break;
+            case 'todas':
+                abort_if(! ($esJefe || $esSuper), 403);
+                if (! $esSuper) {
+                    $query->where('area_solicitante', $areaUser['nombre']);
+                }
+                break;
+            default:
+                $tab = 'mias';
+                $query->where('creado_por', $user->id_usuario);
+        }
+
+        $requisiciones = $query->paginate(15)->withQueryString();
+
+        return view('shared.requisiciones.index', compact(
+            'requisiciones', 'tab', 'areaUser', 'esJefe', 'esSuper',
+            'puedeAdmin', 'puedeDireccion',
+            'pendientesCount', 'pendientesAdminCount', 'pendientesDireccionCount'
+        ));
+    }
+
+    public function create()
+    {
+        $areaUser = $this->areaDelUsuario();
+        $jefe     = call_user_func([Personal::class, $areaUser['jefe_method']]);
+
+        $suministros = Suministro::activos()
+            ->orderBy('categoria')
+            ->orderBy('nombre')
+            ->get(['id', 'clave', 'nombre', 'categoria', 'unidad', 'descripcion', 'precio_referencia']);
+
+        $esJefe = $this->esJefeDeArea($areaUser);
+
+        return view('shared.requisiciones.create', compact(
+            'suministros', 'areaUser', 'esJefe', 'jefe'
+        ));
+    }
+
+    public function store(Request $request)
+    {
+        $user     = auth()->user();
+        $areaUser = $this->areaDelUsuario();
+        $esJefe   = $this->esJefeDeArea($areaUser);
+        $accion   = $request->input('accion', 'enviar');
+
+        $rules = [
+            'justificacion'               => ['required', 'string', 'min:10'],
+            'articulos'                   => ['required', 'array', 'min:1'],
+            'articulos.*.nombre_producto' => ['required', 'string', 'max:200'],
+            'articulos.*.unidad'          => ['required', 'string', 'max:50'],
+            'articulos.*.descripcion'     => ['nullable', 'string', 'max:255'],
+            'articulos.*.cantidad'        => ['required', 'integer', 'min:1'],
+            'articulos.*.suministro_id'   => ['nullable', 'exists:suministros,id'],
+            'articulos.*.precio_unitario' => ['nullable', 'numeric', 'min:0', 'max:9999999.99'],
+        ];
+        $rules['fecha_necesaria'] = $accion === 'enviar'
+            ? ['required', 'date', 'after_or_equal:today']
+            : ['nullable', 'date', 'after_or_equal:today'];
+
+        $validated = $request->validate($rules, [
+            'justificacion.required'               => 'La justificación es obligatoria.',
+            'justificacion.min'                    => 'La justificación debe tener al menos 10 caracteres.',
+            'fecha_necesaria.required'             => 'La fecha necesaria es obligatoria al enviar.',
+            'fecha_necesaria.after_or_equal'       => 'La fecha necesaria no puede ser anterior a hoy.',
+            'articulos.required'                   => 'Agrega al menos un artículo a la requisición.',
+            'articulos.min'                        => 'Agrega al menos un artículo a la requisición.',
+            'articulos.*.nombre_producto.required' => 'El nombre del artículo es obligatorio.',
+            'articulos.*.cantidad.required'        => 'La cantidad es obligatoria.',
+            'articulos.*.cantidad.min'             => 'La cantidad debe ser mayor a cero.',
+            'articulos.*.unidad.required'          => 'La unidad de medida es obligatoria.',
+        ]);
+
+        $anio = now()->year;
+        $last = Requisicion::where('folio_requisicion', 'like', "{$areaUser['folio_prefix']}-{$anio}-%")
+            ->orderByDesc('folio_requisicion')
+            ->value('folio_requisicion');
+        $num   = $last ? ((int) substr($last, -4) + 1) : 1;
+        $folio = sprintf('%s-%d-%04d', $areaUser['folio_prefix'], $anio, $num);
+
+        $consecutivo = Requisicion::whereYear('fecha_solicitud', now()->year)->count() + 1;
+
+        $totalEstimado  = null;
+        $suma           = 0.0;
+        $todosSinPrecio = true;
+        foreach ($validated['articulos'] as $art) {
+            if (! empty($art['precio_unitario'] ?? null)) {
+                $suma += (float) $art['precio_unitario'] * (int) $art['cantidad'];
+                $todosSinPrecio = false;
+            }
+        }
+        if (! $todosSinPrecio) {
+            $totalEstimado = $suma;
+        }
+
+        if ($accion === 'borrador') {
+            $estatus        = 'borrador';
+            $aprobacionJefe = false;
+            $jefeAprobadoEn = null;
+        } elseif ($esJefe || $this->esSupervisor()) {
+            $estatus        = 'pendiente_administracion';
+            $aprobacionJefe = true;
+            $jefeAprobadoEn = now();
+        } else {
+            $jefe = call_user_func([Personal::class, $areaUser['jefe_method']]);
+            if (! $jefe) {
+                return back()
+                    ->withErrors(['_jefe' => "No hay {$areaUser['jefe_label']} asignado. Guarda como borrador y solicita a Dirección que asigne uno."])
+                    ->withInput();
+            }
+            $estatus        = 'pendiente_jefe';
+            $aprobacionJefe = false;
+            $jefeAprobadoEn = null;
+        }
+
+        $requisicion = Requisicion::create([
+            'folio_requisicion'     => $folio,
+            'fecha_solicitud'       => now()->toDateString(),
+            'fecha_necesaria'       => $validated['fecha_necesaria'] ?? null,
+            'area_solicitante'      => $areaUser['nombre'],
+            'numero_consecutivo'    => $consecutivo,
+            'justificacion'         => $validated['justificacion'],
+            'total_estimado'        => $totalEstimado,
+            'estatus'               => $estatus,
+            'aprobacion_jefe_area'  => $aprobacionJefe,
+            'jefe_area_aprobado_en' => $jefeAprobadoEn,
+            'jefe_area_usuario_id'  => null,
+            'creado_por'            => $user->id_usuario,
+        ]);
+
+        foreach ($validated['articulos'] as $art) {
+            ArticuloRequisicion::create([
+                'requisicion_id'      => $requisicion->id,
+                'suministro_id'       => $art['suministro_id'] ?: null,
+                'nombre_producto'     => $art['nombre_producto'],
+                'descripcion'         => $art['descripcion'] ?? null,
+                'unidad'              => $art['unidad'],
+                'cantidad_solicitada' => (int) $art['cantidad'],
+                'precio_unitario'     => $art['precio_unitario'] ?? null,
+            ]);
+        }
+
+        if ($estatus === 'pendiente_jefe') {
+            $desc = "{$user->name} solicitó {$folio}";
+            if ($totalEstimado !== null) {
+                $desc .= ' por $' . number_format($totalEstimado, 2) . ' MXN';
+            }
+            $desc .= '.';
+            DB::table('notificaciones_jefe')->insert([
+                'tipo'           => $areaUser['tipo_notif'],
+                'titulo'         => "Requisición de {$areaUser['nombre']} pendiente de aprobación",
+                'descripcion'    => $desc,
+                'para_rol'       => $areaUser['jefe_rol'],
+                'solicitado_por' => $user->id_usuario,
+                'referencia_id'  => $requisicion->id,
+                'estatus'        => 'pendiente',
+                'created_at'     => now(),
+                'updated_at'     => now(),
+            ]);
+        }
+
+        $msg = match ($estatus) {
+            'borrador'                 => "Borrador {$folio} guardado.",
+            'pendiente_administracion' => "Requisición {$folio} enviada a Recursos Materiales.",
+            'pendiente_jefe'           => "Requisición {$folio} enviada al {$areaUser['jefe_label']} para su revisión.",
+            default                    => "Requisición {$folio} creada.",
+        };
+
+        return redirect()->route('Requisiciones.show', $requisicion)->with('success', $msg);
+    }
+
+    public function show(Requisicion $requisicion)
+    {
+        $user           = auth()->user();
+        $areaReq        = $this->areaDeRequisicion($requisicion);
+        $esJefe         = $this->esJefeDeArea($areaReq);
+        $esSuper        = $this->esSupervisor();
+        $puedeAdmin     = $this->puedeAprobarAdmin();
+        $puedeDireccion = $this->puedeAprobarDireccion();
+        $esCreador      = $requisicion->creado_por === $user->id_usuario;
+
+        abort_if(! ($esCreador || $esJefe || $esSuper || $puedeAdmin || $puedeDireccion), 403);
+
+        $requisicion->load([
+            'articulos.suministro',
+            'creadoPor.personal',
+        ]);
+
+        $puedeAprobar          = $esJefe && $requisicion->estatus === 'pendiente_jefe';
+        $puedeAprobarAdmin     = $puedeAdmin && $requisicion->estatus === 'pendiente_administracion';
+        $puedeAprobarDireccion = $puedeDireccion && $requisicion->estatus === 'pendiente_direccion';
+
+        return view('shared.requisiciones.show', compact(
+            'requisicion', 'areaReq', 'esCreador', 'esJefe',
+            'puedeAprobar', 'puedeAprobarAdmin', 'puedeAprobarDireccion'
+        ));
+    }
+
+    public function approve(Requisicion $requisicion)
+    {
+        $areaReq = $this->areaDeRequisicion($requisicion);
+        abort_if(! $this->esJefeDeArea($areaReq), 403);
+        abort_if($requisicion->estatus !== 'pendiente_jefe', 422);
+
+        $requisicion->update([
+            'aprobacion_jefe_area'  => true,
+            'jefe_area_aprobado_en' => now(),
+            'jefe_area_usuario_id'  => auth()->user()->id_usuario,
+            'estatus'               => 'pendiente_administracion',
+        ]);
+
+        return redirect()->route('Requisiciones.show', $requisicion)
+            ->with('success', "Requisición {$requisicion->folio_requisicion} aprobada y enviada a Recursos Materiales.");
+    }
+
+    public function reject(Request $request, Requisicion $requisicion)
+    {
+        $rol = auth()->user()?->personal?->rol_clave;
+        $rolesPermitidos = match ($requisicion->estatus) {
+            'pendiente_jefe'           => [$this->areaDeRequisicion($requisicion)['jefe_rol']],
+            'pendiente_administracion' => self::ROLES_ADMINISTRACION,
+            'pendiente_direccion'      => self::ROLES_DIRECCION,
+            default                    => [],
+        };
+
+        abort_if(! in_array($rol, $rolesPermitidos, true), 403);
+        abort_if(! in_array($requisicion->estatus, ['pendiente_jefe','pendiente_administracion','pendiente_direccion'], true), 422);
+
+        $request->validate([
+            'motivo_rechazo' => ['required', 'string', 'min:15', 'max:500'],
+        ], [
+            'motivo_rechazo.required' => 'El motivo de rechazo es obligatorio.',
+            'motivo_rechazo.min'      => 'El motivo debe tener al menos 15 caracteres.',
+        ]);
+
+        $requisicion->update([
+            'estatus'        => 'rechazada',
+            'motivo_rechazo' => $request->input('motivo_rechazo'),
+        ]);
+
+        return redirect()->route('Requisiciones.show', $requisicion)
+            ->with('success', "Requisición {$requisicion->folio_requisicion} rechazada.");
+    }
+
+    public function approveAdmin(Requisicion $requisicion)
+    {
+        abort_if(! $this->puedeAprobarAdmin(), 403);
+        abort_if($requisicion->estatus !== 'pendiente_administracion', 422);
+
+        $requisicion->update([
+            'aprobacion_administracion'  => true,
+            'administracion_usuario_id'  => auth()->user()->id_usuario,
+            'administracion_aprobado_en' => now(),
+            'estatus'                    => 'pendiente_direccion',
+        ]);
+
+        return redirect()->route('Requisiciones.show', $requisicion)
+            ->with('success', "Requisición {$requisicion->folio_requisicion} aprobada por Recursos Materiales. Pendiente de Dirección.");
+    }
+
+    public function approveDireccion(Requisicion $requisicion)
+    {
+        abort_if(! $this->puedeAprobarDireccion(), 403);
+        abort_if($requisicion->estatus !== 'pendiente_direccion', 422);
+
+        $requisicion->update([
+            'aprobacion_direccion'  => true,
+            'direccion_usuario_id'  => auth()->user()->id_usuario,
+            'direccion_aprobado_en' => now(),
+            'estatus'               => 'aprobada',
+        ]);
+
+        return redirect()->route('Requisiciones.show', $requisicion)
+            ->with('success', "Requisición {$requisicion->folio_requisicion} aprobada por Dirección.");
+    }
+
+    public function destroy(Requisicion $requisicion)
+    {
+        abort_if($requisicion->estatus !== 'borrador', 422);
+        abort_if($requisicion->creado_por !== auth()->user()->id_usuario, 403);
+
+        $folio = $requisicion->folio_requisicion;
+        $requisicion->delete();
+
+        return redirect()->route('Requisiciones.index')
+            ->with('success', "Borrador {$folio} eliminado.");
+    }
+
+    public function quickStoreSuministro(Request $request): JsonResponse
+    {
+        $categorias = Suministro::CATEGORIAS;
+
+        $validated = $request->validate([
+            'clave'             => ['required', 'string', 'max:30', 'unique:suministros,clave'],
+            'nombre'            => ['required', 'string', 'max:255'],
+            'descripcion'       => ['nullable', 'string', 'max:1000'],
+            'categoria'         => ['required', 'string', 'in:' . implode(',', $categorias)],
+            'unidad'            => ['required', 'string', 'max:50'],
+            'precio_referencia' => ['nullable', 'numeric', 'min:0'],
+        ], [
+            'clave.required'     => 'La clave es obligatoria.',
+            'clave.unique'       => 'Ya existe un suministro con esa clave.',
+            'clave.max'          => 'La clave no puede tener más de 30 caracteres.',
+            'nombre.required'    => 'El nombre del artículo es obligatorio.',
+            'categoria.required' => 'Selecciona una categoría.',
+            'categoria.in'       => 'La categoría no es válida.',
+            'unidad.required'    => 'La unidad de medida es obligatoria.',
+        ]);
+
+        $suministro = Suministro::create([
+            'clave'             => $validated['clave'],
+            'nombre'            => $validated['nombre'],
+            'descripcion'       => $validated['descripcion'] ?? null,
+            'categoria'         => $validated['categoria'],
+            'unidad'            => $validated['unidad'],
+            'precio_referencia' => $validated['precio_referencia'] ?? null,
+            'activo'            => true,
+        ]);
+
+        return response()->json([
+            'success'    => true,
+            'suministro' => [
+                'id'                => $suministro->id,
+                'clave'             => $suministro->clave,
+                'nombre'            => $suministro->nombre,
+                'descripcion'       => $suministro->descripcion,
+                'categoria'         => $suministro->categoria,
+                'unidad'            => $suministro->unidad,
+                'precio_referencia' => $suministro->precio_referencia !== null
+                    ? (float) $suministro->precio_referencia
+                    : null,
+            ],
+        ], 201);
+    }
+}

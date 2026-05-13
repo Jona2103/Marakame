@@ -10,6 +10,7 @@ use App\Http\Controllers\Modulos\MED\ReferenciaMedicaController;
 use App\Http\Controllers\Modulos\MED\SignosVitalesController;
 use App\Http\Controllers\Modulos\MED\ValoracionMedicaController;
 use App\Http\Controllers\Modulos\ModuleDashboardController;
+use App\Http\Controllers\Modulos\Shared\JefeIncidenciaController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'permission:medical,read'])
@@ -24,6 +25,9 @@ Route::middleware(['auth', 'permission:medical,read'])
         Route::resource('ValoracionMedica', ValoracionMedicaController::class)
             ->only(['index', 'create', 'store', 'show'])
             ->parameters(['ValoracionMedica' => 'valoracion_medica']);
+
+        Route::get('ValoracionMedica/{valoracion_medica}/redireccion', [ValoracionMedicaController::class, 'redireccion'])
+            ->name('ValoracionMedica.redireccion');
 
         Route::post('ValoracionMedica/{valoracion_medica}/seguimiento', [ValoracionMedicaController::class, 'storeSeguimiento'])
             ->name('ValoracionMedica.seguimiento.store');
@@ -74,4 +78,11 @@ Route::middleware(['auth', 'permission:medical,read'])
 
         Route::post('Suministros/quick-store', [RequisicionController::class, 'quickStoreSuministro'])
             ->name('Suministros.quickStore');
+
+        // Incidencias del personal — solo para el Jefe Médico (ver shared/JefeIncidenciaController)
+        Route::resource('Incidencias', JefeIncidenciaController::class)
+            ->only(['index', 'create', 'store', 'show', 'destroy'])
+            ->parameters(['Incidencias' => 'incidencia']);
+        Route::post('Incidencias/{incidencia}/justificar', [JefeIncidenciaController::class, 'justificar'])
+            ->name('Incidencias.justificar');
     });

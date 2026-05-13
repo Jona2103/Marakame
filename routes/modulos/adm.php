@@ -144,6 +144,8 @@ Route::middleware(['auth'])
             Route::resource('Incidencias', IncidenciaController::class)
                 ->parameters(['Incidencias' => 'incidencia'])
                 ->only(['index', 'create', 'store', 'show', 'destroy']);
+            Route::post('Incidencias/{incidencia}/justificar', [IncidenciaController::class, 'justificar'])
+                ->name('Incidencias.justificar');
 
             Route::resource('Permisos', PermisoController::class)
                 ->parameters(['Permisos' => 'permiso'])

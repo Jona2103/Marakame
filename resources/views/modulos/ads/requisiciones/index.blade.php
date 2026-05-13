@@ -13,6 +13,11 @@
 }
 .filter-toggle:hover { border-color:var(--mk-primary); color:var(--mk-primary); background:rgba(139,26,43,.04); }
 .filter-toggle.active { background:var(--mk-primary); border-color:var(--mk-primary); color:#fff; }
+.filter-toggle .fc { display:inline-flex; align-items:center; justify-content:center;
+    min-width:16px; height:16px; padding:0 4px; border-radius:8px;
+    font-size:10px; font-weight:700; }
+.filter-toggle.active .fc { background:rgba(255,255,255,.25); color:#fff; }
+.filter-toggle:not(.active) .fc { background:rgba(239,68,68,.12); color:#DC2626; }
 
 .act-row { display:flex; gap:4px; opacity:.45; transition:opacity .15s; justify-content:center; }
 tr:hover .act-row { opacity:1; }
@@ -49,6 +54,13 @@ tr:hover .act-row { opacity:1; }
     </div>
 </div>
 
+@if($errors->has('_jefe'))
+<div class="mb-3" role="alert"
+     style="background:rgba(220,38,38,.05);border:1px solid rgba(220,38,38,.22);border-radius:8px;padding:12px 16px;font-size:13px;color:#B91C1C;">
+    <i class="fas fa-exclamation-triangle me-2"></i>{{ $errors->first('_jefe') }}
+</div>
+@endif
+
 <div class="content-card animate-in">
     <div class="card-header-custom">
         <div class="d-flex align-items-center gap-2">
@@ -68,11 +80,21 @@ tr:hover .act-row { opacity:1; }
                title="Solo mis requisiciones">
                 <i class="fas fa-user" style="font-size:11px;"></i>Mías
             </a>
+            @if($esJefa)
+            <a href="{{ route('ADS.Requisiciones.index', ['tab' => 'pendientes']) }}"
+               class="filter-toggle {{ $tab === 'pendientes' ? 'active' : '' }}"
+               title="Requisiciones pendientes de mi aprobación">
+                <i class="fas fa-user-tie" style="font-size:11px;"></i>Aprobar
+                @if($pendientesCount > 0)
+                <span class="fc">{{ $pendientesCount > 99 ? '99+' : $pendientesCount }}</span>
+                @endif
+            </a>
+            @endif
             @if($puedeVerTodas)
             <a href="{{ route('ADS.Requisiciones.index', ['tab' => 'todas']) }}"
                class="filter-toggle {{ $tab === 'todas' ? 'active' : '' }}"
                title="Todas las requisiciones del departamento">
-                <i class="fas fa-layer-group" style="font-size:11px;"></i>Todas
+                <i class="fas fa-layer-group" style="font-size:11px;"></i>Depto.
             </a>
             @endif
         </div>
@@ -145,7 +167,9 @@ tr:hover .act-row { opacity:1; }
                 <tr>
                     <td colspan="7" class="text-center py-5" style="color:var(--mk-text-secondary);font-size:13px;">
                         <i class="fas fa-clipboard-list d-block mb-3" style="font-size:36px;opacity:.18;color:var(--mk-text);"></i>
-                        @if($tab === 'todas')
+                        @if($tab === 'pendientes')
+                            No hay requisiciones esperando tu aprobación.
+                        @elseif($tab === 'todas')
                             No hay requisiciones registradas en el departamento.
                         @else
                             Aún no has creado ninguna requisición.

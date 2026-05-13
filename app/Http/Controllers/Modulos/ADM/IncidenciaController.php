@@ -11,7 +11,7 @@ class IncidenciaController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Incidencia::with('personal');
+        $query = Incidencia::with(['personal', 'registradoPor.personal']);
 
         if ($personal_id = $request->input('personal_id')) {
             $query->where('personal_id', $personal_id);
@@ -60,6 +60,12 @@ class IncidenciaController extends Controller
 
         $validated['registrado_por'] = auth()->user()->id_usuario;
 
+        if ($request->boolean('justificada')) {
+            $validated['justificada']     = true;
+            $validated['justificada_en']  = now();
+            $validated['justificada_por'] = auth()->user()->id_usuario;
+        }
+
         Incidencia::create($validated);
 
         return redirect()->route('ADM.Incidencias.index')
@@ -78,5 +84,30 @@ class IncidenciaController extends Controller
 
         return redirect()->route('ADM.Incidencias.index')
             ->with('success', 'Incidencia eliminada.');
+    }
+
+    /**
+     * Alterna el estado de justificación de la incidencia.
+     * Registra usuario y timestamp al marcarla justificada; los limpia al revertir.
+     */
+    public function justificar(Incidencia $incidencia)
+    {
+        if ($incidencia->justificada) {
+            $incidencia->update([
+                'justificada'     => false,
+                'justificada_en'  => null,
+                'justificada_por' => null,
+            ]);
+            $msg = 'La incidencia se marcó como NO justificada.';
+        } else {
+            $incidencia->update([
+                'justificada'     => true,
+                'justificada_en'  => now(),
+                'justificada_por' => auth()->user()->id_usuario,
+            ]);
+            $msg = 'La incidencia fue justificada.';
+        }
+
+        return back()->with('success', $msg);
     }
 }
