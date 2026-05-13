@@ -8,6 +8,7 @@ use App\Http\Controllers\Modulos\CLI\NotaEvolucionController;
 use App\Http\Controllers\Modulos\CLI\NotificacionIngresoController;
 use App\Http\Controllers\Modulos\CLI\PlanTratamientoController;
 use App\Http\Controllers\Modulos\CLI\RequisicionCliController;
+use App\Http\Controllers\Modulos\CLI\RequisicionTerController;
 use App\Http\Controllers\Modulos\CLI\SesionController;
 use App\Http\Controllers\Modulos\ModuleDashboardController;
 use App\Http\Controllers\Modulos\Shared\JefeIncidenciaController;
@@ -48,6 +49,10 @@ Route::middleware(['auth', 'permission:clinical,read'])
             ->name('Requisiciones.approve');
         Route::post('Requisiciones/{requisicion}/rechazar', [RequisicionCliController::class, 'reject'])
             ->name('Requisiciones.reject');
+
+        Route::resource('TerRequisiciones', RequisicionTerController::class)
+            ->only(['index', 'create', 'store', 'show'])
+            ->parameters(['TerRequisiciones' => 'requisicion']);
 
         Route::resource('InventarioPertenencias', InventarioPertenenciasController::class)
             ->only(['index', 'create', 'store', 'show'])
