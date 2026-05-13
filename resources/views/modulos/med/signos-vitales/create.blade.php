@@ -31,11 +31,20 @@
 
 <form method="POST" action="{{ route('MED.SignosVitales.store') }}">
 @csrf
+@if(request('protocolo_detox_id'))
+<input type="hidden" name="protocolo_detox_id" value="{{ request('protocolo_detox_id') }}">
+@endif
 
 {{-- ── Paciente y fecha ──────────────────────────────────────────── --}}
 <div class="content-card mb-3">
   <div class="mk-section-header"><span class="mk-dot"></span>Datos generales</div>
   <div class="card-body">
+    @if(request('protocolo_detox_id'))
+    <div class="alert alert-info mb-3" style="font-size:12px;">
+      <i class="fas fa-info-circle me-1"></i>
+      Este registro quedará vinculado al protocolo de desintoxicación activo.
+    </div>
+    @endif
     <div class="row g-3">
 
       <div class="col-md-6">

@@ -28,6 +28,9 @@
 @endif
 
 <form method="POST" action="{{ route('MED.MedicamentoControlado.store') }}">
+@if(request('protocolo_detox_id'))
+<input type="hidden" name="protocolo_detox_id" value="{{ request('protocolo_detox_id') }}">
+@endif
 @csrf
 
 {{-- ── Identificación ─────────────────────────────────────────── --}}
@@ -126,23 +129,24 @@
       <div class="col-md-4">
         <label class="mk-label">Vía de administración</label>
         <div class="d-flex flex-wrap gap-2">
-          @foreach(\App\Models\MedicamentoControlado::VIAS as $via)
-          <label class="mk-chip-label">
-            <input type="radio" name="via_administracion" value="{{ $via }}"
-              {{ old('via_administracion') === $via ? 'checked' : '' }} hidden>
-            <span class="mk-chip">{{ $via }}</span>
+          @foreach(\App\Models\MedicamentoControlado::VIAS as $clave => $descripcion)
+          <label class="mk-chip-label" title="{{ $descripcion }}">
+            <input type="radio" name="via_administracion" value="{{ $clave }}"
+              {{ old('via_administracion') === $clave ? 'checked' : '' }} hidden>
+            <span class="mk-chip via-chip" data-desc="{{ $descripcion }}">{{ $clave }}</span>
           </label>
           @endforeach
-          <label class="mk-chip-label">
+          <label class="mk-chip-label" title="Especificar otra vía no listada">
             <input type="radio" name="via_administracion" value="otra" id="via-otra-radio"
-              {{ old('via_administracion') && !in_array(old('via_administracion'), \App\Models\MedicamentoControlado::VIAS) ? 'checked' : '' }} hidden>
+              {{ old('via_administracion') && !array_key_exists(old('via_administracion'), \App\Models\MedicamentoControlado::VIAS) ? 'checked' : '' }} hidden>
             <span class="mk-chip">Otra</span>
           </label>
         </div>
+        <div id="via-desc-panel" class="via-desc-panel mt-1" style="display:none;"></div>
         <input type="text" id="via-otra-input" class="form-control mt-2"
           placeholder="Especificar vía..."
-          style="{{ old('via_administracion') && !in_array(old('via_administracion'), \App\Models\MedicamentoControlado::VIAS) ? '' : 'display:none' }}"
-          value="{{ !in_array(old('via_administracion'), \App\Models\MedicamentoControlado::VIAS) ? old('via_administracion') : '' }}">
+          style="{{ old('via_administracion') && !array_key_exists(old('via_administracion'), \App\Models\MedicamentoControlado::VIAS) ? '' : 'display:none' }}"
+          value="{{ !array_key_exists(old('via_administracion', ''), \App\Models\MedicamentoControlado::VIAS) ? old('via_administracion') : '' }}">
       </div>
 
       <div class="col-md-8">
@@ -171,18 +175,38 @@
     <div class="row g-3">
 
       <div class="col-md-5">
-        <label class="mk-label">Nombre de quien autorizó</label>
-        <input type="text" name="nombre_autorizo" class="form-control" maxlength="150"
+        <label class="mk-label">Autorizó <span class="text-danger">*</span></label>
+        <input type="text" name="nombre_autorizo" id="nombre_autorizo" class="form-control" maxlength="150"
           placeholder="Nombre completo y cargo"
-          value="{{ old('nombre_autorizo') }}">
+          value="{{ old('nombre_autorizo', $currentUserName) }}" required>
+        <div style="font-size:10px;color:#888;margin-top:3px;">
+          Pre-llenado con tu nombre. Edítalo si autorizó otra persona.
+        </div>
       </div>
 
       <div class="col-md-5">
-        <label class="mk-label">Nombre de quien administró</label>
-        <input type="text" name="nombre_administro" class="form-control" maxlength="150"
-          placeholder="Nombre completo y cargo (si es distinto)"
-          value="{{ old('nombre_administro') }}">
-        <small class="text-muted" style="font-size:10px;">Dejar vacío si es la misma persona que autorizó</small>
+        <label class="mk-label">Administró</label>
+        <div class="personal-combo">
+          <input type="text" name="nombre_administro" id="nombre_administro" class="form-control" maxlength="150"
+            placeholder="Misma persona o selecciona abajo"
+            value="{{ old('nombre_administro') }}"
+            autocomplete="off">
+          <div id="personal-dropdown" class="personal-dropdown" style="display:none;">
+            @foreach($personalMedico as $nombre)
+              <div class="personal-option" data-nombre="{{ $nombre }}">{{ $nombre }}</div>
+            @endforeach
+          </div>
+        </div>
+        <small class="text-muted" style="font-size:10px;">
+          Escribe para buscar o deja vacío si es la misma persona que autorizó.
+        </small>
+      </div>
+
+      <div class="col-md-2 d-flex align-items-start pt-3">
+        <button type="button" id="btn-mismo" class="btn btn-sm btn-outline-mk w-100 mt-1"
+          title="Copiar nombre de quien autorizó">
+          <i class="fas fa-copy me-1"></i>Mismo
+        </button>
       </div>
 
     </div>
@@ -242,6 +266,27 @@
   .mk-chip-label input:checked + .clave-chip-3 { background:#f57f17; border-color:#f57f17; color:#fff; }
   .mk-chip-label input:checked + .clave-chip-4 { background:var(--mk-primary); border-color:var(--mk-primary); color:#fff; }
   .mk-chip-label input:checked + .clave-chip-5 { background:#6a1b9a; border-color:#6a1b9a; color:#fff; }
+
+  /* Panel de descripción de vía */
+  .via-desc-panel {
+    font-size: 11px; color: var(--mk-primary); background: var(--mk-light);
+    border-left: 3px solid var(--mk-primary); padding: 4px 10px;
+    border-radius: 0 6px 6px 0; transition: all .15s;
+  }
+
+  /* Combo de personal */
+  .personal-combo { position: relative; }
+  .personal-dropdown {
+    position: absolute; top: 100%; left: 0; right: 0; z-index: 200;
+    background: #fff; border: 1px solid rgba(123,28,46,0.2);
+    border-radius: 0 0 8px 8px; max-height: 180px; overflow-y: auto;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  }
+  .personal-option {
+    padding: 7px 12px; font-size: 13px; cursor: pointer; color: #444;
+    transition: background .1s;
+  }
+  .personal-option:hover { background: var(--mk-light); color: var(--mk-primary); }
 </style>
 @endpush
 
@@ -249,9 +294,10 @@
 <script>
 document.addEventListener('DOMContentLoaded', function () {
 
-  // ── Vía "Otra" ──────────────────────────────────────────────
-  const viaOtraRadio = document.getElementById('via-otra-radio');
-  const viaOtraInput = document.getElementById('via-otra-input');
+  // ── Vía: descripción al seleccionar + chip "Otra" ───────────
+  const viaOtraRadio  = document.getElementById('via-otra-radio');
+  const viaOtraInput  = document.getElementById('via-otra-input');
+  const viaDescPanel  = document.getElementById('via-desc-panel');
 
   document.querySelectorAll('[name="via_administracion"]').forEach(r => {
     r.addEventListener('change', function () {
@@ -260,13 +306,72 @@ document.addEventListener('DOMContentLoaded', function () {
         viaOtraInput.style.display = esOtra ? '' : 'none';
         if (!esOtra) viaOtraInput.value = '';
       }
+      // Mostrar descripción del chip seleccionado
+      const chip = this.nextElementSibling;
+      const desc = chip?.dataset.desc;
+      if (desc && !esOtra) {
+        viaDescPanel.textContent = desc;
+        viaDescPanel.style.display = '';
+      } else {
+        viaDescPanel.style.display = 'none';
+      }
     });
   });
+
+  // Mostrar descripción si hay valor pre-seleccionado (old())
+  const checkedVia = document.querySelector('[name="via_administracion"]:checked');
+  if (checkedVia && checkedVia !== viaOtraRadio) {
+    const desc = checkedVia.nextElementSibling?.dataset.desc;
+    if (desc) { viaDescPanel.textContent = desc; viaDescPanel.style.display = ''; }
+  }
 
   // Cuando el form se envía, si "Otra" está seleccionada poner el valor del input
   document.querySelector('form').addEventListener('submit', function () {
     if (viaOtraRadio?.checked && viaOtraInput?.value.trim()) {
       viaOtraRadio.value = viaOtraInput.value.trim();
+    }
+  });
+
+  // ── Botón "Mismo" ────────────────────────────────────────────
+  document.getElementById('btn-mismo')?.addEventListener('click', function () {
+    const autorizo = document.getElementById('nombre_autorizo')?.value.trim();
+    if (autorizo) document.getElementById('nombre_administro').value = autorizo;
+  });
+
+  // ── Combo de personal médico ─────────────────────────────────
+  const inputAdmin  = document.getElementById('nombre_administro');
+  const dropdown    = document.getElementById('personal-dropdown');
+  const opciones    = dropdown?.querySelectorAll('.personal-option') ?? [];
+
+  inputAdmin?.addEventListener('input', function () {
+    const q = this.value.toLowerCase().trim();
+    let visible = 0;
+    opciones.forEach(opt => {
+      const match = q === '' || opt.dataset.nombre.toLowerCase().includes(q);
+      opt.style.display = match ? '' : 'none';
+      if (match) visible++;
+    });
+    dropdown.style.display = visible > 0 ? '' : 'none';
+  });
+
+  inputAdmin?.addEventListener('focus', function () {
+    if (opciones.length > 0) {
+      opciones.forEach(o => o.style.display = '');
+      dropdown.style.display = '';
+    }
+  });
+
+  opciones.forEach(opt => {
+    opt.addEventListener('mousedown', function (e) {
+      e.preventDefault();
+      inputAdmin.value = this.dataset.nombre;
+      dropdown.style.display = 'none';
+    });
+  });
+
+  document.addEventListener('click', function (e) {
+    if (!inputAdmin?.contains(e.target) && !dropdown?.contains(e.target)) {
+      dropdown.style.display = 'none';
     }
   });
 
