@@ -108,7 +108,7 @@ class CalendarioController extends Controller
             'tipo_evento'      => 'required|in:recurrente,puntual',
             'tipo_sesion'      => 'required|in:grupo,individual',
             'dia_semana'       => 'required_if:tipo_evento,recurrente|nullable|integer|between:1,7',
-            'fecha'            => 'required_if:tipo_evento,puntual|nullable|date',
+            'fecha'            => 'required_if:tipo_evento,puntual|nullable|date|after_or_equal:today',
             'hora_inicio'      => 'required|date_format:H:i',
             'hora_fin'         => 'required|date_format:H:i|after:hora_inicio',
             'descripcion'      => 'nullable|string|max:500',
@@ -132,6 +132,11 @@ class CalendarioController extends Controller
 
         if ($hi->hour < 8 || ($hf->hour * 60 + $hf->minute) > 960) {
             return response()->json(['error' => 'El horario de las sesiones debe estar dentro del rango permitido: 08:00 – 16:00.'], 422);
+        }
+
+        $duracionMin = $hi->diffInMinutes($hf);
+        if ($duracionMin < 30) {
+            return response()->json(['error' => 'La sesión debe tener una duración mínima de 30 minutos.'], 422);
         }
 
         // Resolve current user's personal.id for group-session conflict check

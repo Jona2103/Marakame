@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Modulos\ADS;
 use App\Http\Controllers\Controller;
 use App\Models\Admission;
 use App\Models\Aviso;
+use App\Models\AvisoIngreso;
 use App\Models\Patient;
 use App\Traits\RegistraEtapaAspirante;
 use Illuminate\Http\Request;
@@ -1182,6 +1183,53 @@ class AdmisionController extends Controller
 
         if ($aspirante) {
             $this->insertarEtapaBitacora($aspirante->id_aspirante, $aspirante->etapa, $request->etapa);
+
+            $nuevaEtapa = (int) $request->etapa;
+
+            $nombrePaciente = DB::table('aspirante')
+                ->join('persona', 'aspirante.id_persona', '=', 'persona.id_persona')
+                ->where('aspirante.id_aspirante', $aspirante->id_aspirante)
+                ->value('persona.nombre') ?? 'Paciente';
+
+            if ($nuevaEtapa === 6) {
+                $yaExiste = AvisoIngreso::where('aspirante_id', $aspirante->id_aspirante)
+                    ->where('tipo', 'paciente_proximamente')
+                    ->where('estatus', 'pendiente')
+                    ->exists();
+
+                if (!$yaExiste) {
+                    AvisoIngreso::create([
+                        'tipo'            => 'paciente_proximamente',
+                        'aspirante_id'    => $aspirante->id_aspirante,
+                        'id_llamada'      => $idLlamada,
+                        'nombre_paciente' => $nombrePaciente,
+                        'para_rol'        => 'jefe_clinico',
+                        'estatus'         => 'pendiente',
+                        'creado_por'      => Auth::id(),
+                    ]);
+                }
+            }
+
+            if ($nuevaEtapa === 7) {
+                Aviso::crearSiNoActivo('ingreso_clinico', $aspirante->id_aspirante, $idLlamada);
+
+                $yaExiste = AvisoIngreso::where('aspirante_id', $aspirante->id_aspirante)
+                    ->where('tipo', 'consejero_requerido')
+                    ->where('estatus', 'pendiente')
+                    ->exists();
+
+                if (!$yaExiste) {
+                    AvisoIngreso::create([
+                        'tipo'            => 'consejero_requerido',
+                        'aspirante_id'    => $aspirante->id_aspirante,
+                        'id_llamada'      => $idLlamada,
+                        'nombre_paciente' => $nombrePaciente,
+                        'para_rol'        => 'jefe_clinico',
+                        'estatus'         => 'pendiente',
+                        'creado_por'      => Auth::id(),
+                    ]);
+                }
+            }
         }
 
         return response()->json(['ok' => true, 'etapa' => $request->etapa]);
@@ -1205,8 +1253,52 @@ class AdmisionController extends Controller
 
         $this->avanzarEtapaAspirante($aspirante, $nuevaEtapa, $request->input('notas'));
 
+        // Obtener nombre del aspirante para las notificaciones
+        $nombrePaciente = DB::table('aspirante')
+            ->join('persona', 'aspirante.id_persona', '=', 'persona.id_persona')
+            ->where('aspirante.id_aspirante', $aspirante->id_aspirante)
+            ->value('persona.nombre') ?? 'Paciente';
+
+        if ($nuevaEtapa === 6) {
+            // Notificar al jefe clínico que un paciente está próximo a ingresar
+            $yaExiste = AvisoIngreso::where('aspirante_id', $aspirante->id_aspirante)
+                ->where('tipo', 'paciente_proximamente')
+                ->where('estatus', 'pendiente')
+                ->exists();
+
+            if (!$yaExiste) {
+                AvisoIngreso::create([
+                    'tipo'            => 'paciente_proximamente',
+                    'aspirante_id'    => $aspirante->id_aspirante,
+                    'id_llamada'      => $idLlamada,
+                    'nombre_paciente' => $nombrePaciente,
+                    'para_rol'        => 'jefe_clinico',
+                    'estatus'         => 'pendiente',
+                    'creado_por'      => Auth::id(),
+                ]);
+            }
+        }
+
         if ($nuevaEtapa === 7) {
             Aviso::crearSiNoActivo('ingreso_clinico', $aspirante->id_aspirante, $idLlamada);
+
+            // Notificar al jefe clínico que debe enviar un consejero a admisiones
+            $yaExiste = AvisoIngreso::where('aspirante_id', $aspirante->id_aspirante)
+                ->where('tipo', 'consejero_requerido')
+                ->where('estatus', 'pendiente')
+                ->exists();
+
+            if (!$yaExiste) {
+                AvisoIngreso::create([
+                    'tipo'            => 'consejero_requerido',
+                    'aspirante_id'    => $aspirante->id_aspirante,
+                    'id_llamada'      => $idLlamada,
+                    'nombre_paciente' => $nombrePaciente,
+                    'para_rol'        => 'jefe_clinico',
+                    'estatus'         => 'pendiente',
+                    'creado_por'      => Auth::id(),
+                ]);
+            }
         }
 
         return back()->with('success', 'Etapa avanzada correctamente.');
