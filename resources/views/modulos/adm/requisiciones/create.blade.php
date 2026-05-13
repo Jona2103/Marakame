@@ -388,15 +388,19 @@ $hoy       = $ahora->format('Y-m-d');
           </div>
           <div class="step step-pending">
             <div class="step-icon">3</div>
-            <div class="step-label">Administración</div>
+            <div class="step-label">Rec. Materiales</div>
           </div>
           <div class="step step-pending">
             <div class="step-icon">4</div>
+            <div class="step-label">Administración</div>
+          </div>
+          <div class="step step-pending">
+            <div class="step-icon">5</div>
             <div class="step-label">Dirección</div>
           </div>
         </div>
         <p style="font-size:12px;color:var(--mk-text-secondary);margin-top:16px;margin-bottom:0;">
-          Jefe de Área → Administración → Dirección antes de generar Orden de Compra.
+          Jefe de Área → Rec. Materiales → Administración → Dirección antes de generar Orden de Compra.
         </p>
       </div>
     </div>

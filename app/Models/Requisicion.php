@@ -19,7 +19,7 @@ class Requisicion extends Model
         'aprobacion_administracion','administracion_usuario_id','administracion_aprobado_en',
         'aprobacion_jefa_adm',     'jefa_adm_usuario_id',     'jefa_adm_aprobado_en',
         'aprobacion_direccion',    'direccion_usuario_id',    'direccion_aprobado_en',
-        'estatus', 'motivo_rechazo', 'creado_por',
+        'estatus', 'motivo_rechazo', 'rechazada_en_nivel', 'creado_por',
     ];
 
     protected function casts(): array
@@ -39,6 +39,57 @@ class Requisicion extends Model
         ];
     }
 
+    // ── Mapeo de nivel de rechazo a label legible ────────────────────────────
+
+    public const NIVELES_RECHAZO = [
+        'jefe'               => 'Jefe',
+        'recursos_materiales'=> 'RM',
+        'administracion'     => 'Administración',
+        'direccion'          => 'Dirección',
+    ];
+
+    /**
+     * Map estatus pendiente → nivel de rechazo key.
+     */
+    public const ESTATUS_A_NIVEL_RECHAZO = [
+        'pendiente_jefe'           => 'jefe',
+        'pendiente_administracion' => 'recursos_materiales',
+        'pendiente_jefa_adm'       => 'administracion',
+        'pendiente_direccion'      => 'direccion',
+    ];
+
+    /**
+     * Label legible del nivel de rechazo.
+     */
+    public function getLabelRechazoAttribute(): ?string
+    {
+        if ($this->estatus !== 'rechazada' || ! $this->rechazada_en_nivel) {
+            return null;
+        }
+        return self::NIVELES_RECHAZO[$this->rechazada_en_nivel] ?? $this->rechazada_en_nivel;
+    }
+
+    /**
+     * Label para el estado mostrado en la tabla.
+     * Retorna: "Borrador", "Jefe", "Recursos Materiales", "Administración", "Dirección",
+     *          "Aprobada", "Rechazada en {nivel}"
+     */
+    public function getLabelEstatusAttribute(): string
+    {
+        return match ($this->estatus) {
+            'borrador'                 => 'Borrador',
+            'pendiente_jefe'           => 'Jefe',
+            'pendiente_administracion' => 'Recursos Materiales',
+            'pendiente_jefa_adm'       => 'Administración',
+            'pendiente_direccion'      => 'Dirección',
+            'aprobada'                 => 'Aprobada',
+            'rechazada'                => 'Rechazada' . ($this->label_rechazo ? " en {$this->label_rechazo}" : ''),
+            default                    => $this->estatus,
+        };
+    }
+
+    // ── Relaciones ──────────────────────────────────────────────────────────
+
     public function origenClinico()
     {
         return $this->morphTo('origen_clinico');
@@ -47,6 +98,30 @@ class Requisicion extends Model
     public function articulos()
     {
         return $this->hasMany(ArticuloRequisicion::class, 'requisicion_id');
+    }
+
+    /**
+     * Artículos visibles para un nivel de aprobación.
+     * Los rechazados por un nivel inferior se ocultan para los niveles superiores.
+     */
+    public function articulosVisiblesParaNivel(string $nivel)
+    {
+        $orden = ['jefe' => 1, 'recursos_materiales' => 2, 'administracion' => 3, 'direccion' => 4];
+        $miOrden = $orden[$nivel] ?? 99;
+
+        return $this->articulos()
+            ->where(function ($q) use ($miOrden, $orden) {
+                $q->where('estatus_articulo', '!=', 'rechazado')
+                  ->orWhere(function ($q2) use ($miOrden, $orden) {
+                      // Show rejected items only if rejected at my level or higher
+                      foreach ($orden as $niv => $ord) {
+                          if ($ord >= $miOrden) {
+                              $q2->orWhere('rechazado_en_nivel', $niv);
+                          }
+                      }
+                  });
+            })
+            ->get();
     }
 
     public function jefeArea()
@@ -79,6 +154,8 @@ class Requisicion extends Model
         return $this->hasMany(OrdenCompra::class, 'requisicion_id');
     }
 
+    // ── Approval helpers ────────────────────────────────────────────────────
+
     public function canBeApproved(string $nivel): bool
     {
         return match ($nivel) {
@@ -89,6 +166,8 @@ class Requisicion extends Model
             default          => false,
         };
     }
+
+    // ── Scopes ──────────────────────────────────────────────────────────────
 
     public function scopeAprobada($query)
     {

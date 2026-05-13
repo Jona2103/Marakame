@@ -36,13 +36,55 @@ class RequisicionController extends Controller
         'director', 'director_admin', 'admin',
     ];
 
+    /**
+     * Map nivel de aprobación → campo cantidad_aprobada_*.
+     */
+    private const NIVEL_CAMPO_CANTIDAD = [
+        'jefe_area'      => 'cantidad_aprobada_jefe',
+        'administracion' => 'cantidad_aprobada_rm',
+        'jefa_adm'       => 'cantidad_aprobada_adm',
+        'direccion'      => 'cantidad_aprobada_dir',
+    ];
+
+    /**
+     * Map nivel de aprobación → nivel de rechazo label.
+     */
+    private const NIVEL_RECHAZO = [
+        'jefe_area'      => 'jefe',
+        'administracion' => 'recursos_materiales',
+        'jefa_adm'       => 'administracion',
+        'direccion'      => 'direccion',
+    ];
+
     public function index(Request $request)
     {
-        $query = Requisicion::with('creadoPor')->withCount('articulos');
+        $rolClave = $request->user()->personal?->rol_clave ?? '';
+
+        // Visibilidad mínima por rol: solo ven a partir de su etapa en el flujo
+        $estatusVisibles = match(true) {
+            in_array($rolClave, ['director', 'director_admin'], true)
+                => ['pendiente_direccion', 'aprobada', 'rechazada'],
+            $rolClave === 'jefa_administracion'
+                => ['pendiente_jefa_adm', 'pendiente_direccion', 'aprobada', 'rechazada'],
+            in_array($rolClave, ['encargada_materiales', 'asistente_contable', 'finance'], true)
+                => ['pendiente_administracion', 'pendiente_jefa_adm', 'pendiente_direccion', 'aprobada', 'rechazada'],
+            in_array($rolClave, ['jefe_clinico', 'jefe_medico', 'jefa_admisiones'], true)
+                => ['pendiente_jefe', 'pendiente_administracion', 'pendiente_jefa_adm', 'pendiente_direccion', 'aprobada', 'rechazada'],
+            default => null, // admin / usuario creador: ve todo
+        };
+
+        $baseQuery = fn() => $estatusVisibles
+            ? Requisicion::whereIn('estatus', $estatusVisibles)
+            : Requisicion::query();
+
+        $pendientesEstatuses = array_values(array_intersect(
+            ['pendiente_jefe', 'pendiente_administracion', 'pendiente_jefa_adm', 'pendiente_direccion'],
+            $estatusVisibles ?? ['pendiente_jefe', 'pendiente_administracion', 'pendiente_jefa_adm', 'pendiente_direccion'],
+        ));
+
+        $query = $baseQuery()->with('creadoPor')->withCount('articulos');
 
         $estatus = $request->input('estatus');
-        $pendientesEstatuses = ['pendiente_jefe', 'pendiente_administracion', 'pendiente_jefa_adm', 'pendiente_direccion'];
-
         if ($estatus === 'pendiente') {
             $query->whereIn('estatus', $pendientesEstatuses);
         } elseif ($estatus) {
@@ -51,17 +93,17 @@ class RequisicionController extends Controller
 
         $requisiciones = $query->orderByDesc('fecha_solicitud')->paginate(20);
 
-        $pendientes = Requisicion::whereIn('estatus', $pendientesEstatuses)->count();
-        $aprobadas  = Requisicion::where('estatus', 'aprobada')->count();
-        $rechazadas = Requisicion::where('estatus', 'rechazada')->count();
-        $total      = Requisicion::count();
+        $pendientes = $baseQuery()->whereIn('estatus', $pendientesEstatuses)->count();
+        $aprobadas  = $baseQuery()->where('estatus', 'aprobada')->count();
+        $rechazadas = $baseQuery()->where('estatus', 'rechazada')->count();
+        $total      = $baseQuery()->count();
 
-        $rolClave = $request->user()->personal?->rol_clave ?? '';
         $miPendienteEstatus = match(true) {
-            in_array($rolClave, ['jefe_clinico', 'jefe_medico', 'jefa_admisiones'], true)           => 'pendiente_jefe',
-            $rolClave === 'jefa_administracion'                                                       => 'pendiente_jefa_adm',
-            in_array($rolClave, ['encargada_materiales', 'asistente_contable', 'finance'], true)     => 'pendiente_administracion',
-            default                                                                                   => 'pendiente',
+            in_array($rolClave, ['jefe_clinico', 'jefe_medico', 'jefa_admisiones'], true)        => 'pendiente_jefe',
+            $rolClave === 'jefa_administracion'                                                    => 'pendiente_jefa_adm',
+            in_array($rolClave, ['encargada_materiales', 'asistente_contable', 'finance'], true)  => 'pendiente_administracion',
+            in_array($rolClave, ['director', 'director_admin'], true)                             => 'pendiente_direccion',
+            default                                                                               => 'pendiente',
         };
 
         return view('modulos.adm.requisiciones.index', compact(
@@ -207,6 +249,14 @@ class RequisicionController extends Controller
             return back()->with('error', 'No tienes permisos para aprobar este nivel.');
         }
 
+        // Validate granular approval data
+        $request->validate([
+            'cantidades'         => ['nullable', 'array'],
+            'cantidades.*'       => ['nullable', 'integer', 'min:0'],
+            'rechazar_articulos' => ['nullable', 'array'],
+            'rechazar_articulos.*' => ['integer', 'exists:articulos_requisicion,id'],
+        ]);
+
         $now    = now();
         $userId = $request->user()->id_usuario;
 
@@ -237,7 +287,7 @@ class RequisicionController extends Controller
             ],
         };
 
-        DB::transaction(function () use ($requisicion, $updates, $nivel, $request) {
+        DB::transaction(function () use ($requisicion, $updates, $nivel, $request, $userId) {
             $requisicion->refresh();
             if (!$requisicion->canBeApproved($nivel)) {
                 throw ValidationException::withMessages([
@@ -245,20 +295,91 @@ class RequisicionController extends Controller
                 ]);
             }
 
-            $requisicion->update($updates);
+            $campoQty         = self::NIVEL_CAMPO_CANTIDAD[$nivel] ?? null;
+            $nivelRechazo      = self::NIVEL_RECHAZO[$nivel] ?? $nivel;
+            $rechazarIds       = $request->input('rechazar_articulos', []);
+            $cantidades        = $request->input('cantidades', []);
 
-            // Recursos Materiales ajusta cantidades aprobadas
-            if ($nivel === 'administracion' && $request->has('cantidades')) {
-                foreach ($request->input('cantidades', []) as $artId => $cant) {
-                    $art = ArticuloRequisicion::where('id', $artId)
-                        ->where('requisicion_id', $requisicion->id)
-                        ->first();
-                    if (!$art) continue;
-                    $cantValidada = max(0, min((int) $cant, (int) $art->cantidad_solicitada));
-                    $art->update(['cantidad_aprobada' => $cantValidada]);
-                }
+            // Process per-row rejections
+            if (!empty($rechazarIds)) {
+                ArticuloRequisicion::where('requisicion_id', $requisicion->id)
+                    ->whereIn('id', $rechazarIds)
+                    ->where('estatus_articulo', '!=', 'rechazado')
+                    ->update([
+                        'estatus_articulo'   => 'rechazado',
+                        'rechazado_en_nivel' => $nivelRechazo,
+                        'rechazado_por'      => $userId,
+                    ]);
             }
+
+            // Process per-item quantity adjustments
+            foreach ($cantidades as $artId => $cant) {
+                $art = ArticuloRequisicion::where('id', $artId)
+                    ->where('requisicion_id', $requisicion->id)
+                    ->where('estatus_articulo', '!=', 'rechazado')
+                    ->first();
+                if (!$art) continue;
+
+                $maxAllowed   = $art->cantidadEfectiva($nivelRechazo);
+                $cantValidada = max(0, min((int) $cant, $maxAllowed));
+
+                // If quantity is set to 0, reject the row
+                if ($cantValidada === 0) {
+                    $art->update([
+                        'estatus_articulo'   => 'rechazado',
+                        'rechazado_en_nivel' => $nivelRechazo,
+                        'rechazado_por'      => $userId,
+                    ]);
+                    continue;
+                }
+
+                $updateData = [];
+                if ($campoQty) {
+                    $updateData[$campoQty] = $cantValidada;
+                }
+                // Also update the legacy cantidad_aprobada for backwards compatibility
+                $updateData['cantidad_aprobada'] = $cantValidada;
+                $updateData['estatus_articulo']  = 'aprobado';
+
+                $art->update($updateData);
+            }
+
+            // Approve remaining items that weren't explicitly handled
+            if ($campoQty) {
+                $requisicion->articulos()
+                    ->where('estatus_articulo', 'pendiente')
+                    ->each(function ($art) use ($campoQty, $nivelRechazo) {
+                        $maxQty = $art->cantidadEfectiva($nivelRechazo);
+                        $art->update([
+                            $campoQty          => $maxQty,
+                            'cantidad_aprobada' => $maxQty,
+                            'estatus_articulo'  => 'aprobado',
+                        ]);
+                    });
+            }
+
+            // Check if all articles were rejected → reject the whole requisition
+            $activeCount = $requisicion->articulos()
+                ->where('estatus_articulo', '!=', 'rechazado')
+                ->count();
+
+            if ($activeCount === 0) {
+                $requisicion->update([
+                    'estatus'              => 'rechazada',
+                    'motivo_rechazo'       => 'Todos los artículos fueron rechazados.',
+                    'rechazada_en_nivel'   => $nivelRechazo,
+                ]);
+                return;
+            }
+
+            $requisicion->update($updates);
         });
+
+        // If the requisition was fully rejected, show appropriate message
+        $requisicion->refresh();
+        if ($requisicion->estatus === 'rechazada') {
+            return back()->with('success', 'Requisición rechazada — todos los artículos fueron rechazados.');
+        }
 
         $mensajes = [
             'jefe_area'      => 'Aprobado como Jefe de Área. Pasa a revisión de Recursos Materiales.',
@@ -301,9 +422,13 @@ class RequisicionController extends Controller
             'motivo_rechazo.max'      => 'El motivo no puede exceder 500 caracteres.',
         ]);
 
+        // Determine rejection level from current status
+        $nivelRechazo = Requisicion::ESTATUS_A_NIVEL_RECHAZO[$requisicion->estatus] ?? null;
+
         $requisicion->update([
-            'estatus'        => 'rechazada',
-            'motivo_rechazo' => $validated['motivo_rechazo'],
+            'estatus'              => 'rechazada',
+            'motivo_rechazo'       => $validated['motivo_rechazo'],
+            'rechazada_en_nivel'   => $nivelRechazo,
         ]);
 
         return back()->with('success', 'Requisición rechazada.');

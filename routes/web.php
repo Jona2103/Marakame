@@ -47,6 +47,8 @@ Route::prefix('Marakame')->group(function () {
             ->name('Requisiciones.approve');
         Route::post('Requisiciones/{requisicion}/aprobar-admin', [SharedRequisicionController::class, 'approveAdmin'])
             ->name('Requisiciones.approveAdmin');
+        Route::post('Requisiciones/{requisicion}/aprobar-jefa-adm', [SharedRequisicionController::class, 'approveJefaAdm'])
+            ->name('Requisiciones.approveJefaAdm');
         Route::post('Requisiciones/{requisicion}/aprobar-direccion', [SharedRequisicionController::class, 'approveDireccion'])
             ->name('Requisiciones.approveDireccion');
         Route::post('Requisiciones/{requisicion}/rechazar', [SharedRequisicionController::class, 'reject'])

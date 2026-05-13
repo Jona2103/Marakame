@@ -6,6 +6,24 @@
 <style>
 .reject-form { display:none; }
 .reject-form.open { display:block; }
+.granular-controls { display:none; }
+.granular-controls.open { display:block; }
+.row-rejected { opacity:.45; text-decoration:line-through; }
+.qty-adjust {
+    width:70px; text-align:right; padding:4px 8px;
+    border:1.5px solid #E2E8F0; border-radius:6px; font-size:13px;
+    font-variant-numeric:tabular-nums; transition: border-color .15s;
+}
+.qty-adjust:focus { border-color:var(--mk-primary); outline:none; box-shadow:0 0 0 2px rgba(var(--mk-primary-rgb),.15); }
+.chk-reject { width:16px; height:16px; accent-color:#DC2626; cursor:pointer; }
+.approval-mode-btn {
+    padding:8px 14px; border:1.5px solid #E2E8F0; border-radius:var(--mk-radius);
+    background:#fff; font-size:12px; font-weight:600; cursor:pointer; transition:all .15s;
+    display:flex; align-items:center; gap:6px; width:100%;
+}
+.approval-mode-btn:hover { border-color:var(--mk-primary); background:rgba(var(--mk-primary-rgb),.03); }
+.approval-mode-btn.active { border-color:var(--mk-primary); background:rgba(var(--mk-primary-rgb),.06); color:var(--mk-primary); }
+.approval-mode-btn i { font-size:13px; }
 </style>
 @endpush
 
@@ -47,6 +65,15 @@ $pasos = [
         'icon'   => 'fa-boxes',
     ],
     [
+        'label'  => 'Administración',
+        'meta'   => $requisicion->aprobacion_jefa_adm
+            ? 'Aprobado el ' . ($requisicion->jefa_adm_aprobado_en?->isoFormat('D MMM YYYY') ?? 'fecha desconocida')
+            : ($requisicion->estatus === 'pendiente_jefa_adm' ? 'En revisión' : 'Pendiente'),
+        'estado' => $requisicion->aprobacion_jefa_adm ? 'ok'
+            : ($requisicion->estatus === 'pendiente_jefa_adm' ? 'wait' : 'no'),
+        'icon'   => 'fa-clipboard-check',
+    ],
+    [
         'label'  => 'Dirección',
         'meta'   => $requisicion->aprobacion_direccion
             ? 'Aprobado el ' . ($requisicion->direccion_aprobado_en?->isoFormat('D MMM YYYY') ?? 'fecha desconocida')
@@ -63,14 +90,11 @@ $pasos = [
         <div>
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb mb-1">
-                    <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Inicio</a></li>
                     <li class="breadcrumb-item"><a href="{{ route('ADS.Requisiciones.index') }}">Requisiciones</a></li>
                     <li class="breadcrumb-item active">{{ $requisicion->folio_requisicion }}</li>
                 </ol>
             </nav>
             <h1 class="mb-0">{{ $requisicion->folio_requisicion }}</h1>
-        </div>
-        <x-mk-status-pill :status="$requisicion->estatus" />
     </div>
 </div>
 
@@ -142,14 +166,20 @@ $pasos = [
                 @else
                 <div class="table-responsive">
                     <table class="table mk-table mb-0">
-                        <caption class="sr-only">Artículos de la requisición</caption>
                         <thead>
                             <tr>
+                                @if($puedeAprobar)
+                                <th scope="col" style="width:36px;text-align:center;">
+                                    <span title="Rechazar renglón" style="cursor:help;font-size:11px;color:var(--mk-text-secondary);">✕</span>
+                                </th>
+                                @endif
                                 <th scope="col" style="width:36px;">#</th>
                                 <th scope="col">Producto</th>
                                 <th scope="col">Unidad</th>
                                 <th scope="col" class="text-end">Cant. solicitada</th>
-                                @if(in_array($requisicion->estatus, ['pendiente_administracion','pendiente_direccion','aprobada']))
+                                @if($puedeAprobar)
+                                <th scope="col" class="text-end">Cant. a aprobar</th>
+                                @elseif(in_array($requisicion->estatus, ['pendiente_administracion','pendiente_jefa_adm','pendiente_direccion','aprobada']))
                                 <th scope="col" class="text-end">Cant. aprobada</th>
                                 @endif
                                 <th scope="col" class="text-end">Precio unit.</th>
@@ -158,7 +188,26 @@ $pasos = [
                         </thead>
                         <tbody>
                             @foreach($requisicion->articulos as $i => $art)
-                            <tr>
+                            @php
+                                $isRejected = $art->estatus_articulo === 'rechazado';
+                            @endphp
+                            <tr id="art-row-{{ $art->id }}" 
+                                @if($isRejected) class="row-rejected" @endif
+                                data-price="{{ $art->precio_unitario ?? '' }}">
+                                @if($puedeAprobar)
+                                <td style="text-align:center;vertical-align:middle;">
+                                    @if(!$isRejected)
+                                    <input type="checkbox" class="chk-reject"
+                                           form="approveForm"
+                                           name="rechazar_articulos[]"
+                                           value="{{ $art->id }}"
+                                           onchange="toggleRowRejection(this)"
+                                           title="Rechazar este renglón">
+                                    @else
+                                    <i class="fas fa-ban" style="color:#DC2626;font-size:12px;" title="Rechazado"></i>
+                                    @endif
+                                </td>
+                                @endif
                                 <td style="color:var(--mk-text-secondary);font-size:12px;font-weight:600;">{{ $i + 1 }}</td>
                                 <td>
                                     <div style="font-weight:600;font-size:13px;word-break:break-word;">
@@ -172,12 +221,32 @@ $pasos = [
                                         <i class="fas fa-link me-1"></i>{{ $art->suministro->clave }}
                                     </div>
                                     @endif
+                                    @if($isRejected)
+                                    <div style="font-size:11px;color:#DC2626;margin-top:2px;">
+                                        <i class="fas fa-times-circle me-1"></i>Rechazado
+                                        @if($art->rechazado_en_nivel)
+                                            en {{ ucfirst(str_replace('_', ' ', $art->rechazado_en_nivel)) }}
+                                        @endif
+                                    </div>
+                                    @endif
                                 </td>
                                 <td style="font-size:13px;">{{ $art->unidad }}</td>
                                 <td class="text-end" style="font-variant-numeric:tabular-nums;font-weight:700;">
                                     {{ $art->cantidad_solicitada }}
                                 </td>
-                                @if(in_array($requisicion->estatus, ['pendiente_administracion','pendiente_direccion','aprobada']))
+                                @if($puedeAprobar)
+                                <td class="text-end" style="vertical-align:middle;">
+                                    @if(!$isRejected)
+                                    @php $maxQty = $art->cantidadEfectiva('jefe') ?? $art->cantidad_solicitada; @endphp
+                                    <input type="number" class="qty-adjust" form="approveForm"
+                                           name="cantidades[{{ $art->id }}]" value="{{ $maxQty }}"
+                                           min="0" max="{{ $maxQty }}" data-max="{{ $maxQty }}"
+                                           onchange="validateQty(this)">
+                                    @else
+                                    <span style="color:#DC2626;font-size:12px;">—</span>
+                                    @endif
+                                </td>
+                                @elseif(in_array($requisicion->estatus, ['pendiente_administracion','pendiente_jefa_adm','pendiente_direccion','aprobada']))
                                 <td class="text-end" style="font-variant-numeric:tabular-nums;font-weight:700;color:#16A34A;">
                                     {{ $art->cantidad_aprobada ?? 'Por definir' }}
                                 </td>
@@ -189,7 +258,7 @@ $pasos = [
                                         <span style="color:var(--mk-text-secondary);">—</span>
                                     @endif
                                 </td>
-                                <td class="text-end" style="font-variant-numeric:tabular-nums;font-size:13px;font-weight:600;">
+                                <td class="text-end art-subtotal" style="font-variant-numeric:tabular-nums;font-size:13px;font-weight:600;">
                                     @if($art->subtotal !== null)
                                         ${{ number_format((float) $art->subtotal, 2) }}
                                     @else
@@ -202,11 +271,16 @@ $pasos = [
                         @if($requisicion->total_estimado !== null)
                         <tfoot>
                             <tr style="background:#F8FAFC;border-top:2px solid #E2E8F0;">
-                                <td colspan="{{ in_array($requisicion->estatus, ['pendiente_administracion','pendiente_direccion','aprobada']) ? 6 : 5 }}"
+                                @php
+                                    $colSpan = 5;
+                                    if ($puedeAprobar) $colSpan = 7;
+                                    elseif (in_array($requisicion->estatus, ['pendiente_administracion','pendiente_jefa_adm','pendiente_direccion','aprobada'])) $colSpan = 6;
+                                @endphp
+                                <td colspan="{{ $colSpan }}"
                                     style="padding:10px 12px;font-size:12px;color:var(--mk-text-secondary);font-weight:600;text-align:right;">
                                     Total estimado
                                 </td>
-                                <td style="padding:10px 12px;text-align:right;font-weight:800;font-size:16px;font-variant-numeric:tabular-nums;color:var(--mk-primary);">
+                                <td id="totalEstimado" style="padding:10px 12px;text-align:right;font-weight:800;font-size:16px;font-variant-numeric:tabular-nums;color:var(--mk-primary);" data-original="{{ $requisicion->total_estimado }}">
                                     ${{ number_format((float) $requisicion->total_estimado, 2) }}
                                 </td>
                             </tr>
@@ -223,7 +297,7 @@ $pasos = [
     {{-- ── Sidebar derecho ── --}}
     <div class="col-lg-4">
 
-        {{-- Panel aprobar / rechazar (Jefa de Admisiones cuando pendiente_jefe) --}}
+        {{-- Panel aprobar / rechazar --}}
         @if($puedeAprobar)
         <div class="content-card animate-in mb-4"
              style="border:1.5px solid #D97706;background:rgba(245,158,11,.03);">
@@ -233,15 +307,23 @@ $pasos = [
                 </div>
                 <p style="font-size:13px;color:var(--mk-text-secondary);line-height:1.6;margin-bottom:16px;">
                     <strong>{{ $requisicion->creadoPor?->name }}</strong>
-                    envió esta solicitud para tu revisión. Al aprobarla pasará directamente a Recursos Materiales.
+                    envió esta solicitud para tu revisión.
+                    Puedes aprobar toda, rechazar renglones específicos o ajustar cantidades por artículo.
                 </p>
 
-                <form method="POST"
+                {{-- Indicador de modificaciones --}}
+                <div id="modSummary" style="display:none;background:rgba(var(--mk-primary-rgb),.05);border:1px solid rgba(var(--mk-primary-rgb),.15);border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:12px;color:var(--mk-text);">
+                    <i class="fas fa-info-circle me-1" style="color:var(--mk-primary);"></i>
+                    <span id="modText"></span>
+                </div>
+
+                {{-- Formulario de aprobación (los inputs están en la tabla con form="approveForm") --}}
+                <form method="POST" id="approveForm"
                       action="{{ route('ADS.Requisiciones.approve', $requisicion) }}"
                       class="mb-3"
                       onsubmit="this.querySelector('[type=submit]').disabled=true;">
                     @csrf
-                    <button type="submit" class="btn btn-primary-mk w-100">
+                    <button type="submit" class="btn btn-primary-mk w-100" id="btnAprobar">
                         <i class="fas fa-check me-2"></i>Aprobar y enviar a Recursos Materiales
                     </button>
                 </form>
@@ -250,7 +332,7 @@ $pasos = [
                         class="btn w-100"
                         style="border:1.5px solid #DC2626;color:#DC2626;background:transparent;border-radius:var(--mk-radius);font-size:13px;font-weight:600;padding:9px;"
                         onclick="document.querySelector('.reject-form').classList.toggle('open');this.style.display='none';">
-                    <i class="fas fa-times me-2"></i>Rechazar solicitud
+                    <i class="fas fa-times me-2"></i>Rechazar toda la solicitud
                 </button>
 
                 <div class="reject-form mt-3">
@@ -348,6 +430,90 @@ $pasos = [
 <script>
 document.querySelector('.reject-form').classList.add('open');
 document.getElementById('btnRechazar').style.display = 'none';
+</script>
+@endif
+
+@if($puedeAprobar)
+<script>
+function toggleRowRejection(chk) {
+    const row = document.getElementById('art-row-' + chk.value);
+    const qtyInput = row?.querySelector('.qty-adjust');
+    if (chk.checked) {
+        row?.classList.add('row-rejected');
+        if (qtyInput) { qtyInput.disabled = true; qtyInput.value = 0; }
+    } else {
+        row?.classList.remove('row-rejected');
+        if (qtyInput) { qtyInput.disabled = false; qtyInput.value = qtyInput.dataset.max; }
+    }
+    updateModSummary();
+}
+
+function validateQty(input) {
+    const max = parseInt(input.dataset.max) || 0;
+    let val = parseInt(input.value) || 0;
+    if (val < 0) val = 0;
+    if (val > max) val = max;
+    input.value = val;
+    updateModSummary();
+}
+
+function updateModSummary() {
+    const rejected = document.querySelectorAll('.chk-reject:checked').length;
+    let adjusted = 0;
+    
+    let currentTotal = 0;
+    let hasPrices = false;
+    
+    document.querySelectorAll('tr[id^="art-row-"]').forEach(row => {
+        const qtyInput = row.querySelector('.qty-adjust');
+        let qty = 0;
+        
+        if (qtyInput) {
+            qty = parseInt(qtyInput.value) || 0;
+            if (!qtyInput.disabled && qty < parseInt(qtyInput.dataset.max)) adjusted++;
+        } else {
+            qty = row.classList.contains('row-rejected') ? 0 : 1; 
+        }
+
+        const priceStr = row.dataset.price;
+        if (priceStr !== '') {
+            hasPrices = true;
+            const price = parseFloat(priceStr) || 0;
+            const subtotal = price * qty;
+            currentTotal += subtotal;
+            
+            const subCell = row.querySelector('.art-subtotal');
+            if (subCell) {
+                if (qty === 0) {
+                    subCell.innerHTML = '<span style="color:var(--mk-text-secondary);">$0.00</span>';
+                } else {
+                    subCell.textContent = '$' + subtotal.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+                }
+            }
+        }
+    });
+    
+    if (hasPrices) {
+        const totalCell = document.getElementById('totalEstimado');
+        if (totalCell) {
+            totalCell.textContent = '$' + currentTotal.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+        }
+    }
+
+    const el = document.getElementById('modSummary');
+    const txt = document.getElementById('modText');
+    if (rejected === 0 && adjusted === 0) {
+        el.style.display = 'none';
+        document.getElementById('btnAprobar').innerHTML = '<i class="fas fa-check me-2"></i>Aprobar y enviar a Recursos Materiales';
+    } else {
+        const parts = [];
+        if (rejected > 0) parts.push(rejected + ' renglón(es) rechazado(s)');
+        if (adjusted > 0) parts.push(adjusted + ' cantidad(es) ajustada(s)');
+        txt.textContent = parts.join(', ');
+        el.style.display = '';
+        document.getElementById('btnAprobar').innerHTML = '<i class="fas fa-check me-2"></i>Aprobar con modificaciones';
+    }
+}
 </script>
 @endif
 

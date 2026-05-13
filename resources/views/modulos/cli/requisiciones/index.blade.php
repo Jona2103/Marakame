@@ -152,7 +152,7 @@ tr:hover .act-row { opacity:1; }
                             <span style="color:var(--mk-text-secondary);">Por cotizar</span>
                         @endif
                     </td>
-                    <td><x-mk-status-pill :status="$req->estatus" /></td>
+                    <td><x-mk-status-pill :status="$req->estatus" :rechazadaEnNivel="$req->rechazada_en_nivel" /></td>
                     <td>
                         <div class="act-row">
                             <a href="{{ route('CLI.Requisiciones.show', $req) }}"

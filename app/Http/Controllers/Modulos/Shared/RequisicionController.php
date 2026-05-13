@@ -122,6 +122,12 @@ class RequisicionController extends Controller
         return in_array($rol, self::ROLES_ADMINISTRACION, true);
     }
 
+    private function puedeAprobarJefaAdm(): bool
+    {
+        $rol = auth()->user()?->personal?->rol_clave;
+        return in_array($rol, ['jefa_administracion', 'director', 'director_admin', 'admin'], true);
+    }
+
     private function puedeAprobarDireccion(): bool
     {
         $rol = auth()->user()?->personal?->rol_clave;
@@ -358,10 +364,11 @@ class RequisicionController extends Controller
         $esJefe         = $this->esJefeDeArea($areaReq);
         $esSuper        = $this->esSupervisor();
         $puedeAdmin     = $this->puedeAprobarAdmin();
+        $puedeJefaAdm   = $this->puedeAprobarJefaAdm();
         $puedeDireccion = $this->puedeAprobarDireccion();
         $esCreador      = $requisicion->creado_por === $user->id_usuario;
 
-        abort_if(! ($esCreador || $esJefe || $esSuper || $puedeAdmin || $puedeDireccion), 403);
+        abort_if(! ($esCreador || $esJefe || $esSuper || $puedeAdmin || $puedeJefaAdm || $puedeDireccion), 403);
 
         $requisicion->load([
             'articulos.suministro',
@@ -370,26 +377,104 @@ class RequisicionController extends Controller
 
         $puedeAprobar          = $esJefe && $requisicion->estatus === 'pendiente_jefe';
         $puedeAprobarAdmin     = $puedeAdmin && $requisicion->estatus === 'pendiente_administracion';
+        $puedeAprobarJefaAdm   = $puedeJefaAdm && $requisicion->estatus === 'pendiente_jefa_adm';
         $puedeAprobarDireccion = $puedeDireccion && $requisicion->estatus === 'pendiente_direccion';
 
         return view('shared.requisiciones.show', compact(
             'requisicion', 'areaReq', 'esCreador', 'esJefe',
-            'puedeAprobar', 'puedeAprobarAdmin', 'puedeAprobarDireccion'
+            'puedeAprobar', 'puedeAprobarAdmin', 'puedeAprobarJefaAdm', 'puedeAprobarDireccion'
         ));
     }
 
-    public function approve(Requisicion $requisicion)
+    public function approve(Request $request, Requisicion $requisicion)
     {
         $areaReq = $this->areaDeRequisicion($requisicion);
         abort_if(! $this->esJefeDeArea($areaReq), 403);
         abort_if($requisicion->estatus !== 'pendiente_jefe', 422);
 
-        $requisicion->update([
-            'aprobacion_jefe_area'  => true,
-            'jefe_area_aprobado_en' => now(),
-            'jefe_area_usuario_id'  => auth()->user()->id_usuario,
-            'estatus'               => 'pendiente_administracion',
+        $request->validate([
+            'cantidades'           => ['nullable', 'array'],
+            'cantidades.*'         => ['nullable', 'integer', 'min:0'],
+            'rechazar_articulos'   => ['nullable', 'array'],
+            'rechazar_articulos.*' => ['integer', 'exists:articulos_requisicion,id'],
         ]);
+
+        $userId       = auth()->user()->id_usuario;
+        $rechazarIds  = $request->input('rechazar_articulos', []);
+        $cantidades   = $request->input('cantidades', []);
+
+        DB::transaction(function () use ($requisicion, $rechazarIds, $cantidades, $userId) {
+            // Reject specific rows
+            if (!empty($rechazarIds)) {
+                ArticuloRequisicion::where('requisicion_id', $requisicion->id)
+                    ->whereIn('id', $rechazarIds)
+                    ->where('estatus_articulo', '!=', 'rechazado')
+                    ->update([
+                        'estatus_articulo'   => 'rechazado',
+                        'rechazado_en_nivel' => 'jefe',
+                        'rechazado_por'      => $userId,
+                    ]);
+            }
+
+            // Adjust quantities
+            foreach ($cantidades as $artId => $cant) {
+                $art = ArticuloRequisicion::where('id', $artId)
+                    ->where('requisicion_id', $requisicion->id)
+                    ->where('estatus_articulo', '!=', 'rechazado')
+                    ->first();
+                if (!$art) continue;
+
+                $cantValidada = max(0, min((int) $cant, $art->cantidad_solicitada));
+                if ($cantValidada === 0) {
+                    $art->update([
+                        'estatus_articulo'   => 'rechazado',
+                        'rechazado_en_nivel' => 'jefe',
+                        'rechazado_por'      => $userId,
+                    ]);
+                    continue;
+                }
+                $art->update([
+                    'cantidad_aprobada_jefe' => $cantValidada,
+                    'cantidad_aprobada'      => $cantValidada,
+                    'estatus_articulo'       => 'aprobado',
+                ]);
+            }
+
+            // Approve remaining pending items
+            $requisicion->articulos()
+                ->where('estatus_articulo', 'pendiente')
+                ->each(function ($art) {
+                    $art->update([
+                        'cantidad_aprobada_jefe' => $art->cantidad_solicitada,
+                        'cantidad_aprobada'      => $art->cantidad_solicitada,
+                        'estatus_articulo'       => 'aprobado',
+                    ]);
+                });
+
+            // Check if all articles rejected
+            $activeCount = $requisicion->articulos()->where('estatus_articulo', '!=', 'rechazado')->count();
+            if ($activeCount === 0) {
+                $requisicion->update([
+                    'estatus'            => 'rechazada',
+                    'motivo_rechazo'     => 'Todos los artículos fueron rechazados.',
+                    'rechazada_en_nivel' => 'jefe',
+                ]);
+                return;
+            }
+
+            $requisicion->update([
+                'aprobacion_jefe_area'  => true,
+                'jefe_area_aprobado_en' => now(),
+                'jefe_area_usuario_id'  => $userId,
+                'estatus'               => 'pendiente_administracion',
+            ]);
+        });
+
+        $requisicion->refresh();
+        if ($requisicion->estatus === 'rechazada') {
+            return redirect()->route('Requisiciones.show', $requisicion)
+                ->with('success', 'Requisición rechazada — todos los artículos fueron rechazados.');
+        }
 
         return redirect()->route('Requisiciones.show', $requisicion)
             ->with('success', "Requisición {$requisicion->folio_requisicion} aprobada y enviada a Recursos Materiales.");
@@ -401,12 +486,13 @@ class RequisicionController extends Controller
         $rolesPermitidos = match ($requisicion->estatus) {
             'pendiente_jefe'           => [$this->areaDeRequisicion($requisicion)['jefe_rol']],
             'pendiente_administracion' => self::ROLES_ADMINISTRACION,
+            'pendiente_jefa_adm'       => ['jefa_administracion', 'director', 'director_admin', 'admin'],
             'pendiente_direccion'      => self::ROLES_DIRECCION,
             default                    => [],
         };
 
         abort_if(! in_array($rol, $rolesPermitidos, true), 403);
-        abort_if(! in_array($requisicion->estatus, ['pendiente_jefe','pendiente_administracion','pendiente_direccion'], true), 422);
+        abort_if(! in_array($requisicion->estatus, ['pendiente_jefe','pendiente_administracion','pendiente_jefa_adm','pendiente_direccion'], true), 422);
 
         $request->validate([
             'motivo_rechazo' => ['required', 'string', 'min:15', 'max:500'],
@@ -415,42 +501,286 @@ class RequisicionController extends Controller
             'motivo_rechazo.min'      => 'El motivo debe tener al menos 15 caracteres.',
         ]);
 
+        $nivelRechazo = Requisicion::ESTATUS_A_NIVEL_RECHAZO[$requisicion->estatus] ?? null;
+
         $requisicion->update([
-            'estatus'        => 'rechazada',
-            'motivo_rechazo' => $request->input('motivo_rechazo'),
+            'estatus'            => 'rechazada',
+            'motivo_rechazo'     => $request->input('motivo_rechazo'),
+            'rechazada_en_nivel' => $nivelRechazo,
         ]);
 
         return redirect()->route('Requisiciones.show', $requisicion)
             ->with('success', "Requisición {$requisicion->folio_requisicion} rechazada.");
     }
 
-    public function approveAdmin(Requisicion $requisicion)
+    public function approveAdmin(Request $request, Requisicion $requisicion)
     {
         abort_if(! $this->puedeAprobarAdmin(), 403);
         abort_if($requisicion->estatus !== 'pendiente_administracion', 422);
 
-        $requisicion->update([
-            'aprobacion_administracion'  => true,
-            'administracion_usuario_id'  => auth()->user()->id_usuario,
-            'administracion_aprobado_en' => now(),
-            'estatus'                    => 'pendiente_direccion',
+        $request->validate([
+            'cantidades'           => ['nullable', 'array'],
+            'cantidades.*'         => ['nullable', 'integer', 'min:0'],
+            'rechazar_articulos'   => ['nullable', 'array'],
+            'rechazar_articulos.*' => ['integer', 'exists:articulos_requisicion,id'],
         ]);
 
+        $userId       = auth()->user()->id_usuario;
+        $rechazarIds  = $request->input('rechazar_articulos', []);
+        $cantidades   = $request->input('cantidades', []);
+
+        DB::transaction(function () use ($requisicion, $rechazarIds, $cantidades, $userId) {
+            if (!empty($rechazarIds)) {
+                ArticuloRequisicion::where('requisicion_id', $requisicion->id)
+                    ->whereIn('id', $rechazarIds)
+                    ->where('estatus_articulo', '!=', 'rechazado')
+                    ->update([
+                        'estatus_articulo'   => 'rechazado',
+                        'rechazado_en_nivel' => 'recursos_materiales',
+                        'rechazado_por'      => $userId,
+                    ]);
+            }
+
+            foreach ($cantidades as $artId => $cant) {
+                $art = ArticuloRequisicion::where('id', $artId)
+                    ->where('requisicion_id', $requisicion->id)
+                    ->where('estatus_articulo', '!=', 'rechazado')
+                    ->first();
+                if (!$art) continue;
+
+                $maxAllowed   = $art->cantidadEfectiva('recursos_materiales');
+                $cantValidada = max(0, min((int) $cant, $maxAllowed));
+                if ($cantValidada === 0) {
+                    $art->update([
+                        'estatus_articulo'   => 'rechazado',
+                        'rechazado_en_nivel' => 'recursos_materiales',
+                        'rechazado_por'      => $userId,
+                    ]);
+                    continue;
+                }
+                $art->update([
+                    'cantidad_aprobada_rm' => $cantValidada,
+                    'cantidad_aprobada'    => $cantValidada,
+                    'estatus_articulo'     => 'aprobado',
+                ]);
+            }
+
+            $requisicion->articulos()
+                ->where('estatus_articulo', '!=', 'rechazado')
+                ->whereNull('cantidad_aprobada_rm')
+                ->each(function ($art) {
+                    $maxQty = $art->cantidadEfectiva('recursos_materiales');
+                    $art->update([
+                        'cantidad_aprobada_rm' => $maxQty,
+                        'cantidad_aprobada'    => $maxQty,
+                    ]);
+                });
+
+            $activeCount = $requisicion->articulos()->where('estatus_articulo', '!=', 'rechazado')->count();
+            if ($activeCount === 0) {
+                $requisicion->update([
+                    'estatus'            => 'rechazada',
+                    'motivo_rechazo'     => 'Todos los artículos fueron rechazados.',
+                    'rechazada_en_nivel' => 'recursos_materiales',
+                ]);
+                return;
+            }
+
+            $requisicion->update([
+                'aprobacion_administracion'  => true,
+                'administracion_usuario_id'  => $userId,
+                'administracion_aprobado_en' => now(),
+                'estatus'                    => 'pendiente_jefa_adm',
+            ]);
+        });
+
+        $requisicion->refresh();
+        if ($requisicion->estatus === 'rechazada') {
+            return redirect()->route('Requisiciones.show', $requisicion)
+                ->with('success', 'Requisición rechazada — todos los artículos fueron rechazados.');
+        }
+
         return redirect()->route('Requisiciones.show', $requisicion)
-            ->with('success', "Requisición {$requisicion->folio_requisicion} aprobada por Recursos Materiales. Pendiente de Dirección.");
+            ->with('success', "Requisición {$requisicion->folio_requisicion} aprobada por Recursos Materiales. Pendiente de Administración.");
     }
 
-    public function approveDireccion(Requisicion $requisicion)
+    public function approveJefaAdm(Request $request, Requisicion $requisicion)
+    {
+        abort_if(! $this->puedeAprobarJefaAdm(), 403);
+        abort_if($requisicion->estatus !== 'pendiente_jefa_adm', 422);
+
+        $request->validate([
+            'cantidades'           => ['nullable', 'array'],
+            'cantidades.*'         => ['nullable', 'integer', 'min:0'],
+            'rechazar_articulos'   => ['nullable', 'array'],
+            'rechazar_articulos.*' => ['integer', 'exists:articulos_requisicion,id'],
+        ]);
+
+        $userId      = auth()->user()->id_usuario;
+        $rechazarIds = $request->input('rechazar_articulos', []);
+        $cantidades  = $request->input('cantidades', []);
+
+        DB::transaction(function () use ($requisicion, $rechazarIds, $cantidades, $userId) {
+            if (!empty($rechazarIds)) {
+                ArticuloRequisicion::where('requisicion_id', $requisicion->id)
+                    ->whereIn('id', $rechazarIds)
+                    ->where('estatus_articulo', '!=', 'rechazado')
+                    ->update([
+                        'estatus_articulo'   => 'rechazado',
+                        'rechazado_en_nivel' => 'administracion',
+                        'rechazado_por'      => $userId,
+                    ]);
+            }
+
+            foreach ($cantidades as $artId => $cant) {
+                $art = ArticuloRequisicion::where('id', $artId)
+                    ->where('requisicion_id', $requisicion->id)
+                    ->where('estatus_articulo', '!=', 'rechazado')
+                    ->first();
+                if (!$art) continue;
+
+                $maxAllowed   = $art->cantidadEfectiva('administracion');
+                $cantValidada = max(0, min((int) $cant, $maxAllowed));
+                if ($cantValidada === 0) {
+                    $art->update([
+                        'estatus_articulo'   => 'rechazado',
+                        'rechazado_en_nivel' => 'administracion',
+                        'rechazado_por'      => $userId,
+                    ]);
+                    continue;
+                }
+                $art->update([
+                    'cantidad_aprobada_adm' => $cantValidada,
+                    'cantidad_aprobada'     => $cantValidada,
+                    'estatus_articulo'      => 'aprobado',
+                ]);
+            }
+
+            $requisicion->articulos()
+                ->where('estatus_articulo', '!=', 'rechazado')
+                ->whereNull('cantidad_aprobada_adm')
+                ->each(function ($art) {
+                    $maxQty = $art->cantidadEfectiva('administracion');
+                    $art->update([
+                        'cantidad_aprobada_adm' => $maxQty,
+                        'cantidad_aprobada'     => $maxQty,
+                    ]);
+                });
+
+            $activeCount = $requisicion->articulos()->where('estatus_articulo', '!=', 'rechazado')->count();
+            if ($activeCount === 0) {
+                $requisicion->update([
+                    'estatus'            => 'rechazada',
+                    'motivo_rechazo'     => 'Todos los artículos fueron rechazados.',
+                    'rechazada_en_nivel' => 'administracion',
+                ]);
+                return;
+            }
+
+            $requisicion->update([
+                'aprobacion_jefa_adm'  => true,
+                'jefa_adm_usuario_id'  => $userId,
+                'jefa_adm_aprobado_en' => now(),
+                'estatus'              => 'pendiente_direccion',
+            ]);
+        });
+
+        $requisicion->refresh();
+        if ($requisicion->estatus === 'rechazada') {
+            return redirect()->route('Requisiciones.show', $requisicion)
+                ->with('success', 'Requisición rechazada — todos los artículos fueron rechazados.');
+        }
+
+        return redirect()->route('Requisiciones.show', $requisicion)
+            ->with('success', "Requisición {$requisicion->folio_requisicion} aprobada por Administración. Pendiente de Dirección.");
+    }
+
+    public function approveDireccion(Request $request, Requisicion $requisicion)
     {
         abort_if(! $this->puedeAprobarDireccion(), 403);
         abort_if($requisicion->estatus !== 'pendiente_direccion', 422);
 
-        $requisicion->update([
-            'aprobacion_direccion'  => true,
-            'direccion_usuario_id'  => auth()->user()->id_usuario,
-            'direccion_aprobado_en' => now(),
-            'estatus'               => 'aprobada',
+        $request->validate([
+            'cantidades'           => ['nullable', 'array'],
+            'cantidades.*'         => ['nullable', 'integer', 'min:0'],
+            'rechazar_articulos'   => ['nullable', 'array'],
+            'rechazar_articulos.*' => ['integer', 'exists:articulos_requisicion,id'],
         ]);
+
+        $userId       = auth()->user()->id_usuario;
+        $rechazarIds  = $request->input('rechazar_articulos', []);
+        $cantidades   = $request->input('cantidades', []);
+
+        DB::transaction(function () use ($requisicion, $rechazarIds, $cantidades, $userId) {
+            if (!empty($rechazarIds)) {
+                ArticuloRequisicion::where('requisicion_id', $requisicion->id)
+                    ->whereIn('id', $rechazarIds)
+                    ->where('estatus_articulo', '!=', 'rechazado')
+                    ->update([
+                        'estatus_articulo'   => 'rechazado',
+                        'rechazado_en_nivel' => 'direccion',
+                        'rechazado_por'      => $userId,
+                    ]);
+            }
+
+            foreach ($cantidades as $artId => $cant) {
+                $art = ArticuloRequisicion::where('id', $artId)
+                    ->where('requisicion_id', $requisicion->id)
+                    ->where('estatus_articulo', '!=', 'rechazado')
+                    ->first();
+                if (!$art) continue;
+
+                $maxAllowed   = $art->cantidadEfectiva('direccion');
+                $cantValidada = max(0, min((int) $cant, $maxAllowed));
+                if ($cantValidada === 0) {
+                    $art->update([
+                        'estatus_articulo'   => 'rechazado',
+                        'rechazado_en_nivel' => 'direccion',
+                        'rechazado_por'      => $userId,
+                    ]);
+                    continue;
+                }
+                $art->update([
+                    'cantidad_aprobada_dir' => $cantValidada,
+                    'cantidad_aprobada'     => $cantValidada,
+                    'estatus_articulo'      => 'aprobado',
+                ]);
+            }
+
+            $requisicion->articulos()
+                ->where('estatus_articulo', '!=', 'rechazado')
+                ->whereNull('cantidad_aprobada_dir')
+                ->each(function ($art) {
+                    $maxQty = $art->cantidadEfectiva('direccion');
+                    $art->update([
+                        'cantidad_aprobada_dir' => $maxQty,
+                        'cantidad_aprobada'     => $maxQty,
+                    ]);
+                });
+
+            $activeCount = $requisicion->articulos()->where('estatus_articulo', '!=', 'rechazado')->count();
+            if ($activeCount === 0) {
+                $requisicion->update([
+                    'estatus'            => 'rechazada',
+                    'motivo_rechazo'     => 'Todos los artículos fueron rechazados.',
+                    'rechazada_en_nivel' => 'direccion',
+                ]);
+                return;
+            }
+
+            $requisicion->update([
+                'aprobacion_direccion'  => true,
+                'direccion_usuario_id'  => $userId,
+                'direccion_aprobado_en' => now(),
+                'estatus'               => 'aprobada',
+            ]);
+        });
+
+        $requisicion->refresh();
+        if ($requisicion->estatus === 'rechazada') {
+            return redirect()->route('Requisiciones.show', $requisicion)
+                ->with('success', 'Requisición rechazada — todos los artículos fueron rechazados.');
+        }
 
         return redirect()->route('Requisiciones.show', $requisicion)
             ->with('success', "Requisición {$requisicion->folio_requisicion} aprobada por Dirección.");

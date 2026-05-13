@@ -97,8 +97,6 @@ $pasos = [
                 </ol>
             </nav>
             <h1 class="mb-0">{{ $requisicion->folio_requisicion }}</h1>
-        </div>
-        <x-mk-status-pill :status="$requisicion->estatus" />
     </div>
 </div>
 

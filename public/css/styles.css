@@ -1289,7 +1289,9 @@ display: block;
   color: var(--mk-text-secondary);
   margin-top: 6px;
   text-align: center;
-  white-space: nowrap;
+  white-space: normal;
+  max-width: 100%;
+  line-height: 1.2;
   letter-spacing: 0.2px;
 }
 
