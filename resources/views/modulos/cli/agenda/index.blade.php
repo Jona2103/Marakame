@@ -257,7 +257,7 @@
 
         <div id="campoPuntual" style="display:none;">
           <label class="form-label">Fecha <span style="color:var(--mk-primary)">*</span></label>
-          <input type="date" id="aFecha" class="form-control">
+          <input type="date" id="aFecha" class="form-control" min="{{ date('Y-m-d') }}">
         </div>
 
         <div class="row g-3">
@@ -359,6 +359,63 @@
     </div>
   </div>
 </div>
+
+@if($esJefe)
+{{-- ── Modal: Paciente próximo a ingresar (etapa 6) ── --}}
+<div class="modal fade" id="modalIngresoPendiente" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered" style="max-width:400px;">
+    <div class="modal-content" style="border-radius:16px;border:none;box-shadow:0 20px 60px rgba(0,0,0,.15);">
+      <div class="modal-body text-center p-4">
+        <div style="width:64px;height:64px;border-radius:50%;background:rgba(217,119,6,.12);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
+          <i class="fas fa-user-clock" style="font-size:28px;color:#D97706;"></i>
+        </div>
+        <h5 style="font-weight:700;color:#111827;margin-bottom:6px;">Paciente próximo a ingresar</h5>
+        <p id="ingresoPendienteNombre" style="font-size:15px;font-weight:600;color:var(--mk-primary);margin-bottom:6px;"></p>
+        <p style="color:#6B7280;font-size:13px;margin-bottom:0;">El aspirante ha agendado su cita de ingreso y está en proceso de documentación.</p>
+        <button class="btn btn-primary-mk mt-4 px-5" onclick="dismissIngresoPendiente()">Entendido</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+{{-- ── Modal: Consejero requerido en admisiones (etapa 7) ── --}}
+<div class="modal fade" id="modalConsejeroRequerido" tabindex="-1" data-bs-backdrop="static">
+  <div class="modal-dialog modal-dialog-centered" style="max-width:440px;">
+    <div class="modal-content" style="border-radius:16px;border:none;box-shadow:0 20px 60px rgba(0,0,0,.15);">
+      <div class="modal-header" style="border-bottom:1px solid #F0F0F0;padding:16px 20px;">
+        <h6 class="modal-title fw-bold mb-0">
+          <i class="fas fa-hospital-user me-2" style="color:var(--mk-primary);"></i>
+          Nuevo ingreso — Asignar consejero
+        </h6>
+      </div>
+      <div class="modal-body" style="padding:20px 24px;">
+        <div style="display:flex;align-items:flex-start;gap:14px;background:rgba(139,26,43,.05);border-radius:10px;padding:14px;margin-bottom:20px;">
+          <div style="width:42px;height:42px;border-radius:50%;background:var(--mk-primary);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <i class="fas fa-user" style="color:#fff;font-size:17px;"></i>
+          </div>
+          <div>
+            <div style="font-size:11px;text-transform:uppercase;letter-spacing:.6px;font-weight:700;color:var(--mk-text-secondary);">Paciente completó firma de documentos</div>
+            <div id="consejeroNombrePaciente" style="font-size:16px;font-weight:700;color:var(--mk-text);margin-top:2px;"></div>
+            <div style="font-size:12px;color:#6B7280;margin-top:3px;">
+              <i class="fas fa-map-marker-alt me-1"></i>Se encuentra en el Departamento de Admisiones
+            </div>
+          </div>
+        </div>
+        <label class="form-label fw-semibold mb-1" style="font-size:12px;text-transform:uppercase;letter-spacing:.4px;">Asignar consejero para recibir al paciente *</label>
+        <select id="selectConsejero" class="form-select mb-2">
+          <option value="">— Seleccionar consejero —</option>
+        </select>
+        <div id="consejeroError" class="alert alert-danger py-2 px-3" style="font-size:12px;border-radius:8px;display:none;"></div>
+      </div>
+      <div class="modal-footer" style="border-top:1px solid #F0F0F0;padding:12px 20px;">
+        <button type="button" class="btn btn-primary-mk" id="btnAsignarConsejero" onclick="ejecutarAsignarConsejero()">
+          <i class="fas fa-paper-plane me-2"></i>Asignar y notificar
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+@endif
 
 @endsection
 
@@ -583,11 +640,37 @@ document.getElementById('btnGuardar').addEventListener('click', async function (
   const errEl       = document.getElementById('aError');
   errEl.style.display = 'none';
 
-  if (!titulo || !horaInicio || !horaFin) {
-    errEl.textContent = 'Completa los campos requeridos.'; errEl.style.display = 'block'; return;
+  if (!titulo) {
+    mostrarError('El título de la sesión es obligatorio.'); return;
+  }
+  if (!horaInicio || !horaFin) {
+    mostrarError('Indica la hora de inicio y fin de la sesión.'); return;
   }
   if (tipoEvento === 'puntual' && !fecha) {
-    errEl.textContent = 'Selecciona una fecha.'; errEl.style.display = 'block'; return;
+    mostrarError('Selecciona una fecha para la sesión.'); return;
+  }
+  if (tipoEvento === 'puntual' && fecha) {
+    const hoy = new Date().toISOString().split('T')[0];
+    if (fecha < hoy) {
+      mostrarError('No puedes registrar sesiones en fechas pasadas.'); return;
+    }
+  }
+  if (horaInicio && horaFin) {
+    const [hi, hm] = horaInicio.split(':').map(Number);
+    const [fi, fm] = horaFin.split(':').map(Number);
+    const minI = hi * 60 + hm, minF = fi * 60 + fm;
+    if (minI < 8 * 60) {
+      mostrarError('La hora de inicio no puede ser antes de las 08:00.'); return;
+    }
+    if (minF > 16 * 60) {
+      mostrarError('La hora de fin no puede pasar de las 16:00.'); return;
+    }
+    if (minF <= minI) {
+      mostrarError('La hora de fin debe ser posterior a la hora de inicio.'); return;
+    }
+    if (minF - minI < 30) {
+      mostrarError('La sesión debe durar al menos 30 minutos.'); return;
+    }
   }
 
   const btn = this;
@@ -790,5 +873,127 @@ function cerrarGuardarOk() {
 
 function timeStr(iso) { return ((iso || '').split('T')[1] || '').substring(0, 5); }
 function nextDay(ds) { const d = new Date(ds + 'T12:00:00'); d.setDate(d.getDate() + 1); return d.toISOString().split('T')[0]; }
+
+@if($esJefe)
+// ── Polling: Notificaciones de ingreso de pacientes ──
+const NOTIF_JEFE_URL        = '{{ route('CLI.NotificacionesIngreso.pendientesJefe') }}';
+const CONSEJEROS_URL        = '{{ route('CLI.NotificacionesIngreso.consejeros') }}';
+const ASIGNAR_CONSEJERO_TPL = '{{ route('CLI.NotificacionesIngreso.asignarConsejero', ['id' => '__ID__']) }}';
+const MARCAR_LEIDA_TPL      = '{{ route('CLI.NotificacionesIngreso.marcarLeida', ['id' => '__ID__']) }}';
+
+let _avisoIngresoQueue = [];
+let _avisoConsejeroId  = null;
+let _consejerosCargados = false;
+
+async function cargarConsejeros() {
+  if (_consejerosCargados) return;
+  try {
+    const res  = await fetch(CONSEJEROS_URL, { headers: { Accept: 'application/json' } });
+    const data = await res.json();
+    const sel  = document.getElementById('selectConsejero');
+    data.forEach(c => {
+      const opt = document.createElement('option');
+      opt.value = c.id_usuario;
+      opt.textContent = (c.nombre + (c.apellido ? ' ' + c.apellido : '')).trim();
+      sel.appendChild(opt);
+    });
+    _consejerosCargados = true;
+  } catch {}
+}
+
+async function pollNotificacionesIngreso() {
+  try {
+    const res   = await fetch(NOTIF_JEFE_URL, { headers: { Accept: 'application/json' } });
+    const lista = await res.json();
+
+    // Separar por tipo
+    const proximamente  = lista.filter(a => a.tipo === 'paciente_proximamente');
+    const requeridos    = lista.filter(a => a.tipo === 'consejero_requerido');
+
+    // Mostrar primero "consejero_requerido" (bloqueante)
+    if (requeridos.length && !bootstrap.Modal.getInstance(document.getElementById('modalConsejeroRequerido'))?.isShown) {
+      const aviso = requeridos[0];
+      _avisoConsejeroId = aviso.id;
+      document.getElementById('consejeroNombrePaciente').textContent = aviso.nombre_paciente;
+      document.getElementById('consejeroError').style.display = 'none';
+      document.getElementById('selectConsejero').value = '';
+      await cargarConsejeros();
+      bootstrap.Modal.getOrCreateInstance(document.getElementById('modalConsejeroRequerido')).show();
+      return; // no mostrar el de proximamente mientras el modal requerido está abierto
+    }
+
+    // Mostrar "paciente_proximamente" (informativo)
+    if (proximamente.length) {
+      const aviso = proximamente[0];
+      _avisoIngresoQueue = proximamente;
+      document.getElementById('ingresoPendienteNombre').textContent = aviso.nombre_paciente;
+      bootstrap.Modal.getOrCreateInstance(document.getElementById('modalIngresoPendiente')).show();
+    }
+  } catch {}
+}
+
+async function dismissIngresoPendiente() {
+  bootstrap.Modal.getInstance(document.getElementById('modalIngresoPendiente'))?.hide();
+  if (_avisoIngresoQueue.length) {
+    const url = MARCAR_LEIDA_TPL.replace('__ID__', _avisoIngresoQueue[0].id);
+    await fetch(url, { method: 'POST', headers: { Accept: 'application/json', 'X-CSRF-TOKEN': CSRF } });
+    _avisoIngresoQueue = [];
+  }
+}
+
+async function ejecutarAsignarConsejero() {
+  const consejeroId = document.getElementById('selectConsejero').value;
+  const errEl       = document.getElementById('consejeroError');
+  errEl.style.display = 'none';
+
+  if (!consejeroId) {
+    errEl.textContent = 'Debes seleccionar un consejero.';
+    errEl.style.display = 'block';
+    return;
+  }
+
+  const btn = document.getElementById('btnAsignarConsejero');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Asignando...';
+
+  const url = ASIGNAR_CONSEJERO_TPL.replace('__ID__', _avisoConsejeroId);
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': CSRF },
+      body: JSON.stringify({ consejero_usuario_id: consejeroId }),
+    });
+    if (res.ok) {
+      bootstrap.Modal.getInstance(document.getElementById('modalConsejeroRequerido'))?.hide();
+      _avisoConsejeroId = null;
+      // Mostrar confirmación
+      document.getElementById('guardarOkBody').innerHTML = `
+        <div style="width:64px;height:64px;border-radius:50%;background:rgba(22,163,74,.1);display:flex;align-items:center;justify-content:center;margin:0 auto 18px;">
+          <i class="fas fa-check-circle" style="font-size:32px;color:#16A34A;"></i>
+        </div>
+        <h5 style="font-weight:700;color:#111827;margin-bottom:8px;">Consejero notificado</h5>
+        <p style="color:#6B7280;font-size:13px;margin-bottom:0;">El consejero fue asignado y recibirá una notificación para ir a admisiones.</p>
+        <button class="btn btn-primary-mk mt-4 px-5" data-bs-dismiss="modal">Aceptar</button>`;
+      bootstrap.Modal.getOrCreateInstance(document.getElementById('modalGuardarOk')).show();
+    } else {
+      const data = await res.json().catch(() => ({}));
+      errEl.textContent = data.error ?? 'Error al asignar. Intenta de nuevo.';
+      errEl.style.display = 'block';
+    }
+  } catch {
+    errEl.textContent = 'Error de conexión. Intenta de nuevo.';
+    errEl.style.display = 'block';
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fas fa-paper-plane me-2"></i>Asignar y notificar';
+  }
+}
+
+// Iniciar polling cada 30 segundos
+document.addEventListener('DOMContentLoaded', function () {
+  pollNotificacionesIngreso();
+  setInterval(pollNotificacionesIngreso, 30000);
+});
+@endif
 </script>
 @endpush

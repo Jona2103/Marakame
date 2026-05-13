@@ -5,6 +5,7 @@ use App\Http\Controllers\Modulos\CLI\InventarioPertenenciasController;
 use App\Http\Controllers\Modulos\CLI\CalendarioController;
 use App\Http\Controllers\Modulos\CLI\ExpedienteController;
 use App\Http\Controllers\Modulos\CLI\NotaEvolucionController;
+use App\Http\Controllers\Modulos\CLI\NotificacionIngresoController;
 use App\Http\Controllers\Modulos\CLI\PlanTratamientoController;
 use App\Http\Controllers\Modulos\CLI\RequisicionCliController;
 use App\Http\Controllers\Modulos\CLI\SesionController;
@@ -47,10 +48,6 @@ Route::middleware(['auth', 'permission:clinical,read'])
         Route::post('Requisiciones/{requisicion}/rechazar', [RequisicionCliController::class, 'reject'])
             ->name('Requisiciones.reject');
 
-        Route::resource('TerRequisiciones', RequisicionTerController::class)
-            ->only(['index', 'create', 'store', 'show'])
-            ->parameters(['TerRequisiciones' => 'requisicion']);
-
         Route::resource('InventarioPertenencias', InventarioPertenenciasController::class)
             ->only(['index', 'create', 'store', 'show'])
             ->parameters(['InventarioPertenencias' => 'inventarioPertenencia']);
@@ -59,6 +56,17 @@ Route::middleware(['auth', 'permission:clinical,read'])
 
         Route::post('Notificaciones/{notificacion}/leer', [CalendarioController::class, 'marcarLeida'])
             ->name('Notificaciones.leer');
+
+        Route::get('NotificacionesIngreso/pendientes-jefe',      [NotificacionIngresoController::class, 'pendientesJefe'])
+            ->name('NotificacionesIngreso.pendientesJefe');
+        Route::get('NotificacionesIngreso/pendientes-consejero', [NotificacionIngresoController::class, 'pendientesConsejero'])
+            ->name('NotificacionesIngreso.pendientesConsejero');
+        Route::get('NotificacionesIngreso/consejeros',           [NotificacionIngresoController::class, 'consejeros'])
+            ->name('NotificacionesIngreso.consejeros');
+        Route::post('NotificacionesIngreso/{id}/asignar-consejero', [NotificacionIngresoController::class, 'asignarConsejero'])
+            ->name('NotificacionesIngreso.asignarConsejero');
+        Route::post('NotificacionesIngreso/{id}/marcar-leida',   [NotificacionIngresoController::class, 'marcarLeida'])
+            ->name('NotificacionesIngreso.marcarLeida');
 
         Route::get('Agenda', [AgendaController::class, 'index'])->name('Agenda.index');
 

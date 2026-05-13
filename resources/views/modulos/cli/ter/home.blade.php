@@ -391,7 +391,7 @@
         </div>
         <div class="mb-3">
           <label class="form-label fw-semibold" style="font-size:12px;text-transform:uppercase;letter-spacing:.4px;">Fecha *</label>
-          <input type="date" id="sFecha" class="form-control" value="{{ $hoyStr }}">
+          <input type="date" id="sFecha" class="form-control" value="{{ $hoyStr }}" min="{{ $hoyStr }}">
         </div>
         <div class="row g-3 mb-3">
           <div class="col-6">
@@ -433,6 +433,28 @@
     </div>
   </div>
 </div>
+
+@if(auth()->user()->personal?->rol_clave === 'consejero_asignado')
+{{-- Modal: Ir a admisiones a recibir paciente --}}
+<div class="modal fade" id="modalIrAdmisiones" tabindex="-1" data-bs-backdrop="static">
+  <div class="modal-dialog modal-dialog-centered" style="max-width:400px;">
+    <div class="modal-content" style="border-radius:16px;border:none;box-shadow:0 20px 60px rgba(0,0,0,.15);border-top:4px solid var(--mk-primary);">
+      <div class="modal-body text-center p-4">
+        <div style="width:68px;height:68px;border-radius:50%;background:rgba(139,26,43,.1);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
+          <i class="fas fa-walking" style="font-size:30px;color:var(--mk-primary);"></i>
+        </div>
+        <h5 style="font-weight:700;color:#111827;margin-bottom:6px;">¡Ve a Admisiones!</h5>
+        <p style="color:#6B7280;font-size:13px;margin-bottom:10px;">El Jefe Clínico te asigna para recibir a un paciente:</p>
+        <div id="admisionNombrePaciente" style="font-size:17px;font-weight:700;color:var(--mk-primary);background:rgba(139,26,43,.06);border-radius:10px;padding:10px 16px;margin-bottom:16px;"></div>
+        <p style="color:#374151;font-size:13px;font-weight:600;margin-bottom:0;">Dirígete al Departamento de Admisiones para acompañar al paciente en su ingreso.</p>
+        <button class="btn btn-primary-mk mt-4 px-5" id="btnDismissAdmision" onclick="dismissAdmision()">
+          <i class="fas fa-check me-2"></i>Entendido, voy ahora
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+@endif
 
 @endsection
 
@@ -565,8 +587,36 @@ document.getElementById('btnGuardarSesion').addEventListener('click', async func
     mostrarError('Debes seleccionar un paciente antes de continuar.');
     return;
   }
-  if (!titulo || !fecha || !horaInicio || !horaFin) {
+  if (!titulo) {
+    mostrarError('El título de la sesión es obligatorio.');
+    return;
+  }
+  if (!fecha || !horaInicio || !horaFin) {
     mostrarError('Completa todos los campos requeridos antes de enviar.');
+    return;
+  }
+  const hoy = new Date().toISOString().split('T')[0];
+  if (fecha < hoy) {
+    mostrarError('No puedes registrar sesiones en fechas pasadas.');
+    return;
+  }
+  const [hi, hm] = horaInicio.split(':').map(Number);
+  const [fi, fm] = horaFin.split(':').map(Number);
+  const minI = hi * 60 + hm, minF = fi * 60 + fm;
+  if (minI < 8 * 60) {
+    mostrarError('La hora de inicio no puede ser antes de las 08:00.');
+    return;
+  }
+  if (minF > 16 * 60) {
+    mostrarError('La hora de fin no puede pasar de las 16:00.');
+    return;
+  }
+  if (minF <= minI) {
+    mostrarError('La hora de fin debe ser posterior a la hora de inicio.');
+    return;
+  }
+  if (minF - minI < 30) {
+    mostrarError('La sesión debe durar al menos 30 minutos.');
     return;
   }
 
@@ -689,5 +739,42 @@ async function marcarLeida(id, url) {
       <i class="fas fa-check-circle d-block mb-2" style="font-size:28px;color:#16A34A;"></i>Sin avisos pendientes.</div>`;
   }
 }
+
+@if(auth()->user()->personal?->rol_clave === 'consejero_asignado')
+// ── Polling: notificación de ir a admisiones para consejero ──
+const NOTIF_CONSEJERO_URL = '{{ route('CLI.NotificacionesIngreso.pendientesConsejero') }}';
+const MARCAR_LEIDA_INGRESO_TPL = '{{ route('CLI.NotificacionesIngreso.marcarLeida', ['id' => '__ID__']) }}';
+
+let _avisoAdmisionId = null;
+
+async function pollNotificacionesConsejero() {
+  try {
+    const res   = await fetch(NOTIF_CONSEJERO_URL, { headers: { Accept: 'application/json' } });
+    const lista = await res.json();
+    if (!lista.length) return;
+
+    const aviso = lista[0];
+    if (aviso.id === _avisoAdmisionId) return; // ya mostrado
+
+    _avisoAdmisionId = aviso.id;
+    document.getElementById('admisionNombrePaciente').textContent = aviso.nombre_paciente;
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalIrAdmisiones')).show();
+  } catch {}
+}
+
+async function dismissAdmision() {
+  bootstrap.Modal.getInstance(document.getElementById('modalIrAdmisiones'))?.hide();
+  if (_avisoAdmisionId) {
+    const url = MARCAR_LEIDA_INGRESO_TPL.replace('__ID__', _avisoAdmisionId);
+    await fetch(url, { method: 'POST', headers: { Accept: 'application/json', 'X-CSRF-TOKEN': CSRF } }).catch(() => {});
+    _avisoAdmisionId = null;
+  }
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+  pollNotificacionesConsejero();
+  setInterval(pollNotificacionesConsejero, 30000);
+});
+@endif
 </script>
 @endpush
