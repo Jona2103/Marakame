@@ -6,6 +6,7 @@ use App\Http\Controllers\Modulos\MED\AvisosMedicosController;
 use App\Http\Controllers\Modulos\MED\HistoriaClinicaController;
 use App\Http\Controllers\Modulos\MED\MedicamentoControladoController;
 use App\Http\Controllers\Modulos\MED\NotaEvolucionController;
+use App\Http\Controllers\Modulos\MED\ProtocoloDesintoxicacionController;
 use App\Http\Controllers\Modulos\MED\ReferenciaMedicaController;
 use App\Http\Controllers\Modulos\MED\SignosVitalesController;
 use App\Http\Controllers\Modulos\MED\ValoracionMedicaController;
@@ -62,6 +63,16 @@ Route::middleware(['auth', 'permission:medical,read'])
 
         Route::resource('AtencionPersonal', AtencionPersonalController::class)
             ->only(['index', 'create', 'store', 'show']);
+
+        Route::resource('Detox', ProtocoloDesintoxicacionController::class)
+            ->only(['index', 'create', 'store', 'show'])
+            ->parameters(['Detox' => 'detox']);
+
+        Route::patch('Detox/{detox}/completar', [ProtocoloDesintoxicacionController::class, 'completar'])
+            ->name('Detox.completar');
+
+        Route::patch('Detox/{detox}/nicotina', [ProtocoloDesintoxicacionController::class, 'actualizarNicotina'])
+            ->name('Detox.nicotina');
 
         Route::get('AvisosMedicos', [AvisosMedicosController::class, 'index'])->name('AvisosMedicos.index');
         Route::post('AvisosMedicos/{idAviso}/resolver', [AvisosMedicosController::class, 'resolver'])->name('AvisosMedicos.resolver');

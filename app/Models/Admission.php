@@ -45,6 +45,7 @@ class Admission extends Model
     public function getStayDaysAttribute(): int
     {
         $end = $this->discharge_date ?? now();
+
         return (int) $this->admission_date->diffInDays($end);
     }
 
@@ -63,6 +64,16 @@ class Admission extends Model
     public function receipts()
     {
         return $this->hasMany(Receipt::class);
+    }
+
+    public function protocoloDetox()
+    {
+        return $this->hasMany(ProtocoloDesintoxicacion::class);
+    }
+
+    public function protocoloDetoxActivo()
+    {
+        return $this->hasOne(ProtocoloDesintoxicacion::class)->where('estado', 'activo');
     }
 
     // ── Scopes ───────────────────────────────────────────────
