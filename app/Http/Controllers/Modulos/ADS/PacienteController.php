@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Patient;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class PacienteController extends Controller
 {
@@ -106,7 +107,45 @@ class PacienteController extends Controller
         $validated['folio']  = sprintf('MK-%d-%03d', $year, $nextNum);
         $validated['status'] = $validated['status'] ?? 'lead';
 
-        $patient = Patient::create($validated);
+        DB::transaction(function () use (&$patient, $validated) {
+            $patient = Patient::create($validated);
+
+            // Si proviene de un aspirante, crear registros en el sistema clínico español
+            if (!empty($validated['id_aspirante'])) {
+                $idAspirante = $validated['id_aspirante'];
+
+                // Verificar que no exista ya un pacientes record para este aspirante
+                $pacienteExistente = DB::table('pacientes')
+                    ->where('id_aspirante', $idAspirante)
+                    ->exists();
+
+                if (!$pacienteExistente) {
+                    $idPaciente = (string) Str::uuid();
+
+                    DB::table('pacientes')->insert([
+                        'id_paciente'      => $idPaciente,
+                        'id_aspirante'     => $idAspirante,
+                        'fecha_de_ingreso' => now()->toDateString(),
+                        'fecha_de_egreso'  => null,
+                        'tipo_de_ingreso'  => 'Admisiones',
+                        'status'           => 'activo',
+                        'created_at'       => now(),
+                    ]);
+
+                    $expedienteUUID = (string) Str::uuid();
+
+                    DB::table('EXPEDIENTE')->insert([
+                        'UUID'             => $expedienteUUID,
+                        'ID_PACIENTE_FK'   => $idPaciente,
+                        'FECHA_APERTURA'   => now(),
+                        'STATUS'           => 'abierto',
+                        'STATUS_ATENCION'  => 'en_espera',
+                        'ORIGEN'           => 'Admisiones',
+                        'TIEMPO_ESPERA_MIN' => 0,
+                    ]);
+                }
+            }
+        });
 
         return redirect()
             ->route('ADS.Pacientes.show', $patient)
