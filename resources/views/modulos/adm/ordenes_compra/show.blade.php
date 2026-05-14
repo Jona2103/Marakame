@@ -30,12 +30,17 @@
       <div class="card-header-custom"><h5>Artículos de la Orden</h5></div>
       <div class="card-body p-0">
         <table class="table mk-table mb-0">
-          <thead><tr><th>#</th><th>Descripción</th><th>Unidad</th><th class="text-center">Cant.</th><th class="text-end">Precio Unit.</th><th class="text-end">Subtotal</th></tr></thead>
+          <thead><tr><th>#</th><th>Producto</th><th>Unidad</th><th class="text-center">Cant.</th><th class="text-end">Precio Unit.</th><th class="text-end">Subtotal</th></tr></thead>
           <tbody>
             @foreach($ordenCompra->articulos as $i => $art)
             <tr>
               <td>{{ $i+1 }}</td>
-              <td>{{ $art->descripcion }}</td>
+              <td>
+                <strong>{{ $art->nombre ?? $art->descripcion }}</strong>
+                @if($art->nombre && $art->descripcion && $art->descripcion !== $art->nombre)
+                  <small class="d-block text-muted">{{ $art->descripcion }}</small>
+                @endif
+              </td>
               <td>{{ $art->unidad }}</td>
               <td class="text-center">{{ $art->cantidad }}</td>
               <td class="text-end">${{ number_format((float)$art->precio_unitario, 2) }}</td>

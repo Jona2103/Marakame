@@ -134,10 +134,16 @@ class RecepcionAlmacenController extends Controller
         // Registrar entradas al inventario (el trigger actualiza stock_actual)
         $montoAceptado = 0.0;
         foreach ($recepcionAlmacen->articulos()->where('aceptado', true)->get() as $art) {
+            $artOC  = $art->articulo_orden_compra_id
+                ? ArticuloOrdenCompra::find($art->articulo_orden_compra_id)
+                : null;
+            $nombre = ($artOC?->nombre) ?: $art->descripcion;
+
             $item = Inventario::firstOrCreate(
-                ['nombre' => $art->descripcion],
+                ['nombre' => $nombre],
                 [
-                    'sku'          => 'SKU-' . strtoupper(substr(md5($art->descripcion), 0, 8)),
+                    'sku'          => 'SKU-' . strtoupper(substr(md5($nombre), 0, 8)),
+                    'descripcion'  => $art->descripcion,
                     'categoria'    => 'General',
                     'unidad'       => $art->unidad,
                     'stock_actual' => 0,
@@ -158,12 +164,8 @@ class RecepcionAlmacenController extends Controller
             $item->update(['ultima_fecha_restock' => now()->toDateString()]);
             $art->update(['inventario_id' => $item->id]);
 
-            // Acumular monto por artículos aceptados usando precio de la orden
-            if ($art->articulo_orden_compra_id) {
-                $artOC = ArticuloOrdenCompra::find($art->articulo_orden_compra_id);
-                if ($artOC) {
-                    $montoAceptado += $art->cantidad_recibida * (float) $artOC->precio_unitario;
-                }
+            if ($artOC) {
+                $montoAceptado += $art->cantidad_recibida * (float) $artOC->precio_unitario;
             }
         }
 
