@@ -571,7 +571,7 @@ return [
         [
             'key'   => 'recursos_materiales',
             'items' => [
-                ['label' => 'Bandeja Materiales', 'route' => 'ADM.Requisiciones.index',  'icon' => 'icon-documentos.png', 'prefix' => 'ADM.Requisiciones'],
+                ['label' => 'Requisiciones',      'route' => 'Requisiciones.index',       'icon' => 'icon-documentos.png', 'prefix' => 'Requisiciones'],
                 ['label' => 'Órdenes Compra',     'route' => 'ADM.OrdenesCompra.index',  'icon' => 'icon-documentos.png', 'prefix' => 'ADM.OrdenesCompra'],
                 ['label' => 'Suministros',        'route' => 'ADM.Suministros.index',    'icon' => 'icon-almacen.png',    'prefix' => 'ADM.Suministros'],
                 ['label' => 'Proveedores',        'route' => 'ADM.Proveedores.index',    'icon' => 'icon-documentos.png', 'prefix' => 'ADM.Proveedores'],

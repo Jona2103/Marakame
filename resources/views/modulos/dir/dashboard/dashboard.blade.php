@@ -131,7 +131,7 @@
   <h4 class="section-title"><i class="fas fa-signature me-2"></i> Pendiente de Firma / Autorización</h4>
   <div class="auth-grid">
     
-    <a href="{{ route('ADM.Requisiciones.index') }}" class="auth-card">
+    <a href="{{ route('Requisiciones.index') }}" class="auth-card">
       <div class="auth-icon ai-primary"><i class="fas fa-clipboard-list"></i></div>
       <div class="auth-val {{ $pendientes['requisiciones'] > 0 ? 'pending' : '' }}">{{ $pendientes['requisiciones'] }}</div>
       <div class="auth-lbl">Requisiciones</div>

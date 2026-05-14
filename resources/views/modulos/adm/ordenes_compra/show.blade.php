@@ -113,7 +113,7 @@
           <tr><td class="text-muted">Folio:</td><td><strong>{{ $ordenCompra->folio_orden }}</strong></td></tr>
           <tr><td class="text-muted">Requisición:</td><td>
             @if($ordenCompra->requisicion_id)
-              <a href="{{ route('ADM.Requisiciones.show', $ordenCompra->requisicion_id) }}" style="color:var(--mk-primary);text-decoration:none;">
+              <a href="{{ route('Requisiciones.show', $ordenCompra->requisicion_id) }}" style="color:var(--mk-primary);text-decoration:none;">
                 {{ $ordenCompra->requisicion->folio_requisicion ?? $ordenCompra->requisicion_id }}
               </a>
             @else

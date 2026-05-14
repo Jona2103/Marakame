@@ -62,7 +62,8 @@ class ArticuloRequisicion extends Model
         if ($this->precio_unitario === null) {
             return null;
         }
-        return number_format((float) $this->precio_unitario * (int) $this->cantidad_solicitada, 2, '.', '');
+        $qty = $this->cantidad_aprobada ?? $this->cantidad_solicitada;
+        return number_format((float) $this->precio_unitario * (int) $qty, 2, '.', '');
     }
 
     public function requisicion()

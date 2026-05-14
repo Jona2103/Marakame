@@ -12,7 +12,6 @@ use App\Http\Controllers\Modulos\ADM\PersonalController;
 use App\Http\Controllers\Modulos\ADM\ProveedorController;
 use App\Http\Controllers\Modulos\ADM\ReciboController;
 use App\Http\Controllers\Modulos\ADM\RecepcionAlmacenController;
-use App\Http\Controllers\Modulos\ADM\RequisicionController;
 use App\Http\Controllers\Modulos\ADM\TransferenciaBancariaController;
 use App\Http\Controllers\Modulos\ADM\TransferenciaProductoController;
 use App\Http\Controllers\Modulos\ModuleDashboardController;
@@ -52,16 +51,6 @@ Route::middleware(['auth'])
 
         // ── Recursos Materiales (compras + almacén) ────────────────
         Route::middleware('permission:warehouse,read')->group(function () {
-            Route::resource('Requisiciones', RequisicionController::class)
-                ->except(['edit', 'update'])
-                ->parameters(['Requisiciones' => 'requisicion']);
-            Route::post('Requisiciones/{requisicion}/aprobar/{nivel}', [RequisicionController::class, 'approve'])
-                ->name('Requisiciones.approve');
-            Route::post('Requisiciones/{requisicion}/rechazar', [RequisicionController::class, 'reject'])
-                ->name('Requisiciones.reject');
-            Route::get('Requisiciones/{requisicion}/imprimir', [RequisicionController::class, 'print'])
-                ->name('Requisiciones.print');
-
             Route::resource('OrdenesCompra', OrdenCompraController::class)
                 ->except(['edit', 'update'])
                 ->parameters(['OrdenesCompra' => 'ordenCompra']);

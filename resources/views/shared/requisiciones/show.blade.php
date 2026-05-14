@@ -446,6 +446,11 @@ $pasos = [
             </form>
             @endif
 
+            @if($requisicion->estatus === 'aprobada')
+            <a href="{{ route('Requisiciones.print', $requisicion) }}" target="_blank" class="btn btn-outline-mk btn-sm">
+                <i class="fas fa-print me-2"></i>Imprimir
+            </a>
+            @endif
             <a href="{{ route('Requisiciones.index') }}" class="btn btn-outline-mk btn-sm">
                 <i class="fas fa-arrow-left me-2"></i>Volver a Requisiciones
             </a>

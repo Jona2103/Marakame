@@ -122,7 +122,7 @@
 <div class="header">
   <div>
     <h1>Requisición de Materiales</h1>
-    <div class="subtitle">Instituto Marakame · Departamento de Administración</div>
+    <div class="subtitle">Instituto Marakame · {{ $requisicion->area_solicitante }}</div>
   </div>
   <div class="folio-box">
     <div class="label">Folio</div>

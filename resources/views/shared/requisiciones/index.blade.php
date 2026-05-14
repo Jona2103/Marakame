@@ -103,11 +103,11 @@ tr:hover .act-row { opacity:1; }
                 @endif
             </a>
             @endif
-            @if($esJefe || $esSuper)
+            @if($esJefe || $esSuper || $puedeAdmin)
             <a href="{{ route('Requisiciones.index', ['tab' => 'todas']) }}"
                class="filter-toggle {{ $tab === 'todas' ? 'active' : '' }}"
-               title="{{ $esSuper ? 'Todas las requisiciones del instituto' : 'Todas las del departamento' }}">
-                <i class="fas fa-layer-group" style="font-size:11px;"></i>{{ $esSuper ? 'Todas' : 'Depto.' }}
+               title="{{ $esSuper ? 'Todas las requisiciones del instituto' : ($puedeAdmin && !$esJefe ? 'Todas las requisiciones aprobadas por jefe de área' : 'Todas las del departamento') }}">
+                <i class="fas fa-layer-group" style="font-size:11px;"></i>{{ $esJefe && !$esSuper && !$puedeAdmin ? 'Depto.' : 'Todas' }}
             </a>
             @endif
         </div>
