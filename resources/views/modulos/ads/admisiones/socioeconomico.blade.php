@@ -71,7 +71,7 @@
       <div class="col-md-10">
         <div class="row g-3">
           <div class="col-md-4">
-            <label class="mk-label">Fecha de aplicacion del estudio socioeconomico</label>
+            <label class="mk-label">Fecha de aplicación del estudio socioeconómico</label>
             <input type="date" name="se_fecha" class="form-control"
               @if(!$editMode) min="{{ date('Y-m-d') }}" max="{{ date('Y-m-d') }}" @endif
               value="{{ old('se_fecha', $se->se_fecha ?? date('Y-m-d')) }}">

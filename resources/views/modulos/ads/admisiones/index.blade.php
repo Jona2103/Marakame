@@ -174,7 +174,7 @@ $etapas = [
     </div>
     <div class="d-flex gap-2">
       @canmodule('admissions', 'full')
-      <a href="{{ route('ADS.Estadisticas.index') }}" class="btn btn-outline-mk">
+      <a href="{{ route('ADS.Estadísticas.index') }}" class="btn btn-outline-mk">
         <i class="fas fa-chart-bar me-2"></i>Estadísticas
       </a>
       @endcanmodule
