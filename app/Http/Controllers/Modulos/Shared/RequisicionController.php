@@ -134,6 +134,17 @@ class RequisicionController extends Controller
         return in_array($rol, self::ROLES_DIRECCION, true);
     }
 
+    private function recalcularTotalEstimado(Requisicion $requisicion): ?float
+    {
+        $total = $requisicion->articulos()
+            ->where('estatus_articulo', '!=', 'rechazado')
+            ->whereNotNull('precio_unitario')
+            ->get()
+            ->sum(fn($art) => (float) $art->precio_unitario * (int) ($art->cantidad_aprobada ?? $art->cantidad_solicitada));
+
+        return $total > 0 ? $total : null;
+    }
+
     public function index(Request $request)
     {
         $user           = auth()->user();
@@ -189,8 +200,14 @@ class RequisicionController extends Controller
                 $query->where('estatus', 'pendiente_direccion');
                 break;
             case 'todas':
-                abort_if(! ($esJefe || $esSuper), 403);
-                if (! $esSuper) {
+                abort_if(! ($esSuper || $esJefe || $puedeAdmin), 403);
+                if ($esSuper) {
+                    // ve todo
+                } elseif ($puedeAdmin) {
+                    // RM / adm: ve todo lo que ya pasó el nivel de jefe
+                    $query->whereNotIn('estatus', ['borrador', 'pendiente_jefe']);
+                } else {
+                    // jefe sin acceso admin: solo su área
                     $query->where('area_solicitante', $areaUser['nombre']);
                 }
                 break;
@@ -467,6 +484,7 @@ class RequisicionController extends Controller
                 'jefe_area_aprobado_en' => now(),
                 'jefe_area_usuario_id'  => $userId,
                 'estatus'               => 'pendiente_administracion',
+                'total_estimado'        => $this->recalcularTotalEstimado($requisicion),
             ]);
         });
 
@@ -591,6 +609,7 @@ class RequisicionController extends Controller
                 'administracion_usuario_id'  => $userId,
                 'administracion_aprobado_en' => now(),
                 'estatus'                    => 'pendiente_jefa_adm',
+                'total_estimado'             => $this->recalcularTotalEstimado($requisicion),
             ]);
         });
 
@@ -682,6 +701,7 @@ class RequisicionController extends Controller
                 'jefa_adm_usuario_id'  => $userId,
                 'jefa_adm_aprobado_en' => now(),
                 'estatus'              => 'pendiente_direccion',
+                'total_estimado'       => $this->recalcularTotalEstimado($requisicion),
             ]);
         });
 
@@ -773,6 +793,7 @@ class RequisicionController extends Controller
                 'direccion_usuario_id'  => $userId,
                 'direccion_aprobado_en' => now(),
                 'estatus'               => 'aprobada',
+                'total_estimado'        => $this->recalcularTotalEstimado($requisicion),
             ]);
         });
 
@@ -796,6 +817,22 @@ class RequisicionController extends Controller
 
         return redirect()->route('Requisiciones.index')
             ->with('success', "Borrador {$folio} eliminado.");
+    }
+
+    public function print(Requisicion $requisicion)
+    {
+        abort_if($requisicion->estatus !== 'aprobada', 403, 'El PDF solo está disponible cuando la requisición ha sido aprobada por todos los niveles.');
+
+        $requisicion->load(
+            'articulos.suministro',
+            'jefeArea.personal',
+            'administracion.personal',
+            'jefaAdm.personal',
+            'direccion.personal',
+            'creadoPor.personal'
+        );
+
+        return view('shared.requisiciones.print', compact('requisicion'));
     }
 
     public function quickStoreSuministro(Request $request): JsonResponse

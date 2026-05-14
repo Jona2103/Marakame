@@ -371,7 +371,7 @@ class ModuleDashboardController extends Controller
             links: [
                 ['label' => 'Recibos',                'route' => 'ADM.Recibos.index',                'icon' => 'fa-file-invoice-dollar'],
                 ['label' => 'Facturas Globales',      'route' => 'ADM.FacturasGlobales.index',       'icon' => 'fa-file-alt'],
-                ['label' => 'Requisiciones',          'route' => 'ADM.Requisiciones.index',          'icon' => 'fa-clipboard-list'],
+                ['label' => 'Requisiciones',          'route' => 'Requisiciones.index',              'icon' => 'fa-clipboard-list'],
                 ['label' => 'Órdenes de Compra',      'route' => 'ADM.OrdenesCompra.index',          'icon' => 'fa-shopping-cart'],
                 ['label' => 'Recepciones Almacén',    'route' => 'ADM.RecepcionesAlmacen.index',     'icon' => 'fa-boxes'],
                 ['label' => 'Inventario',             'route' => 'ADM.Inventario.index',             'icon' => 'fa-warehouse'],

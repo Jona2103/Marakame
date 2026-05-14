@@ -53,6 +53,8 @@ Route::prefix('Marakame')->group(function () {
             ->name('Requisiciones.approveDireccion');
         Route::post('Requisiciones/{requisicion}/rechazar', [SharedRequisicionController::class, 'reject'])
             ->name('Requisiciones.reject');
+        Route::get('Requisiciones/{requisicion}/imprimir', [SharedRequisicionController::class, 'print'])
+            ->name('Requisiciones.print');
         Route::post('Requisiciones/suministros/quick-store', [SharedRequisicionController::class, 'quickStoreSuministro'])
             ->name('Requisiciones.Suministros.quickStore');
     });

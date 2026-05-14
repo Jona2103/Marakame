@@ -28,7 +28,7 @@
             <td>{{ $o->proveedor_nombre }}</td>
             <td>
               @if($o->requisicion_id)
-                <a href="{{ route('ADM.Requisiciones.show', $o->requisicion_id) }}" style="color:var(--mk-primary);text-decoration:none;">
+                <a href="{{ route('Requisiciones.show', $o->requisicion_id) }}" style="color:var(--mk-primary);text-decoration:none;">
                   {{ $o->requisicion->folio_requisicion ?? $o->requisicion_id }}
                 </a>
               @else
