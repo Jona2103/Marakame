@@ -214,14 +214,16 @@ class RequisicionController extends Controller
         $jefe     = call_user_func([Personal::class, $areaUser['jefe_method']]);
 
         $suministros = Suministro::activos()
+            ->categoriasNoMedicas()
             ->orderBy('categoria')
             ->orderBy('nombre')
             ->get(['id', 'clave', 'nombre', 'categoria', 'unidad', 'descripcion', 'precio_referencia']);
 
-        $esJefe = $this->esJefeDeArea($areaUser);
+        $esJefe              = $this->esJefeDeArea($areaUser);
+        $categoriasNoMedicas = Suministro::CATEGORIAS_NO_MEDICAS;
 
         return view('shared.requisiciones.create', compact(
-            'suministros', 'areaUser', 'esJefe', 'jefe'
+            'suministros', 'areaUser', 'esJefe', 'jefe', 'categoriasNoMedicas'
         ));
     }
 
@@ -233,7 +235,7 @@ class RequisicionController extends Controller
         $accion   = $request->input('accion', 'enviar');
 
         $rules = [
-            'justificacion'               => ['required', 'string', 'min:10'],
+            'justificacion'               => ['nullable', 'string'],
             'articulos'                   => ['required', 'array', 'min:1'],
             'articulos.*.nombre_producto' => ['required', 'string', 'max:200'],
             'articulos.*.unidad'          => ['required', 'string', 'max:50'],
@@ -247,8 +249,6 @@ class RequisicionController extends Controller
             : ['nullable', 'date', 'after_or_equal:today'];
 
         $validated = $request->validate($rules, [
-            'justificacion.required'               => 'La justificación es obligatoria.',
-            'justificacion.min'                    => 'La justificación debe tener al menos 10 caracteres.',
             'fecha_necesaria.required'             => 'La fecha necesaria es obligatoria al enviar.',
             'fecha_necesaria.after_or_equal'       => 'La fecha necesaria no puede ser anterior a hoy.',
             'articulos.required'                   => 'Agrega al menos un artículo a la requisición.',
@@ -800,27 +800,21 @@ class RequisicionController extends Controller
 
     public function quickStoreSuministro(Request $request): JsonResponse
     {
-        $categorias = Suministro::CATEGORIAS;
-
         $validated = $request->validate([
-            'clave'             => ['required', 'string', 'max:30', 'unique:suministros,clave'],
             'nombre'            => ['required', 'string', 'max:255'],
             'descripcion'       => ['nullable', 'string', 'max:1000'],
-            'categoria'         => ['required', 'string', 'in:' . implode(',', $categorias)],
+            'categoria'         => ['required', 'string', 'in:' . implode(',', Suministro::CATEGORIAS_NO_MEDICAS)],
             'unidad'            => ['required', 'string', 'max:50'],
             'precio_referencia' => ['nullable', 'numeric', 'min:0'],
         ], [
-            'clave.required'     => 'La clave es obligatoria.',
-            'clave.unique'       => 'Ya existe un suministro con esa clave.',
-            'clave.max'          => 'La clave no puede tener más de 30 caracteres.',
             'nombre.required'    => 'El nombre del artículo es obligatorio.',
             'categoria.required' => 'Selecciona una categoría.',
-            'categoria.in'       => 'La categoría no es válida.',
+            'categoria.in'       => 'La categoría no es válida para este departamento.',
             'unidad.required'    => 'La unidad de medida es obligatoria.',
         ]);
 
         $suministro = Suministro::create([
-            'clave'             => $validated['clave'],
+            'clave'             => Suministro::generarClave($validated['categoria']),
             'nombre'            => $validated['nombre'],
             'descripcion'       => $validated['descripcion'] ?? null,
             'categoria'         => $validated['categoria'],

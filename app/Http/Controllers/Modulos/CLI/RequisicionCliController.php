@@ -63,12 +63,15 @@ class RequisicionCliController extends Controller
         $jefeClinIco   = Personal::jefeClinicoActivo();
 
         $suministros = Suministro::activos()
+            ->categoriasNoMedicas()
             ->orderBy('categoria')
             ->orderBy('nombre')
             ->get(['id', 'clave', 'nombre', 'categoria', 'unidad', 'descripcion', 'precio_referencia']);
 
+        $categoriasNoMedicas = Suministro::CATEGORIAS_NO_MEDICAS;
+
         return view('modulos.cli.requisiciones.create', compact(
-            'suministros', 'esJefeClinIco', 'jefeClinIco'
+            'suministros', 'esJefeClinIco', 'jefeClinIco', 'categoriasNoMedicas'
         ));
     }
 

@@ -22,14 +22,7 @@
         <div class="card-header-custom"><h5><i class="fas fa-box me-2 text-muted"></i>Datos del Artículo</h5></div>
         <div class="card-body">
           <div class="row g-3">
-            <div class="col-md-4">
-              <label class="form-label">Clave *</label>
-              <input type="text" name="clave" class="form-control @error('clave') is-invalid @enderror"
-                     value="{{ old('clave') }}" required maxlength="30"
-                     style="text-transform:uppercase;" placeholder="LIM-001">
-              @error('clave')<div class="invalid-feedback">{{ $message }}</div>@enderror
-            </div>
-            <div class="col-md-8">
+            <div class="col-12">
               <label class="form-label">Nombre *</label>
               <input type="text" name="nombre" class="form-control @error('nombre') is-invalid @enderror"
                      value="{{ old('nombre') }}" required placeholder="Ej: Jabón antibacterial 1L">
@@ -83,18 +76,12 @@
 
   <div class="col-lg-5">
     <div class="content-card">
-      <div class="card-header-custom"><h5><i class="fas fa-info-circle me-2 text-muted"></i>Guía de claves</h5></div>
+      <div class="card-header-custom"><h5><i class="fas fa-info-circle me-2 text-muted"></i>Clave del artículo</h5></div>
       <div class="card-body">
-        <p class="text-muted small mb-2">Formato recomendado: <strong>CATEGORIA-NNN</strong></p>
-        <table class="table table-sm table-borderless mb-0" style="font-size:12px;">
-          <tr><td class="text-muted">Limpieza</td><td><code>LIM-001</code></td></tr>
-          <tr><td class="text-muted">Papelería</td><td><code>PAP-001</code></td></tr>
-          <tr><td class="text-muted">Insumos médicos</td><td><code>MED-001</code></td></tr>
-          <tr><td class="text-muted">Alimentos</td><td><code>ALI-001</code></td></tr>
-          <tr><td class="text-muted">Mantenimiento</td><td><code>MAN-001</code></td></tr>
-          <tr><td class="text-muted">Literatura</td><td><code>LIT-001</code></td></tr>
-          <tr><td class="text-muted">Medallas/reconocimientos</td><td><code>MED-001</code></td></tr>
-        </table>
+        <p class="text-muted small mb-0">
+          La clave se genera automáticamente según la categoría seleccionada
+          con el formato <strong>PREFIJO-NNN</strong> (ej. <code>PAP-001</code>, <code>ALI-003</code>).
+        </p>
       </div>
     </div>
   </div>

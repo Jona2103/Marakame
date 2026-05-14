@@ -504,14 +504,7 @@ $catalogoJson = $suministros->map(function($s) {
         <div id="qsError" class="alert alert-danger py-2 px-3 mb-3"
              style="display:none;font-size:12px;border-radius:8px;"></div>
         <div class="row g-3">
-          <div class="col-md-6">
-            <label class="form-label" style="font-size:12px;font-weight:600;">
-              Clave <span class="text-danger">*</span>
-            </label>
-            <input type="text" id="qsClave" class="form-control form-control-sm"
-                   maxlength="30" placeholder="MED-001">
-          </div>
-          <div class="col-md-6">
+          <div class="col-12">
             <label class="form-label" style="font-size:12px;font-weight:600;">
               Categoría <span class="text-danger">*</span>
             </label>
@@ -896,7 +889,6 @@ function openQuickStoreModal(nombreIni) {
     activeRowForQuickStore = document.querySelector('#artBody .art-row:focus-within')
         || document.querySelector('#artBody .art-row:last-child');
     document.getElementById('qsNombre').value      = nombreIni || '';
-    document.getElementById('qsClave').value       = '';
     document.getElementById('qsCategoria').value   = '';
     document.getElementById('qsUnidad').value      = '';
     document.getElementById('qsPrecio').value      = '';
@@ -917,7 +909,6 @@ async function submitQuickStore() {
 
     const payload = {
         _token:             document.querySelector('meta[name="csrf-token"]').content,
-        clave:              document.getElementById('qsClave').value.trim(),
         nombre:             document.getElementById('qsNombre').value.trim(),
         descripcion:        document.getElementById('qsDescripcion').value.trim() || null,
         categoria:          document.getElementById('qsCategoria').value,

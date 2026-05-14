@@ -43,15 +43,14 @@ class SuministroController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'clave'             => 'required|string|max:30|unique:suministros,clave',
             'nombre'            => 'required|string|max:255',
             'descripcion'       => 'nullable|string',
-            'categoria'         => 'required|string|max:100',
+            'categoria'         => 'required|string|in:' . implode(',', Suministro::CATEGORIAS),
             'unidad'            => 'required|string|max:50',
             'precio_referencia' => 'nullable|numeric|min:0',
         ]);
 
-        $validated['clave']  = strtoupper($validated['clave']);
+        $validated['clave']  = Suministro::generarClave($validated['categoria']);
         $validated['activo'] = true;
 
         Suministro::create($validated);
@@ -115,27 +114,21 @@ class SuministroController extends Controller
             || $user->hasPermission('admissions', 'full');
         abort_if(! $autorizado, 403);
 
-        $categorias = Suministro::CATEGORIAS;
-
         $validated = $request->validate([
-            'clave'             => ['required', 'string', 'max:30', 'unique:suministros,clave'],
             'nombre'            => ['required', 'string', 'max:255'],
             'descripcion'       => ['nullable', 'string', 'max:1000'],
-            'categoria'         => ['required', 'string', 'in:' . implode(',', $categorias)],
+            'categoria'         => ['required', 'string', 'in:' . implode(',', Suministro::CATEGORIAS_NO_MEDICAS)],
             'unidad'            => ['required', 'string', 'max:50'],
             'precio_referencia' => ['nullable', 'numeric', 'min:0'],
         ], [
-            'clave.required'     => 'La clave es obligatoria.',
-            'clave.unique'       => 'Ya existe un suministro con esa clave.',
-            'clave.max'          => 'La clave no puede tener más de 30 caracteres.',
             'nombre.required'    => 'El nombre del artículo es obligatorio.',
             'categoria.required' => 'Selecciona una categoría.',
-            'categoria.in'       => 'La categoría no es válida.',
+            'categoria.in'       => 'La categoría no es válida para este departamento.',
             'unidad.required'    => 'La unidad de medida es obligatoria.',
         ]);
 
         $suministro = Suministro::create([
-            'clave'             => strtoupper($validated['clave']),
+            'clave'             => Suministro::generarClave($validated['categoria']),
             'nombre'            => $validated['nombre'],
             'descripcion'       => $validated['descripcion'] ?? null,
             'categoria'         => $validated['categoria'],

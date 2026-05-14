@@ -216,7 +216,7 @@ $catalogoJson = $suministros->map(function($s) {
     {{-- Justificación --}}
     <div class="content-card animate-in animate-delay-1 mb-3">
       <div class="card-header-custom">
-        <h5><i class="fas fa-align-left me-2 text-muted"></i>Justificación <span style="font-size:11px;font-weight:400;color:var(--mk-text-secondary);">(obligatoria)</span></h5>
+        <h5><i class="fas fa-align-left me-2 text-muted"></i>Justificación <span style="font-size:11px;font-weight:400;color:var(--mk-text-secondary);">(Opcional)</span></h5>
       </div>
       <div class="card-body">
         <textarea id="justificacion" name="justificacion" rows="4"
@@ -228,7 +228,7 @@ $catalogoJson = $suministros->map(function($s) {
           <div class="invalid-feedback">{{ $message }}</div>
         @enderror
         <div id="just_hint" style="font-size:11px;color:var(--mk-text-secondary);margin-top:6px;">
-          Mínimo 10 caracteres. Incluye el uso previsto y la urgencia de la solicitud.
+          Incluye el uso previsto y la urgencia de la solicitud (opcional).
         </div>
       </div>
     </div>
@@ -421,20 +421,13 @@ $catalogoJson = $suministros->map(function($s) {
         <div id="qsError" class="alert alert-danger py-2 px-3 mb-3"
              style="display:none;font-size:12px;border-radius:8px;"></div>
         <div class="row g-3">
-          <div class="col-md-6">
-            <label class="form-label" style="font-size:12px;font-weight:600;">
-              Clave <span class="text-danger">*</span>
-            </label>
-            <input type="text" id="qsClave" class="form-control form-control-sm"
-                   maxlength="30" placeholder="ADS-001">
-          </div>
-          <div class="col-md-6">
+          <div class="col-12">
             <label class="form-label" style="font-size:12px;font-weight:600;">
               Categoría <span class="text-danger">*</span>
             </label>
             <select id="qsCategoria" class="form-select form-select-sm">
               <option value="">Selecciona...</option>
-              @foreach(\App\Models\Suministro::CATEGORIAS as $cat)
+              @foreach($categoriasNoMedicas as $cat)
               <option value="{{ $cat }}">{{ $cat }}</option>
               @endforeach
             </select>
@@ -805,7 +798,6 @@ function openQuickStoreModal(nombreIni) {
     activeRowForQuickStore = document.querySelector('#artBody .art-row:focus-within')
         || document.querySelector('#artBody .art-row:last-child');
     document.getElementById('qsNombre').value      = nombreIni || '';
-    document.getElementById('qsClave').value       = '';
     document.getElementById('qsCategoria').value   = '';
     document.getElementById('qsUnidad').value      = '';
     document.getElementById('qsPrecio').value      = '';
@@ -826,7 +818,6 @@ async function submitQuickStore() {
 
     const payload = {
         _token:             document.querySelector('meta[name="csrf-token"]').content,
-        clave:              document.getElementById('qsClave').value.trim(),
         nombre:             document.getElementById('qsNombre').value.trim(),
         descripcion:        document.getElementById('qsDescripcion').value.trim() || null,
         categoria:          document.getElementById('qsCategoria').value,
