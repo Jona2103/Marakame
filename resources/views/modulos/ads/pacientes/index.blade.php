@@ -139,7 +139,7 @@ tr:hover .act-row { opacity: 1; }
             <th style="width:110px;">Folio</th>
             <th>Paciente</th>
             <th style="width:70px;">Edad</th>
-            <th style="width:110px;">Diagnostico</th>
+            <th style="width:110px;">Diagnóstico</th>
             <th style="width:110px;">Estatus</th>
             <th style="width:100px;">Registrado</th>
             <th style="width:90px;text-align:center;">Acciones</th>
