@@ -11,7 +11,7 @@ class ArticuloOrdenCompra extends Model
     protected $fillable = [
         'orden_compra_id', 'articulo_requisicion_id',
         'proveedor_id', 'proveedor_nombre', 'proveedor_rfc',
-        'descripcion', 'unidad', 'cantidad', 'precio_unitario', 'subtotal',
+        'nombre', 'descripcion', 'unidad', 'cantidad', 'precio_unitario', 'subtotal',
     ];
 
     protected function casts(): array
