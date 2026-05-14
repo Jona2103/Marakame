@@ -23,6 +23,40 @@ class Suministro extends Model
         'Otros',
     ];
 
+    const CATEGORIAS_NO_MEDICAS = [
+        'Papelería',
+        'Artículos de Aseo',
+        'Alimentos',
+        'Ferretería',
+        'Mobiliario',
+        'Electrónica',
+        'Otros',
+    ];
+
+    private static array $PREFIJOS_CLAVE = [
+        'Insumos Médicos'   => 'MED',
+        'Papelería'         => 'PAP',
+        'Artículos de Aseo' => 'ASE',
+        'Alimentos'         => 'ALI',
+        'Ferretería'        => 'FER',
+        'Mobiliario'        => 'MOB',
+        'Electrónica'       => 'ELE',
+        'Otros'             => 'OTR',
+    ];
+
+    public static function generarClave(string $categoria): string
+    {
+        $prefix = self::$PREFIJOS_CLAVE[$categoria] ?? 'OTR';
+        $last   = static::where('clave', 'like', "{$prefix}-%")
+            ->orderByDesc('clave')
+            ->value('clave');
+        $num = ($last && preg_match('/(\d+)$/', $last, $m)) ? (int)$m[1] + 1 : 1;
+        do {
+            $clave = sprintf('%s-%03d', $prefix, $num++);
+        } while (static::where('clave', $clave)->exists());
+        return $clave;
+    }
+
     protected $table = 'suministros';
 
     protected $fillable = [

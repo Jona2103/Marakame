@@ -74,15 +74,17 @@ class RequisicionController extends Controller
         abort_if(! auth()->user()->hasPermission('admissions', 'full'), 403);
 
         $suministros = Suministro::activos()
+            ->categoriasNoMedicas()
             ->orderBy('categoria')
             ->orderBy('nombre')
             ->get(['id', 'clave', 'nombre', 'categoria', 'unidad', 'descripcion', 'precio_referencia']);
 
-        $esJefa          = $this->esJefaAdmisiones();
-        $jefaAdmisiones  = Personal::jefaAdmisionesActiva();
+        $esJefa              = $this->esJefaAdmisiones();
+        $jefaAdmisiones      = Personal::jefaAdmisionesActiva();
+        $categoriasNoMedicas = Suministro::CATEGORIAS_NO_MEDICAS;
 
         return view('modulos.ads.requisiciones.create', compact(
-            'suministros', 'esJefa', 'jefaAdmisiones'
+            'suministros', 'esJefa', 'jefaAdmisiones', 'categoriasNoMedicas'
         ));
     }
 
@@ -93,7 +95,7 @@ class RequisicionController extends Controller
         $esJefa = $this->esJefaAdmisiones();
 
         $validated = $request->validate([
-            'justificacion'               => ['required', 'string', 'min:10'],
+            'justificacion'               => ['nullable', 'string'],
             'fecha_necesaria'             => ['required', 'date', 'after_or_equal:today'],
             'articulos'                   => ['required', 'array', 'min:1'],
             'articulos.*.nombre_producto' => ['required', 'string', 'max:200'],
@@ -105,8 +107,6 @@ class RequisicionController extends Controller
         ], [
             'fecha_necesaria.required'             => 'La fecha necesaria es obligatoria.',
             'fecha_necesaria.after_or_equal'       => 'La fecha necesaria no puede ser anterior a hoy.',
-            'justificacion.required'               => 'La justificación es obligatoria.',
-            'justificacion.min'                    => 'La justificación debe tener al menos 10 caracteres.',
             'articulos.required'                   => 'Agrega al menos un artículo a la requisición.',
             'articulos.min'                        => 'Agrega al menos un artículo a la requisición.',
             'articulos.*.nombre_producto.required' => 'El nombre del artículo es obligatorio.',
@@ -342,27 +342,21 @@ class RequisicionController extends Controller
     {
         abort_if(! auth()->user()->hasPermission('admissions', 'full'), 403);
 
-        $categorias = Suministro::CATEGORIAS;
-
         $validated = $request->validate([
-            'clave'             => ['required', 'string', 'max:30', 'unique:suministros,clave'],
             'nombre'            => ['required', 'string', 'max:255'],
             'descripcion'       => ['nullable', 'string', 'max:1000'],
-            'categoria'         => ['required', 'string', 'in:' . implode(',', $categorias)],
+            'categoria'         => ['required', 'string', 'in:' . implode(',', Suministro::CATEGORIAS_NO_MEDICAS)],
             'unidad'            => ['required', 'string', 'max:50'],
             'precio_referencia' => ['nullable', 'numeric', 'min:0'],
         ], [
-            'clave.required'     => 'La clave es obligatoria.',
-            'clave.unique'       => 'Ya existe un suministro con esa clave.',
-            'clave.max'          => 'La clave no puede tener más de 30 caracteres.',
             'nombre.required'    => 'El nombre del artículo es obligatorio.',
             'categoria.required' => 'Selecciona una categoría.',
-            'categoria.in'       => 'La categoría no es válida.',
+            'categoria.in'       => 'La categoría no es válida para este departamento.',
             'unidad.required'    => 'La unidad de medida es obligatoria.',
         ]);
 
         $suministro = Suministro::create([
-            'clave'             => $validated['clave'],
+            'clave'             => Suministro::generarClave($validated['categoria']),
             'nombre'            => $validated['nombre'],
             'descripcion'       => $validated['descripcion'] ?? null,
             'categoria'         => $validated['categoria'],
