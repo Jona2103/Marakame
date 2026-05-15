@@ -35,9 +35,11 @@ tr:hover .tbl-act { opacity:1; }
         </ol>
       </nav>
     </div>
+    @canWrite
     <a href="{{ route('CLI.Planes.create') }}" class="btn btn-primary-mk">
       <i class="fas fa-plus me-2"></i>Nuevo Plan
     </a>
+    @endcanWrite
   </div>
 </div>
 
@@ -131,11 +133,13 @@ tr:hover .tbl-act { opacity:1; }
                    data-bs-toggle="tooltip" data-bs-placement="top" title="Ver plan">
                   <i class="fas fa-eye"></i>
                 </a>
+                @canWrite
                 <a href="{{ route('CLI.Planes.edit', $plan) }}"
                    class="tbl-btn tb-edit"
                    data-bs-toggle="tooltip" data-bs-placement="top" title="Editar plan">
                   <i class="fas fa-pen"></i>
                 </a>
+                @endcanWrite
               </div>
             </td>
           </tr>

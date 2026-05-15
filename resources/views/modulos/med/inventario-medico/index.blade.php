@@ -15,12 +15,14 @@
     </nav>
   </div>
   <div class="d-flex gap-2">
+    @canWrite
     <a href="{{ route('MED.InventarioMedico.dispense.create') }}" class="btn btn-light shadow-sm px-4 rounded-pill d-flex align-items-center" style="color: var(--mk-primary-dark);">
       <i class="fas fa-hand-holding-medical me-2"></i>Dispensar
     </a>
     <a href="{{ route('MED.InventarioMedico.create') }}" class="btn btn-primary-mk shadow-sm px-4 rounded-pill d-flex align-items-center">
       <i class="fas fa-plus me-2"></i>Nuevo Ítem
     </a>
+    @endcanWrite
   </div>
 </div>
 
@@ -92,6 +94,7 @@
                 <a href="{{ route('MED.InventarioMedico.kardex', $item) }}" class="act-btn" title="Kardex">
                   <i class="fas fa-history"></i>
                 </a>
+                @canWrite
                 <a href="{{ route('MED.InventarioMedico.edit', $item) }}" class="act-btn ab-edit" title="Editar">
                   <i class="fas fa-pen"></i>
                 </a>
@@ -102,6 +105,7 @@
                       <i class="fas fa-trash"></i>
                     </button>
                 </form>
+                @endcanWrite
               </div>
             </td>
           </tr>
@@ -115,9 +119,11 @@
               <div style="font-size:12px;color:var(--mk-text-secondary);margin-bottom:15px;">
                 Aún no has agregado medicamentos o materiales al inventario.
               </div>
+              @canWrite
               <a href="{{ route('MED.InventarioMedico.create') }}" class="btn btn-primary-mk btn-sm px-3 rounded-pill">
                 <i class="fas fa-plus me-1"></i>Registrar el primero
               </a>
+              @endcanWrite
             </td>
           </tr>
           @endforelse

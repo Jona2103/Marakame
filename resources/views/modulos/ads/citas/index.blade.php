@@ -4,6 +4,7 @@
 
 @push('styles')
 <style>
+[x-cloak] { display: none !important; }
 :root {
   --cit-success: #3E8E5E;
   --cit-warning: #C88A3A;
@@ -43,14 +44,17 @@
   border: 1px solid transparent; transition: all .15s; padding: 3px 0 5px;
 }
 .mini-cal-day:hover { background: var(--mk-bg); border-color: #DEE2E6; }
-.mini-cal-day.other { color: var(--mk-text-light); opacity: .45; pointer-events: none; }
+.mini-cal-day.other { color: var(--mk-text-light); pointer-events: none; }
 .mini-cal-day.today { border-color: var(--mk-accent); background: rgba(196,168,130,.12); font-weight: 700; }
 .mini-cal-day.selected {
   background: var(--mk-primary); color: #fff; font-weight: 700;
   border-color: var(--mk-primary); box-shadow: 0 4px 10px rgba(139,26,43,.3);
 }
-.mini-cal-day.past:not(.today):not(.selected) { opacity: .4; }
+.mini-cal-day.past:not(.today):not(.selected) { opacity: .5; }
 .mini-cal-day.past:not(.today):not(.selected):hover { background: transparent; border-color: transparent; }
+.mini-cal-day:focus-visible { outline: 2px solid var(--mk-primary); outline-offset: 2px; }
+.workload-bar:focus-visible { outline: 2px solid var(--mk-primary); outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 .dot-row { display: flex; gap: 2px; margin-top: 3px; min-height: 4px; }
 .dot-row .dot { width: 4px; height: 4px; border-radius: 50%; }
 .d-agendada { background: var(--mk-primary); }
@@ -506,6 +510,8 @@
      x-init="init()"
      @keydown.escape.window="modalNuevaCita = false; modalVisita = false">
 
+  <div role="status" aria-live="polite" aria-atomic="true" class="sr-only" x-text="liveMsg"></div>
+
   <form x-ref="statusForm" method="POST" style="display:none">
     @csrf
     <input type="hidden" name="_method" value="PATCH">
@@ -522,6 +528,7 @@
   {{-- ── Page Header ── --}}
   <div class="page-header">
     <div class="d-flex justify-content-end align-items-center flex-wrap gap-3">
+      @canWrite
       <template x-if="activeTab === 'visitas'">
         <button class="btn btn-primary-mk" @click="modalVisita = true; visitaTab = 'informacion'" type="button"
           style="background:var(--cit-success);border-color:var(--cit-success);">
@@ -535,6 +542,7 @@
           <i class="fas fa-plus me-2"></i>Nueva cita
         </button>
       </template>
+      @endcanWrite
     </div>
   </div>
 
@@ -552,9 +560,9 @@
       <div class="avisos-head">
         <div class="avisos-title" @click="avisosOpen = !avisosOpen" style="cursor:pointer">
           <i class="fas fa-bell" style="color:var(--mk-primary);"></i>
-          <span>Próximos acuerdos</span>
+          <span>Avisos de seguimiento</span>
           <span class="avisos-count"
-            x-text="avisosFiltrados(avisos.proximos).length + ' próximo' + (avisosFiltrados(avisos.proximos).length !== 1 ? 's' : '')"
+            x-text="avisosFiltrados(avisos.proximos).length + ' aviso' + (avisosFiltrados(avisos.proximos).length !== 1 ? 's' : '')"
             style="background:var(--mk-primary);color:#fff"></span>
         </div>
         <div style="display:flex;align-items:center;gap:8px">
@@ -586,10 +594,10 @@
                 </div>
               </div>
               <div class="aviso-actions-sm">
-                <button type="button" class="aviso-btn-icon primary" title="Marcar cumplido" @click="marcarCumplido(a, true)">
+                <button type="button" class="aviso-btn-icon primary" aria-label="Marcar cumplido" @click="marcarCumplido(a, true)">
                   <i class="fas fa-check"></i>
                 </button>
-                <a class="aviso-btn-icon ghost" title="Ver registro" :href="rutaEditar(a.id_llamada)">
+                <a class="aviso-btn-icon ghost" aria-label="Ver registro" :href="rutaEditar(a.id_llamada)">
                   <i class="fas fa-eye"></i>
                 </a>
               </div>
@@ -623,13 +631,20 @@
         <div class="mini-cal-dows">
           <template x-for="d in DOWS"><div class="mini-cal-dow" x-text="d"></div></template>
         </div>
-        <div class="mini-cal-days">
+        <div class="mini-cal-days" role="grid" :aria-label="MONTHS[curMonth] + ' ' + curYear">
           <template x-for="cell in calCells()">
             <div class="mini-cal-day"
+              role="button"
+              :tabindex="cell.other ? '-1' : '0'"
               :class="{ 'other': cell.other, 'today': cell.dateStr === hoy, 'selected': cell.dateStr === selectedDate, 'past': cell.past }"
-              @click="seleccionarFecha(cell.dateStr)">
-              <span x-text="cell.d"></span>
-              <div class="dot-row">
+              :aria-label="labelFecha(cell)"
+              :aria-current="cell.dateStr === hoy ? 'date' : null"
+              :aria-pressed="cell.dateStr === selectedDate"
+              @click="seleccionarFecha(cell.dateStr)"
+              @keydown.enter.prevent="seleccionarFecha(cell.dateStr)"
+              @keydown.space.prevent="seleccionarFecha(cell.dateStr)">
+              <span x-text="cell.d" aria-hidden="true"></span>
+              <div class="dot-row" aria-hidden="true">
                 <template x-for="s in cell.dots"><span class="dot" :class="'d-' + s"></span></template>
               </div>
             </div>
@@ -654,8 +669,14 @@
         <div class="workload-bars">
           <template x-for="(bar, i) in weekBars()">
             <div class="workload-bar" :class="{ 'active': bar.dateStr === selectedDate }"
+              role="button"
+              tabindex="0"
+              :aria-label="'Día ' + bar.day + ', ' + bar.count + ' cita' + (bar.count !== 1 ? 's' : '')"
+              :aria-pressed="bar.dateStr === selectedDate"
               :style="'height: ' + bar.pct + '%'"
-              @click="seleccionarFecha(bar.dateStr)"></div>
+              @click="seleccionarFecha(bar.dateStr)"
+              @keydown.enter.prevent="seleccionarFecha(bar.dateStr)"
+              @keydown.space.prevent="seleccionarFecha(bar.dateStr)"></div>
           </template>
         </div>
         <div class="workload-labels">
@@ -714,9 +735,9 @@
           </div>
         </div>
         <div class="view-switcher">
-          <template x-for="v in ['Día','Semana','Mes']">
-            <button class="view-btn" :class="{ 'active': v === activeView }" @click="activeView = v" x-text="v" type="button"></button>
-          </template>
+          <button class="view-btn active" type="button">Día</button>
+          <button class="view-btn" type="button" disabled title="Próximamente" style="opacity:.4;cursor:not-allowed">Semana</button>
+          <button class="view-btn" type="button" disabled title="Próximamente" style="opacity:.4;cursor:not-allowed">Mes</button>
         </div>
       </div>
 
@@ -739,10 +760,10 @@
                     <div class="ac-tipo" x-text="a.tipoLabel"></div>
                   </div>
                   <div class="ac-actions">
-                    <button type="button" class="ac-btn" title="Marcar cumplido" @click="marcarCumplido(a, true)">
+                    <button type="button" class="ac-btn" aria-label="Marcar cumplido" @click="marcarCumplido(a, true)">
                       <i class="fas fa-check"></i>
                     </button>
-                    <a class="ac-btn" title="Ver registro" :href="rutaEditar(a.id_llamada)">
+                    <a class="ac-btn" aria-label="Ver registro" :href="rutaEditar(a.id_llamada)">
                       <i class="fas fa-eye"></i>
                     </a>
                   </div>
@@ -840,10 +861,12 @@
             </div>
           </div>
         </div>
+        @canWrite
         <button class="btn btn-sm" style="background:var(--cit-success);color:#fff;font-size:12px;font-weight:600;"
           @click="modalVisita = true; visitaTab = 'informacion'" type="button">
           <i class="fas fa-plus me-1"></i>Registrar llegada
         </button>
+        @endcanWrite
       </div>
 
       <div style="padding:0 0 8px">
@@ -866,10 +889,12 @@
             <i class="fas fa-door-open" style="font-size:36px;color:var(--cit-success);opacity:.4;"></i>
             <h4>Sin llegadas registradas</h4>
             <p style="font-size:12px;">No hay visitas sin cita para este día.</p>
+            @canWrite
             <button class="btn btn-sm" style="background:var(--cit-success);color:#fff;font-size:12px;font-weight:600;margin-top:8px;"
               @click="modalVisita = true; visitaTab = 'informacion'" type="button">
               <i class="fas fa-plus me-1"></i>Registrar primera llegada
             </button>
+            @endcanWrite
           </div>
         </template>
 
@@ -981,6 +1006,7 @@
           </div>
 
           {{-- Actions --}}
+          @canWrite
           <div class="detail-actions">
             <template x-if="citaSeleccionada.fecha < hoy">
               <div style="grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:10px 12px;background:rgba(0,0,0,.04);border-radius:var(--mk-radius);color:var(--mk-text-secondary);font-size:12px;font-weight:600;">
@@ -1079,6 +1105,7 @@
               </div>
             </template>
           </div>
+          @endcanWrite
 
           {{-- Bitácora --}}
           <div class="bitacora-section">
@@ -1124,6 +1151,7 @@
   </div>{{-- /cal-grid --}}
 
   {{-- ── Modal: Nueva Cita ── --}}
+  @canWrite
   <div x-show="modalNuevaCita"
        x-transition:enter="transition ease-out duration-200"
        x-transition:enter-start="opacity-0"
@@ -1132,17 +1160,18 @@
        x-transition:leave-start="opacity-100"
        x-transition:leave-end="opacity-0"
        style="display:none;background:rgba(0,0,0,.45);z-index:1055;position:fixed;inset:0;overflow-y:auto"
-       tabindex="-1"
        @click.self="modalNuevaCita = false; nuevaCita = { nombre: '', idAspirante: null, etapa: 0, hora: '09:00', tipos: [], telefonoAspirante: '', telefonoAval: '' }"
-       x-init="$watch('modalNuevaCita', v => { if (!v) nuevaCita = { nombre: '', idAspirante: null, etapa: 0, hora: '09:00', tipos: [], telefonoAspirante: '', telefonoAval: '' }; tipoError = false; })">
-    <div class="modal-dialog modal-dialog-centered" style="max-width:540px">
+       x-init="$watch('modalNuevaCita', v => { if (!v) nuevaCita = { nombre: '', idAspirante: null, etapa: 0, hora: '09:00', tipos: [], telefonoAspirante: '', telefonoAval: '' }; tipoError = false; horaError = false; })">
+    <div class="modal-dialog modal-dialog-centered" style="max-width:540px"
+         role="dialog" aria-modal="true" aria-labelledby="modal-nueva-cita-title"
+         x-trap="modalNuevaCita">
       <div class="modal-content" style="border-radius:var(--mk-radius-lg);overflow:hidden;border:0;background:#fff">
         <div style="background:linear-gradient(135deg,var(--mk-primary-dark),var(--mk-primary));padding:18px 20px;color:#fff">
           <div class="d-flex align-items-center justify-content-between">
-            <h5 style="font-weight:700;font-size:17px;margin:0">
+            <h5 id="modal-nueva-cita-title" style="font-weight:700;font-size:17px;margin:0">
               <i class="fas fa-calendar-plus me-2"></i>Nueva Cita
             </h5>
-            <button @click="modalNuevaCita = false" type="button"
+            <button @click="modalNuevaCita = false" type="button" aria-label="Cerrar"
               style="background:rgba(255,255,255,.2);border:0;color:#fff;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center">&times;</button>
           </div>
           <p style="font-size:12px;opacity:.8;margin:4px 0 0">
@@ -1184,7 +1213,17 @@
                        x-model="query"
                        @input.debounce.300ms="buscar()"
                        @focus="buscar()"
+                       @keydown.arrow-down.prevent="moverActivo(1)"
+                       @keydown.arrow-up.prevent="moverActivo(-1)"
+                       @keydown.enter.prevent="sugerencias.length ? seleccionarActivo() : null"
+                       @keydown.escape="cerrarSugerencias()"
                        autocomplete="off"
+                       role="combobox"
+                       :aria-expanded="sugerencias.length > 0 && !seleccionado"
+                       aria-autocomplete="list"
+                       aria-haspopup="listbox"
+                       :aria-activedescendant="activoIdx >= 0 ? 'asp-opt-' + activoIdx : null"
+                       aria-controls="asp-listbox"
                        :value="seleccionado ? seleccionado.nombre : query">
                 <span x-show="buscando" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);color:var(--mk-text-light);">
                   <i class="fas fa-spinner fa-spin" style="font-size:12px;"></i>
@@ -1209,14 +1248,19 @@
 
               {{-- Resultados dropdown --}}
               <div x-show="sugerencias.length > 0 && !seleccionado" x-cloak
+                   id="asp-listbox"
+                   role="listbox"
                    style="position:absolute;top:100%;left:0;right:0;z-index:200;background:#fff;
                           border:1px solid #dee2e6;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,.12);
                           margin-top:2px;max-height:220px;overflow-y:auto;">
-                <template x-for="asp in sugerencias" :key="asp.id_aspirante">
+                <template x-for="(asp, idx) in sugerencias" :key="asp.id_aspirante">
                   <div @click="seleccionar(asp)"
-                       style="padding:9px 14px;cursor:pointer;border-bottom:1px solid #f5f5f5;transition:background .1s;"
-                       @mouseenter="$el.style.background='#f8f8f8'"
-                       @mouseleave="$el.style.background=''">
+                       role="option"
+                       :id="'asp-opt-' + idx"
+                       :aria-selected="idx === activoIdx"
+                       :style="'padding:9px 14px;cursor:pointer;border-bottom:1px solid #f5f5f5;transition:background .1s;' + (idx === activoIdx ? 'background:#f0f0f0;' : '')"
+                       @mouseenter="activoIdx = idx"
+                       @mouseleave="if (idx !== activoIdx) $el.style.background = ''">
                     <div style="font-weight:600;font-size:13px;color:var(--mk-text);" x-text="asp.nombre"></div>
                     <div style="font-size:11px;color:var(--mk-text-secondary);margin-top:2px;">
                       <span x-text="asp.folio ? 'Folio: ' + asp.folio + ' · ' : ''"></span>
@@ -1241,10 +1285,14 @@
             <div>
               <label class="form-label">Hora de inicio <span style="color:var(--mk-primary)">*</span></label>
               <div class="d-flex align-items-center gap-3">
-                <input type="time" class="form-control" style="max-width:140px" x-model="nuevaCita.hora" required>
+                <input type="time" class="form-control" style="max-width:140px"
+                       x-model="nuevaCita.hora" @change="horaError = false" required>
                 <span style="font-size:12px;color:var(--mk-text-secondary);">
                   Termina a las <strong x-text="horaFin(nuevaCita.hora)"></strong>
                 </span>
+              </div>
+              <div x-show="horaError" style="font-size:12px;color:var(--cit-danger);margin-top:5px;">
+                <i class="fas fa-exclamation-circle me-1"></i>Indica la hora de inicio.
               </div>
             </div>
 
@@ -1298,8 +1346,10 @@
       </div>
     </div>
   </div>
+  @endcanWrite
 
   {{-- ── Modal: Registrar Llegada Sin Cita ── --}}
+  @canWrite
   <div x-show="modalVisita"
        x-transition:enter="transition ease-out duration-200"
        x-transition:enter-start="opacity-0"
@@ -1309,16 +1359,18 @@
        x-transition:leave-end="opacity-0"
        style="display:none;background:rgba(0,0,0,.45);z-index:1055;position:fixed;inset:0;overflow-y:auto"
        @click.self="modalVisita = false">
-    <div class="modal-dialog modal-dialog-centered" style="max-width:520px">
+    <div class="modal-dialog modal-dialog-centered" style="max-width:520px"
+         role="dialog" aria-modal="true" aria-labelledby="modal-visita-title"
+         x-trap="modalVisita">
       <div class="modal-content" style="border-radius:var(--mk-radius-lg);overflow:hidden;border:0;background:#fff">
 
         {{-- Header --}}
         <div style="background:linear-gradient(135deg,#2c6e49,#3E8E5E);padding:18px 20px;color:#fff">
           <div class="d-flex align-items-center justify-content-between">
-            <h5 style="font-weight:700;font-size:17px;margin:0">
+            <h5 id="modal-visita-title" style="font-weight:700;font-size:17px;margin:0">
               <i class="fas fa-walking me-2"></i>Registrar Llegada Sin Cita
             </h5>
-            <button @click="modalVisita = false" type="button"
+            <button @click="modalVisita = false" type="button" aria-label="Cerrar"
               style="background:rgba(255,255,255,.2);border:0;color:#fff;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center">&times;</button>
           </div>
           {{-- Tipo tabs --}}
@@ -1422,6 +1474,8 @@
     </div>
   </div>
 
+  @endcanWrite
+
   {{-- Hidden forms for salida --}}
   <form x-ref="salidaForm" method="POST" style="display:none">
     @csrf
@@ -1433,6 +1487,7 @@
 @endsection
 
 @push('scripts')
+<script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/focus@3.x.x/dist/cdn.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 <script>
 function citasApp(citas, visitas, acuerdos, avisos, hoy, anio, mes, citasBaseUrl, visitasSalidaUrlTemplate, reprogramarUrlTemplate, acuerdoCumplidoUrlTemplate, usuarioNombre) {
@@ -1460,6 +1515,8 @@ function citasApp(citas, visitas, acuerdos, avisos, hoy, anio, mes, citasBaseUrl
     visitaTab: 'informacion',
     visitaVista: 'todas',
     tipoError: false,
+    horaError: false,
+    liveMsg: '',
     nuevaCita: { nombre: '', idAspirante: null, etapa: 0, hora: '09:00', tipos: [], telefonoAspirante: '', telefonoAval: '' },
     statusFormValue: null,
     reprogramarPanel: false,
@@ -1480,14 +1537,14 @@ function citasApp(citas, visitas, acuerdos, avisos, hoy, anio, mes, citasBaseUrl
 
     TIPO_LABELS: {
       'valoracion_primera_vez': 'Cita de primera vez',
-      'valoracion_psicologica': 'Valoración médica',
+      'valoracion_psicologica': 'Valoración Inicial',
       'estudio_socioeconomico': 'Estudio socioeconómico',
       'cita_ingreso':           'Cita de ingreso',
     },
 
     TIPOS_OPCIONES: [
       { val: 'valoracion_primera_vez', label: 'Cita de primera vez (Valoración diagnóstica)', etapa: 2 },
-      { val: 'valoracion_psicologica', label: 'Valoración médica',                            etapa: 3 },
+      { val: 'valoracion_psicologica', label: 'Valoración Inicial',                            etapa: 3 },
       { val: 'estudio_socioeconomico', label: 'Estudio socioeconómico',                       etapa: 4 },
       { val: 'cita_ingreso',           label: 'Cita de ingreso',                              etapa: 6 },
     ],
@@ -1526,6 +1583,10 @@ function citasApp(citas, visitas, acuerdos, avisos, hoy, anio, mes, citasBaseUrl
       this._nowTimer = setInterval(() => this._calcNowTop(), 60_000);
     },
 
+    destroy() {
+      clearInterval(this._nowTimer);
+    },
+
     nowTopPx: -1,
     _nowTimer: null,
 
@@ -1544,7 +1605,16 @@ function citasApp(citas, visitas, acuerdos, avisos, hoy, anio, mes, citasBaseUrl
     },
 
     validarForm(e) {
-      if (this.nuevaCita.tipos.length === 0) {
+      if (!this.nuevaCita.nombre.trim()) {
+        e.preventDefault();
+        return false;
+      }
+      if (!this.nuevaCita.hora) {
+        e.preventDefault();
+        this.horaError = true;
+        return false;
+      }
+      if (this.tiposDisponibles.length > 0 && this.nuevaCita.tipos.length === 0) {
         e.preventDefault();
         this.tipoError = true;
         return false;
@@ -1614,7 +1684,20 @@ function citasApp(citas, visitas, acuerdos, avisos, hoy, anio, mes, citasBaseUrl
 
     get isPastDate() { return this.selectedDate < this.hoy; },
 
-    seleccionarFecha(dateStr) { this.selectedDate = dateStr; this.selectedId = null; },
+    seleccionarFecha(dateStr) {
+      this.selectedDate = dateStr;
+      this.selectedId = null;
+      const [y, m, d] = dateStr.split('-');
+      this.liveMsg = `Fecha seleccionada: ${parseInt(d)} de ${this.MONTHS[parseInt(m) - 1]} ${y}`;
+    },
+
+    labelFecha(cell) {
+      const [y, m, d] = cell.dateStr.split('-');
+      let label = `${parseInt(d)} de ${this.MONTHS[parseInt(m) - 1]} ${y}`;
+      if (cell.dots.length) label += `, ${cell.dots.length} cita${cell.dots.length !== 1 ? 's' : ''}`;
+      if (cell.dateStr === this.hoy) label += ', hoy';
+      return label;
+    },
     seleccionarCita(id) { this.selectedId = this.selectedId === id ? null : id; this.reprogramarPanel = false; },
 
     navMes(delta) {
@@ -1736,7 +1819,7 @@ function citasApp(citas, visitas, acuerdos, avisos, hoy, anio, mes, citasBaseUrl
     puedoMarcarAsistida() {
       const c = this.citaSeleccionada;
       if (!c) return false;
-      return c.fecha <= this.hoy && c.start <= this.horaActual();
+      return c.fecha === this.hoy && c.start <= this.horaActual();
     },
 
     apptTopPx(c) {
@@ -1823,11 +1906,12 @@ function aspiranteBuscador(buscarUrl) {
     seleccionado: null,
     buscando: false,
     sinResultados: false,
+    activoIdx: -1,
 
     ETAPA_LABELS: {
       1: 'Solicitar información',
       2: 'Cita de primera vez',
-      3: 'Valoración médica',
+      3: 'Valoración Inicial',
       4: 'Estudio socioeconómico',
       5: 'Laboratoriales',
       6: 'Cita de ingreso',
@@ -1843,14 +1927,10 @@ function aspiranteBuscador(buscarUrl) {
 
     etapaLabel(n) { return this.ETAPA_LABELS[n] || `Etapa ${n}`; },
 
-    tiposDisponiblesParaEtapa(etapa) {
-      if (!etapa || etapa <= 2) return Object.keys(this.TIPO_ETAPA_MAP);
-      return Object.keys(this.TIPO_ETAPA_MAP).filter(k => this.TIPO_ETAPA_MAP[k] >= etapa);
-    },
-
     async buscar() {
       this.seleccionado = null;
       this.sinResultados = false;
+      this.activoIdx = -1;
       if (this.query.trim().length < 2) {
         this.sugerencias = [];
         this.$dispatch('aspirante-seleccionado', { nombre: '', id_aspirante: null, etapa: 0, telefono: '', telefonoAval: '' });
@@ -1874,6 +1954,7 @@ function aspiranteBuscador(buscarUrl) {
       this.query = asp.nombre;
       this.sugerencias = [];
       this.sinResultados = false;
+      this.activoIdx = -1;
       this.$dispatch('aspirante-seleccionado', {
         nombre:       asp.nombre,
         id_aspirante: asp.id_aspirante,
@@ -1883,11 +1964,28 @@ function aspiranteBuscador(buscarUrl) {
       });
     },
 
+    moverActivo(dir) {
+      if (!this.sugerencias.length) return;
+      this.activoIdx = Math.max(0, Math.min(this.sugerencias.length - 1, this.activoIdx + dir));
+    },
+
+    seleccionarActivo() {
+      if (this.activoIdx >= 0 && this.sugerencias[this.activoIdx]) {
+        this.seleccionar(this.sugerencias[this.activoIdx]);
+      }
+    },
+
+    cerrarSugerencias() {
+      this.sugerencias = [];
+      this.activoIdx = -1;
+    },
+
     limpiar() {
       this.seleccionado = null;
       this.query = '';
       this.sugerencias = [];
       this.sinResultados = false;
+      this.activoIdx = -1;
       this.$dispatch('aspirante-seleccionado', { nombre: '', id_aspirante: null, etapa: 0, telefono: '', telefonoAval: '' });
     },
   };

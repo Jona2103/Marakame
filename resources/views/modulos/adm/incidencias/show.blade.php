@@ -89,6 +89,7 @@
         <h5><i class="fas fa-tools me-2 text-muted"></i>Acciones</h5>
       </div>
       <div class="card-body">
+        @canWrite
         <form method="POST" action="{{ route('ADM.Incidencias.destroy', $incidencia) }}"
               onsubmit="return confirm('¿Está seguro de eliminar esta incidencia? Esta acción no se puede deshacer.')">
           @csrf @method('DELETE')
@@ -96,6 +97,7 @@
             <i class="fas fa-trash me-2"></i>Eliminar Incidencia
           </button>
         </form>
+        @endcanWrite
       </div>
     </div>
   </div>

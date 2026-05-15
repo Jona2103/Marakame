@@ -27,9 +27,11 @@ tr.row-pendiente:hover { background:rgba(245,158,11,.08) !important; }
         Solicitudes de permisos, vacaciones y licencias
       </p>
     </div>
+    @canWrite
     <a href="{{ route('ADM.Permisos.create') }}" class="btn btn-primary-mk">
       <i class="fas fa-plus me-2"></i>Nuevo Permiso
     </a>
+    @endcanWrite
   </div>
 </div>
 

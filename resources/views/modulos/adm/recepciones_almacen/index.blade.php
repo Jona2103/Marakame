@@ -9,7 +9,9 @@
       <h1>Recepciones de Almacén</h1>
       <p class="text-muted small mb-0"><i class="fas fa-clock me-1"></i>Recepción: jueves 9:00–14:00 hrs.</p>
     </div>
+    @canWrite
     <a href="{{ route('ADM.RecepcionesAlmacen.create') }}" class="btn btn-primary-mk"><i class="fas fa-plus me-2"></i>Nueva Recepción</a>
+    @endcanWrite
   </div>
 </div>
 

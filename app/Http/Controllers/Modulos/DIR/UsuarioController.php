@@ -40,6 +40,8 @@ class UsuarioController extends Controller
 
     public function create()
     {
+        abort_if(auth()->user()->role === 'director', 403, 'No tienes permiso para esta acción. El rol Director General solo puede aprobar documentos y consultar registros.');
+
         $roleLabels = config('roles.labels');
 
         return view('modulos.dir.usuarios.create', compact('roleLabels'));
@@ -47,6 +49,7 @@ class UsuarioController extends Controller
 
     public function store(Request $request)
     {
+        abort_if(auth()->user()->role === 'director', 403, 'No tienes permiso para esta acción. El rol Director General solo puede aprobar documentos y consultar registros.');
         $validated = $request->validate([
             'name'                 => 'required|string|max:255',
             'email'                => 'required|email|unique:usuarios,correo',
@@ -82,6 +85,8 @@ class UsuarioController extends Controller
 
     public function edit(User $usuario)
     {
+        abort_if(auth()->user()->role === 'director', 403, 'No tienes permiso para esta acción. El rol Director General solo puede aprobar documentos y consultar registros.');
+
         $roleLabels = config('roles.labels');
 
         return view('modulos.dir.usuarios.edit', ['user' => $usuario, 'roleLabels' => $roleLabels]);
@@ -89,6 +94,7 @@ class UsuarioController extends Controller
 
     public function update(Request $request, User $usuario)
     {
+        abort_if(auth()->user()->role === 'director', 403, 'No tienes permiso para esta acción. El rol Director General solo puede aprobar documentos y consultar registros.');
         $validated = $request->validate([
             'name'                 => 'required|string|max:255',
             'email'                => ['required', 'email', Rule::unique('usuarios', 'correo')->ignore($usuario->id_usuario, 'id_usuario')],
@@ -121,6 +127,8 @@ class UsuarioController extends Controller
 
     public function destroy(User $usuario)
     {
+        abort_if(auth()->user()->role === 'director', 403, 'No tienes permiso para esta acción. El rol Director General solo puede aprobar documentos y consultar registros.');
+
         if ($usuario->id === auth()->id()) {
             return back()->with('error', 'No puedes eliminar tu propia cuenta.');
         }

@@ -9,9 +9,11 @@
       <h1>Transferencias de Productos</h1>
       <p class="text-muted small">Solicitudes de traslado de artículos entre áreas</p>
     </div>
+    @canWrite
     <a href="{{ route('ADM.TransferenciasProducto.create') }}" class="btn btn-primary-mk">
       <i class="fas fa-plus me-2"></i>Nueva Solicitud
     </a>
+    @endcanWrite
   </div>
 </div>
 

@@ -12,9 +12,11 @@
         Registro de pertenencias de pacientes al ingreso · Departamento Clínico
       </p>
     </div>
+    @canWrite
     <a href="{{ route('CLI.InventarioPertenencias.create') }}" class="btn btn-primary-mk">
       <i class="fas fa-plus me-2"></i>Nuevo Inventario
     </a>
+    @endcanWrite
   </div>
 </div>
 

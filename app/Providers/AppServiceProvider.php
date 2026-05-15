@@ -31,6 +31,11 @@ class AppServiceProvider extends ServiceProvider
             return '<?php endif; ?>';
         });
 
+        Blade::if('canWrite', fn() => auth()->check() && !in_array(
+            auth()->user()->personal?->rol_clave ?? auth()->user()->role ?? '',
+            ['director']
+        ));
+
         View::composer('layouts.sidebar', function ($view) {
             $badges = [];
             $user   = auth()->user();

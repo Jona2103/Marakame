@@ -14,9 +14,11 @@
       </ol>
     </nav>
   </div>
+  @canWrite
   <a href="{{ route('MED.InventarioMedico.edit', $item) }}" class="btn btn-outline-mk shadow-sm px-4 rounded-pill">
     <i class="fas fa-pen me-2"></i>Editar Ítem
   </a>
+  @endcanWrite
 </div>
 
 @if(session('success'))

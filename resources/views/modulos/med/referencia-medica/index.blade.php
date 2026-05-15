@@ -15,9 +15,11 @@
         </ol>
       </nav>
     </div>
+    @canWrite
     <a href="{{ route('MED.ReferenciaMedica.create') }}" class="btn btn-primary-mk">
       <i class="fas fa-plus me-2"></i>Nueva referencia
     </a>
+    @endcanWrite
   </div>
 </div>
 

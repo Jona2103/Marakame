@@ -12,9 +12,11 @@
         <li class="breadcrumb-item active">Suministros</li>
       </ol></nav>
     </div>
+    @canWrite
     <a href="{{ route('ADM.Suministros.create') }}" class="btn btn-primary-mk btn-sm">
       <i class="fas fa-plus me-1"></i>Nuevo Artículo
     </a>
+    @endcanWrite
   </div>
 </div>
 
@@ -132,6 +134,7 @@
             </td>
             <td>
               <div class="act-row">
+                @canWrite
                 <a href="{{ route('ADM.Suministros.edit', $s) }}" class="act-btn ab-edit" title="Editar">
                   <i class="fas fa-pen"></i>
                 </a>
@@ -141,6 +144,7 @@
                     <i class="fas fa-{{ $s->activo ? 'eye-slash' : 'eye' }}"></i>
                   </button>
                 </form>
+                @endcanWrite
               </div>
             </td>
           </tr>

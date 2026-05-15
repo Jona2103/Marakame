@@ -9,7 +9,9 @@
       <h1>Gestión de Recibos</h1>
       <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Inicio</a></li><li class="breadcrumb-item active">Recibos</li></ol></nav>
     </div>
+    @canWrite
     <a href="{{ route('ADM.Recibos.create') }}" class="btn btn-primary-mk"><i class="fas fa-plus me-2"></i>Nuevo Recibo</a>
+    @endcanWrite
   </div>
 </div>
 
@@ -49,7 +51,9 @@
             <td>
               <div class="act-row">
                 <a href="{{ route('ADM.Recibos.show', $r) }}" class="act-btn" title="Ver recibo"><i class="fas fa-eye"></i></a>
+                @canWrite
                 <a href="{{ route('ADM.Recibos.edit', $r) }}" class="act-btn ab-edit" title="Editar"><i class="fas fa-pen"></i></a>
+                @endcanWrite
               </div>
             </td>
           </tr>

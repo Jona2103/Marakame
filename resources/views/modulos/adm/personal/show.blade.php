@@ -27,9 +27,11 @@
           <i class="fas fa-times-circle me-1"></i>Inactivo
         </span>
       @endif
+      @canWrite
       <a href="{{ route('ADM.Personal.edit', $personal->id) }}" class="btn btn-outline-secondary btn-sm">
         <i class="fas fa-pen me-2"></i>Editar
       </a>
+      @endcanWrite
     </div>
   </div>
 </div>

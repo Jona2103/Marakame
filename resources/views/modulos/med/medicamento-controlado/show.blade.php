@@ -134,10 +134,12 @@
      class="btn btn-outline-mk">
     <i class="fas fa-arrow-left me-2"></i>Volver
   </a>
+  @canWrite
   <a href="{{ route('MED.MedicamentoControlado.create', ['patient_id' => $registro->patient_id]) }}"
      class="btn btn-primary-mk">
     <i class="fas fa-plus me-2"></i>Nuevo registro
   </a>
+  @endcanWrite
 </div>
 
 @endsection

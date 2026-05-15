@@ -15,9 +15,11 @@
         </ol>
       </nav>
     </div>
+    @canWrite
     <a href="{{ route('MED.AtencionPersonal.create') }}" class="btn btn-primary-mk">
       <i class="fas fa-plus me-2"></i>Registrar atención
     </a>
+    @endcanWrite
   </div>
 </div>
 

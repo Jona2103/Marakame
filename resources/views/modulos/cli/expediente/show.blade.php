@@ -464,10 +464,12 @@
             <span style="font-size:12px;font-weight:600;color:var(--mk-text-secondary);">
               {{ $sesiones->count() }} sesión(es) registrada(s)
             </span>
+            @canWrite
             <a href="{{ route('CLI.Sesiones.create', ['expediente_id' => $expediente->UUID, 'tab' => $tab]) }}"
                class="btn btn-sm btn-primary-mk no-print">
               <i class="fas fa-plus me-1"></i>Nueva Sesión
             </a>
+            @endcanWrite
           </div>
 
           {{-- Session list --}}

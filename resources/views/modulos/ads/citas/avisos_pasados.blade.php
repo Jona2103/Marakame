@@ -4,6 +4,7 @@
 
 @push('styles')
 <style>
+[x-cloak] { display: none !important; }
 :root {
   --cit-danger:  #B6364A;
   --cit-success: #3E8E5E;

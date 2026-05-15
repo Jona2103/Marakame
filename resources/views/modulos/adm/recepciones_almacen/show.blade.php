@@ -198,9 +198,11 @@
     @endif
 
     @if($recepcionAlmacen->estatus === 'aceptada')
+    @canWrite
     <a href="{{ route('ADM.TransferenciasBancarias.create', ['recepcion_almacen_id' => $recepcionAlmacen->id]) }}" class="btn btn-primary-mk w-100 d-print-none">
       <i class="fas fa-university me-2"></i>Generar Transferencia Bancaria
     </a>
+    @endcanWrite
     @endif
   </div>
 </div>

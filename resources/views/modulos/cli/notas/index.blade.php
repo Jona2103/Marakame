@@ -145,10 +145,12 @@
       </nav>
     </div>
     @if($expediente)
+    @canWrite
     <a href="{{ route('CLI.Sesiones.create', ['expediente_id' => $expediente->UUID]) }}"
        class="btn btn-primary-mk">
       <i class="fas fa-plus me-2"></i>Nueva Sesión
     </a>
+    @endcanWrite
     @endif
   </div>
 </div>
@@ -273,10 +275,12 @@
       <i class="fas fa-layer-group me-1" style="color:var(--mk-primary);"></i>
       {{ $totalSesiones }} sesión(es) en total
     </span>
+    @canWrite
     <a href="{{ route('CLI.Sesiones.create', ['expediente_id' => $expediente->UUID]) }}"
        class="btn btn-sm btn-primary-mk" style="font-size:12px;padding:5px 14px;">
       <i class="fas fa-plus me-1"></i>Nueva Sesión
     </a>
+    @endcanWrite
   </div>
 
   @if($totalSesiones > 0)

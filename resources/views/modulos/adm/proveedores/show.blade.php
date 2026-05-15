@@ -18,7 +18,9 @@
       <span class="badge badge-status {{ $proveedor->activo ? 'badge-active' : 'badge-inactive' }} mt-1">
         {{ $proveedor->activo ? 'Activo' : 'Inactivo' }}
       </span>
+      @canWrite
       <a href="{{ route('ADM.Proveedores.edit', $proveedor) }}" class="btn btn-outline-secondary"><i class="fas fa-pen me-2"></i>Editar</a>
+      @endcanWrite
     </div>
   </div>
 </div>
@@ -102,11 +104,14 @@
     @csrf
     <div class="card-header-custom d-flex justify-content-between align-items-center">
       <h5 class="mb-0"><i class="fas fa-boxes me-2 text-muted"></i>Catálogo de Suministros y Precios</h5>
+      @canWrite
       <button type="button" class="btn btn-sm btn-outline-mk" id="btnAgregarSum">
         <i class="fas fa-plus me-1"></i>Agregar suministro
       </button>
+      @endcanWrite
     </div>
 
+    @canWrite
     {{-- Panel para agregar suministro --}}
     <div id="panelNuevoSum" class="p-3 border-bottom bg-light" style="display:none;">
       <div class="row g-2 align-items-end">
@@ -135,6 +140,7 @@
         </div>
       </div>
     </div>
+    @endcanWrite
 
     <div class="card-body p-0">
       <table class="table mk-table mb-0">
@@ -167,9 +173,11 @@
               </div>
             </td>
             <td>
+              @canWrite
               <button type="button" class="btn btn-sm btn-outline-danger btn-del-sum" title="Quitar">
                 <i class="fas fa-times"></i>
               </button>
+              @endcanWrite
             </td>
           </tr>
           @empty
@@ -189,9 +197,11 @@
         <i class="fas fa-info-circle me-1"></i>
         Los precios se usarán automáticamente al crear una orden de compra con este proveedor.
       </small>
+      @canWrite
       <button type="submit" class="btn btn-primary-mk">
         <i class="fas fa-save me-2"></i>Guardar Catálogo
       </button>
+      @endcanWrite
     </div>
   </form>
 </div>

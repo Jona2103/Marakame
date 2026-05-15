@@ -134,6 +134,9 @@ class NominaController extends Controller
 
     public function authorizePayment(Request $request, Nomina $nomina)
     {
+        $rol = $request->user()?->personal?->rol_clave;
+        abort_if(!in_array($rol, ['director', 'director_admin', 'admin'], true), 403, 'Solo Dirección puede autorizar el pago de nómina.');
+
         if (!$nomina->canAuthorizePayment()) {
             return back()->with('error', 'El subsidio debe estar recibido antes de autorizar el pago.');
         }

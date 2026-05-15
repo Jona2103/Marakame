@@ -4,6 +4,7 @@
 
 @push('styles')
 <style>
+[x-cloak] { display: none !important; }
 :root {
   --cit-success: #3E8E5E;
   --cit-warning: #C88A3A;
@@ -43,7 +44,8 @@
   border: 1px solid transparent; transition: all .15s; padding: 3px 0 5px;
 }
 .mini-cal-day:hover { background: var(--mk-bg); border-color: #DEE2E6; }
-.mini-cal-day.other { color: var(--mk-text-light); opacity: .45; pointer-events: none; }
+.mini-cal-day.other { color: var(--mk-text-light); pointer-events: none; }
+
 .mini-cal-day.today { border-color: var(--mk-accent); background: rgba(196,168,130,.12); font-weight: 700; }
 .mini-cal-day.selected {
   background: var(--mk-primary); color: #fff; font-weight: 700;
@@ -58,6 +60,11 @@
 .d-noasistio { background: var(--mk-text-light); }
 .d-acuerdo   { background: #6F42C1; }
 .mini-cal-day.selected .dot { background: rgba(255,255,255,.85) !important; }
+.mini-cal-day.past:not(.today):not(.selected) { opacity: .5; }
+.mini-cal-day.past:not(.today):not(.selected):hover { background: transparent; border-color: transparent; }
+.mini-cal-day:focus-visible { outline: 2px solid var(--mk-primary); outline-offset: 2px; }
+.workload-bar:focus-visible { outline: 2px solid var(--mk-primary); outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 
 .legend {
   margin-top: 12px; padding-top: 12px; border-top: 1px dashed #DEE2E6;
@@ -111,7 +118,7 @@
 .view-btn.active { background: #fff; color: var(--mk-primary-dark); box-shadow: var(--mk-shadow-sm); }
 
 .timeline-body { padding: 8px 0 12px; max-height: 620px; overflow-y: auto; position: relative; }
-.tl-row { display: grid; grid-template-columns: 60px 1fr; min-height: 56px; }
+.tl-row { display: grid; grid-template-columns: 60px 1fr; height: 56px; }
 .tl-hour {
   padding: 7px 8px 0 14px; font-size: 11px; color: var(--mk-text-light);
   font-weight: 600; text-align: right; border-right: 1px solid #F0F0F0; letter-spacing: .5px;
@@ -320,6 +327,8 @@
      x-init="init()"
      @keydown.escape.window="modalNuevaCita = false">
 
+  <div role="status" aria-live="polite" aria-atomic="true" class="sr-only" x-text="liveMsg"></div>
+
   <form x-ref="statusForm" method="POST" style="display:none">
     @csrf
     <input type="hidden" name="_method" value="PATCH">
@@ -339,9 +348,9 @@
       <div class="avisos-head">
         <div class="avisos-title" @click="avisosOpen = !avisosOpen" style="cursor:pointer">
           <i class="fas fa-bell" style="color:var(--mk-primary);"></i>
-          <span>Próximos acuerdos</span>
+          <span>Avisos de seguimiento</span>
           <span class="avisos-count" x-show="avisosFiltrados(avisos.proximos).length > 0"
-            x-text="avisosFiltrados(avisos.proximos).length + ' próximo' + (avisosFiltrados(avisos.proximos).length !== 1 ? 's' : '')"
+            x-text="avisosFiltrados(avisos.proximos).length + ' aviso' + (avisosFiltrados(avisos.proximos).length !== 1 ? 's' : '')"
             style="background:var(--mk-primary);color:#fff"></span>
         </div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
@@ -376,10 +385,10 @@
                 </div>
               </div>
               <div class="aviso-actions-sm">
-                <button type="button" class="aviso-btn-icon primary" title="Marcar cumplido" @click="marcarCumplido(a, true)">
+                <button type="button" class="aviso-btn-icon primary" aria-label="Marcar cumplido" @click="marcarCumplido(a, true)">
                   <i class="fas fa-check"></i>
                 </button>
-                <a class="aviso-btn-icon ghost" title="Ver registro" :href="rutaEditar(a.id_llamada)">
+                <a class="aviso-btn-icon ghost" aria-label="Ver registro" :href="rutaEditar(a.id_llamada)">
                   <i class="fas fa-eye"></i>
                 </a>
               </div>
@@ -441,9 +450,11 @@
   <div class="page-header">
     <div class="d-flex justify-content-end align-items-center flex-wrap gap-3">
       <div class="d-flex gap-2 align-items-center flex-wrap">
+        @canWrite
         <button class="btn btn-primary-mk" @click="modalNuevaCita = true" type="button">
           <i class="fas fa-plus me-2"></i>Nueva cita
         </button>
+        @endcanWrite
       </div>
     </div>
   </div>
@@ -471,13 +482,20 @@
         <div class="mini-cal-dows">
           <template x-for="d in DOWS"><div class="mini-cal-dow" x-text="d"></div></template>
         </div>
-        <div class="mini-cal-days">
+        <div class="mini-cal-days" role="grid" :aria-label="MONTHS[curMonth] + ' ' + curYear">
           <template x-for="cell in calCells()">
             <div class="mini-cal-day"
-              :class="{ 'other': cell.other, 'today': cell.dateStr === hoy, 'selected': cell.dateStr === selectedDate }"
-              @click="seleccionarFecha(cell.dateStr)">
-              <span x-text="cell.d"></span>
-              <div class="dot-row">
+              role="button"
+              :tabindex="cell.other ? '-1' : '0'"
+              :class="{ 'other': cell.other, 'today': cell.dateStr === hoy, 'selected': cell.dateStr === selectedDate, 'past': cell.past }"
+              :aria-label="labelFecha(cell)"
+              :aria-current="cell.dateStr === hoy ? 'date' : null"
+              :aria-pressed="cell.dateStr === selectedDate"
+              @click="seleccionarFecha(cell.dateStr)"
+              @keydown.enter.prevent="seleccionarFecha(cell.dateStr)"
+              @keydown.space.prevent="seleccionarFecha(cell.dateStr)">
+              <span x-text="cell.d" aria-hidden="true"></span>
+              <div class="dot-row" aria-hidden="true">
                 <template x-for="s in cell.dots"><span class="dot" :class="'d-' + s"></span></template>
               </div>
             </div>
@@ -501,8 +519,14 @@
         <div class="workload-bars">
           <template x-for="(bar, i) in weekBars()">
             <div class="workload-bar" :class="{ 'active': bar.dateStr === selectedDate }"
+              role="button"
+              tabindex="0"
+              :aria-label="'Día ' + bar.day + ', ' + bar.count + ' cita' + (bar.count !== 1 ? 's' : '')"
+              :aria-pressed="bar.dateStr === selectedDate"
               :style="'height: ' + bar.pct + '%'"
-              @click="seleccionarFecha(bar.dateStr)"></div>
+              @click="seleccionarFecha(bar.dateStr)"
+              @keydown.enter.prevent="seleccionarFecha(bar.dateStr)"
+              @keydown.space.prevent="seleccionarFecha(bar.dateStr)"></div>
           </template>
         </div>
         <div class="workload-labels">
@@ -541,9 +565,9 @@
           </div>
         </div>
         <div class="view-switcher">
-          <template x-for="v in ['Día','Semana','Mes']">
-            <button class="view-btn" :class="{ 'active': v === activeView }" @click="activeView = v" x-text="v" type="button"></button>
-          </template>
+          <button class="view-btn active" type="button">Día</button>
+          <button class="view-btn" type="button" disabled title="Próximamente" style="opacity:.4;cursor:not-allowed">Semana</button>
+          <button class="view-btn" type="button" disabled title="Próximamente" style="opacity:.4;cursor:not-allowed">Mes</button>
         </div>
       </div>
 
@@ -570,10 +594,10 @@
                     <div class="ac-tipo" x-text="a.tipoLabel"></div>
                   </div>
                   <div class="ac-actions">
-                    <button type="button" class="ac-btn" title="Marcar cumplido" @click="marcarCumplido(a, true)">
+                    <button type="button" class="ac-btn" aria-label="Marcar cumplido" @click="marcarCumplido(a, true)">
                       <i class="fas fa-check"></i>
                     </button>
-                    <a class="ac-btn" title="Ver registro" :href="rutaEditar(a.id_llamada)">
+                    <a class="ac-btn" aria-label="Ver registro" :href="rutaEditar(a.id_llamada)">
                       <i class="fas fa-eye"></i>
                     </a>
                   </div>
@@ -672,8 +696,15 @@
             </div>
           </div>
 
+          @canWrite
           <div class="detail-actions">
-            <template x-if="citaSeleccionada.status === 'agendada'">
+            <template x-if="citaSeleccionada.fecha < hoy">
+              <div style="grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:10px 12px;background:rgba(0,0,0,.04);border-radius:var(--mk-radius);color:var(--mk-text-secondary);font-size:12px;font-weight:600;">
+                <i class="fas fa-lock" style="color:var(--mk-text-light);font-size:14px;"></i>
+                Cita en fecha pasada — solo lectura
+              </div>
+            </template>
+            <template x-if="citaSeleccionada.fecha >= hoy && citaSeleccionada.status === 'agendada'">
               <div style="display:contents">
                 <button class="btn btn-primary-mk" type="button" @click="submitStatus(2)">
                   <i class="fas fa-check me-1"></i>Marcar asistida
@@ -686,7 +717,7 @@
                 </button>
               </div>
             </template>
-            <template x-if="citaSeleccionada.status === 'terminada'">
+            <template x-if="citaSeleccionada.fecha >= hoy && citaSeleccionada.status === 'terminada'">
               <div style="display:contents">
                 <button class="btn btn-primary-mk wide" type="button">
                   <i class="fas fa-file-medical me-1"></i>Ver nota clínica
@@ -696,12 +727,12 @@
                 </button>
               </div>
             </template>
-            <template x-if="citaSeleccionada.status === 'cancelada'">
+            <template x-if="citaSeleccionada.fecha >= hoy && citaSeleccionada.status === 'cancelada'">
               <button class="btn btn-primary-mk wide" type="button" @click="submitStatus(1)">
                 <i class="fas fa-redo me-1"></i>Reagendar
               </button>
             </template>
-            <template x-if="citaSeleccionada.status === 'reprogramada'">
+            <template x-if="citaSeleccionada.fecha >= hoy && citaSeleccionada.status === 'reprogramada'">
               <div style="display:contents">
                 <button class="btn btn-primary-mk" type="button" @click="submitStatus(1)">
                   <i class="fas fa-check me-1"></i>Confirmar
@@ -711,7 +742,7 @@
                 </button>
               </div>
             </template>
-            <template x-if="citaSeleccionada.status === 'noasistio'">
+            <template x-if="citaSeleccionada.fecha >= hoy && citaSeleccionada.status === 'noasistio'">
               <div style="display:contents">
                 <button class="btn btn-primary-mk wide" type="button" @click="submitStatus(5)">
                   <i class="fas fa-phone me-1"></i>Contactar paciente
@@ -722,6 +753,7 @@
               </div>
             </template>
           </div>
+          @endcanWrite
         </div>
       </template>
     </div>
@@ -729,6 +761,7 @@
   </div>{{-- /cal-grid --}}
 
   {{-- ── Modal: Nueva Cita ── --}}
+  @canWrite
   <div x-show="modalNuevaCita"
        x-transition:enter="transition ease-out duration-200"
        x-transition:enter-start="opacity-0"
@@ -737,15 +770,17 @@
        x-transition:leave-start="opacity-100"
        x-transition:leave-end="opacity-0"
        style="display:none;background:rgba(0,0,0,.45);z-index:1055;position:fixed;inset:0;overflow-y:auto"
-       tabindex="-1" @click.self="modalNuevaCita = false">
-    <div class="modal-dialog modal-dialog-centered" style="max-width:520px">
+       @click.self="modalNuevaCita = false">
+    <div class="modal-dialog modal-dialog-centered" style="max-width:520px"
+         role="dialog" aria-modal="true" aria-labelledby="modal-nueva-cita-title"
+         x-trap="modalNuevaCita">
       <div class="modal-content" style="border-radius:var(--mk-radius-lg);overflow:hidden;border:0">
         <div style="background:linear-gradient(135deg,var(--mk-primary-dark),var(--mk-primary));padding:18px 20px;color:#fff">
           <div class="d-flex align-items-center justify-content-between">
-            <h5 style="font-weight:700;font-size:17px;margin:0">
+            <h5 id="modal-nueva-cita-title" style="font-weight:700;font-size:17px;margin:0">
               <i class="fas fa-calendar-plus me-2"></i>Nueva Cita
             </h5>
-            <button @click="modalNuevaCita = false" type="button"
+            <button @click="modalNuevaCita = false" type="button" aria-label="Cerrar"
               style="background:rgba(255,255,255,.2);border:0;color:#fff;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center">&times;</button>
           </div>
           <p style="font-size:12px;opacity:.8;margin:4px 0 0">Agenda una cita para el <span x-text="selectedDate"></span></p>
@@ -805,11 +840,13 @@
       </div>
     </div>
   </div>
+  @endcanWrite
 
 </div>{{-- /x-data --}}
 @endsection
 
 @push('scripts')
+<script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/focus@3.x.x/dist/cdn.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 <script>
 function citasApp(citas, acuerdos, avisos, hoy, anio, mes, citasBaseUrl, acuerdoCumplidoUrlTemplate, usuarioNombre) {
@@ -819,12 +856,11 @@ function citasApp(citas, acuerdos, avisos, hoy, anio, mes, citasBaseUrl, acuerdo
     avisos: avisos || { proximos: [], vencidos: [] },
     avisosOpen: ((avisos?.proximos?.length || 0) + (avisos?.vencidos?.length || 0)) > 0,
     soloMisAvisos: false,
-    vencidosAnio: '',  // 'todos' | 4-digit year string
-    vencidosMes: '',   // 'todos' | '01'..'12'
     usuarioNombre: usuarioNombre || '',
     acuerdoCumplidoUrlTemplate,
     acuerdoFormTipo: '',
     acuerdoFormCumplido: '1',
+    liveMsg: '',
     hoy,
     citasBaseUrl,
     selectedDate: hoy,
@@ -846,6 +882,10 @@ function citasApp(citas, acuerdos, avisos, hoy, anio, mes, citasBaseUrl, acuerdo
       reprogramada: 'Reprogramada', noasistio: 'No asistió'
     },
     TIPO_LABELS: {
+      'valoracion_primera_vez': 'Cita de primera vez',
+      'valoracion_psicologica': 'Valoración Inicial',
+      'estudio_socioeconomico': 'Estudio socioeconómico',
+      'cita_ingreso':           'Cita de ingreso',
       valoracion: 'Valoración diagnóstica', consulta: 'Consulta médica',
       terapia: 'Terapia individual', grupal: 'Sesión grupal',
       nutricion: 'Evaluación nutricional', ingreso: 'Entrevista de ingreso',
@@ -855,10 +895,10 @@ function citasApp(citas, acuerdos, avisos, hoy, anio, mes, citasBaseUrl, acuerdo
     init() {
       this._calcNowTop();
       this._nowTimer = setInterval(() => this._calcNowTop(), 60_000);
-      // Defaults del filtro vencidos: año/mes actuales
-      const ahora = new Date();
-      this.vencidosAnio = String(ahora.getFullYear());
-      this.vencidosMes  = this.pad2(ahora.getMonth() + 1);
+    },
+
+    destroy() {
+      clearInterval(this._nowTimer);
     },
 
     nowTopPx: -1,
@@ -911,7 +951,20 @@ function citasApp(citas, acuerdos, avisos, hoy, anio, mes, citasBaseUrl, acuerdo
         .reduce((sum, c) => sum + this.durMin(c.start, c.end), 0);
     },
 
-    seleccionarFecha(dateStr) { this.selectedDate = dateStr; this.selectedId = null; },
+    seleccionarFecha(dateStr) {
+      this.selectedDate = dateStr;
+      this.selectedId = null;
+      const [y, m, d] = dateStr.split('-');
+      this.liveMsg = `Fecha seleccionada: ${parseInt(d)} de ${this.MONTHS[parseInt(m) - 1]} ${y}`;
+    },
+
+    labelFecha(cell) {
+      const [y, m, d] = cell.dateStr.split('-');
+      let label = `${parseInt(d)} de ${this.MONTHS[parseInt(m) - 1]} ${y}`;
+      if (cell.dots.length) label += `, ${cell.dots.length} cita${cell.dots.length !== 1 ? 's' : ''}`;
+      if (cell.dateStr === this.hoy) label += ', hoy';
+      return label;
+    },
     seleccionarCita(id) { this.selectedId = this.selectedId === id ? null : id; },
 
     navMes(delta) {
@@ -941,7 +994,7 @@ function citasApp(citas, acuerdos, avisos, hoy, anio, mes, citasBaseUrl, acuerdo
         const hasAcuerdo = this.acuerdosDelDia(dateStr).length > 0;
         const dots = ['agendada','terminada','cancelada','reprogramada','noasistio'].filter(s => statusSet[s]);
         if (hasAcuerdo) dots.push('acuerdo');
-        cells.push({ d, other: false, dateStr, dots: dots.slice(0, 4) });
+        cells.push({ d, other: false, dateStr, dots: dots.slice(0, 4), past: dateStr < this.hoy });
       }
       let extra = 1;
       while (cells.length < 42) {
@@ -995,7 +1048,7 @@ function citasApp(citas, acuerdos, avisos, hoy, anio, mes, citasBaseUrl, acuerdo
     },
 
     durMin(s, e) {
-      if (!s || !e) return 45;
+      if (!s || !e) return 120;
       const [ah, am] = s.split(':').map(Number);
       const [bh, bm] = e.split(':').map(Number);
       return (bh * 60 + bm) - (ah * 60 + am);
@@ -1054,52 +1107,6 @@ function citasApp(citas, acuerdos, avisos, hoy, anio, mes, citasBaseUrl, acuerdo
       return `grid-template-columns: repeat(${cols}, minmax(0, 1fr));`;
     },
 
-    vencidosFiltrados() {
-      let lista = this.avisosFiltrados(this.avisos.vencidos || []);
-      const a = this.vencidosAnio;
-      const m = this.vencidosMes;
-      if ((a === '' || a === 'todos') && (m === '' || m === 'todos')) return lista;
-      return lista.filter(v => {
-        if (!v.fecha) return false;
-        const [yy, mm] = v.fecha.split('-');
-        if (a && a !== 'todos' && yy !== a) return false;
-        if (m && m !== 'todos' && mm !== m) return false;
-        return true;
-      });
-    },
-
-    vencidosAniosDisponibles() {
-      const set = new Set();
-      const hoyAnio = new Date().getFullYear();
-      (this.avisos.vencidos || []).forEach(v => {
-        if (v.fecha) set.add(v.fecha.split('-')[0]);
-      });
-      set.add(String(hoyAnio));
-      return [...set].sort((x, y) => parseInt(y) - parseInt(x));
-    },
-
-    // Meses válidos del año seleccionado: 1..12, sin pasar el mes actual si es el año actual.
-    vencidosMesesDisponibles() {
-      const hoy = new Date();
-      const hoyAnio = hoy.getFullYear();
-      const hoyMes  = hoy.getMonth() + 1;
-      const sel = parseInt(this.vencidosAnio, 10);
-      const limite = (sel === hoyAnio) ? hoyMes : 12;
-      const meses = [];
-      for (let i = 1; i <= limite; i++) {
-        meses.push({ val: this.pad2(i), label: this.MESES_NOMBRE[i - 1] });
-      }
-      return meses;
-    },
-
-    onAnioChange() {
-      // Si el mes seleccionado quedó fuera del rango válido del año, resetear.
-      if (!this.vencidosMes || this.vencidosMes === 'todos') return;
-      const validos = this.vencidosMesesDisponibles().map(m => m.val);
-      if (!validos.includes(this.vencidosMes)) this.vencidosMes = 'todos';
-    },
-
-    MESES_NOMBRE: ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'],
   };
 }
 </script>
