@@ -147,10 +147,12 @@
      class="btn btn-outline-mk">
     <i class="fas fa-arrow-left me-2"></i>Volver
   </a>
+  @canWrite
   <a href="{{ route('MED.NotaEvolucion.create', ['patient_id' => $nota->patient_id]) }}"
      class="btn btn-primary-mk">
     <i class="fas fa-plus me-2"></i>Nueva nota
   </a>
+  @endcanWrite
   <a href="{{ route('MED.NotaEvolucion.pdf', ['nota' => $nota->id]) }}"
      target="_blank" class="btn btn-outline-mk ms-auto">
     <i class="fas fa-file-pdf me-2"></i>Generar PDF

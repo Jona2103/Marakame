@@ -85,6 +85,7 @@
         </div>
         @endforeach
 
+        @canWrite
         @if($ordenCompra->cotizaciones->count() < 3 && $ordenCompra->estatus !== 'autorizada')
         <form method="POST" action="{{ route('ADM.OrdenesCompra.cotizacion.store', $ordenCompra) }}" enctype="multipart/form-data" class="mt-3 p-3" style="background:var(--mk-bg);border-radius:6px;">
           @csrf
@@ -106,6 +107,7 @@
           </div>
         </form>
         @endif
+        @endcanWrite
       </div>
     </div>
     @endif
@@ -138,17 +140,17 @@
       </div>
     </div>
 
-    {{-- Botón autorizar --}}
-    @if(in_array($ordenCompra->estatus, ['cotizada','pendiente_cotizaciones']))
+    {{-- Botón autorizar — solo Dirección --}}
+    @if(in_array($ordenCompra->estatus, ['cotizada','pendiente_cotizaciones']) && in_array(auth()->user()->personal?->rol_clave, ['director','director_admin','admin']))
     <div class="content-card mb-3 d-print-none">
       <div class="card-body">
         @if($ordenCompra->hasRequiredQuotations())
           <form method="POST" action="{{ route('ADM.OrdenesCompra.authorize', $ordenCompra) }}">
             @csrf
-            <button class="btn btn-success w-100"><i class="fas fa-check me-2"></i>Autorizar Orden</button>
+            <button class="btn btn-success w-100"><i class="fas fa-check me-2"></i>Autorizar Orden de Compra</button>
           </form>
         @else
-          <button class="btn btn-secondary w-100 action-blocked" disabled title="Se requieren 3 cotizaciones para compras mayores">
+          <button class="btn btn-secondary w-100" disabled title="Se requieren 3 cotizaciones para compras mayores">
             <i class="fas fa-lock me-2"></i>Autorizar (requiere 3 cotizaciones)
           </button>
         @endif
@@ -156,11 +158,13 @@
     </div>
     @endif
 
+    @canWrite
     @if($ordenCompra->estatus === 'autorizada')
     <a href="{{ route('ADM.RecepcionesAlmacen.create', ['orden_compra_id' => $ordenCompra->id]) }}" class="btn btn-primary-mk w-100 mb-2">
       <i class="fas fa-warehouse me-2"></i>Registrar Recepción
     </a>
     @endif
+    @endcanWrite
   </div>
 </div>
 @endsection

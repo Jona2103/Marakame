@@ -6,7 +6,9 @@
 <div class="page-header">
   <div class="d-flex justify-content-between align-items-start">
     <div><h1>Transferencias Bancarias</h1></div>
+    @canWrite
     <a href="{{ route('ADM.TransferenciasBancarias.create') }}" class="btn btn-primary-mk"><i class="fas fa-plus me-2"></i>Nueva Transferencia</a>
+    @endcanWrite
   </div>
 </div>
 

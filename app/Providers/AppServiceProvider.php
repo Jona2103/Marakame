@@ -21,6 +21,14 @@ class AppServiceProvider extends ServiceProvider
     {
         Paginator::useBootstrapFive();
 
+        Blade::if('canWrite', function (): bool {
+            if (! auth()->check()) {
+                return false;
+            }
+            $rol = auth()->user()->personal?->rol_clave ?? auth()->user()->role ?? '';
+            return $rol !== 'director';
+        });
+
         Blade::directive('canmodule', function (string $expression): string {
             return "<?php if(auth()->check() && \\App\\Helpers\\PermissionHelper::can("
                 . "auth()->user()->personal?->rol_clave ?? '', {$expression}"
@@ -30,6 +38,7 @@ class AppServiceProvider extends ServiceProvider
         Blade::directive('endcanmodule', function (): string {
             return '<?php endif; ?>';
         });
+
 
         View::composer('layouts.sidebar', function ($view) {
             $badges = [];

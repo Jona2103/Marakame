@@ -8,7 +8,9 @@
     <div>
       <h1>Órdenes de Compra</h1>
     </div>
+    @canWrite
     <a href="{{ route('ADM.OrdenesCompra.create') }}" class="btn btn-primary-mk"><i class="fas fa-plus me-2"></i>Nueva Orden</a>
+    @endcanWrite
   </div>
 </div>
 

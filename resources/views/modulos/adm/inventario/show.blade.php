@@ -9,7 +9,9 @@
       <h1>{{ $inventario->nombre }}</h1>
       <p class="text-muted small"><code>{{ $inventario->sku }}</code> · {{ $inventario->categoria }}</p>
     </div>
+    @canWrite
     <a href="{{ route('ADM.Inventario.edit', $inventario) }}" class="btn btn-outline-mk btn-sm"><i class="fas fa-pen me-1"></i>Editar</a>
+    @endcanWrite
   </div>
 </div>
 

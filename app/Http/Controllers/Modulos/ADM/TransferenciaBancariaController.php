@@ -144,6 +144,9 @@ class TransferenciaBancariaController extends Controller
 
     public function authorize(Request $request, TransferenciaBancaria $transferenciaBancaria)
     {
+        $rol = $request->user()?->personal?->rol_clave;
+        abort_if(!in_array($rol, ['director', 'director_admin', 'admin'], true), 403, 'Solo Dirección puede autorizar transferencias bancarias.');
+
         if ($transferenciaBancaria->estatus !== 'validada') {
             return back()->with('error', 'La transferencia debe estar validada antes de autorizar.');
         }

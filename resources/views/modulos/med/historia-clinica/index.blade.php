@@ -15,9 +15,11 @@
         </ol>
       </nav>
     </div>
+    @canWrite
     <a href="{{ route('MED.HistoriaClinica.create') }}" class="btn btn-primary-mk">
       <i class="fas fa-plus me-2"></i>Nueva historia clínica
     </a>
+    @endcanWrite
   </div>
 </div>
 
@@ -74,8 +76,10 @@
               <div class="act-row">
                 <a href="{{ route('MED.HistoriaClinica.show', $hc) }}"
                    class="act-btn" title="Ver historia clínica"><i class="fas fa-eye"></i></a>
+                @canWrite
                 <a href="{{ route('MED.HistoriaClinica.edit', $hc) }}"
                    class="act-btn ab-edit" title="Editar"><i class="fas fa-pen"></i></a>
+                @endcanWrite
                 <a href="{{ route('MED.HistoriaClinica.pdf', $hc) }}" target="_blank"
                    class="act-btn ab-pdf" title="Descargar PDF"><i class="fas fa-file-pdf"></i></a>
               </div>

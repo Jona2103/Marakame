@@ -21,7 +21,9 @@
           <button type="submit" class="btn btn-success btn-sm"><i class="fas fa-check-circle me-1"></i>Verificar</button>
         </form>
       @endif
+      @canWrite
       <a href="{{ route('ADM.Recibos.edit', $receipt) }}" class="btn btn-outline-mk btn-sm"><i class="fas fa-pen me-1"></i>Editar</a>
+      @endcanWrite
     </div>
   </div>
 </div>

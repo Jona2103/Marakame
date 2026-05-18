@@ -25,9 +25,11 @@
         Registro de retardos y faltas del personal
       </p>
     </div>
+    @canWrite
     <a href="{{ route('ADM.Incidencias.create') }}" class="btn btn-primary-mk">
       <i class="fas fa-plus me-2"></i>Registrar Incidencia
     </a>
+    @endcanWrite
   </div>
 </div>
 
@@ -201,6 +203,7 @@
               <a href="{{ route('ADM.Incidencias.show', $inc) }}" class="btn btn-sm btn-outline-mk me-1">
                 <i class="fas fa-eye me-1"></i>Ver
               </a>
+              @canWrite
               <form method="POST" action="{{ route('ADM.Incidencias.destroy', $inc) }}" class="d-inline"
                     onsubmit="return confirm('¿Eliminar esta incidencia?')">
                 @csrf @method('DELETE')
@@ -208,6 +211,7 @@
                   <i class="fas fa-trash"></i>
                 </button>
               </form>
+              @endcanWrite
             </td>
           </tr>
           @empty

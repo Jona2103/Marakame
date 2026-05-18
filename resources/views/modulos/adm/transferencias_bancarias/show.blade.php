@@ -110,7 +110,8 @@
   </div>
 
   <div class="col-lg-4 d-print-none">
-    {{-- Acciones por estatus --}}
+    {{-- Validar expediente — solo ADM/finanzas (no director) --}}
+    @canWrite
     @if($transferenciaBancaria->estatus === 'pendiente_validacion')
     <div class="content-card mb-3">
       <div class="card-body">
@@ -121,9 +122,15 @@
       </div>
     </div>
     @endif
-    @if($transferenciaBancaria->estatus === 'validada')
-    <div class="content-card mb-3">
+    @endcanWrite
+
+    {{-- Autorizar transferencia — exclusivo Dirección --}}
+    @if($transferenciaBancaria->estatus === 'validada' && in_array(auth()->user()->personal?->rol_clave, ['director','director_admin','admin']))
+    <div class="content-card mb-3" style="border:1.5px solid var(--mk-primary);background:rgba(var(--mk-primary-rgb),.03);">
       <div class="card-body">
+        <div style="font-size:11px;font-weight:700;color:var(--mk-primary);margin-bottom:8px;letter-spacing:.3px;">
+          <i class="fas fa-signature me-1"></i> AUTORIZACIÓN DE DIRECCIÓN
+        </div>
         <form method="POST" action="{{ route('ADM.TransferenciasBancarias.authorize', $transferenciaBancaria) }}">
           @csrf
           <button class="btn btn-success w-100"><i class="fas fa-check-double me-2"></i>Autorizar Transferencia</button>
@@ -131,6 +138,9 @@
       </div>
     </div>
     @endif
+
+    {{-- Ejecutar transferencia — solo ADM/finanzas (no director) --}}
+    @canWrite
     @if($transferenciaBancaria->estatus === 'autorizada')
     <div class="content-card mb-3">
       <div class="card-body">
@@ -149,6 +159,7 @@
       </div>
     </div>
     @endif
+    @endcanWrite
   </div>
 </div>
 @endsection

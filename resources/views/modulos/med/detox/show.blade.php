@@ -128,6 +128,7 @@
         @endif
       </div>
     @else
+      @canWrite
       <form method="POST" action="{{ route('MED.Detox.nicotina', $detox) }}" class="row g-3 align-items-end">
         @csrf @method('PATCH')
         <div class="col-md-5">
@@ -146,6 +147,7 @@
           <button type="submit" class="btn btn-sm btn-outline-mk">Guardar</button>
         </div>
       </form>
+      @endcanWrite
     @endif
   </div>
 </div>
@@ -155,10 +157,12 @@
   <div class="mk-section-header d-flex justify-content-between align-items-center" style="padding-right:1rem;">
     <div><span class="mk-dot"></span>Monitoreo de Signos Vitales</div>
     @if(!$detox->esta_completado)
+    @canWrite
     <a href="{{ route('MED.SignosVitales.create', ['patient_id' => $detox->patient_id, 'protocolo_detox_id' => $detox->id]) }}"
        class="btn btn-sm" style="background:#fff;color:var(--mk-primary);border:1px solid rgba(255,255,255,.4);font-size:12px;">
       <i class="fas fa-plus me-1"></i>Registrar
     </a>
+    @endcanWrite
     @endif
   </div>
   <div class="card-body p-0">
@@ -229,10 +233,12 @@
   <div class="mk-section-header d-flex justify-content-between align-items-center" style="padding-right:1rem;">
     <div><span class="mk-dot"></span>Medicamentos Administrados</div>
     @if(!$detox->esta_completado)
+    @canWrite
     <a href="{{ route('MED.MedicamentoControlado.create', ['patient_id' => $detox->patient_id, 'admission_id' => $detox->admission_id, 'protocolo_detox_id' => $detox->id]) }}"
        class="btn btn-sm" style="background:#fff;color:var(--mk-primary);border:1px solid rgba(255,255,255,.4);font-size:12px;">
       <i class="fas fa-syringe me-1"></i>Registrar
     </a>
+    @endcanWrite
     @endif
   </div>
   <div class="card-body p-0">

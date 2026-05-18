@@ -134,10 +134,12 @@
     </div>
   </div>
   <div class="pat-hero-actions">
+    @canWrite
     <a href="{{ route('ADS.Pacientes.edit', $patient) }}"
        class="btn btn-sm" style="background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.3);">
       <i class="fas fa-pen me-1"></i>Editar
     </a>
+    @endcanWrite
   </div>
 </div>
 
@@ -234,10 +236,12 @@
   <div class="content-card">
     <div class="card-header-custom">
       <h5><i class="fas fa-heartbeat me-2 text-muted"></i>Historial de Signos Vitales</h5>
+      @canWrite
       <a href="{{ route('MED.SignosVitales.create', ['patient_id' => $patient->id]) }}"
          class="btn btn-sm btn-primary-mk">
         <i class="fas fa-plus me-1"></i>Registrar
       </a>
+      @endcanWrite
     </div>
     <div class="card-body p-0">
       <div class="table-container">
@@ -283,10 +287,12 @@
   <div class="content-card">
     <div class="card-header-custom">
       <h5><i class="fas fa-comments me-2 text-muted"></i>Sesiones de Terapia</h5>
+      @canWrite
       <a href="{{ route('CLI.Sesiones.create', ['patient_id' => $patient->id]) }}"
          class="btn btn-sm btn-primary-mk">
         <i class="fas fa-plus me-1"></i>Nueva
       </a>
+      @endcanWrite
     </div>
     <div class="card-body p-0">
       <div class="table-container">
@@ -335,6 +341,7 @@
          class="btn btn-sm btn-primary-mk">
         <i class="fas fa-plus me-1"></i>Nueva
       </a>
+      @endcanWrite
     </div>
     <div class="card-body">
       @forelse($patient->evolutionNotes as $note)
@@ -418,10 +425,12 @@
       <div class="empty-state">
         <i class="fas fa-clipboard"></i>
         <p>No hay plan de tratamiento activo.</p>
+        @canWrite
         <a href="{{ route('CLI.Planes.create', ['patient_id' => $patient->id]) }}"
            class="btn btn-primary-mk mt-3">
           <i class="fas fa-plus me-1"></i>Crear Plan
         </a>
+        @endcanWrite
       </div>
     </div>
   </div>

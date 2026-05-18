@@ -391,6 +391,7 @@ $pasos = [
         {{-- Acciones secundarias --}}
         <div class="d-flex flex-column gap-2">
             @if($requisicion->estatus === 'borrador' && $esCreador)
+            @canWrite
             <form method="POST"
                   action="{{ route('CLI.Requisiciones.destroy', $requisicion) }}"
                   onsubmit="if(!confirm('¿Eliminar este borrador? Esta acción no se puede deshacer.')){return false;}this.querySelector('[type=submit]').disabled=true;">
@@ -401,6 +402,7 @@ $pasos = [
                     <i class="fas fa-trash me-1"></i>Eliminar borrador
                 </button>
             </form>
+            @endcanWrite
             @endif
 
             <a href="{{ route('CLI.Requisiciones.index') }}" class="btn btn-outline-mk btn-sm">

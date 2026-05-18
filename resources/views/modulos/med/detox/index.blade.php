@@ -16,9 +16,11 @@
         </ol>
       </nav>
     </div>
+    @canWrite
     <a href="{{ route('MED.Detox.create') }}" class="btn btn-primary-mk">
       <i class="fas fa-plus me-2"></i>Iniciar protocolo
     </a>
+    @endcanWrite
   </div>
 </div>
 

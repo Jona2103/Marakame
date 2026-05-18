@@ -6,7 +6,9 @@
 <div class="page-header">
   <div class="d-flex justify-content-between align-items-start">
     <div><h1>Nómina Quincenal</h1><p class="text-muted small mb-0">Sistema: Nomipaq · Regímenes: Confianza / Lista de Raya</p></div>
+    @canWrite
     <a href="{{ route('ADM.Nomina.create') }}" class="btn btn-primary-mk"><i class="fas fa-plus me-2"></i>Capturar Nómina</a>
+    @endcanWrite
   </div>
 </div>
 

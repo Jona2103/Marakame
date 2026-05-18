@@ -101,9 +101,11 @@
         &nbsp;·&nbsp; Departamento Clínico
       </p>
     </div>
+    @canWrite
     <a href="{{ route('CLI.TerRequisiciones.create') }}" class="btn btn-outline-mk">
       <i class="fas fa-plus me-2"></i>Nueva Solicitud
     </a>
+    @endcanWrite
   </div>
 </div>
 
@@ -122,10 +124,12 @@
           <span style="display:inline-flex;align-items:center;justify-content:center;background:var(--mk-primary);color:#fff;border-radius:50%;width:20px;height:20px;font-size:11px;font-weight:700;margin-left:6px;" x-text="actividadesDelDia.length"></span>
         </h5>
         <div class="d-flex gap-2">
+          @canWrite
           <button class="btn btn-sm btn-primary-mk" onclick="abrirNuevaSesion()"
                   style="font-size:11px;padding:5px 12px;">
             <i class="fas fa-plus me-1"></i>Nueva Sesión
           </button>
+          @endcanWrite
           <a href="{{ route('CLI.Agenda.index') }}" class="btn btn-outline-mk btn-sm" style="font-size:11px;">
             <i class="fas fa-expand-alt me-1"></i>Ver completa
           </a>
@@ -224,9 +228,11 @@
                             </div>
                             <div class="appt-title" x-text="a.titulo"></div>
                           </div>
+                          @canWrite
                           <button class="btn-del-appt" @click.stop="intentarEliminar(a.actividadId, a.creadoPor)" title="Eliminar sesión">
                             <i class="fas fa-trash-alt" style="font-size:12px;"></i>
                           </button>
+                          @endcanWrite
                         </div>
                       </template>
                     </div>

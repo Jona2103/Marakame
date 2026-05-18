@@ -85,12 +85,15 @@
     <div class="content-card mb-3">
       <div class="card-header-custom d-flex justify-content-between align-items-center">
         <h5><i class="fas fa-university me-2 text-muted"></i>Movimientos Bancarios</h5>
+        @canWrite
         <button class="btn btn-outline-mk btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#formMovimiento">
           <i class="fas fa-plus me-1"></i>Agregar
         </button>
+        @endcanWrite
       </div>
 
       {{-- Formulario — solo depósito, comisión u otro. Los retiros de proveedores se registran como TransferenciaBancaria. --}}
+      @canWrite
       <div class="collapse" id="formMovimiento">
         <div class="card-body border-bottom">
           <form method="POST" action="{{ route('ADM.Conciliacion.storeMovimiento') }}" class="row g-2">
@@ -129,6 +132,7 @@
           </form>
         </div>
       </div>
+      @endcanWrite
 
       <div class="card-body p-0">
         <table class="table mk-table mb-0" style="font-size:12px;">
@@ -151,6 +155,7 @@
                     <i class="fas fa-check me-1"></i>{{ $mov->receipt->receipt_folio }}
                   </a>
                 @elseif($mov->tipo === 'deposito')
+                  @canWrite
                   <form method="POST" action="{{ route('ADM.Conciliacion.match', $mov) }}" class="d-flex gap-1">
                     @csrf
                     <select name="receipt_id" class="form-select form-select-sm" style="min-width:150px;" required>
@@ -161,11 +166,13 @@
                     </select>
                     <button type="submit" class="btn btn-success btn-sm"><i class="fas fa-link"></i></button>
                   </form>
+                  @endcanWrite
                 @else
                   <span class="text-muted small">—</span>
                 @endif
               </td>
               <td>
+                @canWrite
                 @if($mov->conciliado)
                   <form method="POST" action="{{ route('ADM.Conciliacion.unmatch', $mov) }}"
                         onsubmit="return confirm('¿Deshacer conciliación?')">
@@ -179,6 +186,7 @@
                     <button type="submit" class="btn btn-outline-danger btn-sm"><i class="fas fa-trash"></i></button>
                   </form>
                 @endif
+              @endcanWrite
               </td>
             </tr>
             @empty

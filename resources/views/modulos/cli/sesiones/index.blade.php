@@ -34,9 +34,11 @@ tr:hover .tbl-act { opacity:1; }
         </ol>
       </nav>
     </div>
+    @canWrite
     <a href="{{ route('CLI.Sesiones.create') }}" class="btn btn-primary-mk">
       <i class="fas fa-plus me-2"></i>Nueva Sesión
     </a>
+    @endcanWrite
   </div>
 </div>
 
@@ -123,11 +125,13 @@ tr:hover .tbl-act { opacity:1; }
                    data-bs-toggle="tooltip" data-bs-placement="top" title="Ver sesión">
                   <i class="fas fa-eye"></i>
                 </a>
+                @canWrite
                 <a href="{{ route('CLI.Sesiones.edit', $s) }}"
                    class="tbl-btn tb-edit"
                    data-bs-toggle="tooltip" data-bs-placement="top" title="Editar sesión">
                   <i class="fas fa-pen"></i>
                 </a>
+                @endcanWrite
               </div>
             </td>
           </tr>

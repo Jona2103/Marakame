@@ -179,6 +179,9 @@ class OrdenCompraController extends Controller
 
     public function authorize(Request $request, OrdenCompra $ordenCompra)
     {
+        $rol = $request->user()?->personal?->rol_clave;
+        abort_if(!in_array($rol, ['director', 'director_admin', 'admin'], true), 403, 'Solo Dirección puede autorizar órdenes de compra.');
+
         // GATE: compras mayores requieren 3 cotizaciones
         if (!$ordenCompra->hasRequiredQuotations()) {
             return back()->with('error', 'Las compras mayores requieren al menos 3 cotizaciones adjuntas.');

@@ -86,47 +86,59 @@
       <h1>Registro de Llamada <span class="wx-diamond" aria-hidden="true"></span></h1>
     </div>
     <div class="d-flex gap-2 flex-wrap">
+      @canWrite
       <a href="{{ route('ADS.Admisiones.editLlamada', $llamada->id_llamada) }}" class="btn btn-outline-mk">
         <i class="fas fa-pen me-1"></i>Editar
       </a>
+      @endcanWrite
       <a href="{{ route('ADS.Admisiones.pdf.llamada', $llamada->id_llamada) }}" class="btn btn-outline-mk" target="_blank">
         <i class="fas fa-file-pdf me-1"></i>PDF Llamada
       </a>
       @if($socioeconomico)
+        @canWrite
         <a href="{{ route('ADS.Admisiones.socioeconomico.editar', $llamada->id_llamada) }}" class="btn btn-outline-mk">
           <i class="fas fa-clipboard-check me-1"></i>Editar Socioec.
         </a>
+        @endcanWrite
         <a href="{{ route('ADS.Admisiones.pdf.socioeconomico', $llamada->id_llamada) }}" class="btn btn-outline-mk" target="_blank">
           <i class="fas fa-file-invoice me-1"></i>PDF Socioec.
         </a>
       @elseif($aspirante && !empty($aspirante->redireccionado))
         {{-- Redireccionado: no aplica --}}
       @elseif($aspirante && $aspirante->etapa >= 4)
+        @canWrite
         <a href="{{ route('ADS.Admisiones.socioeconomico.crear', $llamada->id_llamada) }}" class="btn btn-primary-mk">
           <i class="fas fa-clipboard-list me-1"></i>Crear Socioec.
         </a>
+        @endcanWrite
       @endif
+      @canWrite
       @if($aspirante && !empty($aspirante->etapa) && $aspirante->etapa >= 2 && empty($aspirante->redireccionado))
         <a href="{{ route('MED.ValoracionMedica.create', ['aspirante_id' => $aspirante->id_aspirante]) }}"
            class="btn btn-outline-mk" style="border-color:#0891b2;color:#0891b2;">
           <i class="fas fa-stethoscope me-1"></i>Nueva Valoración Médica
         </a>
       @endif
+      @endcanWrite
       @if($aspirante && $socioeconomico && empty($aspirante->redireccionado))
         @if($pacienteRegistrado)
           <a href="{{ route('ADS.Pacientes.show', $pacienteRegistrado) }}"
              class="btn btn-outline-mk" style="border-color:#15803d;color:#15803d;">
             <i class="fas fa-user-check me-1"></i>Ver Paciente
           </a>
+          @canWrite
           <a href="{{ route('ADM.Recibos.create', ['patient_id' => $pacienteRegistrado->id]) }}"
              class="btn btn-outline-mk" style="border-color:#7c3aed;color:#7c3aed;">
             <i class="fas fa-file-invoice-dollar me-1"></i>Crear Recibo
           </a>
+          @endcanWrite
         @else
+          @canWrite
           <a href="{{ route('ADS.Pacientes.create', ['aspirante_id' => $aspirante->id_aspirante]) }}"
              class="btn btn-primary-mk" style="background:#15803d;border-color:#15803d;">
             <i class="fas fa-user-plus me-1"></i>Convertir a Paciente
           </a>
+          @endcanWrite
         @endif
       @endif
       <a href="{{ route('ADS.Admisiones.index') }}" class="btn btn-outline-secondary">
@@ -331,6 +343,7 @@ $puedeRedireccionar = !$esRedireccionado;
       @endif
 
       @if($puedeRedireccionar)
+      @canWrite
       <div x-data="{ open: false }" style="position:relative;">
         <button @click="open = !open"
                 class="btn btn-outline-secondary" style="font-size:13px;color:#dc3545;border-color:#dc354560;">
@@ -365,6 +378,7 @@ $puedeRedireccionar = !$esRedireccionado;
           </form>
         </div>
       </div>
+      @endcanWrite
       @endif
     </div>
     @endcanmodule

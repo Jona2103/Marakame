@@ -266,9 +266,11 @@
                             </div>
                             <div class="appt-title" x-text="a.titulo"></div>
                           </div>
+                          @canWrite
                           <button class="btn-del-appt" @click.stop="eliminarSesion(a.actividadId)" title="Eliminar sesión">
                             <i class="fas fa-trash-alt" style="font-size:12px;"></i>
                           </button>
+                          @endcanWrite
                         </div>
                       </template>
                     </div>
@@ -337,6 +339,7 @@
                 </div>
               @endif
             @endif
+            @canWrite
             <div class="aviso-actions">
               @if($aviso->tipo === 'sesion_individual' && $aviso->referencia_id)
               <button class="btn-aprobar" onclick="accionAviso({{ $aviso->id }}, {{ $aviso->referencia_id }}, 'approve')">
@@ -354,6 +357,7 @@
               </button>
               @endif
             </div>
+            @endcanWrite
           </div>
         </div>
         @empty
@@ -434,9 +438,11 @@
         <div id="homeConsejeroError" class="alert alert-danger py-2 px-3" style="font-size:12px;border-radius:8px;display:none;"></div>
       </div>
       <div class="modal-footer" style="border-top:1px solid #F0F0F0;padding:12px 20px;">
+        @canWrite
         <button type="button" class="btn btn-primary-mk" id="homeBtnAsignarConsejero" onclick="homeEjecutarAsignarConsejero()">
           <i class="fas fa-paper-plane me-2"></i>Asignar y notificar
         </button>
+        @endcanWrite
       </div>
     </div>
   </div>

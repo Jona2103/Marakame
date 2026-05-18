@@ -94,9 +94,11 @@ tr:hover .act-row { opacity: 1; }
         </div>
       </div>
     </div>
+    @canWrite
     <a href="{{ route('ADS.Pacientes.create') }}" class="btn btn-primary-mk">
       <i class="fas fa-plus me-2"></i>Nuevo Paciente
     </a>
+    @endcanWrite
   </div>
 </div>
 
@@ -206,10 +208,12 @@ tr:hover .act-row { opacity: 1; }
                    class="act-btn" title="Ver expediente">
                   <i class="fas fa-eye"></i>
                 </a>
+                @canWrite
                 <a href="{{ route('ADS.Pacientes.edit', $patient) }}"
                    class="act-btn ab-edit" title="Editar">
                   <i class="fas fa-pen"></i>
                 </a>
+                @endcanWrite
               </div>
             </td>
           </tr>

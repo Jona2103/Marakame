@@ -650,6 +650,7 @@
      class="btn btn-outline-mk">
     <i class="fas fa-file-pdf me-2"></i>Generar PDF
   </a>
+  @canWrite
   <a href="{{ route('MED.HistoriaClinica.edit', $historia) }}"
      class="btn btn-outline-mk">
     <i class="fas fa-pen me-2"></i>Editar
@@ -658,6 +659,7 @@
      class="btn btn-primary-mk">
     <i class="fas fa-plus me-2"></i>Nueva historia clínica
   </a>
+  @endcanWrite
 </div>
 
 @endsection

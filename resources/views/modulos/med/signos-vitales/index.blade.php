@@ -9,7 +9,9 @@
       <h1>Monitor de Signos Vitales</h1>
       <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Inicio</a></li><li class="breadcrumb-item active">Signos Vitales</li></ol></nav>
     </div>
+    @canWrite
     <a href="{{ route('MED.SignosVitales.create') }}" class="btn btn-primary-mk"><i class="fas fa-plus me-2"></i>Registrar</a>
+    @endcanWrite
   </div>
 </div>
 

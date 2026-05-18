@@ -152,9 +152,11 @@
   <a href="{{ route('MED.AtencionPersonal.index') }}" class="btn btn-outline-mk">
     <i class="fas fa-arrow-left me-2"></i>Volver
   </a>
+  @canWrite
   <a href="{{ route('MED.AtencionPersonal.create') }}" class="btn btn-primary-mk">
     <i class="fas fa-plus me-2"></i>Nueva atención
   </a>
+  @endcanWrite
 </div>
 
 @endsection

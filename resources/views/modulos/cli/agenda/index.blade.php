@@ -91,9 +91,11 @@
 {{-- ── Page Header ── --}}
 <div class="page-header">
   <div class="d-flex justify-content-end">
+    @canWrite
     <button type="button" class="btn btn-primary-mk" onclick="abrirModalNuevaActividad()">
       <i class="fas fa-plus me-2"></i>Nueva Actividad
     </button>
+    @endcanWrite
   </div>
 </div>
 
@@ -179,9 +181,11 @@
       <div class="modal-body" id="modalDiaBody" style="padding:16px 20px;min-height:80px;"></div>
       <div class="modal-footer" style="border-top:1px solid #F0F0F0;padding:12px 20px;">
         <button type="button" class="btn btn-outline-mk" data-bs-dismiss="modal">Cerrar</button>
+        @canWrite
         <button type="button" class="btn btn-primary-mk" id="btnNuevaActDia">
           <i class="fas fa-plus me-2"></i>Agregar Actividad
         </button>
+        @endcanWrite
       </div>
     </div>
   </div>
@@ -428,6 +432,7 @@ const EVENTOS_URL     = '{{ route('CLI.Calendario.eventos') }}';
 const STORE_URL       = '{{ route('CLI.Calendario.store') }}';
 const PACIENTES_URL   = '{{ route('CLI.Calendario.pacientes') }}';
 const TERAPEUTAS_URL  = '{{ route('CLI.Calendario.terapeutas') }}';
+const DIRECTOR_READONLY = {{ auth()->user()->role === 'director' ? 'true' : 'false' }};
 const DELETE_TPL      = '{{ route("CLI.Calendario.destroy",       ["actividad" => "__ID__"]) }}';
 const APPROVE_TPL     = '{{ route("CLI.Calendario.approve",       ["actividad" => "__ID__"]) }}';
 const REJECT_TPL      = '{{ route("CLI.Calendario.reject",        ["actividad" => "__ID__"]) }}';
@@ -534,11 +539,11 @@ function openDayModal(dateStr) {
               ${e.extendedProps.paciente_nombre ? `<div style="font-size:11px;color:#2563EB;margin-top:2px;"><i class="fas fa-user me-1"></i>${e.extendedProps.paciente_nombre}</div>` : ''}
               ${e.extendedProps.descripcion ? `<div style="font-size:11px;color:var(--mk-text-secondary);margin-top:3px;">${e.extendedProps.descripcion}</div>` : ''}
             </div>
-            <button type="button"
+            ${!DIRECTOR_READONLY ? `<button type="button"
                     style="border:1px solid #DC2626;color:#DC2626;background:transparent;border-radius:6px;font-size:11px;padding:2px 8px;flex-shrink:0;cursor:pointer;"
                     onclick="deleteActividad(${e.extendedProps.actividadId}, '${e.extendedProps.tipo_evento}', '${e.title.replace(/'/g, "\\'")}')">
               <i class="fas fa-trash"></i>
-            </button>
+            </button>` : ''}
           </div>`).join('');
     })
     .catch(() => {

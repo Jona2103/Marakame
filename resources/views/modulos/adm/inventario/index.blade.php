@@ -11,7 +11,9 @@
         <span class="badge bg-danger"><i class="fas fa-exclamation-triangle me-1"></i>{{ $alertas }} artículo(s) bajo existencia mínima</span>
       @endif
     </div>
+    @canWrite
     <a href="{{ route('ADM.Inventario.create') }}" class="btn btn-primary-mk"><i class="fas fa-plus me-2"></i>Nuevo Artículo</a>
+    @endcanWrite
   </div>
 </div>
 
@@ -66,7 +68,9 @@
               @if($item->id)
               <div class="act-row">
                 <a href="{{ route('ADM.Inventario.show', $item) }}" class="act-btn" title="Ver Kardex"><i class="fas fa-eye"></i></a>
+                @canWrite
                 <a href="{{ route('ADM.Inventario.edit', $item) }}" class="act-btn ab-edit" title="Editar"><i class="fas fa-pen"></i></a>
+                @endcanWrite
               </div>
               @endif
             </td>

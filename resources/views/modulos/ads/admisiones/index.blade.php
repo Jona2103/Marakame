@@ -178,9 +178,11 @@ $etapas = [
         <i class="fas fa-chart-bar me-2"></i>Estadísticas
       </a>
       @endcanmodule
+      @canWrite
       <a href="{{ route('ADS.Admisiones.create') }}" class="btn btn-primary-mk">
         <i class="fas fa-plus me-2"></i>Nuevo Ingreso
       </a>
+      @endcanWrite
     </div>
   </div>
 </div>
@@ -340,12 +342,15 @@ $etapas = [
                 </a>
 
                 {{-- Editar --}}
+                @canWrite
                 <a href="{{ route('ADS.Admisiones.editLlamada', $llamada->id_llamada) }}"
                    class="act-btn ab-edit" title="Editar registro">
                   <i class="fas fa-pen"></i>
                 </a>
+                @endcanWrite
 
                 {{-- Estudio socioeconómico (solo cuando aplica) --}}
+                @canWrite
                 @if(isset($idsConSocio[$llamada->id_llamada]))
                   <a href="{{ route('ADS.Admisiones.socioeconomico.editar', $llamada->id_llamada) }}"
                      class="act-btn ab-socio-ok" title="Editar estudio socioeconómico">
@@ -357,6 +362,7 @@ $etapas = [
                     <i class="fas fa-clipboard-list"></i>
                   </a>
                 @endif
+                @endcanWrite
 
                 {{-- Indicador de pago (display-only) --}}
                 @if(isset($idsConReciboPagado[$llamada->id_llamada]))

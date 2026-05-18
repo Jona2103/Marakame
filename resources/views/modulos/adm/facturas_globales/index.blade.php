@@ -12,7 +12,9 @@
         <li class="breadcrumb-item active">Facturas Globales</li>
       </ol></nav>
     </div>
+    @canWrite
     <a href="{{ route('ADM.FacturasGlobales.create') }}" class="btn btn-primary-mk"><i class="fas fa-plus me-2"></i>Generar Factura</a>
+    @endcanWrite
   </div>
 </div>
 

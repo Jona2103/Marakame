@@ -238,9 +238,11 @@ tr:hover .row-actions { opacity: 1; }
         <button class="btn btn-outline-mk" title="Ajustes" type="button">
           <i class="fas fa-cog"></i>
         </button>
+        @canWrite
         <a href="{{ route('ADS.Pacientes.create') }}" class="btn btn-primary-mk">
           <i class="fas fa-plus me-2"></i>Nuevo paciente
         </a>
+        @endcanWrite
       </div>
     </div>
   </div>
