@@ -24,9 +24,13 @@ class AtencionPersonalController extends Controller
 
     public function create(Request $request)
     {
-        $empleados = User::with('personal')->get()->sortBy('name');
+        $empleados = User::with('personal.areaRelation')->get()->sortBy('name');
 
-        return view('modulos.med.atencion-personal.create', compact('empleados'));
+        $areaMap = $empleados->mapWithKeys(fn($u) => [
+            $u->getKey() => $u->department !== 'N/A' ? $u->department : '',
+        ]);
+
+        return view('modulos.med.atencion-personal.create', compact('empleados', 'areaMap'));
     }
 
     public function store(Request $request)

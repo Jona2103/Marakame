@@ -78,15 +78,49 @@ END$$
 DELIMITER ;
 
 
--- ── 3. VERIFICACIÓN: confirmar que ya tienen EXPEDIENTE ──
+-- ── 3. FIX: Crear Admission activa para patients que no tienen una ──
+--
+-- admitted_by es FK bigint a users.id, pero el sistema usa `usuarios` (UUID).
+-- Se hace nullable primero para poder insertar; el valor real se asigna por app.
+
+ALTER TABLE admissions MODIFY admitted_by BIGINT UNSIGNED NULL;
+
+INSERT INTO admissions (patient_id, admitted_by, author_role, admission_date, admission_type, status, admission_reason, created_at, updated_at)
+SELECT
+    p.id                                        AS patient_id,
+    NULL                                        AS admitted_by,
+    'doctor'                                    AS author_role,
+    COALESCE(vm.fecha_hora, NOW())              AS admission_date,
+    'voluntary'                                 AS admission_type,
+    'active'                                    AS status,
+    COALESCE(vm.diagnostico, 'Ingreso por valoración médica') AS admission_reason,
+    NOW()                                       AS created_at,
+    NOW()                                       AS updated_at
+FROM patients p
+JOIN valoraciones_medicas vm ON vm.patient_id = p.id
+                          AND vm.apto = 1
+LEFT JOIN admissions a ON a.patient_id = p.id
+                      AND a.status = 'active'
+                      AND a.deleted_at IS NULL
+WHERE a.id IS NULL
+  AND vm.id = (
+      SELECT MAX(vm2.id) FROM valoraciones_medicas vm2
+      WHERE vm2.patient_id = p.id AND vm2.apto = 1
+  );
+
+
+-- ── 4. VERIFICACIÓN FINAL ──
 SELECT
     p.folio,
-    CONCAT(p.first_name, ' ', p.last_name) AS nombre,
-    pac.id_paciente,
-    e.UUID                                 AS expediente_uuid,
-    e.STATUS_ATENCION
+    CONCAT(p.first_name, ' ', p.last_name)  AS nombre,
+    pac.id_paciente                          AS paciente_es,
+    e.UUID                                   AS expediente_uuid,
+    e.STATUS_ATENCION,
+    a.id                                     AS admission_id,
+    a.status                                 AS admission_status
 FROM patients p
-JOIN pacientes pac ON pac.id_aspirante = p.id_aspirante
-JOIN EXPEDIENTE e  ON e.ID_PACIENTE_FK = pac.id_paciente
+LEFT JOIN pacientes pac ON pac.id_aspirante = p.id_aspirante
+LEFT JOIN EXPEDIENTE e  ON e.ID_PACIENTE_FK = pac.id_paciente
+LEFT JOIN admissions a  ON a.patient_id = p.id AND a.status = 'active' AND a.deleted_at IS NULL
 WHERE p.id_aspirante IS NOT NULL
 ORDER BY p.created_at DESC;

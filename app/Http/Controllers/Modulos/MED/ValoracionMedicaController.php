@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Modulos\MED;
 
 use App\Http\Controllers\Controller;
+use App\Models\Admission;
 use App\Models\Patient;
 use App\Models\SeguimientoValoracion;
 use App\Models\ValoracionMedica;
@@ -172,6 +173,23 @@ class ValoracionMedicaController extends Controller
                     'etapa_actualizado_en' => now(),
                     'updated_at'         => now(),
                 ]);
+
+            // Crear Admission (sistema inglés — requerido por Detox y SignosVitales)
+            $admisionActiva = Admission::where('patient_id', $patient->id)
+                ->where('status', 'active')
+                ->first();
+
+            if (!$admisionActiva) {
+                Admission::create([
+                    'patient_id'       => $patient->id,
+                    'admitted_by'      => null, // admitted_by es FK bigint a users.id (tabla legacy); el sistema usa usuarios (UUID)
+                    'author_role'      => $request->user()->role,
+                    'admission_date'   => now(),
+                    'admission_type'   => 'voluntary',
+                    'status'           => 'active',
+                    'admission_reason' => $validated['diagnostico'] ?? 'Ingreso por valoración médica',
+                ]);
+            }
 
             // Crear registro en el sistema clínico español si aún no existe
             $pacienteEspanol = DB::table('pacientes')
