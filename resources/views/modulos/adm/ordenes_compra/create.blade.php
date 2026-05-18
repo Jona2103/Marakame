@@ -32,6 +32,7 @@
                   @php
                     $articulosData = $req->articulos->map(fn($art) => [
                         'id'                  => $art->id,
+                        'nombre_producto'     => $art->nombre_producto,
                         'descripcion'         => $art->descripcion,
                         'unidad'              => $art->unidad,
                         'cantidad_solicitada' => $art->cantidad_solicitada,
@@ -337,11 +338,10 @@ var articulosArr = [];
 var artIdCounter = 0;
 
 function nuevoArticuloDesdeReq(art) {
-  // Si la requisición no vinculó el artículo a un suministro, derivar por nombre
-  // para que la auto-asignación a proveedor funcione vía catálogo proveedor_suministro.
   var sumId = art.suministro_id || derivarSuministroId(art.descripcion) || '';
   return {
     id:             'a' + (artIdCounter++),
+    nombre:         art.nombre_producto || '',
     descripcion:    art.descripcion || '',
     unidad:         art.unidad || '',
     cantidad:       art.cantidad_aprobada || art.cantidad_solicitada || 1,
@@ -356,6 +356,7 @@ function nuevoArticuloDesdeReq(art) {
 function nuevoArticuloManual() {
   return {
     id:             'a' + (artIdCounter++),
+    nombre:         '',
     descripcion:    '',
     unidad:         '',
     cantidad:       1,
@@ -458,9 +459,11 @@ function refrescarTabla() {
         '<tr class="fila-art" data-art-id="' + art.id + '" data-prov-key="' + provKey + '" data-suministro-id="' + (art.suministro_id || '') + '">' +
           '<td>' +
             '<input type="hidden" name="articulos[' + idxGlobal + '][articulo_requisicion_id]" value="' + (art.art_req_id || '') + '">' +
+            '<input type="hidden" name="articulos[' + idxGlobal + '][nombre]"           value="' + escHtml(art.nombre || '') + '">' +
             '<input type="hidden" name="articulos[' + idxGlobal + '][proveedor_id]"     value="' + provId + '">' +
             '<input type="hidden" name="articulos[' + idxGlobal + '][proveedor_nombre]" value="' + escHtml(provNom) + '">' +
             '<input type="hidden" name="articulos[' + idxGlobal + '][proveedor_rfc]"    value="' + escHtml(provRfc) + '">' +
+            (art.nombre ? '<small class="text-muted d-block mb-1">' + escHtml(art.nombre) + '</small>' : '') +
             '<input type="text" name="articulos[' + idxGlobal + '][descripcion]" class="form-control form-control-sm desc" value="' + escHtml(art.descripcion) + '" ' + (art.manual ? '' : 'readonly') + ' required>' +
           '</td>' +
           '<td><input type="text" name="articulos[' + idxGlobal + '][unidad]" class="form-control form-control-sm unidad" value="' + escHtml(art.unidad) + '" ' + (art.manual ? '' : 'readonly') + ' required></td>' +

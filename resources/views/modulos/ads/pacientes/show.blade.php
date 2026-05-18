@@ -155,7 +155,7 @@
     <i class="fas fa-comments"></i>Sesiones
   </button>
   <button class="mk-tab-btn" onclick="showTab('notes', this)">
-    <i class="fas fa-file-medical"></i>Notas Evolucion
+    <i class="fas fa-file-medical"></i>Notas Evolución
   </button>
   <button class="mk-tab-btn" onclick="showTab('plan', this)">
     <i class="fas fa-clipboard-check"></i>Plan Tratamiento
@@ -179,8 +179,8 @@
             <tr><td>Nacimiento</td><td>{{ $patient->birth_date?->format('d/m/Y') }} ({{ $patient->age }} anos)</td></tr>
             <tr><td>Tipo de sangre</td><td>{{ $patient->blood_type ?? '--' }}</td></tr>
             <tr><td>Alergias</td><td>{{ $patient->allergies ?? 'Sin alergias conocidas' }}</td></tr>
-            <tr><td>Telefono</td><td>{{ $patient->phone ?? '--' }}</td></tr>
-            <tr><td>Direccion</td><td>{{ trim(($patient->address ?? '') . ', ' . ($patient->city ?? '') . ' ' . ($patient->state ?? '') . ' ' . ($patient->zip ?? ''), ', ') ?: '--' }}</td></tr>
+            <tr><td>Teléfono</td><td>{{ $patient->phone ?? '--' }}</td></tr>
+            <tr><td>Dirección</td><td>{{ trim(($patient->address ?? '') . ', ' . ($patient->city ?? '') . ' ' . ($patient->state ?? '') . ' ' . ($patient->zip ?? ''), ', ') ?: '--' }}</td></tr>
           </table>
         </div>
       </div>
@@ -194,7 +194,7 @@
           <table class="detail-table w-100">
             <tr><td>Nombre</td><td>{{ $patient->emergency_contact_name ?? '--' }}</td></tr>
             <tr><td>Parentesco</td><td>{{ $patient->emergency_contact_relationship ?? '--' }}</td></tr>
-            <tr><td>Telefono</td><td>{{ $patient->emergency_phone ?? '--' }}</td></tr>
+            <tr><td>Teléfono</td><td>{{ $patient->emergency_phone ?? '--' }}</td></tr>
           </table>
         </div>
       </div>
@@ -208,7 +208,7 @@
           <table class="detail-table w-100">
             <tr><td>Cama</td><td><strong>{{ $patient->activeAdmission->bed_number }}</strong></td></tr>
             <tr><td>Fecha ingreso</td><td>{{ $patient->activeAdmission->admission_date?->format('d/m/Y') ?? '--' }}</td></tr>
-            <tr><td>Dias de estancia</td><td>{{ $patient->activeAdmission->stay_days }} dias</td></tr>
+            <tr><td>Días de estancia</td><td>{{ $patient->activeAdmission->stay_days }} dias</td></tr>
             <tr><td>Tipo</td><td>{{ ucfirst($patient->activeAdmission->admission_type) }}</td></tr>
           </table>
         </div>
@@ -332,12 +332,11 @@
   </div>
 </div>
 
-{{-- Tab: Notas Evolucion --}}
+{{-- Tab: Notas Evolución --}}
 <div id="tab-notes" class="tab-pane" style="display:none;">
   <div class="content-card">
     <div class="card-header-custom">
-      <h5><i class="fas fa-file-medical me-2 text-muted"></i>Notas de Evolucion</h5>
-      @canWrite
+      <h5><i class="fas fa-file-medical me-2 text-muted"></i>Notas de Evolución</h5>
       <a href="{{ route('CLI.Notas.create', ['patient_id' => $patient->id]) }}"
          class="btn btn-sm btn-primary-mk">
         <i class="fas fa-plus me-1"></i>Nueva

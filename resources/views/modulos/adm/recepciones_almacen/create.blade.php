@@ -71,7 +71,7 @@
       <div class="content-card mb-3">
         <div class="card-header-custom d-flex justify-content-between align-items-center">
           <h5 class="mb-0"><i class="fas fa-boxes me-2 text-muted"></i>Verificación de Artículos</h5>
-          <button type="button" class="btn btn-sm btn-outline-mk" id="btnAgregar"><i class="fas fa-plus me-1"></i>Agregar</button>
+          <span id="btnAgregar" style="display:none;"></span>
         </div>
         <div class="card-body p-0">
           <table class="table mk-table mb-0" style="font-size:13px;">
@@ -116,6 +116,7 @@ let cont = 0;
 
 function crearFila(art = {}) {
   const i = cont++;
+  const nombre   = art.nombre          ?? '';
   const desc     = art.descripcion     ?? '';
   const unidad   = art.unidad          ?? '';
   const ordenado = art.cantidad        ?? 1;
@@ -126,7 +127,10 @@ function crearFila(art = {}) {
   tr.className = 'fila-art';
   tr.innerHTML = `
     <input type="hidden" name="articulos[${i}][articulo_orden_compra_id]" value="${artId}">
-    <td><input type="text"   name="articulos[${i}][descripcion]"      class="form-control form-control-sm" value="${desc}"   ${esDeLaOrden ? 'readonly' : 'required'} required></td>
+    <td>
+      ${nombre ? `<small class="text-muted d-block mb-1">${nombre}</small>` : ''}
+      <input type="text" name="articulos[${i}][descripcion]" class="form-control form-control-sm" value="${desc}" ${esDeLaOrden ? 'readonly' : 'required'} required>
+    </td>
     <td><input type="text"   name="articulos[${i}][unidad]"           class="form-control form-control-sm" value="${unidad}" ${esDeLaOrden ? 'readonly' : 'required'} required></td>
     <td><input type="number" name="articulos[${i}][cantidad_ordenada]" class="form-control form-control-sm cant-ord" min="1" value="${ordenado}" ${esDeLaOrden ? 'readonly' : ''} required></td>
     <td><input type="number" name="articulos[${i}][cantidad_recibida]" class="form-control form-control-sm cant-rec" min="0" value="${ordenado}" required></td>
@@ -160,14 +164,7 @@ document.getElementById('selOrden').addEventListener('change', function () {
 
   if (articulos.length) {
     poblarDesdeOrden(articulos);
-    document.getElementById('btnAgregar').textContent = '';
-    document.getElementById('btnAgregar').innerHTML = '<i class="fas fa-plus me-1"></i>Agregar artículo extra';
   }
-});
-
-document.getElementById('btnAgregar').addEventListener('click', () => {
-  document.getElementById('articulosBody').appendChild(crearFila());
-  verificarDiscrepancias();
 });
 
 document.getElementById('articulosBody').addEventListener('input', verificarDiscrepancias);

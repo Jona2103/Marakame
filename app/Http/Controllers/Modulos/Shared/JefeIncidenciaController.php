@@ -145,6 +145,10 @@ class JefeIncidenciaController extends Controller
         $validated['registrado_por'] = Auth::user()->id_usuario;
 
         if ($request->boolean('justificada')) {
+            $miPersonalId = Auth::user()->personal?->id;
+            if ($miPersonalId && $miPersonalId === (int) $validated['personal_id']) {
+                return back()->withInput()->with('error', 'No puedes justificar tu propia incidencia.');
+            }
             $validated['justificada']     = true;
             $validated['justificada_en']  = now();
             $validated['justificada_por'] = Auth::user()->id_usuario;
@@ -200,6 +204,11 @@ class JefeIncidenciaController extends Controller
         if (! $this->perteneceAlArea($incidencia->personal, $rolesPersonal, $puestosPersonal)) {
             return redirect()->route($modulo . '.Incidencias.index')
                 ->with('error', 'No tienes acceso a esa incidencia.');
+        }
+
+        $miPersonalId = Auth::user()->personal?->id;
+        if ($miPersonalId && $miPersonalId === $incidencia->personal_id) {
+            return back()->with('error', 'No puedes justificar tu propia incidencia.');
         }
 
         if ($incidencia->justificada) {

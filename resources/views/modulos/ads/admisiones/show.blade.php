@@ -684,11 +684,11 @@ $puedeRedireccionar = !$esRedireccionado;
   </div>
 </div>
 
-{{-- Estudio Socioeconomico --}}
+{{-- Estudio Socioeconómico --}}
 @if($socioeconomico)
 <div class="content-card mb-3 socio-ok-card animate-in animate-delay-3">
   <div class="card-header-custom">
-    <h5><i class="fas fa-check-circle me-2"></i>Estudio Socioeconomico registrado</h5>
+    <h5><i class="fas fa-check-circle me-2"></i>Estudio Socioeconómico registrado</h5>
     <a href="{{ route('ADS.Admisiones.pdf.socioeconomico', $llamada->id_llamada) }}"
        class="btn btn-sm btn-outline-mk" target="_blank">
       <i class="fas fa-file-invoice me-1"></i>Descargar PDF

@@ -61,6 +61,10 @@ class IncidenciaController extends Controller
         $validated['registrado_por'] = auth()->user()->id_usuario;
 
         if ($request->boolean('justificada')) {
+            $miPersonalId = auth()->user()->personal?->id;
+            if ($miPersonalId && $miPersonalId === (int) $validated['personal_id']) {
+                return back()->withInput()->with('error', 'No puedes justificar tu propia incidencia.');
+            }
             $validated['justificada']     = true;
             $validated['justificada_en']  = now();
             $validated['justificada_por'] = auth()->user()->id_usuario;
@@ -92,6 +96,11 @@ class IncidenciaController extends Controller
      */
     public function justificar(Incidencia $incidencia)
     {
+        $miPersonalId = auth()->user()->personal?->id;
+        if ($miPersonalId && $miPersonalId === $incidencia->personal_id) {
+            return back()->with('error', 'No puedes justificar tu propia incidencia.');
+        }
+
         if ($incidencia->justificada) {
             $incidencia->update([
                 'justificada'     => false,
