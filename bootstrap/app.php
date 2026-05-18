@@ -16,6 +16,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'module'     => \App\Http\Middleware\CheckModuleAccess::class,
             'permission' => \App\Http\Middleware\CheckModulePermission::class,
         ]);
+        $middleware->web(append: [
+            \App\Http\Middleware\DirectorReadOnlyMiddleware::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //
