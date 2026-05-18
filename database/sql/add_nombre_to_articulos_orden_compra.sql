@@ -3,3 +3,4 @@
 
 ALTER TABLE articulos_orden_compra
     ADD COLUMN nombre VARCHAR(255) NULL AFTER descripcion;
+
