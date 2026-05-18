@@ -38,10 +38,10 @@
 
       <div class="col-md-5">
         <label class="mk-label">Trabajador <span class="text-danger">*</span></label>
-        <select name="personal_id" class="form-select" required>
+        <select id="selEmpleado" name="personal_id" class="form-select" required>
           <option value="">-- Seleccionar empleado --</option>
           @foreach($empleados as $emp)
-            <option value="{{ $emp->id }}" {{ old('personal_id') == $emp->id ? 'selected' : '' }}>
+            <option value="{{ $emp->getKey() }}" {{ old('personal_id') == $emp->getKey() ? 'selected' : '' }}>
               {{ $emp->name }}
               @if($emp->role) · {{ ucfirst(str_replace('_',' ',$emp->role)) }} @endif
             </option>
@@ -51,9 +51,10 @@
 
       <div class="col-md-3">
         <label class="mk-label">Área</label>
-        <input type="text" name="area" class="form-control" maxlength="100"
-          placeholder="Dpto. Clínico, Médico, Admisiones..."
-          value="{{ old('area') }}">
+        <input type="text" id="inpArea" name="area" class="form-control" maxlength="100"
+          placeholder="Se llena automáticamente"
+          value="{{ old('area') }}"
+          style="background:#F8F8F8;">
       </div>
 
       <div class="col-md-4">
@@ -204,6 +205,26 @@
 @push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function () {
+  const areaMap = @json($areaMap);
+  const selEmpleado = document.getElementById('selEmpleado');
+  const inpArea     = document.getElementById('inpArea');
+
+  function syncArea() {
+    const area = areaMap[selEmpleado.value] ?? '';
+    if (area) {
+      inpArea.value = area;
+      inpArea.style.background = '#F8F8F8';
+      inpArea.readOnly = true;
+    } else {
+      inpArea.readOnly = false;
+      inpArea.style.background = '';
+      inpArea.placeholder = 'Dpto. Clínico, Médico, Admisiones...';
+    }
+  }
+
+  selEmpleado.addEventListener('change', syncArea);
+  if (selEmpleado.value) syncArea();
+
   function checkVS() {
     const warnings = [];
     document.querySelectorAll('.vs-inp').forEach(input => {

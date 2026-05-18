@@ -141,7 +141,9 @@ class Patient extends Model
 
     public function scopeActive($query)
     {
-        return $query->where('status', 'active');
+        // 'scheduled' = apto por valoración médica (estado real de paciente internado)
+        // 'active'    = estado explícito tras confirmar ingreso
+        return $query->whereIn('status', ['active', 'scheduled']);
     }
 
     public function scopeLeads($query)
