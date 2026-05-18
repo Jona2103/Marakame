@@ -8,6 +8,7 @@ use App\Models\SeguimientoValoracion;
 use App\Models\ValoracionMedica;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class ValoracionMedicaController extends Controller
 {
@@ -171,6 +172,35 @@ class ValoracionMedicaController extends Controller
                     'etapa_actualizado_en' => now(),
                     'updated_at'         => now(),
                 ]);
+
+            // Crear registro en el sistema clínico español si aún no existe
+            $pacienteEspanol = DB::table('pacientes')
+                ->where('id_aspirante', $idAspirante)
+                ->first();
+
+            if (!$pacienteEspanol) {
+                $idPaciente = (string) Str::uuid();
+
+                DB::table('pacientes')->insert([
+                    'id_paciente'      => $idPaciente,
+                    'id_aspirante'     => $idAspirante,
+                    'fecha_de_ingreso' => now()->toDateString(),
+                    'fecha_de_egreso'  => null,
+                    'tipo_de_ingreso'  => 'Valoración Médica',
+                    'status'           => 'activo',
+                    'created_at'       => now(),
+                ]);
+
+                DB::table('EXPEDIENTE')->insert([
+                    'UUID'              => (string) Str::uuid(),
+                    'ID_PACIENTE_FK'    => $idPaciente,
+                    'FECHA_APERTURA'    => now(),
+                    'STATUS'            => 'abierto',
+                    'STATUS_ATENCION'   => 'en_espera',
+                    'ORIGEN'            => 'Admisiones',
+                    'TIEMPO_ESPERA_MIN' => 0,
+                ]);
+            }
         }
 
         // Armar examen mental

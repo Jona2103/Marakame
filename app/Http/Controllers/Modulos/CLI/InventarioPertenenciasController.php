@@ -139,19 +139,12 @@ class InventarioPertenenciasController extends Controller
 
     private function pacientesAsignados()
     {
-        $pid = $this->personalId();
-        if (!$pid) return collect();
-
-        $expIds = DB::table('SESION')
-            ->where('ID_PERSONAL', $pid)
-            ->pluck('ID_EXPEDIENTE')
-            ->unique()->all();
-
+        // El inventario es un documento de ingreso: se aplica a cualquier paciente
+        // activo, incluyendo recién ingresados que aún no tienen sesiones asignadas.
         return DB::table('EXPEDIENTE')
             ->join('pacientes', 'EXPEDIENTE.ID_PACIENTE_FK', '=', 'pacientes.id_paciente')
             ->join('aspirante', 'pacientes.id_aspirante',    '=', 'aspirante.id_aspirante')
             ->join('persona',   'aspirante.id_persona',      '=', 'persona.id_persona')
-            ->whereIn('EXPEDIENTE.UUID', $expIds ?: ['__none__'])
             ->whereIn('EXPEDIENTE.STATUS_ATENCION', ['en_espera', 'en_sesion'])
             ->select('EXPEDIENTE.UUID', 'persona.nombre')
             ->orderBy('persona.nombre')
