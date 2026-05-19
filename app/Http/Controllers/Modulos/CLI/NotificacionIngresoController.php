@@ -7,6 +7,7 @@ use App\Models\AvisoIngreso;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class NotificacionIngresoController extends Controller
 {
@@ -82,7 +83,23 @@ class NotificacionIngresoController extends Controller
             return response()->json(['error' => 'Consejero no encontrado.'], 422);
         }
 
-        DB::transaction(function () use ($aviso, $request) {
+        // Obtener personal.id del consejero seleccionado
+        $personalId = DB::table('personal')
+            ->where('id_usuario', $request->consejero_usuario_id)
+            ->value('id');
+
+        if (!$personalId) {
+            return response()->json(['error' => 'El consejero no tiene registro de personal.'], 422);
+        }
+
+        // Obtener el expediente asociado al aspirante
+        $expedienteUuid = DB::table('EXPEDIENTE')
+            ->join('pacientes', 'EXPEDIENTE.ID_PACIENTE_FK', '=', 'pacientes.id_paciente')
+            ->where('pacientes.id_aspirante', $aviso->aspirante_id)
+            ->orderByDesc('EXPEDIENTE.FECHA_APERTURA')
+            ->value('EXPEDIENTE.UUID');
+
+        DB::transaction(function () use ($aviso, $request, $personalId, $expedienteUuid) {
             // Marcar el aviso del jefe como atendido
             $aviso->update([
                 'estatus'      => 'atendida',
@@ -100,6 +117,35 @@ class NotificacionIngresoController extends Controller
                 'estatus'         => 'pendiente',
                 'creado_por'      => auth()->id(),
             ]);
+
+            // Asignar consejero en el expediente clínico (SESION + HIST_SESIONES)
+            if ($expedienteUuid) {
+                $yaAsignado = DB::table('SESION')
+                    ->where('ID_EXPEDIENTE', $expedienteUuid)
+                    ->where('TIPO_SESION', 'Asignación de Consejero')
+                    ->where('ID_PERSONAL', $personalId)
+                    ->exists();
+
+                if (!$yaAsignado) {
+                    $sesionUuid = (string) Str::uuid();
+
+                    DB::table('SESION')->insert([
+                        'UUID'             => $sesionUuid,
+                        'ID_EXPEDIENTE'    => $expedienteUuid,
+                        'ID_PERSONAL'      => $personalId,
+                        'FECHA'            => now(),
+                        'TIPO_SESION'      => 'Asignación de Consejero',
+                        'DESCRIPCION'      => 'Consejero asignado al caso por el Jefe Clínico vía notificación de ingreso.',
+                        'OBSERVACIONES'    => null,
+                        'DURACION_MINUTOS' => 0,
+                    ]);
+
+                    DB::table('HIST_SESIONES')->insert([
+                        'ID_EXPEDIENTE' => $expedienteUuid,
+                        'ID_SESION'     => $sesionUuid,
+                    ]);
+                }
+            }
         });
 
         return response()->json(['ok' => true]);

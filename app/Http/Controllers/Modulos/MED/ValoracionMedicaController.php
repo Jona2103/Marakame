@@ -67,7 +67,11 @@ class ValoracionMedicaController extends Controller
 
         $selectedAspiranteId = $request->input('aspirante_id');
 
-        return view('modulos.med.valoracion-medica.create', compact('aspirantes', 'selectedAspiranteId'));
+        $cedulaPersonal = DB::table('personal')
+            ->where('id_usuario', auth()->id())
+            ->value('cedula_profesional');
+
+        return view('modulos.med.valoracion-medica.create', compact('aspirantes', 'selectedAspiranteId', 'cedulaPersonal'));
     }
 
     public function store(Request $request)
