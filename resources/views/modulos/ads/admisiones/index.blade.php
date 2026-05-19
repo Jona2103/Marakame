@@ -91,6 +91,22 @@ tr:hover .act-btn.ab-overflow      { opacity: 1; transition: opacity .15s; }
   .adm-search { max-width: 100%; }
 }
 
+/* ── vf date-filter pills (shared with valoracion-medica) ── */
+.vf-filter-bar { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+.vf-filter-label { font-size:12px; font-weight:600; color:#6C757D; letter-spacing:.2px; white-space:nowrap; }
+.vf-pills { display:flex; border:1.5px solid #DEE2E6; border-radius:8px; overflow:hidden; }
+.vf-pill { background:transparent; border:none; border-right:1.5px solid #DEE2E6; padding:5px 14px; font-size:13px; font-weight:500; color:#6C757D; cursor:pointer; line-height:1.5; transition:background .18s,color .18s; white-space:nowrap; }
+.vf-pill:last-child { border-right:none; }
+.vf-pill:hover:not(.vf-pill--active) { background:rgba(139,26,43,.05); color:#8B1A2B; }
+.vf-pill--active { background:#8B1A2B; color:#fff; font-weight:600; }
+.vf-divider { width:1px; height:22px; background:#DEE2E6; flex-shrink:0; }
+.vf-inputs-row { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.vf-date-input { border:1.5px solid #DEE2E6; border-radius:8px; padding:5px 10px; font-size:13px; color:#212529; background:#fff; outline:none; transition:border-color .2s,box-shadow .2s; cursor:pointer; }
+.vf-date-input:focus { border-color:#8B1A2B; box-shadow:0 0 0 3px rgba(139,26,43,.12); }
+.vf-range-dash { color:#ADB5BD; font-size:13px; font-weight:500; user-select:none; }
+.vf-clear-chip { display:inline-flex; align-items:center; gap:5px; background:transparent; border:1.5px solid #DEE2E6; border-radius:20px; color:#6C757D; font-size:12px; font-weight:500; padding:4px 12px; cursor:pointer; line-height:1.5; transition:border-color .18s,color .18s,background .18s; white-space:nowrap; }
+.vf-clear-chip:hover { border-color:#8B1A2B; color:#8B1A2B; background:rgba(139,26,43,.04); }
+
 /* ── Etapa badge ── */
 .etapa-badge {
   display: inline-flex; align-items: center; gap: 5px;
@@ -198,45 +214,100 @@ $etapas = [
 @endif
 
 {{-- ── Filtros ── --}}
-<div class="content-card mb-3 animate-in">
+@php
+  $fechaModoReq  = request('fecha_modo', '');
+  $fechaDiaReq   = request('fecha_dia', '');
+  $fechaDesdeReq = request('fecha_desde', '');
+  $fechaHastaReq = request('fecha_hasta', '');
+  $hayFiltroFecha = !empty($fechaModoReq);
+  $hayFiltroOtro  = request('search') || request('status') || request('etapa');
+  $hayFiltro      = $hayFiltroFecha || $hayFiltroOtro;
+@endphp
+<div class="content-card mb-3 animate-in"
+     x-data="{
+       modo:  '{{ $fechaModoReq ?: 'todos' }}',
+       fecha: '{{ $fechaDiaReq }}',
+       desde: '{{ $fechaDesdeReq }}',
+       hasta: '{{ $fechaHastaReq }}',
+       hoy:   new Date().toISOString().slice(0,10),
+     }">
   <div class="card-body py-3">
     <form method="GET" action="{{ route('ADS.Admisiones.index') }}"
-          class="d-flex gap-2 align-items-center flex-wrap">
-      <div class="adm-search">
-        <i class="fas fa-search" style="color:var(--mk-text-light);font-size:13px;flex-shrink:0;"></i>
-        <input type="text" name="search" value="{{ request('search') }}"
-               placeholder="Buscar por folio, nombre o solicitante…"
-               maxlength="120" autocomplete="off">
+          class="d-flex flex-column gap-2">
+
+      {{-- ── Barra de período ── --}}
+      <div class="vf-filter-bar" style="padding:0 0 12px;border-bottom:1px solid #F0F0F0;">
+        <span class="vf-filter-label">Período</span>
+        <div class="vf-pills" role="group" aria-label="Filtro por período">
+          <button type="button" class="vf-pill" :class="{'vf-pill--active': modo==='todos'}" @click="modo='todos'">Todos</button>
+          <button type="button" class="vf-pill" :class="{'vf-pill--active': modo==='hoy'}"   @click="modo='hoy'">Hoy</button>
+          <button type="button" class="vf-pill" :class="{'vf-pill--active': modo==='dia'}"   @click="modo='dia'">Día</button>
+          <button type="button" class="vf-pill" :class="{'vf-pill--active': modo==='rango'}" @click="modo='rango'">Rango</button>
+        </div>
+        <div class="vf-divider" x-show="modo==='dia' || modo==='rango'" x-cloak></div>
+        <div x-show="modo==='dia'" x-cloak class="vf-inputs-row">
+          <input type="date" x-model="fecha" class="vf-date-input" :max="hoy">
+        </div>
+        <div x-show="modo==='rango'" x-cloak class="vf-inputs-row">
+          <input type="date" x-model="desde" class="vf-date-input" :max="hoy">
+          <span class="vf-range-dash">—</span>
+          <input type="date" x-model="hasta" class="vf-date-input" :min="desde" :max="hoy">
+        </div>
+        <template x-if="modo !== 'todos'">
+          <button type="button" @click="modo='todos'; fecha=''; desde=''; hasta=''" class="vf-clear-chip">
+            <svg width="9" height="9" viewBox="0 0 9 9" fill="none" aria-hidden="true">
+              <path d="M1 1l7 7M8 1L1 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            Limpiar período
+          </button>
+        </template>
+        {{-- Hidden inputs — submitted with the form, bound to Alpine state --}}
+        <input type="hidden" name="fecha_modo"  :value="modo === 'todos' ? '' : modo">
+        <input type="hidden" name="fecha_dia"   :value="fecha">
+        <input type="hidden" name="fecha_desde" :value="desde">
+        <input type="hidden" name="fecha_hasta" :value="hasta">
       </div>
-      <div class="d-flex gap-2 align-items-center ms-auto flex-wrap">
-        <select name="etapa" class="form-select"
-                style="width:auto;min-width:210px;font-size:13px;">
-          <option value="">Todas las etapas</option>
-          @foreach($etapas as $num => $e)
-            <option value="{{ $num }}" {{ request('etapa') == $num ? 'selected' : '' }}>
-              {{ $num }}. {{ $e['label'] }}
+
+      {{-- ── Búsqueda + etapa + status ── --}}
+      <div class="d-flex gap-2 align-items-center flex-wrap">
+        <div class="adm-search">
+          <i class="fas fa-search" style="color:var(--mk-text-light);font-size:13px;flex-shrink:0;"></i>
+          <input type="text" name="search" value="{{ request('search') }}"
+                 placeholder="Buscar por folio, nombre o solicitante…"
+                 maxlength="120" autocomplete="off">
+        </div>
+        <div class="d-flex gap-2 align-items-center ms-auto flex-wrap">
+          <select name="etapa" class="form-select"
+                  style="width:auto;min-width:210px;font-size:13px;">
+            <option value="">Todas las etapas</option>
+            @foreach($etapas as $num => $e)
+              <option value="{{ $num }}" {{ request('etapa') == $num ? 'selected' : '' }}>
+                {{ $num }}. {{ $e['label'] }}
+              </option>
+            @endforeach
+            <option value="redireccionado" {{ request('etapa') === 'redireccionado' ? 'selected' : '' }}>
+              ↪ Redireccionados
             </option>
-          @endforeach
-          <option value="redireccionado" {{ request('etapa') === 'redireccionado' ? 'selected' : '' }}>
-            ↪ Redireccionados
-          </option>
-        </select>
-        <select name="status" class="form-select"
-                style="width:auto;min-width:150px;font-size:13px;">
-          <option value="">Todos los estados</option>
-          <option value="activo"  {{ request('status') === 'activo'  ? 'selected' : '' }}>Activo</option>
-          <option value="cerrado" {{ request('status') === 'cerrado' ? 'selected' : '' }}>Cerrado</option>
-        </select>
-        <button type="submit" class="btn btn-outline-mk">Filtrar</button>
-        @if(request('search') || request('status') || request('etapa'))
-          <a href="{{ route('ADS.Admisiones.index') }}"
-             class="btn btn-outline-secondary" style="font-size:13px;">
-            <i class="fas fa-times me-1"></i>Limpiar
-          </a>
-        @endif
+          </select>
+          <select name="status" class="form-select"
+                  style="width:auto;min-width:150px;font-size:13px;">
+            <option value="">Todos los estados</option>
+            <option value="activo"  {{ request('status') === 'activo'  ? 'selected' : '' }}>Activo</option>
+            <option value="cerrado" {{ request('status') === 'cerrado' ? 'selected' : '' }}>Cerrado</option>
+          </select>
+          <button type="submit" class="btn btn-outline-mk">Filtrar</button>
+          @if($hayFiltro)
+            <a href="{{ route('ADS.Admisiones.index') }}"
+               class="btn btn-outline-secondary" style="font-size:13px;">
+              <i class="fas fa-times me-1"></i>Limpiar
+            </a>
+          @endif
+        </div>
       </div>
     </form>
-    @if(request('search') || request('status') || request('etapa'))
+
+    {{-- ── Chips de filtros activos ── --}}
+    @if($hayFiltro)
       @php
         $etapaVal = request('etapa');
         $etapaChipLabel = null;
@@ -246,9 +317,16 @@ $etapas = [
             $etapaChipLabel = 'Etapa ' . $etapaVal . ': ' . $etapas[(int)$etapaVal]['label'];
         }
         $statusLabels = ['activo' => 'Activo', 'cerrado' => 'Cerrado'];
+        $fechaModoLabels = ['hoy' => 'Hoy', 'dia' => 'Día: ' . $fechaDiaReq, 'rango' => 'Del ' . $fechaDesdeReq . ' al ' . $fechaHastaReq];
       @endphp
       <div class="filter-chips-row">
         <span class="filter-chip-label">Filtrando por:</span>
+        @if($hayFiltroFecha && isset($fechaModoLabels[$fechaModoReq]))
+          <span class="filter-chip">
+            <i class="fas fa-calendar" style="font-size:9px;opacity:.6;"></i>
+            {{ $fechaModoLabels[$fechaModoReq] }}
+          </span>
+        @endif
         @if(request('search'))
           <span class="filter-chip">
             <i class="fas fa-search" style="font-size:9px;opacity:.6;"></i>

@@ -65,6 +65,25 @@ class AdmisionController extends Controller
             });
         }
 
+        switch ($request->input('fecha_modo')) {
+            case 'hoy':
+                $query->whereDate('rl.fecha', now()->toDateString());
+                break;
+            case 'dia':
+                if ($dia = $request->input('fecha_dia')) {
+                    $query->whereDate('rl.fecha', $dia);
+                }
+                break;
+            case 'rango':
+                $desde = $request->input('fecha_desde');
+                $hasta = $request->input('fecha_hasta');
+                if ($desde && $hasta) {
+                    $query->whereDate('rl.fecha', '>=', $desde)
+                          ->whereDate('rl.fecha', '<=', $hasta);
+                }
+                break;
+        }
+
         $llamadas = $query->paginate(15);
 
         // Determinar cuáles tienen socioeconómico
