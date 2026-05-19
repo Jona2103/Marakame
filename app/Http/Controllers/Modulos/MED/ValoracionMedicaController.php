@@ -28,11 +28,7 @@ class ValoracionMedicaController extends Controller
             });
         }
 
-        if ($request->filled('apto')) {
-            $query->where('apto', $request->boolean('apto'));
-        }
-
-        $valoraciones = $query->orderByDesc('fecha_hora')->paginate(20);
+        $valoraciones = $query->orderByDesc('fecha_hora')->get();
 
         return view('modulos.med.valoracion-medica.index', compact('valoraciones'));
     }
