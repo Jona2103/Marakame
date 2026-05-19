@@ -46,18 +46,7 @@ tr:hover .act-row { opacity: 1; }
   </div>
 </div>
 
-@if(session('success'))
-<div class="alert alert-success alert-dismissible fade show mb-3">
-  <i class="fas fa-check-circle me-2"></i>{{ session('success') }}
-  <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-</div>
-@endif
-@if(session('error'))
-<div class="alert alert-danger alert-dismissible fade show mb-3">
-  <i class="fas fa-exclamation-triangle me-2"></i>{{ session('error') }}
-  <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-</div>
-@endif
+<!-- Cajas de alerta removidas para usar Toasts globales -->
 
 <div class="content-card animate-in">
   <div class="card-body p-0">
@@ -164,8 +153,8 @@ tr:hover .act-row { opacity: 1; }
               @if(in_array($aviso->status, ['pendiente', 'en_espera']))
               <div class="act-row" style="opacity:1;">
                 {{-- Aprobar --}}
-                <div x-data="{ open: false }" style="position:relative;">
-                  <button @click="open = !open" class="act-btn ab-ok" title="Aprobar — aspirante apto">
+                <div x-data="{ open: false, confirmado: false }" style="position:relative;">
+                  <button @click="open = !open; confirmado = false" class="act-btn ab-ok" title="Aprobar — aspirante apto">
                     <i class="fas fa-check"></i>
                   </button>
                   <div x-show="open" x-cloak class="resolve-panel">
@@ -182,11 +171,17 @@ tr:hover .act-row { opacity: 1; }
                       <textarea name="notas" rows="2" class="form-control"
                                 style="font-size:12px;margin-bottom:10px;"
                                 placeholder="Observaciones médicas (opcional)…"></textarea>
+                      <div class="form-check mb-2 text-start">
+                        <input class="form-check-input" type="checkbox" id="confirmAprobar-{{ $aviso->id_aviso }}" x-model="confirmado" style="cursor:pointer;">
+                        <label class="form-check-label text-muted" for="confirmAprobar-{{ $aviso->id_aviso }}" style="font-size:11px;cursor:pointer;user-select:none;">
+                          Confirmo la aptitud médica del aspirante.
+                        </label>
+                      </div>
                       <div class="d-flex gap-2">
-                        <button type="submit" class="btn btn-success btn-sm">
+                        <button type="submit" class="btn btn-success btn-sm" :disabled="!confirmado">
                           <i class="fas fa-check me-1"></i>Confirmar
                         </button>
-                        <button type="button" @click="open = false"
+                        <button type="button" @click="open = false; confirmado = false"
                                 class="btn btn-outline-secondary btn-sm">Cancelar</button>
                       </div>
                     </form>
@@ -194,8 +189,8 @@ tr:hover .act-row { opacity: 1; }
                 </div>
 
                 {{-- Rechazar --}}
-                <div x-data="{ open: false }" style="position:relative;">
-                  <button @click="open = !open" class="act-btn ab-no" title="Rechazar — no apto por ahora">
+                <div x-data="{ open: false, confirmado: false }" style="position:relative;">
+                  <button @click="open = !open; confirmado = false" class="act-btn ab-no" title="Rechazar — no apto por ahora">
                     <i class="fas fa-times"></i>
                   </button>
                   <div x-show="open" x-cloak class="resolve-panel">
@@ -212,11 +207,17 @@ tr:hover .act-row { opacity: 1; }
                       <textarea name="notas" rows="2" class="form-control"
                                 style="font-size:12px;margin-bottom:10px;"
                                 placeholder="Motivo del rechazo (requerido)…" required></textarea>
+                      <div class="form-check mb-2 text-start">
+                        <input class="form-check-input" type="checkbox" id="confirmRechazar-{{ $aviso->id_aviso }}" x-model="confirmado" style="cursor:pointer;">
+                        <label class="form-check-label text-muted" for="confirmRechazar-{{ $aviso->id_aviso }}" style="font-size:11px;cursor:pointer;user-select:none;">
+                          Confirmo el rechazo temporal de valoración médica.
+                        </label>
+                      </div>
                       <div class="d-flex gap-2">
-                        <button type="submit" class="btn btn-danger btn-sm">
+                        <button type="submit" class="btn btn-danger btn-sm" :disabled="!confirmado">
                           <i class="fas fa-times me-1"></i>Confirmar
                         </button>
-                        <button type="button" @click="open = false"
+                        <button type="button" @click="open = false; confirmado = false"
                                 class="btn btn-outline-secondary btn-sm">Cancelar</button>
                       </div>
                     </form>
