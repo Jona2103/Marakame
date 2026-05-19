@@ -20,25 +20,19 @@ class ExpedienteController extends Controller
 
     private function personalActual(): ?object
     {
-        $personal = DB::table('personal')
-            ->join('usuarios', 'personal.id_usuario', '=', 'usuarios.id_usuario')
-            ->where('usuarios.correo', auth()->user()->email)
-            ->select('personal.id')
+        return DB::table('personal')
+            ->where('id_usuario', auth()->id())
+            ->select('id')
             ->first();
-
-        return $personal ?? DB::table('personal')->select('id')->first();
     }
 
     private const ROLES_TER = ['coterapeuta', 'terapeuta_grupo', 'terapeuta_post', 'consejero_asignado'];
 
     private function personalId(): ?string
     {
-        $row = DB::table('personal')
-            ->join('usuarios', 'personal.id_usuario', '=', 'usuarios.id_usuario')
-            ->where('usuarios.correo', auth()->user()->email)
-            ->value('personal.id');
-
-        return $row;
+        return DB::table('personal')
+            ->where('id_usuario', auth()->id())
+            ->value('id');
     }
 
     private function expedientesAsignados(string $personalId): array

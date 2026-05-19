@@ -179,6 +179,7 @@ class AdmisionController extends Controller
                 'id_persona'   => $idPersonaAspirante,
                 'id_llamada'   => $idLlamada,
                 'nombre'       => $request->paciente_nombre ?? '',
+                'fecha_nac'    => $request->paciente_fecha_nac ?: null,
                 'edad'         => $request->paciente_edad ?? null,
                 'estado_civil' => $request->estado_civil ?? '',
                 'tel_contacto' => $request->tel_contacto ?? '',
@@ -198,6 +199,7 @@ class AdmisionController extends Controller
                 'id_solicitante' => $idSolicitante,
                 'parentesco'     => json_encode(array_filter([$request->parentesco])),
                 'parentesco_otro'=> $request->parentesco_otro ?? '',
+                'etapa'          => 1,
                 'created_at'     => now(),
                 'updated_at'     => now(),
             ]);
@@ -381,7 +383,9 @@ class AdmisionController extends Controller
                 'empleo_actual'              => $request->empleo_actual,
                 'empresa_labora'             => $request->empresa_labora,
                 'puesto_ocupa'               => $request->puesto_ocupa,
-                'antiguedad'                 => $request->antiguedad,
+                'antiguedad'                 => ($request->antiguedad_cantidad !== null && $request->antiguedad_unidad)
+                                                ? trim($request->antiguedad_cantidad . ' ' . $request->antiguedad_unidad)
+                                                : null,
                 'horario_trabajo'            => $request->horario_trabajo,
                 'dependientes_economicos'    => $request->dependientes_economicos ?? 0,
                 'ingreso_mensual'            => $this->parseMoney($request->ingreso_mensual),
@@ -390,7 +394,9 @@ class AdmisionController extends Controller
                 'conyuge_tiene_empleo'       => $request->conyuge_tiene_empleo,
                 'conyuge_ocupacion'          => $request->conyuge_tiene_empleo === 'si' ? $request->conyuge_ocupacion : null,
                 'conyuge_empresa'            => $request->conyuge_tiene_empleo === 'si' ? $request->conyuge_empresa : null,
-                'conyuge_antiguedad'         => $request->conyuge_tiene_empleo === 'si' ? $request->conyuge_antiguedad : null,
+                'conyuge_antiguedad'         => $request->conyuge_tiene_empleo === 'si' && $request->conyuge_antiguedad_unidad
+                                                ? trim($request->conyuge_antiguedad_cantidad . ' ' . $request->conyuge_antiguedad_unidad)
+                                                : null,
                 'conyuge_ingreso'            => $request->conyuge_tiene_empleo === 'si' ? $this->parseMoney($request->conyuge_ingreso) : null,
                 'otro_aporta'                => $request->otro_aporta,
                 'aportaciones'               => json_encode([]),
@@ -825,6 +831,7 @@ class AdmisionController extends Controller
             if ($aspirante) {
                 DB::table('persona')->where('id_persona', $aspirante->id_persona)->update([
                     'nombre'       => $request->paciente_nombre ?? '',
+                    'fecha_nac'    => $request->paciente_fecha_nac ?: null,
                     'edad'         => $request->paciente_edad ?? null,
                     'estado_civil' => $request->estado_civil ?? '',
                     'tel_contacto' => $request->tel_contacto ?? '',
@@ -999,7 +1006,9 @@ class AdmisionController extends Controller
                 'empleo_actual'              => $request->empleo_actual,
                 'empresa_labora'             => $request->empresa_labora,
                 'puesto_ocupa'               => $request->puesto_ocupa,
-                'antiguedad'                 => $request->antiguedad,
+                'antiguedad'                 => ($request->antiguedad_cantidad !== null && $request->antiguedad_unidad)
+                                                ? trim($request->antiguedad_cantidad . ' ' . $request->antiguedad_unidad)
+                                                : null,
                 'horario_trabajo'            => $request->horario_trabajo,
                 'dependientes_economicos'    => $request->dependientes_economicos ?? 0,
                 'ingreso_mensual'            => $this->parseMoney($request->ingreso_mensual),
@@ -1008,7 +1017,9 @@ class AdmisionController extends Controller
                 'conyuge_tiene_empleo'       => $request->conyuge_tiene_empleo,
                 'conyuge_ocupacion'          => $request->conyuge_tiene_empleo === 'si' ? $request->conyuge_ocupacion : null,
                 'conyuge_empresa'            => $request->conyuge_tiene_empleo === 'si' ? $request->conyuge_empresa : null,
-                'conyuge_antiguedad'         => $request->conyuge_tiene_empleo === 'si' ? $request->conyuge_antiguedad : null,
+                'conyuge_antiguedad'         => $request->conyuge_tiene_empleo === 'si' && $request->conyuge_antiguedad_unidad
+                                                ? trim($request->conyuge_antiguedad_cantidad . ' ' . $request->conyuge_antiguedad_unidad)
+                                                : null,
                 'conyuge_ingreso'            => $request->conyuge_tiene_empleo === 'si' ? $this->parseMoney($request->conyuge_ingreso) : null,
                 'otro_aporta'                => $request->otro_aporta,
                 'aportaciones'               => json_encode([]),

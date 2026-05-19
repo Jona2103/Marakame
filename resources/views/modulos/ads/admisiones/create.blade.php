@@ -284,8 +284,17 @@
           <input type="text" name="paciente_nombre" id="f-paciente_nombre" class="form-control" placeholder="Nombre del aspirante" required value="{{ old('paciente_nombre', $dbAsp->nombre ?? '') }}">
         </div>
         <div class="col-md-3">
-          <label class="mk-label">Edad</label>
-          <input type="number" name="paciente_edad" class="form-control" placeholder="Años" value="{{ old('paciente_edad', $dbAsp->edad ?? '') }}">
+          <label class="mk-label">Fecha de nacimiento</label>
+          <input type="date" name="paciente_fecha_nac" id="paciente_fecha_nac" class="form-control"
+            min="{{ \Carbon\Carbon::now()->subYears(120)->format('Y-m-d') }}"
+            max="{{ \Carbon\Carbon::now()->subYears(14)->format('Y-m-d') }}"
+            value="{{ old('paciente_fecha_nac', $dbAsp->fecha_nac ?? '') }}">
+          <input type="hidden" name="paciente_edad" id="paciente_edad"
+            value="{{ old('paciente_edad', $dbAsp->edad ?? '') }}">
+          <div id="paciente_edad_display" style="font-size:11px;color:#6B5555;margin-top:3px;display:none;">
+            Edad: <strong id="paciente_edad_val"></strong> años
+          </div>
+          <div id="paciente_edad_error" style="font-size:11px;color:#dc3545;margin-top:3px;display:none;"></div>
         </div>
         <div class="col-md-3">
           <label class="mk-label">Hijos</label>
@@ -599,7 +608,7 @@
       ← Anterior
     </button>
 
-    <button type="submit" class="btn btn-success">
+    <button type="submit" class="btn btn-primary-mk">
       {{ $editMode ? 'Actualizar registro' : 'Guardar registro' }}
     </button>
 
@@ -930,6 +939,53 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
+  // ── Fecha de nacimiento prospecto → edad automática ───────────
+  (function () {
+    const fechaInput   = document.getElementById('paciente_fecha_nac');
+    const edadHidden   = document.getElementById('paciente_edad');
+    const edadDisplay  = document.getElementById('paciente_edad_display');
+    const edadVal      = document.getElementById('paciente_edad_val');
+    const errorEl      = document.getElementById('paciente_edad_error');
+
+    function calcularEdad(fechaNac) {
+      if (!fechaNac) return null;
+      const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+      const nac = new Date(fechaNac + 'T00:00:00');
+      if (nac > hoy) return NaN;
+      let edad = hoy.getFullYear() - nac.getFullYear();
+      const m  = hoy.getMonth() - nac.getMonth();
+      if (m < 0 || (m === 0 && hoy.getDate() < nac.getDate())) edad--;
+      return edad;
+    }
+
+    function actualizarEdad() {
+      if (!fechaInput) return;
+      const edad = calcularEdad(fechaInput.value);
+      if (edad === null) {
+        if (edadHidden)  edadHidden.value = '';
+        if (edadDisplay) edadDisplay.style.display = 'none';
+        if (errorEl)     errorEl.style.display = 'none';
+        fechaInput.setCustomValidity('');
+        return;
+      }
+
+      let msg = '';
+      if (isNaN(edad))     msg = 'La fecha de nacimiento no puede ser futura.';
+      else if (edad > 120) msg = 'Fecha de nacimiento no válida (más de 120 años).';
+      else if (edad < 14)  msg = 'El prospecto debe ser mayor de 14 años.';
+
+      const edadValida = !isNaN(edad) && edad <= 120;
+      if (edadHidden)  edadHidden.value = edadValida ? edad : '';
+      if (edadVal)     edadVal.textContent = edadValida ? edad : '';
+      if (edadDisplay) edadDisplay.style.display = edadValida ? 'block' : 'none';
+      if (errorEl)     { errorEl.textContent = msg; errorEl.style.display = msg ? 'block' : 'none'; }
+      fechaInput.setCustomValidity(msg);
+    }
+
+    fechaInput?.addEventListener('change', actualizarEdad);
+    actualizarEdad();
+  })();
+
   // ── Validación pre-envío ────────────────────────────────────
   document.getElementById('admission-form')?.addEventListener('submit', function (e) {
     const s1Errors = validateSection('s1');
@@ -985,6 +1041,22 @@ document.querySelectorAll('.only-digits').forEach(function(el) {
     e.preventDefault();
     var text = (e.clipboardData || window.clipboardData).getData('text');
     this.value = (this.value + text).replace(/[^0-9]/g, '').slice(0, this.maxLength || 999);
+  });
+});
+
+// Validación de longitud exacta en campos de teléfono (10 dígitos)
+document.querySelectorAll('input[type="tel"]').forEach(function(el) {
+  el.addEventListener('blur', function() {
+    if (el.value.length > 0 && el.value.length < 10) {
+      el.classList.add('is-invalid');
+    } else {
+      el.classList.remove('is-invalid');
+    }
+  });
+  el.addEventListener('input', function() {
+    if (el.classList.contains('is-invalid') && el.value.length === 10) {
+      el.classList.remove('is-invalid');
+    }
   });
 });
 </script>

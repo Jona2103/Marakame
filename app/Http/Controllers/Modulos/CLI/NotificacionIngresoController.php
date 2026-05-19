@@ -106,6 +106,20 @@ class NotificacionIngresoController extends Controller
     }
 
     // ─────────────────────────────────────────────────────────────────
+    // PENDIENTES JEFE MÉDICO — avisos enfermero_requerido sin atender
+    // ─────────────────────────────────────────────────────────────────
+    public function pendientesJefeMedico(): JsonResponse
+    {
+        $avisos = AvisoIngreso::where('tipo', 'enfermero_requerido')
+            ->where('para_rol', 'jefe_medico')
+            ->where('estatus', 'pendiente')
+            ->orderBy('created_at', 'asc')
+            ->get(['id', 'nombre_paciente', 'created_at']);
+
+        return response()->json($avisos);
+    }
+
+    // ─────────────────────────────────────────────────────────────────
     // MARCAR LEÍDA — el consejero o jefe descarta la notificación
     // ─────────────────────────────────────────────────────────────────
     public function marcarLeida(int $id): JsonResponse
@@ -120,7 +134,12 @@ class NotificacionIngresoController extends Controller
         }
 
         // Solo puede marcar como leído quien era el destinatario
-        $esDestinatario = $aviso->para_rol === 'jefe_clinico'
+        $rolUsuario = DB::table('personal')
+            ->join('usuarios', 'personal.id_usuario', '=', 'usuarios.id_usuario')
+            ->where('usuarios.correo', auth()->user()->email)
+            ->value('personal.rol_clave');
+
+        $esDestinatario = ($aviso->para_rol && $aviso->para_rol === $rolUsuario)
             || ($miIdUsuario && $aviso->para_usuario_id === $miIdUsuario);
 
         if ($esDestinatario) {
