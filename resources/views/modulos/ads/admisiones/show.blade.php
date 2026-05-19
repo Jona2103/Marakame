@@ -1,4 +1,4 @@
-﻿@extends('layouts.clinical')
+@extends('layouts.clinical')
 @section('title', 'Detalle de Llamada')
 @section('page-title', 'Registro de Llamada')
 
@@ -518,7 +518,13 @@ $puedeRedireccionar = !$esRedireccionado;
       </div>
       <div>
         <div class="dg-label">Lugar</div>
-        <div class="dg-value">{{ $personaSolicitante->lugar ?? '--' }}</div>
+        <div class="dg-value">
+          @if(!empty($personaSolicitante->ciudad) || !empty($personaSolicitante->estado))
+            {{ trim(implode(', ', array_filter([$personaSolicitante->ciudad ?? '', $personaSolicitante->estado ?? '']))) }}
+          @else
+            {{ $personaSolicitante->lugar ?? '--' }}
+          @endif
+        </div>
       </div>
       <div style="grid-column:span 3;">
         <div class="dg-label">Dirección</div>

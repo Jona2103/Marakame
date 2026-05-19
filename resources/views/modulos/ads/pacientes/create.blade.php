@@ -1,4 +1,4 @@
-﻿@extends('layouts.clinical')
+@extends('layouts.clinical')
 @section('title', isset($patient) ? 'Editar Paciente' : 'Nuevo Paciente')
 @section('page-title', isset($patient) ? 'Editar Paciente' : 'Registro de Paciente')
 
@@ -178,7 +178,7 @@
             <div class="col-md-4">
               <label class="form-label">Estado</label>
               <input type="text" name="state" class="form-control"
-                     value="{{ old('state', $patient->state ?? 'Jalisco') }}">
+                     value="{{ old('state', $patient->state ?? ($prefill['state'] ?? 'Jalisco')) }}">
             </div>
             <div class="col-md-4">
               <label class="form-label">C.P.</label>

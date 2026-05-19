@@ -51,7 +51,14 @@ class ValoracionMedicaController extends Controller
                 'p.estado_civil',
                 'p.escolaridad',
                 'p.ocupacion',
+                'p.ciudad',
+                'p.estado',
                 'p.lugar',
+                'p.origen_ciudad',
+                'p.origen_estado',
+                'p.origen',
+                'p.lugar_nacimiento_ciudad',
+                'p.lugar_nacimiento_estado',
                 'p.lugar_nacimiento',
                 'rl.folio'
             )
@@ -151,7 +158,8 @@ class ValoracionMedicaController extends Controller
                 'gender'       => $genero,
                 'phone'        => $persona->celular ?: ($persona->telefono ?? null),
                 'address'      => $persona->direccion ?? null,
-                'city'         => $persona->lugar ?? null,
+                'city'         => $persona->ciudad ?? $persona->origen_ciudad ?? $persona->lugar ?? $persona->origen ?? null,
+                'state'        => $persona->estado ?? $persona->origen_estado ?? null,
                 'zip'          => $persona->cp ?? null,
                 'status'       => 'lead',
             ]);

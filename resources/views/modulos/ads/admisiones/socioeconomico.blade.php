@@ -92,10 +92,15 @@
               El solicitante debe ser mayor de 18 años.
             </div>
           </div>
-          <div class="col-md-4">
-            <label class="mk-label">Lugar de nacimiento</label>
-            <input type="text" name="lugar_nacimiento" class="form-control" placeholder="Ciudad / Estado"
-              value="{{ old('lugar_nacimiento', $personaSolicitante->lugar_nacimiento ?? '') }}">
+          <div class="col-md-2">
+            <label class="mk-label">Ciudad de nacimiento</label>
+            <input type="text" name="lugar_nacimiento_ciudad" class="form-control" placeholder="Ciudad"
+              value="{{ old('lugar_nacimiento_ciudad', $personaSolicitante->lugar_nacimiento_ciudad ?? '') }}">
+          </div>
+          <div class="col-md-2">
+            <label class="mk-label">Estado de nacimiento</label>
+            <input type="text" name="lugar_nacimiento_estado" class="form-control" placeholder="Estado"
+              value="{{ old('lugar_nacimiento_estado', $personaSolicitante->lugar_nacimiento_estado ?? '') }}">
           </div>
           <div class="col-md-1">
             <label class="mk-label">Edad</label>
@@ -167,10 +172,15 @@
           inputmode="numeric"
           value="{{ old('cp', $personaSolicitante->cp ?? '') }}">
       </div>
-      <div class="col-md-4">
+      <div class="col-md-2">
+        <label class="mk-label">Ciudad</label>
+        <input type="text" name="ciudad_se" class="form-control"
+          value="{{ old('ciudad_se', $personaSolicitante->ciudad ?? '') }}">
+      </div>
+      <div class="col-md-2">
         <label class="mk-label">Estado</label>
         <input type="text" name="estado_se" class="form-control"
-          value="{{ old('estado_se', $personaSolicitante->lugar ?? '') }}">
+          value="{{ old('estado_se', $personaSolicitante->estado ?? '') }}">
       </div>
       <div class="col-md-4">
         <label class="mk-label">Tel. fijo</label>
@@ -229,13 +239,19 @@
           El beneficiario debe ser mayor de 14 años.
         </div>
       </div>
-      <div class="col-md-3">
-        <label class="mk-label">Lugar de nacimiento</label>
-        <input type="text" name="beneficiario_lugar_nac" class="form-control"
-          placeholder="Ciudad / Estado"
-          value="{{ old('beneficiario_lugar_nac', $personaAspirante->lugar_nacimiento ?? '') }}">
+      <div class="col-md-2">
+        <label class="mk-label">Ciudad de nacimiento</label>
+        <input type="text" name="beneficiario_lugar_nac_ciudad" class="form-control"
+          placeholder="Ciudad"
+          value="{{ old('beneficiario_lugar_nac_ciudad', $personaAspirante->lugar_nacimiento_ciudad ?? '') }}">
       </div>
       <div class="col-md-2">
+        <label class="mk-label">Estado de nacimiento</label>
+        <input type="text" name="beneficiario_lugar_nac_estado" class="form-control"
+          placeholder="Estado"
+          value="{{ old('beneficiario_lugar_nac_estado', $personaAspirante->lugar_nacimiento_estado ?? '') }}">
+      </div>
+      <div class="col-md-1">
         <label class="mk-label">Edad</label>
         <input type="number" name="beneficiario_edad" class="form-control" placeholder="0" min="14" max="120"
           value="{{ old('beneficiario_edad', $personaAspirante->edad ?? '') }}"
