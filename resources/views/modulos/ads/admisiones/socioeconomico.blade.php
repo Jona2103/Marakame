@@ -85,6 +85,7 @@
           <div class="col-md-4">
             <label class="mk-label">Fecha de nacimiento</label>
             <input type="date" name="fecha_nacimiento" id="solicitante_fecha_nac" class="form-control"
+              min="{{ \Carbon\Carbon::now()->subYears(120)->format('Y-m-d') }}"
               max="{{ \Carbon\Carbon::now()->subYears(18)->format('Y-m-d') }}"
               value="{{ old('fecha_nacimiento', $personaSolicitante->fecha_nac ?? '') }}">
             <div id="solicitante_edad_error" style="font-size:11px;color:#dc3545;margin-top:3px;display:none;">
@@ -217,13 +218,15 @@
       <div class="col-md-4">
         <label class="mk-label">Fecha de nacimiento</label>
         @php
-          $maxFechaNac = \Carbon\Carbon::now()->subYears(18)->format('Y-m-d');
+          $maxFechaNac = \Carbon\Carbon::now()->subYears(14)->format('Y-m-d');
+          $minFechaNac = \Carbon\Carbon::now()->subYears(120)->format('Y-m-d');
         @endphp
         <input type="date" name="beneficiario_fecha_nac" id="beneficiario_fecha_nac" class="form-control"
+          min="{{ $minFechaNac }}"
           max="{{ $maxFechaNac }}"
           value="{{ old('beneficiario_fecha_nac', $personaAspirante->fecha_nac ?? '') }}">
         <div id="beneficiario_edad_error" style="font-size:11px;color:#dc3545;margin-top:3px;display:none;">
-          El beneficiario debe ser mayor de 18 años.
+          El beneficiario debe ser mayor de 14 años.
         </div>
       </div>
       <div class="col-md-3">
@@ -234,7 +237,7 @@
       </div>
       <div class="col-md-2">
         <label class="mk-label">Edad</label>
-        <input type="number" name="beneficiario_edad" class="form-control" placeholder="0" min="18" max="120"
+        <input type="number" name="beneficiario_edad" class="form-control" placeholder="0" min="14" max="120"
           value="{{ old('beneficiario_edad', $personaAspirante->edad ?? '') }}"
           readonly style="background:#f5f5f5;cursor:not-allowed;">
       </div>
@@ -396,8 +399,22 @@
       </div>
       <div class="col-md-4">
         <label class="mk-label">Antigüedad</label>
-        <input type="text" name="antiguedad" id="antiguedad-se" class="form-control"
-          placeholder="Ej. 2 años 3 meses" value="{{ old('antiguedad', $se->antiguedad ?? '') }}">
+        @php
+          $antRaw = old('antiguedad', $se->antiguedad ?? '');
+          preg_match('/^(\d+)\s*(años?|meses?)/i', trim($antRaw), $antMatch);
+          $antCantidad = $antMatch[1] ?? '';
+          $antUnidad   = isset($antMatch[2]) ? (preg_match('/^mes/i', $antMatch[2]) ? 'meses' : 'años') : '';
+        @endphp
+        <div class="d-flex gap-2">
+          <input type="number" name="antiguedad_cantidad" id="antiguedad-cantidad" class="form-control"
+            placeholder="0" min="0" max="999" style="width:75px;flex-shrink:0;"
+            value="{{ $antCantidad }}">
+          <select name="antiguedad_unidad" id="antiguedad-unidad" class="form-select">
+            <option value="">--</option>
+            <option value="meses" {{ $antUnidad === 'meses' ? 'selected' : '' }}>Meses</option>
+            <option value="años"  {{ $antUnidad === 'años'  ? 'selected' : '' }}>Años</option>
+          </select>
+        </div>
       </div>
       <div class="col-md-4">
         <label class="mk-label">Puesto que ocupa</label>
@@ -466,8 +483,22 @@
       </div>
       <div class="col-md-3">
         <label class="mk-label">Antigüedad</label>
-        <input type="text" name="conyuge_antiguedad" id="conyuge-antiguedad" class="form-control"
-          placeholder="Ej. 1 año" value="{{ old('conyuge_antiguedad', $se->conyuge_antiguedad ?? '') }}">
+        @php
+          $cAntRaw = old('conyuge_antiguedad', $se->conyuge_antiguedad ?? '');
+          preg_match('/^(\d+)\s*(años?|meses?)/i', trim($cAntRaw), $cAntMatch);
+          $cAntCantidad = $cAntMatch[1] ?? '';
+          $cAntUnidad   = isset($cAntMatch[2]) ? (preg_match('/^mes/i', $cAntMatch[2]) ? 'meses' : 'años') : '';
+        @endphp
+        <div class="d-flex gap-2">
+          <input type="number" name="conyuge_antiguedad_cantidad" id="conyuge-antiguedad-cantidad" class="form-control"
+            placeholder="0" min="0" max="999" style="width:75px;flex-shrink:0;"
+            value="{{ $cAntCantidad }}">
+          <select name="conyuge_antiguedad_unidad" id="conyuge-antiguedad-unidad" class="form-select">
+            <option value="">--</option>
+            <option value="meses" {{ $cAntUnidad === 'meses' ? 'selected' : '' }}>Meses</option>
+            <option value="años"  {{ $cAntUnidad === 'años'  ? 'selected' : '' }}>Años</option>
+          </select>
+        </div>
       </div>
       <div class="col-md-6">
         <label class="mk-label">Ingreso mensual neto (cónyuge)</label>
@@ -1216,8 +1247,8 @@
           @foreach($refRows as $ref)
           <tr>
             <td><input type="text" name="ref_nombre[]" class="form-control form-control-sm" value="{{ $ref['nombre'] ?? '' }}"></td>
-            <td><input type="tel" name="ref_telefono[]" class="form-control form-control-sm"
-              placeholder="10 dígitos" pattern="[0-9]{10}" maxlength="10"
+            <td><input type="tel" name="ref_telefono[]" class="form-control form-control-sm only-digits"
+              placeholder="10 dígitos" pattern="[0-9]{10}" maxlength="10" inputmode="numeric"
               value="{{ $ref['telefono'] ?? '' }}"></td>
             <td><input type="text" name="ref_relacion[]" class="form-control form-control-sm" value="{{ $ref['relacion'] ?? '' }}"></td>
             <td><input type="text" name="ref_tiempo[]" class="form-control form-control-sm" placeholder="Ej. 5 años" value="{{ $ref['tiempo'] ?? '' }}"></td>
@@ -1757,7 +1788,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
   // ── Empleo actual: deshabilitar campos si "No" ──────────────────
-  const idsEmpleo = ['empresa-labora', 'antiguedad-se', 'puesto-ocupa', 'horario-trabajo'];
+  const idsEmpleo = ['empresa-labora', 'antiguedad-cantidad', 'antiguedad-unidad', 'puesto-ocupa', 'horario-trabajo'];
 
   function actualizarEmpleo() {
     const val = document.querySelector('[name="empleo_actual"]:checked')?.value;
@@ -1811,7 +1842,7 @@ document.addEventListener('DOMContentLoaded', function () {
   actualizarCategoriaOcupacion();
 
   // ── Cónyuge tiene empleo: deshabilitar campos si "No" ──────────
-  const idsConyuge = ['conyuge-ocupacion', 'conyuge-empresa', 'conyuge-antiguedad', 'conyuge-ingreso'];
+  const idsConyuge = ['conyuge-ocupacion', 'conyuge-empresa', 'conyuge-antiguedad-cantidad', 'conyuge-antiguedad-unidad', 'conyuge-ingreso'];
 
   function actualizarEmpleoConyuge() {
     const val = document.querySelector('[name="conyuge_tiene_empleo"]:checked')?.value;
@@ -2077,10 +2108,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function calcularEdad(fechaNac) {
       if (!fechaNac) return null;
-      const hoy  = new Date();
-      const nac  = new Date(fechaNac);
-      let edad   = hoy.getFullYear() - nac.getFullYear();
-      const m    = hoy.getMonth() - nac.getMonth();
+      const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+      const nac = new Date(fechaNac + 'T00:00:00');
+      if (nac > hoy) return NaN;
+      let edad = hoy.getFullYear() - nac.getFullYear();
+      const m  = hoy.getMonth() - nac.getMonth();
       if (m < 0 || (m === 0 && hoy.getDate() < nac.getDate())) edad--;
       return edad;
     }
@@ -2088,11 +2120,16 @@ document.addEventListener('DOMContentLoaded', function () {
     function actualizarEdad() {
       if (!fechaInput || !edadInput) return;
       const edad = calcularEdad(fechaInput.value);
-      if (edad === null) return;
-      edadInput.value = edad;
-      const esMenor = edad < 18;
-      if (errorEl) errorEl.style.display = esMenor ? 'block' : 'none';
-      fechaInput.setCustomValidity(esMenor ? 'El solicitante debe ser mayor de 18 años.' : '');
+      if (edad === null) { edadInput.value = ''; return; }
+
+      let msg = '';
+      if (isNaN(edad))    msg = 'La fecha de nacimiento no puede ser futura.';
+      else if (edad > 120) msg = 'Fecha de nacimiento no válida (más de 120 años).';
+      else if (edad < 18)  msg = 'El solicitante debe ser mayor de 18 años.';
+
+      edadInput.value = (isNaN(edad) || edad > 120) ? '' : edad;
+      if (errorEl) { errorEl.textContent = msg; errorEl.style.display = msg ? 'block' : 'none'; }
+      fechaInput.setCustomValidity(msg);
     }
 
     fechaInput?.addEventListener('change', actualizarEdad);
@@ -2107,10 +2144,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function calcularEdad(fechaNac) {
       if (!fechaNac) return null;
-      const hoy    = new Date();
-      const nac    = new Date(fechaNac);
-      let edad     = hoy.getFullYear() - nac.getFullYear();
-      const m      = hoy.getMonth() - nac.getMonth();
+      const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+      const nac = new Date(fechaNac + 'T00:00:00');
+      if (nac > hoy) return NaN;
+      let edad = hoy.getFullYear() - nac.getFullYear();
+      const m  = hoy.getMonth() - nac.getMonth();
       if (m < 0 || (m === 0 && hoy.getDate() < nac.getDate())) edad--;
       return edad;
     }
@@ -2118,17 +2156,19 @@ document.addEventListener('DOMContentLoaded', function () {
     function actualizarEdad() {
       if (!fechaInput || !edadInput) return;
       const edad = calcularEdad(fechaInput.value);
-      if (edad === null) return;
+      if (edad === null) { edadInput.value = ''; return; }
 
-      edadInput.value = edad;
+      let msg = '';
+      if (isNaN(edad))    msg = 'La fecha de nacimiento no puede ser futura.';
+      else if (edad > 120) msg = 'Fecha de nacimiento no válida (más de 120 años).';
+      else if (edad < 14)  msg = 'El beneficiario debe ser mayor de 14 años.';
 
-      const esMenor = edad < 18;
-      if (errorEl) errorEl.style.display = esMenor ? 'block' : 'none';
-      fechaInput.setCustomValidity(esMenor ? 'El beneficiario debe ser mayor de 18 años.' : '');
+      edadInput.value = (isNaN(edad) || edad > 120) ? '' : edad;
+      if (errorEl) { errorEl.textContent = msg; errorEl.style.display = msg ? 'block' : 'none'; }
+      fechaInput.setCustomValidity(msg);
     }
 
     fechaInput?.addEventListener('change', actualizarEdad);
-    // Calcular al cargar si ya hay fecha (modo edición)
     actualizarEdad();
   })();
 
@@ -2205,6 +2245,22 @@ document.querySelectorAll('.only-digits').forEach(function(el) {
     e.preventDefault();
     var text = (e.clipboardData || window.clipboardData).getData('text');
     this.value = (this.value + text).replace(/[^0-9]/g, '').slice(0, this.maxLength || 999);
+  });
+});
+
+// Validación de longitud exacta en campos de teléfono (10 dígitos)
+document.querySelectorAll('input[type="tel"]').forEach(function(el) {
+  el.addEventListener('blur', function() {
+    if (el.value.length > 0 && el.value.length < 10) {
+      el.classList.add('is-invalid');
+    } else {
+      el.classList.remove('is-invalid');
+    }
+  });
+  el.addEventListener('input', function() {
+    if (el.classList.contains('is-invalid') && el.value.length === 10) {
+      el.classList.remove('is-invalid');
+    }
   });
 });
 </script>

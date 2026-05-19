@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Modulos\CLI;
 
 use App\Http\Controllers\Controller;
+use App\Models\AvisoIngreso;
 use App\Models\InventarioPertenencia;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -100,6 +101,31 @@ class InventarioPertenenciasController extends Controller
             'observaciones'    => $validated['observaciones'],
         ]);
 
+        // Notificar al jefe médico que se requiere enfermero en área clínica
+        $exp = DB::table('EXPEDIENTE')
+            ->join('pacientes', 'EXPEDIENTE.ID_PACIENTE_FK', '=', 'pacientes.id_paciente')
+            ->join('aspirante', 'pacientes.id_aspirante', '=', 'aspirante.id_aspirante')
+            ->where('EXPEDIENTE.UUID', $validated['expediente_id'])
+            ->value('aspirante.id_aspirante');
+
+        if ($exp) {
+            $yaExiste = AvisoIngreso::where('tipo', 'enfermero_requerido')
+                ->where('aspirante_id', $exp)
+                ->where('estatus', 'pendiente')
+                ->exists();
+
+            if (!$yaExiste) {
+                AvisoIngreso::create([
+                    'tipo'            => 'enfermero_requerido',
+                    'aspirante_id'    => $exp,
+                    'nombre_paciente' => $validated['paciente_nombre'] ?? '',
+                    'para_rol'        => 'jefe_medico',
+                    'estatus'         => 'pendiente',
+                    'creado_por'      => auth()->user()->name ?? '',
+                ]);
+            }
+        }
+
         return redirect()->route('CLI.InventarioPertenencias.index')
             ->with('success', 'Inventario de pertenencias registrado correctamente.');
     }
@@ -132,22 +158,31 @@ class InventarioPertenenciasController extends Controller
     private function personalId(): ?string
     {
         return DB::table('personal')
-            ->join('usuarios', 'personal.id_usuario', '=', 'usuarios.id_usuario')
-            ->where('usuarios.correo', auth()->user()->email)
-            ->value('personal.id');
+            ->where('id_usuario', auth()->id())
+            ->value('id');
     }
 
     private function pacientesAsignados()
     {
-        // El inventario es un documento de ingreso: se aplica a cualquier paciente
-        // activo, incluyendo recién ingresados que aún no tienen sesiones asignadas.
+        $personalId = $this->personalId();
+
+        if (!$personalId) {
+            return collect();
+        }
+
         return DB::table('EXPEDIENTE')
             ->join('pacientes', 'EXPEDIENTE.ID_PACIENTE_FK', '=', 'pacientes.id_paciente')
             ->join('aspirante', 'pacientes.id_aspirante',    '=', 'aspirante.id_aspirante')
             ->join('persona',   'aspirante.id_persona',      '=', 'persona.id_persona')
+            ->join('SESION', function ($join) use ($personalId) {
+                $join->on('SESION.ID_EXPEDIENTE', '=', 'EXPEDIENTE.UUID')
+                     ->where('SESION.ID_PERSONAL', '=', $personalId)
+                     ->where('SESION.TIPO_SESION',  '=', 'Asignación de Consejero');
+            })
             ->whereIn('EXPEDIENTE.STATUS_ATENCION', ['en_espera', 'en_sesion'])
             ->select('EXPEDIENTE.UUID', 'persona.nombre')
             ->orderBy('persona.nombre')
+            ->distinct()
             ->get();
     }
 }

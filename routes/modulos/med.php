@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Modulos\CLI\NotificacionIngresoController;
 use App\Http\Controllers\Modulos\MED\AtencionPersonalController;
 use App\Http\Controllers\Modulos\MED\RequisicionController;
 use App\Http\Controllers\Modulos\MED\AvisosMedicosController;
@@ -76,6 +77,11 @@ Route::middleware(['auth', 'permission:medical,read'])
 
         Route::get('AvisosMedicos', [AvisosMedicosController::class, 'index'])->name('AvisosMedicos.index');
         Route::post('AvisosMedicos/{idAviso}/resolver', [AvisosMedicosController::class, 'resolver'])->name('AvisosMedicos.resolver');
+
+        Route::get('NotificacionesEnfermero/pendientes', [NotificacionIngresoController::class, 'pendientesJefeMedico'])
+            ->name('NotificacionesEnfermero.pendientes');
+        Route::post('NotificacionesEnfermero/{id}/marcar-leida', [NotificacionIngresoController::class, 'marcarLeida'])
+            ->name('NotificacionesEnfermero.marcarLeida');
 
         Route::resource('Requisiciones', RequisicionController::class)
             ->only(['index', 'create', 'store', 'show', 'destroy'])

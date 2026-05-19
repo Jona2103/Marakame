@@ -344,22 +344,26 @@ class ModuleDashboardController extends Controller
             ->where('status', 'pendiente')
             ->count();
 
-        return $this->renderModule(
-            module: 'MED',
-            title: 'Médico',
-            description: 'Monitoreo clínico y captura de signos vitales.',
-            links: [
-                ['label' => 'Avisos médicos',    'route' => 'MED.AvisosMedicos.index',         'icon' => 'fa-bell',         'badge' => $avisosPendientes],
-                ['label' => 'Signos vitales',    'route' => 'MED.SignosVitales.index',          'icon' => 'fa-heart-pulse'],
-                ['label' => 'Valoración médica', 'route' => 'MED.ValoracionMedica.index',       'icon' => 'fa-stethoscope'],
-                ['label' => 'Historia clínica',  'route' => 'MED.HistoriaClinica.index',        'icon' => 'fa-file-medical'],
-                ['label' => 'Nota de evolución', 'route' => 'MED.NotaEvolucion.index',          'icon' => 'fa-notes-medical'],
-                ['label' => 'Inventario Médico', 'route' => 'MED.InventarioMedico.index',       'icon' => 'fa-medkit'],
-                ['label' => 'Medicamentos',      'route' => 'MED.MedicamentoControlado.index',  'icon' => 'fa-pills'],
-                ['label' => 'Referencias',       'route' => 'MED.ReferenciaMedica.index',       'icon' => 'fa-share-square'],
-                ['label' => 'Atención personal', 'route' => 'MED.AtencionPersonal.index',       'icon' => 'fa-user-nurse'],
-            ],
-        );
+        $links = [
+            ['label' => 'Avisos médicos',    'route' => 'MED.AvisosMedicos.index',         'icon' => 'fa-bell',         'badge' => $avisosPendientes],
+            ['label' => 'Signos vitales',    'route' => 'MED.SignosVitales.index',          'icon' => 'fa-heart-pulse'],
+            ['label' => 'Valoración médica', 'route' => 'MED.ValoracionMedica.index',       'icon' => 'fa-stethoscope'],
+            ['label' => 'Historia clínica',  'route' => 'MED.HistoriaClinica.index',        'icon' => 'fa-file-medical'],
+            ['label' => 'Nota de evolución', 'route' => 'MED.NotaEvolucion.index',          'icon' => 'fa-notes-medical'],
+            ['label' => 'Inventario Médico', 'route' => 'MED.InventarioMedico.index',       'icon' => 'fa-medkit'],
+            ['label' => 'Medicamentos',      'route' => 'MED.MedicamentoControlado.index',  'icon' => 'fa-pills'],
+            ['label' => 'Referencias',       'route' => 'MED.ReferenciaMedica.index',       'icon' => 'fa-share-square'],
+            ['label' => 'Atención personal', 'route' => 'MED.AtencionPersonal.index',       'icon' => 'fa-user-nurse'],
+        ];
+
+        $rolClave = DB::table('personal')
+            ->join('usuarios', 'personal.id_usuario', '=', 'usuarios.id_usuario')
+            ->where('usuarios.correo', auth()->user()->email)
+            ->value('personal.rol_clave');
+
+        $esJefeMedico = $rolClave === 'jefe_medico';
+
+        return view('modulos.med.home', compact('links', 'esJefeMedico'));
     }
 
     public function adm(): View

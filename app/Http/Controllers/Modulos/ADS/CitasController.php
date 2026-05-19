@@ -737,6 +737,7 @@ class CitasController extends Controller
             'id_aspirante'   => $idAspirante,
             'id_persona'     => $idPersona,
             'id_solicitante' => null,
+            'etapa'          => 1,
             'created_at'     => $now,
             'updated_at'     => $now,
         ]);
