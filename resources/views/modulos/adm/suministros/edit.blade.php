@@ -14,7 +14,7 @@
   </div>
 </div>
 
-@if(session('success'))<div class="alert alert-success">{{ session('success') }}</div>@endif
+<!-- Cajas de alerta removidas para usar Toasts globales -->
 
 <div class="row g-3">
   <div class="col-lg-7">
@@ -81,7 +81,7 @@
             <a href="{{ route('ADM.Suministros.index') }}" class="btn btn-outline-secondary">Cancelar</a>
           </div>
           <form method="POST" action="{{ route('ADM.Suministros.destroy', $suministro) }}"
-                onsubmit="return confirm('¿Eliminar este artículo del catálogo?')">
+                onsubmit="event.preventDefault(); window.doubleConfirmForm(this, '¿Está seguro de eliminar este artículo de forma permanente del catálogo?', 'Eliminar Artículo');">
             @csrf @method('DELETE')
             <button type="submit" class="btn btn-outline-danger btn-sm"><i class="fas fa-trash me-1"></i>Eliminar</button>
           </form>

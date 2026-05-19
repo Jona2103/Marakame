@@ -13,8 +13,7 @@
   </div>
 </div>
 
-@if(session('success'))<div class="alert alert-success">{{ session('success') }}</div>@endif
-@if(session('error'))<div class="alert alert-danger">{{ session('error') }}</div>@endif
+<!-- Cajas de alerta removidas para usar Toasts globales -->
 
 {{-- Selector de período --}}
 <div class="content-card mb-3">
@@ -175,13 +174,13 @@
                 @canWrite
                 @if($mov->conciliado)
                   <form method="POST" action="{{ route('ADM.Conciliacion.unmatch', $mov) }}"
-                        onsubmit="return confirm('¿Deshacer conciliación?')">
+                        onsubmit="event.preventDefault(); window.doubleConfirmForm(this, '¿Está seguro de deshacer la conciliación de este movimiento con el recibo?', 'Deshacer Conciliación');">
                     @csrf @method('PATCH')
                     <button type="submit" class="btn btn-outline-secondary btn-sm" title="Deshacer"><i class="fas fa-unlink"></i></button>
                   </form>
                 @else
                   <form method="POST" action="{{ route('ADM.Conciliacion.destroyMovimiento', $mov) }}"
-                        onsubmit="return confirm('¿Eliminar movimiento?')">
+                        onsubmit="event.preventDefault(); window.doubleConfirmForm(this, '¿Está seguro de eliminar de forma permanente este movimiento bancario?', 'Eliminar Movimiento Bancario');">
                     @csrf @method('DELETE')
                     <button type="submit" class="btn btn-outline-danger btn-sm"><i class="fas fa-trash"></i></button>
                   </form>

@@ -302,8 +302,8 @@ $puedeRedireccionar = !$esRedireccionado;
     @canmodule('admissions', 'full')
     <div class="d-flex gap-2 flex-wrap mt-3" style="border-top:1px solid #f0f0f0;padding-top:14px;">
       @if($puedeAvanzar)
-      <div x-data="{ open: false }" style="position:relative;">
-        <button @click="open = !open" class="btn btn-primary-mk" style="font-size:13px;">
+      <div x-data="{ open: false, confirmado: false }" style="position:relative;">
+        <button @click="open = !open; confirmado = false" class="btn btn-primary-mk" style="font-size:13px;">
           <i class="fas fa-arrow-right me-1"></i>
           Confirmar etapa {{ $etapaActual }} y avanzar a {{ $etapasShow[$etapaActual + 1]['label'] ?? '' }}
         </button>
@@ -319,11 +319,17 @@ $puedeRedireccionar = !$esRedireccionado;
             <textarea name="notas" rows="2" class="form-control"
                       style="font-size:12px;margin-bottom:10px;"
                       placeholder="Notas opcionales (observaciones, resultado de revisión…)"></textarea>
+            <div class="form-check mb-3 text-start">
+              <input class="form-check-input" type="checkbox" id="confirmAvanzar" x-model="confirmado" style="cursor:pointer;">
+              <label class="form-check-label text-muted" for="confirmAvanzar" style="font-size:11px;cursor:pointer;user-select:none;">
+                Confirmo que se han cumplido todos los requisitos de la etapa actual.
+              </label>
+            </div>
             <div class="d-flex gap-2">
-              <button type="submit" class="btn btn-primary-mk" style="font-size:12px;">
+              <button type="submit" class="btn btn-primary-mk" style="font-size:12px;" :disabled="!confirmado">
                 <i class="fas fa-check me-1"></i>Confirmar
               </button>
-              <button type="button" @click="open = false" class="btn btn-outline-secondary" style="font-size:12px;">
+              <button type="button" @click="open = false; confirmado = false" class="btn btn-outline-secondary" style="font-size:12px;">
                 Cancelar
               </button>
             </div>
@@ -344,8 +350,8 @@ $puedeRedireccionar = !$esRedireccionado;
 
       @if($puedeRedireccionar)
       @canWrite
-      <div x-data="{ open: false }" style="position:relative;">
-        <button @click="open = !open"
+      <div x-data="{ open: false, confirmado: false }" style="position:relative;">
+        <button @click="open = !open; confirmado = false"
                 class="btn btn-outline-secondary" style="font-size:13px;color:#dc3545;border-color:#dc354560;">
           <i class="fas fa-arrow-right me-1"></i>Redireccionar
         </button>
@@ -366,12 +372,18 @@ $puedeRedireccionar = !$esRedireccionado;
             <textarea name="notas" rows="2" class="form-control"
                       style="font-size:12px;margin-bottom:10px;"
                       placeholder="Motivo del redireccionamiento…"></textarea>
+            <div class="form-check mb-3 text-start">
+              <input class="form-check-input" type="checkbox" id="confirmRedir" x-model="confirmado" style="cursor:pointer;">
+              <label class="form-check-label text-muted" for="confirmRedir" style="font-size:11px;cursor:pointer;user-select:none;">
+                Confirmo que deseo redireccionar este aspirante de forma permanente.
+              </label>
+            </div>
             <div class="d-flex gap-2">
               <button type="submit" class="btn btn-outline-secondary"
-                      style="font-size:12px;color:#dc3545;border-color:#dc354560;">
+                      style="font-size:12px;color:#dc3545;border-color:#dc354560;" :disabled="!confirmado">
                 <i class="fas fa-check me-1"></i>Confirmar
               </button>
-              <button type="button" @click="open = false" class="btn btn-outline-secondary" style="font-size:12px;">
+              <button type="button" @click="open = false; confirmado = false" class="btn btn-outline-secondary" style="font-size:12px;">
                 Cancelar
               </button>
             </div>
