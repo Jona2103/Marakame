@@ -101,7 +101,11 @@
                 data-escolaridad="{{ $a->escolaridad ?? '' }}"
                 data-ocupacion="{{ $a->ocupacion ?? '' }}"
                 data-residente="{{ $a->lugar ?? '' }}"
+                data-ciudad="{{ $a->ciudad ?? '' }}"
+                data-estado="{{ $a->estado ?? '' }}"
                 data-originario="{{ $a->lugar_nacimiento ?? '' }}"
+                data-originario-ciudad="{{ $a->lugar_nacimiento_ciudad ?? '' }}"
+                data-originario-estado="{{ $a->lugar_nacimiento_estado ?? '' }}"
                 {{ old('id_aspirante', $selectedAspiranteId ?? '') == $a->id_aspirante ? 'selected' : '' }}>
                 {{ $a->nombre }}@if($a->folio) &nbsp;·&nbsp;{{ $a->folio }}@endif
               </option>
@@ -517,8 +521,15 @@ document.addEventListener('DOMContentLoaded', function () {
     setSelectValue('estado_civil', opt.dataset.estadoCivil);
     setSelectValue('escolaridad',  opt.dataset.escolaridad);
     setInputValue('ocupacion',  opt.dataset.ocupacion);
-    setInputValue('residente',  opt.dataset.residente);
-    setInputValue('originario', opt.dataset.originario);
+    const residenteVal = (opt.dataset.ciudad || opt.dataset.estado)
+      ? [opt.dataset.ciudad, opt.dataset.estado].filter(Boolean).join(', ')
+      : opt.dataset.residente;
+    setInputValue('residente', residenteVal);
+
+    const originarioVal = (opt.dataset.originarioCiudad || opt.dataset.originarioEstado)
+      ? [opt.dataset.originarioCiudad, opt.dataset.originarioEstado].filter(Boolean).join(', ')
+      : opt.dataset.originario;
+    setInputValue('originario', originarioVal);
   });
 
   // Disparar si hay aspirante pre-seleccionado

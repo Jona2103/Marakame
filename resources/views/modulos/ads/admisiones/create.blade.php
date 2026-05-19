@@ -34,9 +34,9 @@
 </div>
 @php
   $seccionConError = 's1';
-  if ($errors->hasAny(['fecha','hora','quien_atendio','f_referencia','solicitante_nombre','solicitante_celular','solicitante_tel_casa','solicitante_direccion','solicitante_lugar','solicitante_ocupacion'])) {
+  if ($errors->hasAny(['fecha','hora','quien_atendio','f_referencia','solicitante_nombre','solicitante_celular','solicitante_tel_casa','solicitante_direccion','solicitante_ciudad','solicitante_estado','solicitante_ocupacion'])) {
       $seccionConError = 's1';
-  } elseif ($errors->hasAny(['paciente_nombre','paciente_edad','estado_civil','tel_contacto','escolaridad','ocupacion','hijos'])) {
+  } elseif ($errors->hasAny(['paciente_nombre','paciente_edad','estado_civil','tel_contacto','escolaridad','ocupacion','hijos','origen_ciudad','origen_estado'])) {
       $seccionConError = 's2';
   } elseif ($errors->hasAny(['sustancias','dispuesto_internarse','conclusion_intervencion'])) {
       $seccionConError = 's3';
@@ -192,11 +192,18 @@
             value="{{ old('solicitante_nombre', $dbSol->nombre ?? '') }}">
         </div>
 
-        <div class="col-md-6">
-          <label class="mk-label">Lugar</label>
-          <input type="text" name="solicitante_lugar" class="form-control"
-            placeholder="Ciudad / Estado"
-            value="{{ old('solicitante_lugar', $dbSol->lugar ?? '') }}">
+        <div class="col-md-3">
+          <label class="mk-label">Ciudad</label>
+          <input type="text" name="solicitante_ciudad" class="form-control"
+            placeholder="Ciudad"
+            value="{{ old('solicitante_ciudad', $dbSol->ciudad ?? '') }}">
+        </div>
+
+        <div class="col-md-3">
+          <label class="mk-label">Estado</label>
+          <input type="text" name="solicitante_estado" class="form-control"
+            placeholder="Estado"
+            value="{{ old('solicitante_estado', $dbSol->estado ?? '') }}">
         </div>
 
         <div class="col-md-5">
@@ -327,13 +334,17 @@
             @endforeach
           </select>
         </div>
-        <div class="col-md-6">
+        <div class="col-md-5">
           <label class="mk-label">Dirección</label>
           <input type="text" name="paciente_direccion" class="form-control" placeholder="Calle y número" value="{{ old('paciente_direccion', $dbAsp->direccion ?? '') }}">
         </div>
-        <div class="col-md-3">
-          <label class="mk-label">Origen</label>
-          <input type="text" name="origen" class="form-control" placeholder="Ciudad / Estado" value="{{ old('origen', $dbAsp->origen ?? '') }}">
+        <div class="col-md-2">
+          <label class="mk-label">Ciudad de origen</label>
+          <input type="text" name="origen_ciudad" class="form-control" placeholder="Ciudad" value="{{ old('origen_ciudad', $dbAsp->origen_ciudad ?? '') }}">
+        </div>
+        <div class="col-md-2">
+          <label class="mk-label">Estado de origen</label>
+          <input type="text" name="origen_estado" class="form-control" placeholder="Estado" value="{{ old('origen_estado', $dbAsp->origen_estado ?? '') }}">
         </div>
         <div class="col-md-3">
           <label class="mk-label">Ocupación</label>

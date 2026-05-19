@@ -58,7 +58,8 @@ class PacienteController extends Controller
                         'gender'                 => $genero,
                         'phone'                  => $persona->celular ?: ($persona->telefono ?? ''),
                         'address'                => $persona->direccion ?? '',
-                        'city'                   => $persona->lugar ?? '',
+                        'city'                   => $persona->ciudad ?? $persona->origen_ciudad ?? $persona->lugar ?? $persona->origen ?? '',
+                        'state'                  => $persona->estado ?? $persona->origen_estado ?? '',
                         'zip'                    => $persona->cp ?? '',
                     ];
                 }

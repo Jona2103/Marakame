@@ -115,7 +115,13 @@
         <div class="cell label">Celular</div>
         <div class="cell value">{{ $personaSolicitante->celular ?? '—' }}</div>
         <div class="cell label">Lugar</div>
-        <div class="cell value">{{ $personaSolicitante->lugar ?? '—' }}</div>
+        <div class="cell value">
+          @if(!empty($personaSolicitante->ciudad) || !empty($personaSolicitante->estado))
+            {{ trim(implode(', ', array_filter([$personaSolicitante->ciudad ?? '', $personaSolicitante->estado ?? '']))) }}
+          @else
+            {{ $personaSolicitante->lugar ?? '—' }}
+          @endif
+        </div>
       </div>
       <div class="row">
         <div class="cell label">Dirección</div>
@@ -148,7 +154,13 @@
         <div class="cell label">Tel. contacto</div>
         <div class="cell value">{{ $personaAspirante->tel_contacto ?? '—' }}</div>
         <div class="cell label">Origen</div>
-        <div class="cell value">{{ $personaAspirante->origen ?? '—' }}</div>
+        <div class="cell value">
+          @if(!empty($personaAspirante->origen_ciudad) || !empty($personaAspirante->origen_estado))
+            {{ trim(implode(', ', array_filter([$personaAspirante->origen_ciudad ?? '', $personaAspirante->origen_estado ?? '']))) }}
+          @else
+            {{ $personaAspirante->origen ?? '—' }}
+          @endif
+        </div>
         <div class="cell label">Dirección</div>
         <div class="cell value">{{ $personaAspirante->direccion ?? '—' }}</div>
       </div>
