@@ -788,10 +788,23 @@ async function homePollNotificacionesIngreso() {
     const res   = await fetch(HOME_NOTIF_JEFE_URL, { headers: { Accept: 'application/json' } });
     const lista = await res.json();
 
-    const requeridos   = lista.filter(a => a.tipo === 'consejero_requerido');
     const proximamente = lista.filter(a => a.tipo === 'paciente_proximamente');
+    const requeridos   = lista.filter(a => a.tipo === 'consejero_requerido');
 
-    // Modal bloqueante primero (consejero_requerido)
+    // 1° — Aviso informativo (etapa 6: paciente próximo a llegar)
+    // Debe atenderse antes de que aparezca el modal bloqueante.
+    if (proximamente.length) {
+      const aviso = proximamente[0];
+      if (aviso.id !== _homeAvisoIngresoId) {
+        _homeAvisoIngresoId = aviso.id;
+        document.getElementById('homeIngresoPendienteNombre').textContent = aviso.nombre_paciente;
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('modalHomeIngresoPendiente')).show();
+      }
+      return; // No mostrar modal bloqueante hasta que este sea atendido
+    }
+
+    // 2° — Modal bloqueante (etapa 7: asignar consejero)
+    // Solo aparece cuando ya no hay avisos de proximamente pendientes.
     if (requeridos.length) {
       const aviso = requeridos[0];
       const modalEl = document.getElementById('modalHomeConsejeroRequerido');
@@ -802,17 +815,6 @@ async function homePollNotificacionesIngreso() {
         document.getElementById('homeSelectConsejero').value = '';
         await homeCargarConsejeros();
         bootstrap.Modal.getOrCreateInstance(modalEl).show();
-      }
-      return;
-    }
-
-    // Modal informativo (paciente_proximamente)
-    if (proximamente.length) {
-      const aviso = proximamente[0];
-      if (aviso.id !== _homeAvisoIngresoId) {
-        _homeAvisoIngresoId = aviso.id;
-        document.getElementById('homeIngresoPendienteNombre').textContent = aviso.nombre_paciente;
-        bootstrap.Modal.getOrCreateInstance(document.getElementById('modalHomeIngresoPendiente')).show();
       }
     }
   } catch {}

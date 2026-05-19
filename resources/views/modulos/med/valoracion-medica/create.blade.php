@@ -122,9 +122,13 @@
         </div>
         <div class="col-md-3">
           <label class="mk-label">Cédula profesional</label>
-          <input type="text" name="cedula_profesional" class="form-control" maxlength="30"
+          <input type="text" name="cedula_profesional" id="cedulaInput" class="form-control" maxlength="30"
             placeholder="Núm. de cédula"
-            value="{{ old('cedula_profesional') }}">
+            value="{{ old('cedula_profesional', $cedulaPersonal ?? '') }}"
+            @if(!empty($cedulaPersonal)) readonly @endif>
+          @if(!empty($cedulaPersonal))
+            <div class="form-text" style="font-size:10px;">Cédula registrada en tu perfil.</div>
+          @endif
         </div>
       </div>
     </div>
@@ -139,16 +143,16 @@
           <input type="date" name="birth_date" id="birthDateInput"
             class="form-control @error('birth_date') is-invalid @enderror"
             value="{{ old('birth_date') }}"
-            max="{{ now()->subYears(18)->format('Y-m-d') }}">
+            max="{{ now()->subYears(14)->format('Y-m-d') }}">
           @error('birth_date')
             <div class="invalid-feedback">{{ $message }}</div>
           @else
-            <div class="form-text" style="font-size:10px;">El paciente debe ser mayor de 18 años.</div>
+            <div class="form-text" style="font-size:10px;" id="birthDateHint">Se llena al seleccionar el paciente.</div>
           @enderror
         </div>
         <div class="col-md-2">
           <label class="mk-label">Edad</label>
-          <input type="number" name="edad" class="form-control" min="0" max="120"
+          <input type="number" name="edad" id="edadInput" class="form-control" min="0" max="120"
             value="{{ old('edad') }}" placeholder="Años">
         </div>
         <div class="col-md-3">
@@ -419,7 +423,7 @@
 
   <div class="d-flex justify-content-between mb-4">
     <button type="button" class="btn btn-outline-mk btn-prev" data-prev="s4">← Anterior</button>
-    <button type="submit" class="btn btn-success">
+    <button type="submit" class="btn btn-primary-mk">
       <i class="fas fa-save me-2"></i>Guardar valoración
     </button>
   </div>
@@ -512,15 +516,43 @@ document.addEventListener('DOMContentLoaded', function () {
     if (el && value && !el.value) el.value = value;
   }
 
+  const birthEl = document.getElementById('birthDateInput');
+  const edadEl  = document.getElementById('edadInput');
+
+  function lockDemog(lock) {
+    [birthEl, edadEl].forEach(el => {
+      if (lock) {
+        el.setAttribute('readonly', '');
+        el.style.backgroundColor = '#f5f0f0';
+        el.style.cursor = 'default';
+      } else {
+        el.removeAttribute('readonly');
+        el.style.backgroundColor = '';
+        el.style.cursor = '';
+      }
+    });
+  }
+
   document.getElementById('aspiranteSelect').addEventListener('change', function () {
     const opt = this.options[this.selectedIndex];
-    if (!opt.value) return;
-    setInputValue('birth_date', opt.dataset.fechaNac);
-    setInputValue('edad',       opt.dataset.edad);
-    setSelectValue('sexo',      opt.dataset.sexo);
+
+    if (!opt.value) {
+      birthEl.value = '';
+      edadEl.value  = '';
+      lockDemog(false);
+      return;
+    }
+
+    // Fecha de nacimiento y edad — siempre desde el paciente, bloqueados
+    birthEl.value = opt.dataset.fechaNac || '';
+    edadEl.value  = opt.dataset.edad     || '';
+    lockDemog(true);
+
+    setSelectValue('sexo',         opt.dataset.sexo);
     setSelectValue('estado_civil', opt.dataset.estadoCivil);
     setSelectValue('escolaridad',  opt.dataset.escolaridad);
-    setInputValue('ocupacion',  opt.dataset.ocupacion);
+    setInputValue('ocupacion',     opt.dataset.ocupacion);
+
     const residenteVal = (opt.dataset.ciudad || opt.dataset.estado)
       ? [opt.dataset.ciudad, opt.dataset.estado].filter(Boolean).join(', ')
       : opt.dataset.residente;

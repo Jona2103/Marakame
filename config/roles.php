@@ -541,7 +541,7 @@ return [
             'items' => [
                 ['label' => 'Expediente Clínico', 'route' => 'CLI.Expedientes.index', 'icon' => 'icon-documentos.png', 'prefix' => 'CLI.Expedientes'],
                 ['label' => 'Planes Tratamiento', 'route' => 'CLI.Planes.index',      'icon' => 'icon-valoracion.png', 'prefix' => 'CLI.Planes',
-                 'exclude_roles' => ['jefe_clinico']],
+                 'exclude_roles' => ['jefe_clinico', 'consejero_asignado', 'coterapeuta', 'terapeuta_post', 'terapeuta_grupo', 'encargada_familia', 'psicologo']],
                 ['label' => 'Notas Evolución',    'route' => 'CLI.Notas.index',       'icon' => 'icon-documentos.png', 'prefix' => 'CLI.Notas'],
             ],
         ],

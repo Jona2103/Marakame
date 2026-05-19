@@ -26,6 +26,7 @@ class Personal extends Model
         'fecha_ingreso',
         'rfc',
         'reg_pat_imss',
+        'cedula_profesional',
         'activo',
     ];
 

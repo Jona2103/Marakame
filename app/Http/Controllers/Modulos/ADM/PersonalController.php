@@ -66,9 +66,10 @@ class PersonalController extends Controller
             'telefono'      => 'nullable|digits:10',
             'sueldo'        => 'required|numeric|min:0',
             'fecha_ingreso' => 'required|date|before_or_equal:today',
-            'rfc'           => 'nullable|string|size:13',
-            'reg_pat_imss'  => 'nullable|digits:11',
-            'activo'        => 'nullable|boolean',
+            'rfc'                => 'nullable|string|size:13',
+            'reg_pat_imss'       => 'nullable|digits:11',
+            'cedula_profesional' => 'nullable|string|max:30',
+            'activo'             => 'nullable|boolean',
         ];
 
         if ($request->boolean('crear_usuario')) {
@@ -121,9 +122,10 @@ class PersonalController extends Controller
             'telefono'      => 'nullable|digits:10',
             'sueldo'        => 'required|numeric|min:0',
             'fecha_ingreso' => 'required|date|before_or_equal:today',
-            'rfc'           => 'nullable|string|size:13',
-            'reg_pat_imss'  => 'nullable|digits:11',
-            'activo'        => 'nullable|boolean',
+            'rfc'                => 'nullable|string|size:13',
+            'reg_pat_imss'       => 'nullable|digits:11',
+            'cedula_profesional' => 'nullable|string|max:30',
+            'activo'             => 'nullable|boolean',
         ]);
 
         $validated['activo']    = $request->boolean('activo', false);
