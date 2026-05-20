@@ -388,6 +388,10 @@ return [
             'encargada_familia', 'jefa_admisiones',
             'asesora', 'encargada_prevencion', 'recepcion', 'director_admin',
         ],
+        'egresos' => [
+            'director', 'jefa_admisiones', 'asesora', 'social_worker',
+            'director_admin', 'jefa_administracion',
+        ],
         'estadisticas' => [
             'jefa_admisiones', 'director', 'director_admin',
         ],
@@ -527,6 +531,12 @@ return [
                 ['label' => 'Admisiones',    'route' => 'ADS.Admisiones.index',    'icon' => 'icon-admisiones.png', 'prefix' => 'ADS.Admisiones',
                  'exclude_roles' => ['receptionist', 'recepcion']],
                 ['label' => 'Citas',         'route' => 'ADS.Citas.index',         'icon' => 'icon-citas.png',      'prefix' => 'ADS.Citas'],
+            ],
+        ],
+        [
+            'key'   => 'egresos',
+            'items' => [
+                ['label' => 'Egresos',       'route' => 'ADS.Egresos.index',       'icon' => 'icon-admisiones.png', 'prefix' => 'ADS.Egresos'],
             ],
         ],
         [

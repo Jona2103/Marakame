@@ -11,10 +11,10 @@
   --cit-danger:  #B6364A;
 }
 
-/* ── KPI left-border accents ── */
-.kpi-card.kp-primary { border-left: 3px solid var(--mk-primary); }
-.kpi-card.kp-success { border-left: 3px solid var(--cit-success); }
-.kpi-card.kp-warning { border-left: 3px solid var(--cit-warning); }
+/* ── KPI accent: top border, no side-stripe ── */
+.kpi-card.kp-primary { border-top: 2px solid var(--mk-primary); }
+.kpi-card.kp-success { border-top: 2px solid var(--cit-success); }
+.kpi-card.kp-warning { border-top: 2px solid var(--cit-warning); }
 
 /* ── Main layout grid ── */
 .cal-grid { display: grid; grid-template-columns: 290px 1fr; gap: 14px; align-items: flex-start; }
@@ -75,8 +75,8 @@
 /* ── Workload bars ── */
 .workload { padding: 12px 16px; border-top: 1px solid #F0F0F0; }
 .workload-title {
-  font-size: 10px; font-weight: 600; text-transform: uppercase;
-  letter-spacing: 1px; color: var(--mk-text-secondary); margin-bottom: 9px;
+  font-size: 11px; font-weight: 600;
+  color: var(--mk-text-secondary); margin-bottom: 9px;
   display: flex; align-items: center; justify-content: space-between;
 }
 .workload-bars { display: flex; align-items: flex-end; gap: 4px; height: 50px; padding: 0 2px; }
@@ -96,7 +96,7 @@
 }
 .tl-date-num { font-size: 40px; font-weight: 800; line-height: 1; color: var(--mk-primary-dark); }
 .tl-weekday { font-size: 14px; font-weight: 600; color: var(--mk-text); text-transform: capitalize; }
-.tl-month { font-size: 11px; color: var(--mk-text-secondary); text-transform: uppercase; letter-spacing: 1px; font-weight: 500; margin-top: 2px; }
+.tl-month { font-size: 11px; color: var(--mk-text-secondary); font-weight: 500; margin-top: 2px; }
 .tl-meta { display: flex; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
 .meta-pill {
   display: inline-flex; align-items: center; gap: 5px;
@@ -151,18 +151,18 @@
 /* ── Appointment chip ── */
 .appt {
   display: flex; gap: 10px; padding: 9px 11px; border-radius: var(--mk-radius);
-  border-left: 3px solid var(--mk-primary);
-  background: linear-gradient(90deg, rgba(139,26,43,.06) 0%, rgba(139,26,43,.02) 100%);
+  border: 1px solid rgba(139,26,43,0.14);
+  background: rgba(139,26,43,0.04);
   cursor: pointer; transition: all .15s;
-  overflow: hidden;
+  overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.05);
 }
-.appt:hover { background: linear-gradient(90deg, rgba(139,26,43,.1) 0%, rgba(139,26,43,.04) 100%); transform: translateX(2px); box-shadow: var(--mk-shadow); }
-.appt.selected { background: linear-gradient(90deg, rgba(139,26,43,.14) 0%, rgba(196,168,130,.08) 100%); box-shadow: var(--mk-shadow-lg); }
-.appt.st-terminada   { border-left-color: var(--cit-success); background: linear-gradient(90deg, rgba(62,142,94,.06) 0%, transparent 100%); }
-.appt.st-terminada:hover { background: linear-gradient(90deg, rgba(62,142,94,.12) 0%, rgba(62,142,94,.04) 100%); }
-.appt.st-cancelada   { border-left-color: var(--cit-danger); background: linear-gradient(90deg, rgba(182,54,74,.05) 0%, transparent 100%); opacity: .75; }
-.appt.st-reprogramada{ border-left-color: var(--cit-warning); background: linear-gradient(90deg, rgba(200,138,58,.07) 0%, transparent 100%); }
-.appt.st-noasistio   { border-left-color: var(--mk-text-light); opacity: .7; }
+.appt:hover { background: rgba(139,26,43,0.07); transform: translateX(2px); box-shadow: 0 3px 10px rgba(0,0,0,0.09); }
+.appt.selected { border-color: rgba(139,26,43,0.28); background: rgba(139,26,43,0.08); box-shadow: 0 4px 14px rgba(139,26,43,0.12); }
+.appt.st-terminada   { border-color: rgba(62,142,94,0.22); background: rgba(62,142,94,0.05); }
+.appt.st-terminada:hover { background: rgba(62,142,94,0.09); }
+.appt.st-cancelada   { border-color: rgba(182,54,74,0.18); background: rgba(182,54,74,0.04); opacity: .75; }
+.appt.st-reprogramada{ border-color: rgba(200,138,58,0.22); background: rgba(200,138,58,0.06); }
+.appt.st-noasistio   { border-color: rgba(173,181,189,0.35); background: rgba(173,181,189,0.06); opacity: .7; }
 
 .appt-avatar {
   width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
@@ -179,14 +179,19 @@
 .appt-meta { font-size: 11px; color: var(--mk-text-secondary); margin-top: 3px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .appt-badge {
   display: inline-flex; align-items: center;
-  font-size: 9px; font-weight: 700; padding: 2px 7px;
-  border-radius: 10px; text-transform: uppercase; letter-spacing: .6px;
+  font-size: 11px; font-weight: 600; padding: 2px 8px;
+  border-radius: 10px; letter-spacing: 0.2px;
 }
 .b-agendada    { background: rgba(139,26,43,.1);    color: var(--mk-primary); }
 .b-terminada   { background: rgba(62,142,94,.12);   color: var(--cit-success); }
 .b-cancelada   { background: rgba(182,54,74,.1);    color: var(--cit-danger); }
 .b-reprogramada{ background: rgba(200,138,58,.12);  color: #9e6a1f; }
 .b-noasistio   { background: rgba(168,155,160,.18); color: var(--mk-text-secondary); }
+.b-confirmada  { background: rgba(13,110,253,.12);  color: #0d6efd; }
+.appt.st-confirmada { border-color: rgba(13,110,253,0.2); background: rgba(13,110,253,0.05); }
+.appt.st-confirmada:hover { background: rgba(13,110,253,0.09); }
+.d-confirmada { background: #0d6efd; }
+.bitacora-dot.dot-confirmada { background: #0d6efd; }
 
 .tl-empty { padding: 48px 20px; text-align: center; color: var(--mk-text-secondary); }
 .tl-empty i { font-size: 40px; color: var(--mk-accent); margin-bottom: 12px; display: block; opacity: .6; }
@@ -216,7 +221,7 @@
   position: relative; z-index: 1; gap: 10px;
 }
 .detail-hero-time { font-size: 22px; font-weight: 700; line-height: 1; }
-.detail-hero-time small { font-size: 11px; font-weight: 500; opacity: .85; display: block; margin-top: 3px; text-transform: uppercase; letter-spacing: 1px; }
+.detail-hero-time small { font-size: 11px; font-weight: 500; opacity: .85; display: block; margin-top: 3px; }
 .detail-hero-badge {
   background: rgba(255,255,255,.22); border: 1px solid rgba(255,255,255,.3);
   padding: 4px 11px; border-radius: 20px; font-size: 10px;
@@ -225,7 +230,7 @@
 .detail-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
 .detail-field { display: flex; justify-content: space-between; gap: 10px; padding-bottom: 10px; border-bottom: 1px dashed #DEE2E6; }
 .detail-field:last-child { border-bottom: 0; padding-bottom: 0; }
-.detail-field-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--mk-text-light); flex-shrink: 0; padding-top: 2px; }
+.detail-field-label { font-size: 11px; font-weight: 600; color: var(--mk-text-light); flex-shrink: 0; padding-top: 2px; }
 .detail-field-value { font-size: 13px; color: var(--mk-text); font-weight: 500; text-align: right; }
 .detail-field-value small { display: block; font-size: 11px; color: var(--mk-text-secondary); font-weight: 400; margin-top: 2px; }
 .detail-actions { padding: 10px 16px 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
@@ -245,7 +250,7 @@
   padding: 12px 16px 14px; border-top: 1px solid #F0F0F0;
 }
 .bitacora-title {
-  font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;
+  font-size: 11px; font-weight: 700;
   color: var(--mk-text-light); margin-bottom: 10px;
   display: flex; align-items: center; gap: 6px;
 }
@@ -281,34 +286,46 @@
   transition: all .15s; background: none; border-top: 0; border-left: 0; border-right: 0;
   font-family: inherit;
 }
-.visita-tab.active { color: var(--mk-primary); border-bottom-color: var(--mk-primary); }
+.visita-tab.active { color: var(--cit-success); border-bottom-color: var(--cit-success); }
 .visita-row {
-  display: flex; align-items: flex-start; gap: 12px; padding: 10px 0;
-  border-bottom: 1px dashed #F0F0F0;
+  display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px;
+  background: #fff; border: 1px solid #E9ECEF;
+  border-radius: var(--mk-radius); box-shadow: 0 1px 3px rgba(0,0,0,.04);
+  margin-bottom: 8px; transition: box-shadow .15s;
 }
-.visita-row:last-child { border-bottom: 0; }
+.visita-row:hover { box-shadow: 0 3px 8px rgba(0,0,0,.08); }
+.visita-row:last-child { margin-bottom: 0; }
 .visita-icon {
-  width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
+  width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
   display: flex; align-items: center; justify-content: center; font-size: 13px;
+  box-shadow: 0 2px 5px rgba(0,0,0,.08);
 }
 .vi-info      { background: rgba(139,26,43,.1);  color: var(--mk-primary); }
 .vi-educativa { background: rgba(62,142,94,.12); color: var(--cit-success); }
 .visita-body { flex: 1; min-width: 0; }
 .visita-nombre { font-size: 13px; font-weight: 600; color: var(--mk-text); }
 .visita-meta   { font-size: 11px; color: var(--mk-text-secondary); margin-top: 2px; display: flex; gap: 10px; flex-wrap: wrap; }
-.visita-hora   { font-size: 11px; font-weight: 700; color: var(--mk-primary-dark); }
+.visita-hora   { font-size: 12px; font-weight: 700; color: var(--cit-success); }
 .visita-actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
 .salida-btn {
-  font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 20px;
+  font-size: 11px; font-weight: 600; padding: 5px 12px; border-radius: var(--mk-radius);
   border: 1px solid var(--cit-success); color: var(--cit-success); background: transparent;
-  cursor: pointer; transition: all .15s;
+  cursor: pointer; transition: all .15s; white-space: nowrap;
 }
 .salida-btn:hover { background: var(--cit-success); color: #fff; }
 .salida-badge {
   font-size: 10px; font-weight: 600; padding: 3px 8px; border-radius: 20px;
   background: rgba(62,142,94,.12); color: var(--cit-success);
 }
-.visita-empty { padding: 28px; text-align: center; color: var(--mk-text-secondary); font-size: 13px; }
+.visita-empty { padding: 40px 20px; text-align: center; color: var(--mk-text-secondary); font-size: 13px; }
+
+/* ── Tipo badge on visita rows ── */
+.visita-tipo-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 10px; font-weight: 600; padding: 1px 7px; border-radius: 8px; flex-shrink: 0;
+}
+.vtb-info      { background: rgba(139,26,43,.1);   color: var(--mk-primary); }
+.vtb-educativa { background: rgba(62,142,94,.12);  color: var(--cit-success); }
 
 /* ── Main section tabs ── */
 .section-tabs {
@@ -325,10 +342,10 @@
 .section-tab:hover:not(.active) { background: var(--mk-bg); color: var(--mk-text); }
 .section-tab.active {
   color: #fff;
-  box-shadow: 0 4px 14px rgba(139,26,43,.3);
+  box-shadow: 0 2px 8px rgba(0,0,0,.12);
 }
-.section-tab.active.tab-citas { background: linear-gradient(135deg, var(--mk-primary-dark), var(--mk-primary)); }
-.section-tab.active.tab-visitas { background: linear-gradient(135deg, #1e5c34, var(--cit-success)); box-shadow: 0 4px 14px rgba(62,142,94,.3); }
+.section-tab.active.tab-citas { background: var(--mk-primary); }
+.section-tab.active.tab-visitas { background: var(--cit-success); box-shadow: 0 2px 8px rgba(62,142,94,.2); }
 .section-tab .tab-badge {
   font-size: 11px; font-weight: 700; padding: 2px 8px;
   border-radius: 20px; min-width: 22px; text-align: center;
@@ -378,21 +395,21 @@
 .avisos-title { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 700; color: var(--mk-text); }
 .avisos-count {
   font-size: 10px; font-weight: 700; padding: 2px 8px;
-  border-radius: 10px; letter-spacing: .5px; text-transform: uppercase;
+  border-radius: 10px; letter-spacing: 0.2px;
 }
 .avisos-body { padding: 12px 16px 14px; }
 .avisos-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; }
 .avisos-col-head {
-  font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;
+  font-size: 11px; font-weight: 700;
   margin-bottom: 8px; display: flex; align-items: center; gap: 6px;
 }
 .aviso-card {
   display: flex; gap: 10px; padding: 10px 12px; margin-bottom: 8px;
-  border-radius: var(--mk-radius); background: var(--mk-bg);
-  border-left: 3px solid transparent;
+  border-radius: var(--mk-radius); background: #fff;
+  border: 1px solid #E9ECEF; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
 }
-.aviso-card.vencido  { border-left-color: var(--cit-danger); background: rgba(182,54,74,.04); }
-.aviso-card.proximo  { border-left-color: var(--mk-primary); background: rgba(139,26,43,.04); }
+.aviso-card.vencido  { border-color: rgba(182,54,74,.22); background: rgba(182,54,74,.03); }
+.aviso-card.proximo  { border-color: rgba(139,26,43,.16); background: rgba(139,26,43,.03); }
 .aviso-icon {
   width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
   display: flex; align-items: center; justify-content: center; font-size: 13px;
@@ -429,7 +446,7 @@
   border-radius: var(--mk-radius);
 }
 .acuerdos-row-head {
-  font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;
+  font-size: 11px; font-weight: 700;
   color: #6F42C1; margin-bottom: 8px; display: flex; align-items: center; gap: 6px;
 }
 .acuerdos-count {
@@ -469,9 +486,10 @@
 .aviso-card-compact {
   display: flex; align-items: center; gap: 10px;
   padding: 8px 10px; min-height: 0;
-  background: rgba(139,26,43,.04);
-  border-left: 3px solid var(--mk-primary);
+  background: #fff;
+  border: 1px solid rgba(139,26,43,.16);
   border-radius: var(--mk-radius);
+  box-shadow: 0 1px 3px rgba(0,0,0,.04);
 }
 .aviso-icon-sm {
   width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
@@ -516,6 +534,7 @@
     @csrf
     <input type="hidden" name="_method" value="PATCH">
     <input type="hidden" name="status" :value="statusFormValue">
+    <input type="hidden" name="motivo" :value="statusFormMotivo">
   </form>
 
   <form x-ref="reprogramarForm" method="POST" style="display:none">
@@ -523,6 +542,7 @@
     <input type="hidden" name="_method" value="PATCH">
     <input type="hidden" name="fecha"       :value="reprogramarFecha">
     <input type="hidden" name="hora_inicio" :value="reprogramarHora">
+    <input type="hidden" name="motivo"      :value="reprogramarMotivo">
   </form>
 
   {{-- ── Page Header ── --}}
@@ -653,6 +673,7 @@
 
         <div class="legend">
           <div class="legend-item"><span class="bullet" style="background:var(--mk-primary)"></span>Agendada</div>
+          <div class="legend-item"><span class="bullet" style="background:#0d6efd"></span>Confirmada</div>
           <div class="legend-item"><span class="bullet" style="background:var(--cit-success)"></span>Terminada</div>
           <div class="legend-item"><span class="bullet" style="background:var(--cit-danger)"></span>Cancelada</div>
           <div class="legend-item"><span class="bullet" style="background:var(--cit-warning)"></span>Reprog.</div>
@@ -883,7 +904,7 @@
         </div>
       </div>
 
-      <div class="timeline-body" style="padding:0 20px 16px">
+      <div class="timeline-body" style="padding:10px 20px 16px">
         <template x-if="visitasFiltradas.length === 0">
           <div class="tl-empty">
             <i class="fas fa-door-open" style="font-size:36px;color:var(--cit-success);opacity:.4;"></i>
@@ -904,7 +925,11 @@
               <i class="fas" :class="v.tipo === 'educativa' ? 'fa-graduation-cap' : 'fa-user-plus'"></i>
             </div>
             <div class="visita-body">
-              <div class="visita-nombre" x-text="v.tipo === 'educativa' ? v.institucion : v.nombre"></div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:2px">
+                <div class="visita-nombre" x-text="v.tipo === 'educativa' ? v.institucion : v.nombre"></div>
+                <span class="visita-tipo-badge" :class="v.tipo === 'educativa' ? 'vtb-educativa' : 'vtb-info'"
+                  x-text="v.tipo === 'educativa' ? 'Educativa' : 'Información'"></span>
+              </div>
               <div class="visita-meta">
                 <span class="visita-hora">
                   <i class="fas fa-sign-in-alt me-1"></i>
@@ -1008,39 +1033,101 @@
           {{-- Actions --}}
           @canWrite
           <div class="detail-actions">
-            <template x-if="citaSeleccionada.fecha < hoy">
+
+            {{-- Locked: past date OR terminal state --}}
+            <template x-if="citaSeleccionada.fecha < hoy || ['terminada','cancelada','noasistio'].includes(citaSeleccionada.status)">
               <div style="grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:10px 12px;background:rgba(0,0,0,.04);border-radius:var(--mk-radius);color:var(--mk-text-secondary);font-size:12px;font-weight:600;">
                 <i class="fas fa-lock" style="color:var(--mk-text-light);font-size:14px;"></i>
-                Cita en fecha pasada — solo lectura
+                <span x-text="['terminada','cancelada','noasistio'].includes(citaSeleccionada.status) ? 'Estado final — sin acciones disponibles' : 'Cita en fecha pasada — solo lectura'"></span>
               </div>
             </template>
+
+            {{-- AGENDADA --}}
             <template x-if="citaSeleccionada.fecha >= hoy && citaSeleccionada.status === 'agendada'">
+              <div style="display:contents">
+                <button class="btn btn-primary-mk" type="button" @click="submitStatus(6)">
+                  <i class="fas fa-calendar-check me-1"></i>Confirmar cita
+                </button>
+                <button class="btn btn-outline-mk" type="button"
+                        @click="reprogramarPanel = !reprogramarPanel; motivoPanel = false; reprogramarFecha = citaSeleccionada.fecha; reprogramarHora = citaSeleccionada.start">
+                  <i class="fas fa-calendar-alt me-1"></i>Reagendar
+                </button>
+                <button class="btn btn-outline-secondary wide" type="button" @click="abrirMotivoPanel(3)">
+                  <i class="fas fa-times me-1"></i>Cancelar cita
+                </button>
+              </div>
+            </template>
+
+            {{-- CONFIRMADA --}}
+            <template x-if="citaSeleccionada.fecha >= hoy && citaSeleccionada.status === 'confirmada'">
               <div style="display:contents">
                 <button class="btn btn-primary-mk" type="button"
                         @click="puedoMarcarAsistida() && submitStatus(2)"
                         :disabled="!puedoMarcarAsistida()"
                         :style="!puedoMarcarAsistida() ? 'opacity:.45;cursor:not-allowed;' : ''">
                   <i class="fas fa-check me-1"></i>
-                  <span x-text="puedoMarcarAsistida() ? 'Marcar asistida' : 'Aún no llega la hora'"></span>
+                  <span x-text="puedoMarcarAsistida() ? 'Marcar atendida' : 'Aún no llega la hora'"></span>
                 </button>
-                <button class="btn btn-outline-mk" type="button"
-                        @click="reprogramarPanel = !reprogramarPanel; reprogramarFecha = citaSeleccionada.fecha; reprogramarHora = citaSeleccionada.start">
-                  <i class="fas fa-redo me-1"></i>Reprogramar
+                <button class="btn btn-outline-mk" type="button" @click="abrirMotivoPanel(5)">
+                  <i class="fas fa-user-times me-1"></i>No asistió
                 </button>
-                <button class="btn btn-outline-secondary wide" type="button" @click="submitStatus(3)">
+                <button class="btn btn-outline-secondary wide" type="button" @click="abrirMotivoPanel(3)">
                   <i class="fas fa-times me-1"></i>Cancelar cita
                 </button>
               </div>
             </template>
 
-            {{-- Panel de reprogramar --}}
-            <template x-if="citaSeleccionada.fecha >= hoy && citaSeleccionada.status === 'agendada' && reprogramarPanel">
+            {{-- REPROGRAMADA --}}
+            <template x-if="citaSeleccionada.fecha >= hoy && citaSeleccionada.status === 'reprogramada'">
+              <div style="display:contents">
+                <button class="btn btn-primary-mk wide" type="button" @click="submitStatus(6)">
+                  <i class="fas fa-calendar-check me-1"></i>Confirmar nueva fecha
+                </button>
+                <button class="btn btn-outline-secondary wide" type="button" @click="abrirMotivoPanel(3)">
+                  <i class="fas fa-times me-1"></i>Cancelar cita
+                </button>
+              </div>
+            </template>
+
+            {{-- Panel inline: motivo requerido (cancelar / no asistió) --}}
+            <template x-if="motivoPanel && citaSeleccionada.fecha >= hoy">
+              <div style="grid-column:1/-1;background:#fff;border:1px solid rgba(182,54,74,.25);
+                          border-radius:10px;padding:14px;margin-top:4px;">
+                <div style="font-size:13px;font-weight:700;margin-bottom:10px;"
+                     :style="motivoPanelTarget === 3 ? 'color:var(--cit-danger)' : 'color:var(--mk-text-secondary)'">
+                  <i class="fas me-2" :class="motivoPanelTarget === 3 ? 'fa-times-circle' : 'fa-user-times'"></i>
+                  <span x-text="motivoPanelTarget === 3 ? 'Motivo de cancelación' : 'Motivo — no asistió'"></span>
+                </div>
+                <textarea x-model="motivoPanelTexto" rows="2"
+                          class="form-control"
+                          :placeholder="motivoPanelTarget === 3 ? 'Ej: El familiar decidió no proceder por ahora…' : 'Ej: No se presentó, se intentó contactar sin respuesta…'"
+                          style="font-size:13px;margin-bottom:10px;resize:none;"></textarea>
+                <div x-show="motivoPanelError" style="font-size:11px;color:var(--cit-danger);margin-bottom:8px;">
+                  <i class="fas fa-exclamation-circle me-1"></i>El motivo es obligatorio.
+                </div>
+                <div class="d-flex gap-2">
+                  <button type="button" class="btn btn-sm"
+                          :style="motivoPanelTarget === 3 ? 'background:var(--cit-danger);color:#fff;' : 'background:var(--mk-text-secondary);color:#fff;'"
+                          style="font-size:12px;font-weight:600;"
+                          @click="confirmarMotivoPanel()">
+                    <i class="fas fa-check me-1"></i>Confirmar
+                  </button>
+                  <button type="button" class="btn btn-outline-secondary btn-sm" style="font-size:12px;"
+                          @click="motivoPanel = false; motivoPanelTexto = ''; motivoPanelError = false;">
+                    Cancelar
+                  </button>
+                </div>
+              </div>
+            </template>
+
+            {{-- Panel de reagendar (inline) --}}
+            <template x-if="reprogramarPanel && citaSeleccionada.fecha >= hoy && ['agendada','confirmada','reprogramada'].includes(citaSeleccionada.status)">
               <div style="grid-column:1/-1;background:#fff;border:1px solid rgba(139,26,43,.2);
                           border-radius:10px;padding:16px;margin-top:4px;">
                 <div style="font-size:13px;font-weight:700;color:var(--mk-primary);margin-bottom:12px;">
                   <i class="fas fa-calendar-alt me-2"></i>Nueva fecha y hora
                 </div>
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
                   <div>
                     <label style="font-size:11px;font-weight:700;color:var(--mk-text-secondary);
                                   letter-spacing:.5px;text-transform:uppercase;display:block;margin-bottom:4px;">
@@ -1059,51 +1146,31 @@
                            class="form-control" style="font-size:13px;">
                   </div>
                 </div>
+                <div style="margin-bottom:10px;">
+                  <label style="font-size:11px;font-weight:700;color:var(--mk-text-secondary);
+                                letter-spacing:.5px;text-transform:uppercase;display:block;margin-bottom:4px;">
+                    Motivo (opcional)
+                  </label>
+                  <textarea x-model="reprogramarMotivo" rows="1" class="form-control"
+                            placeholder="Ej: Solicitud del familiar, conflicto de horario…"
+                            style="font-size:13px;resize:none;"></textarea>
+                </div>
                 <div class="d-flex gap-2">
                   <button type="button" class="btn btn-primary-mk"
                           style="font-size:12px;"
                           :disabled="!reprogramarFecha || !reprogramarHora"
                           @click="submitReprogramar()">
-                    <i class="fas fa-check me-1"></i>Confirmar reprogramación
+                    <i class="fas fa-check me-1"></i>Confirmar reagendamiento
                   </button>
                   <button type="button" class="btn btn-outline-secondary"
                           style="font-size:12px;"
-                          @click="reprogramarPanel = false">
+                          @click="reprogramarPanel = false; reprogramarMotivo = '';">
                     Cancelar
                   </button>
                 </div>
               </div>
             </template>
-            <template x-if="citaSeleccionada.fecha >= hoy && citaSeleccionada.status === 'terminada'">
-              <div style="display:contents">
-                <button class="btn btn-primary-mk wide" type="button">
-                  <i class="fas fa-file-medical me-1"></i>Ver nota clínica
-                </button>
-                <button class="btn btn-outline-mk wide" type="button" @click="modalNuevaCita = true">
-                  <i class="fas fa-calendar-plus me-1"></i>Agendar seguimiento
-                </button>
-              </div>
-            </template>
-            <template x-if="citaSeleccionada.fecha >= hoy && citaSeleccionada.status === 'cancelada'">
-              <button class="btn btn-primary-mk wide" type="button" @click="submitStatus(1)">
-                <i class="fas fa-redo me-1"></i>Reagendar
-              </button>
-            </template>
-            <template x-if="citaSeleccionada.fecha >= hoy && citaSeleccionada.status === 'reprogramada'">
-              <button class="btn btn-primary-mk wide" type="button" @click="submitStatus(1)">
-                <i class="fas fa-check me-1"></i>Confirmar cita
-              </button>
-            </template>
-            <template x-if="citaSeleccionada.fecha >= hoy && citaSeleccionada.status === 'noasistio'">
-              <div style="display:contents">
-                <button class="btn btn-primary-mk wide" type="button" @click="submitStatus(5)">
-                  <i class="fas fa-phone me-1"></i>Contactar paciente
-                </button>
-                <button class="btn btn-outline-mk wide" type="button" @click="submitStatus(1)">
-                  <i class="fas fa-redo me-1"></i>Reagendar
-                </button>
-              </div>
-            </template>
+
           </div>
           @endcanWrite
 
@@ -1519,9 +1586,15 @@ function citasApp(citas, visitas, acuerdos, avisos, hoy, anio, mes, citasBaseUrl
     liveMsg: '',
     nuevaCita: { nombre: '', idAspirante: null, etapa: 0, hora: '09:00', tipos: [], telefonoAspirante: '', telefonoAval: '' },
     statusFormValue: null,
+    statusFormMotivo: '',
     reprogramarPanel: false,
     reprogramarFecha: '',
     reprogramarHora: '',
+    reprogramarMotivo: '',
+    motivoPanel: false,
+    motivoPanelTarget: null,
+    motivoPanelTexto: '',
+    motivoPanelError: false,
     acuerdoFormTipo: '',
     acuerdoFormCumplido: '1',
 
@@ -1531,8 +1604,8 @@ function citasApp(citas, visitas, acuerdos, avisos, hoy, anio, mes, citasBaseUrl
     HOURS: [8,9,10,11,12,13,14,15,16,17,18],
 
     STATUS_LABELS: {
-      agendada: 'Agendada', terminada: 'Terminada', cancelada: 'Cancelada',
-      reprogramada: 'Reprogramada', noasistio: 'No asistió'
+      agendada: 'Agendada', confirmada: 'Confirmada', terminada: 'Terminada',
+      cancelada: 'Cancelada', reprogramada: 'Reprogramada', noasistio: 'No asistió'
     },
 
     TIPO_LABELS: {
@@ -1562,6 +1635,7 @@ function citasApp(citas, visitas, acuerdos, avisos, hoy, anio, mes, citasBaseUrl
 
     ACCION_LABELS: {
       agendada:     'Cita agendada',
+      confirmada:   'Cita confirmada',
       reagendada:   'Cita reagendada',
       atendida:     'Marcada como atendida',
       cancelada:    'Cita cancelada',
@@ -1571,6 +1645,7 @@ function citasApp(citas, visitas, acuerdos, avisos, hoy, anio, mes, citasBaseUrl
 
     ACCION_ICONS: {
       agendada:     'fa-calendar-check',
+      confirmada:   'fa-calendar-check',
       reagendada:   'fa-redo',
       atendida:     'fa-check',
       cancelada:    'fa-times',
@@ -1638,10 +1713,25 @@ function citasApp(citas, visitas, acuerdos, avisos, hoy, anio, mes, citasBaseUrl
       return tipos.map(t => this.TIPO_LABELS[t] || t).join(', ');
     },
 
-    submitStatus(val) {
+    submitStatus(val, motivo = '') {
       this.statusFormValue = val;
+      this.statusFormMotivo = motivo;
       this.$refs.statusForm.action = this.citasBaseUrl + '/' + this.citaSeleccionada.id + '/status';
       this.$nextTick(() => this.$refs.statusForm.submit());
+    },
+
+    abrirMotivoPanel(target) {
+      this.motivoPanelTarget = target;
+      this.motivoPanelTexto  = '';
+      this.motivoPanelError  = false;
+      this.motivoPanel       = true;
+      this.reprogramarPanel  = false;
+    },
+
+    confirmarMotivoPanel() {
+      if (!this.motivoPanelTexto.trim()) { this.motivoPanelError = true; return; }
+      this.motivoPanel = false;
+      this.submitStatus(this.motivoPanelTarget, this.motivoPanelTexto.trim());
     },
 
     submitReprogramar() {
@@ -1675,7 +1765,7 @@ function citasApp(citas, visitas, acuerdos, avisos, hoy, anio, mes, citasBaseUrl
     },
 
     citasPendientesHoy() {
-      return this.citasDelDia.filter(c => c.status === 'agendada').length;
+      return this.citasDelDia.filter(c => c.status === 'agendada' || c.status === 'confirmada').length;
     },
 
     agendaMinutos() {
@@ -1725,7 +1815,7 @@ function citasApp(citas, visitas, acuerdos, avisos, hoy, anio, mes, citasBaseUrl
         const statusSet = {};
         dayCitas.forEach(c => { statusSet[c.status] = true; });
         const hasAcuerdo = this.acuerdosDelDia(dateStr).length > 0;
-        const dots = ['agendada','terminada','cancelada','reprogramada','noasistio'].filter(s => statusSet[s]);
+        const dots = ['agendada','confirmada','terminada','cancelada','reprogramada','noasistio'].filter(s => statusSet[s]);
         if (hasAcuerdo) dots.push('acuerdo');
         cells.push({ d, other: false, dateStr, dots: dots.slice(0, 4), past: dateStr < this.hoy });
       }

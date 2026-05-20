@@ -757,10 +757,15 @@ class AdmisionController extends Controller
                 ->first()
             : null;
 
+        $consentimiento = DB::table('consentimientos')
+            ->where('id_llamada', $id)
+            ->first();
+
         return view('modulos.ads.admisiones.show', compact(
             'llamada', 'solicitante', 'personaSolicitante',
             'aspirante', 'personaAspirante', 'socioeconomico',
-            'etapaBitacora', 'citasAspirante', 'pacienteRegistrado', 'avisoActual'
+            'etapaBitacora', 'citasAspirante', 'pacienteRegistrado', 'avisoActual',
+            'consentimiento'
         ));
     }
 
@@ -1417,9 +1422,9 @@ class AdmisionController extends Controller
     }
 
     // ─────────────────────────────────────────────────────────────────
-    // ESTADÍSTICAS — panel para jefe de depto de admisiones
+    // ESTADÍSTICAS — pipeline dashboard para jefe de admisiones / dirección
     // ─────────────────────────────────────────────────────────────────
-    public function estadisticas()
+    public function estadisticas(Request $request)
     {
         $etapasConfig = [
             1 => 'Solicitar información',
@@ -1431,27 +1436,76 @@ class AdmisionController extends Controller
             7 => 'Firma de documentos',
         ];
 
-        $porEtapa = DB::table('aspirante')
-            ->where('redireccionado', false)
-            ->select('etapa', DB::raw('COUNT(*) as total'))
-            ->groupBy('etapa')
-            ->pluck('total', 'etapa');
+        $fechaDesde = $request->input('fecha_desde');
+        $fechaHasta = $request->input('fecha_hasta');
+        $errorFecha = null;
 
-        $redireccionados = DB::table('aspirante')->where('redireccionado', true)->count();
-        $total           = DB::table('aspirante')->count();
-        $enProceso       = $total - $redireccionados - ($porEtapa->get(7, 0));
+        if ($fechaDesde && $fechaHasta && $fechaDesde > $fechaHasta) {
+            $errorFecha = 'La fecha de inicio no puede ser posterior a la fecha final.';
+            $fechaDesde = $fechaHasta = null;
+        }
+
+        // Conteos por etapa (con filtro de fecha sobre rl.fecha)
+        $porEtapaQuery = DB::table('aspirante as asp')
+            ->join('registro_llamada as rl', 'rl.id_aspirante', '=', 'asp.id_aspirante')
+            ->where('asp.redireccionado', false)
+            ->whereNotNull('asp.etapa')
+            ->select('asp.etapa', DB::raw('COUNT(*) as total'))
+            ->groupBy('asp.etapa');
+
+        if ($fechaDesde) $porEtapaQuery->whereDate('rl.fecha', '>=', $fechaDesde);
+        if ($fechaHasta) $porEtapaQuery->whereDate('rl.fecha', '<=', $fechaHasta);
+
+        $porEtapa = $porEtapaQuery->pluck('total', 'etapa');
+
+        // Redireccionados (con filtro de fecha)
+        $redireccionadosQuery = DB::table('aspirante as asp')
+            ->join('registro_llamada as rl', 'rl.id_aspirante', '=', 'asp.id_aspirante')
+            ->where('asp.redireccionado', true);
+
+        if ($fechaDesde) $redireccionadosQuery->whereDate('rl.fecha', '>=', $fechaDesde);
+        if ($fechaHasta) $redireccionadosQuery->whereDate('rl.fecha', '<=', $fechaHasta);
+
+        $redireccionados = $redireccionadosQuery->count();
         $admitidos       = $porEtapa->get(7, 0);
+        $totalActivos    = $porEtapa->sum() - $admitidos;
 
-        // Aspirantes estancados: misma etapa sin actualizar por más de 30 días
-        $estancados = DB::table('aspirante as asp')
+        // KPI fijos (no afectados por filtro de fecha)
+        $ingresadosEsteMes = DB::table('etapa_bitacora')
+            ->where('etapa_nueva', 7)
+            ->where('redireccionado', false)
+            ->whereMonth('created_at', now()->month)
+            ->whereYear('created_at', now()->year)
+            ->count();
+
+        $totalNoRedireccionados = DB::table('aspirante')->where('redireccionado', false)->count();
+        $tasaConversionGlobal   = $totalNoRedireccionados > 0
+            ? round(($admitidos / $totalNoRedireccionados) * 100, 1)
+            : 0;
+
+        $tiempoPromedioCiclo = DB::table('aspirante as asp')
+            ->join('registro_llamada as rl', 'rl.id_aspirante', '=', 'asp.id_aspirante')
+            ->where('asp.etapa', 7)
+            ->where('asp.redireccionado', false)
+            ->whereNotNull('asp.etapa_actualizado_en')
+            ->selectRaw('AVG(DATEDIFF(asp.etapa_actualizado_en, rl.fecha)) as avg_dias')
+            ->value('avg_dias');
+        $tiempoPromedioCiclo = $tiempoPromedioCiclo ? (int) round($tiempoPromedioCiclo) : null;
+
+        // Tasas de conversión etapa N → N+1
+        $tasasConversion = [];
+        for ($n = 1; $n <= 6; $n++) {
+            $cN    = $porEtapa->get($n, 0);
+            $cNext = $porEtapa->get($n + 1, 0);
+            $tasasConversion[$n] = $cN > 0 ? round(($cNext / $cN) * 100, 1) : null;
+        }
+
+        // Top 5 prospectos con más días sin avanzar (atención urgente)
+        $atencionUrgente = DB::table('aspirante as asp')
             ->join('registro_llamada as rl', 'rl.id_aspirante', '=', 'asp.id_aspirante')
             ->join('persona as p', 'asp.id_persona', '=', 'p.id_persona')
             ->where('asp.redireccionado', false)
             ->where('asp.etapa', '<', 7)
-            ->where(function ($q) {
-                $q->whereNull('asp.etapa_actualizado_en')
-                  ->orWhere('asp.etapa_actualizado_en', '<', now()->subDays(30));
-            })
             ->select(
                 'asp.id_aspirante',
                 'asp.etapa',
@@ -1461,8 +1515,8 @@ class AdmisionController extends Controller
                 'rl.folio',
                 'rl.fecha as fecha_registro'
             )
-            ->orderBy('asp.etapa_actualizado_en')
-            ->limit(30)
+            ->orderByRaw('COALESCE(asp.etapa_actualizado_en, rl.fecha) ASC')
+            ->limit(5)
             ->get();
 
         // Evolución mensual: cuántos llegaron a etapa 7 en los últimos 6 meses
@@ -1479,8 +1533,10 @@ class AdmisionController extends Controller
             ->get();
 
         return view('modulos.ads.admisiones.estadisticas', compact(
-            'etapasConfig', 'porEtapa', 'redireccionados',
-            'total', 'enProceso', 'admitidos', 'estancados', 'conversionMensual'
+            'etapasConfig', 'porEtapa', 'redireccionados', 'totalActivos',
+            'admitidos', 'ingresadosEsteMes', 'tasaConversionGlobal',
+            'tiempoPromedioCiclo', 'tasasConversion', 'atencionUrgente',
+            'conversionMensual', 'fechaDesde', 'fechaHasta', 'errorFecha'
         ));
     }
 
@@ -1518,6 +1574,233 @@ class AdmisionController extends Controller
         $this->crearAvisoMedico($aspirante->id_aspirante, $idLlamada);
 
         return back()->with('success', 'Nueva notificación enviada al área médica.');
+    }
+
+    // ─────────────────────────────────────────────────────────────────
+    // REGISTRAR LLEGADA — marca hora de llegada física del aspirante
+    // NOM-028 §9.2.2: obligatorio para iniciar desintoxicación
+    // ─────────────────────────────────────────────────────────────────
+    public function registrarLlegada(Request $request, string $idLlamada)
+    {
+        $llamada  = DB::table('registro_llamada')->where('id_llamada', $idLlamada)->firstOrFail();
+        $aspirante = DB::table('aspirante')->where('id_aspirante', $llamada->id_aspirante)->first();
+
+        if ($llamada->fecha_llegada) {
+            $hora = \Carbon\Carbon::parse($llamada->fecha_llegada)->format('H:i d/m/Y');
+
+            return request()->expectsJson()
+                ? response()->json(['ok' => false, 'error' => "La llegada ya fue registrada a las {$hora}."], 422)
+                : back()->with('error', "La llegada ya fue registrada a las {$hora}.");
+        }
+
+        if ($aspirante && $aspirante->redireccionado) {
+            return back()->with('error', 'Este expediente fue redireccionado a atención alternativa.');
+        }
+
+        $etapaActual = (int) ($aspirante->etapa ?? 1);
+
+        if ($etapaActual < 5) {
+            return back()->with('error', 'El aspirante aún no ha completado la valoración médica (etapa 5 requerida).');
+        }
+
+        DB::table('registro_llamada')
+            ->where('id_llamada', $idLlamada)
+            ->update([
+                'fecha_llegada'            => now(),
+                'llegada_registrada_por'   => Auth::id(),
+                'updated_at'               => now(),
+            ]);
+
+        if ($aspirante && $etapaActual < 6) {
+            $this->avanzarEtapaAspirante($aspirante, 6, 'Llegada registrada al centro');
+        }
+
+        $nombrePaciente = DB::table('aspirante as asp')
+            ->join('persona as p', 'asp.id_persona', '=', 'p.id_persona')
+            ->where('asp.id_aspirante', $llamada->id_aspirante)
+            ->value('p.nombre') ?? 'Aspirante';
+
+        foreach (['jefe_medico', 'jefa_admisiones'] as $rol) {
+            $yaExiste = AvisoIngreso::where('aspirante_id', $llamada->id_aspirante)
+                ->where('tipo', 'llegada_paciente')
+                ->where('para_rol', $rol)
+                ->where('estatus', 'pendiente')
+                ->exists();
+
+            if (!$yaExiste) {
+                AvisoIngreso::create([
+                    'tipo'            => 'llegada_paciente',
+                    'aspirante_id'    => $llamada->id_aspirante,
+                    'id_llamada'      => $idLlamada,
+                    'nombre_paciente' => $nombrePaciente,
+                    'para_rol'        => $rol,
+                    'estatus'         => 'pendiente',
+                    'creado_por'      => Auth::id(),
+                ]);
+            }
+        }
+
+        return back()->with('success', "{$nombrePaciente} registrado/a como llegado/a al centro.");
+    }
+
+    // ─────────────────────────────────────────────────────────────────
+    // CONSENTIMIENTO INFORMADO — NOM-004-SSA3 §7.1
+    // ─────────────────────────────────────────────────────────────────
+    public const TEXTO_CONSENTIMIENTO_VERSION = '1.0';
+
+    private const TEXTO_CONSENTIMIENTO = 'Yo, el(la) abajo firmante, de manera libre, voluntaria e informada, doy mi consentimiento para que el paciente indicado ingrese al programa de tratamiento residencial del Instituto Marakame, A.C., de conformidad con lo establecido en la NOM-028-SSA2-2009, NOM-004-SSA3-2012 y el Código de Ética institucional. Declaro haber recibido información suficiente sobre los objetivos, metodología, duración y normas del programa, así como sobre los derechos del paciente. Autorizo al personal clínico y médico del Instituto a realizar las intervenciones terapéuticas necesarias para el bienestar del paciente durante su estancia.';
+
+    public function createConsentimiento(string $idLlamada)
+    {
+        $llamada = DB::table('registro_llamada')->where('id_llamada', $idLlamada)->firstOrFail();
+
+        $aspirante = DB::table('aspirante')
+            ->where('id_aspirante', $llamada->id_aspirante)
+            ->first();
+
+        if (!$aspirante || (int) $aspirante->etapa < 7 || $aspirante->redireccionado) {
+            return redirect()
+                ->route('ADS.Admisiones.show', $idLlamada)
+                ->with('error', 'El consentimiento informado solo se registra en la etapa de firma de documentos (etapa 7).');
+        }
+
+        $yaExiste = DB::table('consentimientos')->where('id_llamada', $idLlamada)->exists();
+        if ($yaExiste) {
+            return redirect()
+                ->route('ADS.Admisiones.show', $idLlamada)
+                ->with('error', 'El consentimiento ya fue registrado para este expediente.');
+        }
+
+        $personaAspirante = DB::table('persona')
+            ->where('id_persona', $aspirante->id_persona)
+            ->first();
+
+        $solicitante = DB::table('solicitante')
+            ->where('id_solicitante', $llamada->id_solicitante)
+            ->first();
+        $personaSolicitante = $solicitante
+            ? DB::table('persona')->where('id_persona', $solicitante->id_persona)->first()
+            : null;
+
+        $textoConsentimiento = self::TEXTO_CONSENTIMIENTO;
+
+        return view('modulos.ads.admisiones.consentimiento.create', compact(
+            'llamada', 'aspirante', 'personaAspirante', 'personaSolicitante', 'textoConsentimiento'
+        ));
+    }
+
+    public function storeConsentimiento(Request $request, string $idLlamada)
+    {
+        $llamada = DB::table('registro_llamada')->where('id_llamada', $idLlamada)->firstOrFail();
+
+        $aspirante = DB::table('aspirante')
+            ->where('id_aspirante', $llamada->id_aspirante)
+            ->first();
+
+        if (!$aspirante || (int) $aspirante->etapa < 7 || $aspirante->redireccionado) {
+            return response()->json([
+                'message' => 'El consentimiento solo se registra en etapa 7.',
+            ], 422);
+        }
+
+        $yaExiste = DB::table('consentimientos')->where('id_llamada', $idLlamada)->exists();
+        if ($yaExiste) {
+            return back()->withErrors([
+                'consentimiento' => 'El consentimiento ya fue registrado. No se puede modificar.',
+            ]);
+        }
+
+        $validated = $request->validate([
+            'firmante'      => 'required|string|max:255',
+            'parentesco'    => 'required|string|max:100',
+            'tipo_firmante' => 'required|in:paciente,familiar,representante_legal',
+            'fecha_firma'   => 'required|date|before_or_equal:today',
+            'confirmacion1' => 'accepted',
+            'confirmacion2' => 'accepted',
+        ], [
+            'firmante.required'      => 'El nombre del firmante es obligatorio.',
+            'parentesco.required'    => 'El parentesco es obligatorio.',
+            'tipo_firmante.required' => 'Seleccione el tipo de firmante.',
+            'tipo_firmante.in'       => 'Seleccione el tipo de firmante.',
+            'fecha_firma.required'   => 'La fecha de firma es obligatoria.',
+            'fecha_firma.before_or_equal' => 'La fecha no puede ser futura.',
+            'confirmacion1.accepted' => 'Debe confirmar que el firmante entiende y acepta el tratamiento.',
+            'confirmacion2.accepted' => 'Debe confirmar que los datos capturados son verídicos.',
+        ]);
+
+        DB::table('consentimientos')->insert([
+            'id_llamada'      => $idLlamada,
+            'firmante'        => $validated['firmante'],
+            'parentesco'      => $validated['parentesco'],
+            'tipo_firmante'   => $validated['tipo_firmante'],
+            'fecha_firma'     => $validated['fecha_firma'],
+            'texto_version'   => self::TEXTO_CONSENTIMIENTO_VERSION,
+            'registrado_por'  => Auth::id(),
+            'created_at'      => now(),
+            'updated_at'      => now(),
+        ]);
+
+        // Registro de auditoría
+        \App\Models\AuditLog::log(
+            'consentimiento_registrado',
+            null,
+            null,
+            ['firmante' => $validated['firmante'], 'tipo' => $validated['tipo_firmante']],
+            "Consentimiento informado registrado para id_llamada={$idLlamada}"
+        );
+
+        // Generar y almacenar PDF
+        try {
+            $personaAspirante = DB::table('persona')
+                ->where('id_persona', $aspirante->id_persona)
+                ->first();
+            $consentimiento = DB::table('consentimientos')->where('id_llamada', $idLlamada)->first();
+
+            $pdf = Pdf::loadView('modulos.ads.admisiones.pdf.consentimiento', [
+                'llamada'          => $llamada,
+                'consentimiento'   => $consentimiento,
+                'personaAspirante' => $personaAspirante,
+                'texto'            => self::TEXTO_CONSENTIMIENTO,
+            ])->setPaper('a4', 'portrait');
+
+            $pdfDir = storage_path('app/private/consentimientos');
+            if (!is_dir($pdfDir)) {
+                mkdir($pdfDir, 0755, true);
+            }
+            $pdf->save($pdfDir . '/' . $idLlamada . '.pdf');
+        } catch (\Throwable) {
+            // PDF falla: registro en DB ya está guardado; se puede regenerar
+        }
+
+        return redirect()
+            ->route('ADS.Admisiones.show', $idLlamada)
+            ->with('success', 'Consentimiento informado registrado correctamente.');
+    }
+
+    public function pdfConsentimiento(string $idLlamada)
+    {
+        $llamada = DB::table('registro_llamada')->where('id_llamada', $idLlamada)->firstOrFail();
+
+        $consentimiento = DB::table('consentimientos')
+            ->where('id_llamada', $idLlamada)
+            ->firstOrFail();
+
+        $aspirante = DB::table('aspirante')
+            ->where('id_aspirante', $llamada->id_aspirante)
+            ->first();
+        $personaAspirante = $aspirante
+            ? DB::table('persona')->where('id_persona', $aspirante->id_persona)->first()
+            : null;
+
+        $pdf = Pdf::loadView('modulos.ads.admisiones.pdf.consentimiento', [
+            'llamada'          => $llamada,
+            'consentimiento'   => $consentimiento,
+            'personaAspirante' => $personaAspirante,
+            'texto'            => self::TEXTO_CONSENTIMIENTO,
+        ])->setPaper('a4', 'portrait');
+
+        $folio = $llamada->folio ?? $idLlamada;
+        return $pdf->download("consentimiento-{$folio}.pdf");
     }
 
     public function crearAvisoMedico(

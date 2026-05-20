@@ -392,6 +392,31 @@ $puedeRedireccionar = !$esRedireccionado;
       </div>
       @endcanWrite
       @endif
+
+      {{-- Botón llegada — etapa ≥ 5 --}}
+      @if(!$esRedireccionado && $etapaActual >= 5)
+      @php $fechaLlegada = $llamada->fecha_llegada ?? null; @endphp
+      @if($fechaLlegada)
+        <div style="display:inline-flex;align-items:center;gap:6px;
+                    padding:5px 12px;border-radius:8px;font-size:12px;font-weight:600;
+                    background:rgba(62,142,94,.08);border:1px solid rgba(62,142,94,.25);
+                    color:var(--mk-success);">
+          <i class="fas fa-check-circle"></i>
+          Llegó a las {{ \Carbon\Carbon::parse($fechaLlegada)->format('H:i') }} — {{ \Carbon\Carbon::parse($fechaLlegada)->format('d/m/Y') }}
+        </div>
+      @else
+        <form method="POST" action="{{ route('ADS.Admisiones.registrarLlegada', $llamada->id_llamada) }}" style="display:inline;">
+          @csrf
+          @method('PATCH')
+          <button type="submit"
+                  class="btn btn-primary-mk"
+                  style="font-size:13px;background:rgba(62,142,94,.9);border-color:rgba(62,142,94,.9);"
+                  onclick="return confirm('¿Confirmar llegada de {{ addslashes($personaAspirante->nombre ?? 'este aspirante') }} al centro?')">
+            <i class="fas fa-door-open me-1"></i> Registrar llegada
+          </button>
+        </form>
+      @endif
+      @endif
     </div>
     @endcanmodule
 
@@ -736,6 +761,79 @@ $puedeRedireccionar = !$esRedireccionado;
       </div>
       @endif
     </div>
+  </div>
+</div>
+@endif
+
+{{-- Consentimiento Informado — visible en etapa 7+ --}}
+@if($aspirante && (int)($aspirante->etapa ?? 0) >= 7 && empty($aspirante->redireccionado))
+<div class="content-card mb-3 animate-in animate-delay-3
+            {{ $consentimiento ? 'socio-ok-card' : '' }}">
+  <div class="card-header-custom d-flex justify-content-between align-items-center">
+    @if($consentimiento)
+      <h5>
+        <i class="fas fa-check-circle me-2" style="color:var(--mk-success);"></i>
+        Consentimiento Informado registrado
+      </h5>
+      <a href="{{ route('ADS.Admisiones.consentimiento.pdf', $llamada->id_llamada) }}"
+         class="btn btn-sm btn-outline-mk" target="_blank">
+        <i class="fas fa-file-pdf me-1"></i>Descargar PDF
+      </a>
+    @else
+      <h5>
+        <i class="fas fa-file-signature me-2" style="color:var(--mk-primary);"></i>
+        Consentimiento Informado
+      </h5>
+      @canWrite
+      <a href="{{ route('ADS.Admisiones.consentimiento.crear', $llamada->id_llamada) }}"
+         class="btn btn-sm btn-primary-mk">
+        <i class="fas fa-file-signature me-1"></i>Registrar consentimiento
+      </a>
+      @endcanWrite
+    @endif
+  </div>
+  <div class="card-body">
+    @if($consentimiento)
+      <div class="data-grid">
+        <div>
+          <div class="dg-label">Firmante</div>
+          <div class="dg-value">{{ $consentimiento->firmante }}</div>
+        </div>
+        <div>
+          <div class="dg-label">Parentesco</div>
+          <div class="dg-value">{{ $consentimiento->parentesco }}</div>
+        </div>
+        <div>
+          <div class="dg-label">Tipo de firmante</div>
+          <div class="dg-value">
+            @php
+              $tipoLabels = ['paciente' => 'Paciente', 'familiar' => 'Familiar', 'representante_legal' => 'Representante legal'];
+            @endphp
+            {{ $tipoLabels[$consentimiento->tipo_firmante] ?? $consentimiento->tipo_firmante }}
+          </div>
+        </div>
+        <div>
+          <div class="dg-label">Fecha de firma</div>
+          <div class="dg-value">{{ \Carbon\Carbon::parse($consentimiento->fecha_firma)->format('d/m/Y') }}</div>
+        </div>
+        <div>
+          <div class="dg-label">Versión del texto</div>
+          <div class="dg-value">{{ $consentimiento->texto_version }}</div>
+        </div>
+        <div>
+          <div class="dg-label">Registrado</div>
+          <div class="dg-value">{{ \Carbon\Carbon::parse($consentimiento->created_at)->format('d/m/Y H:i') }}</div>
+        </div>
+      </div>
+    @else
+      <p class="text-muted mb-0" style="font-size:13px;">
+        <i class="fas fa-info-circle me-1"></i>
+        El consentimiento informado aún no ha sido registrado.
+        @canWrite
+        Haga clic en "Registrar consentimiento" para capturarlo.
+        @endcanWrite
+      </p>
+    @endif
   </div>
 </div>
 @endif

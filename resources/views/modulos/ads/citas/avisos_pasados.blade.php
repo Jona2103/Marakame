@@ -49,7 +49,7 @@
 
 .aviso-card {
   display: flex; gap: 12px; padding: 12px 14px; background: #fff;
-  border: 1px solid #DEE2E6; border-left: 3px solid var(--cit-danger);
+  border: 1px solid rgba(182,54,74,0.22);
   border-radius: var(--mk-radius); box-shadow: var(--mk-shadow-sm);
   transition: all .15s;
 }
