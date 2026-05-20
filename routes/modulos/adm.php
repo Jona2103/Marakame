@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Modulos\ADM\AdminPartidasController;
+use App\Http\Controllers\Modulos\ADM\SolicitudPasoController;
 use App\Http\Controllers\Modulos\ADM\AutorizarCompraController;
 use App\Http\Controllers\Modulos\ADM\AvancePoaController;
 use App\Http\Controllers\Modulos\ADM\BitacoraComprasController;
@@ -120,6 +121,17 @@ Route::middleware(['auth'])
                 ->name('TransferenciasProducto.complete');
             Route::post('TransferenciasProducto/{transferenciaProducto}/rechazar', [TransferenciaProductoController::class, 'reject'])
                 ->name('TransferenciasProducto.reject');
+
+            // ── Solicitudes de Paso (CU-26) ──────────────────────
+            Route::resource('SolicitudesPaso', SolicitudPasoController::class)
+                ->only(['index', 'create', 'store', 'show'])
+                ->parameters(['SolicitudesPaso' => 'solicitudesPaso']);
+            Route::post('SolicitudesPaso/{solicitudesPaso}/firmar', [SolicitudPasoController::class, 'firmar'])
+                ->name('SolicitudesPaso.firmar');
+            Route::post('SolicitudesPaso/{solicitudesPaso}/autorizar', [SolicitudPasoController::class, 'autorizar'])
+                ->name('SolicitudesPaso.autorizar');
+            Route::post('SolicitudesPaso/{solicitudesPaso}/rechazar', [SolicitudPasoController::class, 'rechazar'])
+                ->name('SolicitudesPaso.rechazar');
 
             // ── Bitácora y reportes de compras ────────────────────
             Route::get('BitacoraCompras', [BitacoraComprasController::class, 'index'])->name('BitacoraCompras.index');

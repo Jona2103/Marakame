@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Modulos\CLI\NotificacionIngresoController;
+use App\Http\Controllers\Modulos\MED\BitacoraMedicaController;
 use App\Http\Controllers\Modulos\MED\AtencionPersonalController;
 use App\Http\Controllers\Modulos\MED\RequisicionController;
 use App\Http\Controllers\Modulos\MED\AvisosMedicosController;
@@ -74,6 +75,11 @@ Route::middleware(['auth', 'permission:medical,read'])
 
         Route::patch('Detox/{detox}/nicotina', [ProtocoloDesintoxicacionController::class, 'actualizarNicotina'])
             ->name('Detox.nicotina');
+
+        // ── Bitácora Médica (CU-18) ──────────────────────────────
+        Route::resource('BitacoraMedica', BitacoraMedicaController::class)
+            ->only(['index', 'create', 'store', 'show', 'edit', 'update'])
+            ->parameters(['BitacoraMedica' => 'bitacoraMedica']);
 
         Route::get('AvisosMedicos', [AvisosMedicosController::class, 'index'])->name('AvisosMedicos.index');
         Route::post('AvisosMedicos/{idAviso}/resolver', [AvisosMedicosController::class, 'resolver'])->name('AvisosMedicos.resolver');

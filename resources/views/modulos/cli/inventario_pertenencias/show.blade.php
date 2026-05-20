@@ -40,6 +40,18 @@
          target="_blank" class="btn btn-outline-mk">
         <i class="fas fa-file-pdf me-2"></i>Generar PDF
       </a>
+      @canWrite('clinical')
+      <a href="{{ route('CLI.InventarioPertenencias.edit', $inv->id) }}" class="btn btn-outline-mk">
+        <i class="fas fa-edit me-2"></i>Editar
+      </a>
+      <form action="{{ route('CLI.InventarioPertenencias.destroy', $inv->id) }}" method="POST"
+            onsubmit="return confirm('¿Eliminar este inventario de pertenencias?')">
+        @csrf @method('DELETE')
+        <button type="submit" class="btn btn-outline-danger" style="font-size:13px;">
+          <i class="fas fa-trash me-2"></i>Eliminar
+        </button>
+      </form>
+      @endcanWrite
       <a href="{{ route('CLI.InventarioPertenencias.index') }}" class="btn btn-outline-mk">
         <i class="fas fa-arrow-left me-2"></i>Regresar
       </a>

@@ -55,7 +55,6 @@ Route::middleware(['auth', 'permission:clinical,read'])
             ->parameters(['TerRequisiciones' => 'requisicion']);
 
         Route::resource('InventarioPertenencias', InventarioPertenenciasController::class)
-            ->only(['index', 'create', 'store', 'show'])
             ->parameters(['InventarioPertenencias' => 'inventarioPertenencia']);
         Route::get('InventarioPertenencias/{inventarioPertenencia}/pdf', [InventarioPertenenciasController::class, 'pdf'])
             ->name('InventarioPertenencias.pdf');
