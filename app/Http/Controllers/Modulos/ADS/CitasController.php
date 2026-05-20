@@ -150,7 +150,7 @@ class CitasController extends Controller
         $citasSemana = $citas->filter(fn ($c) => $c->fecha >= $semanaIni && $c->fecha <= $semanaFin);
 
         $atendidas = $citasHoy->filter(fn ($c) => ($labelMap[$c->status] ?? '') === 'terminada')->count();
-        $pendientes = $citasSemana->filter(fn ($c) => ($labelMap[$c->status] ?? '') === 'agendada')->count();
+        $pendientes = $citasSemana->filter(fn ($c) => in_array($labelMap[$c->status] ?? '', ['agendada', 'confirmada']))->count();
 
         $minOcupados = $citasHoy
             ->filter(fn ($c) => ($labelMap[$c->status] ?? '') !== 'cancelada')
@@ -286,7 +286,7 @@ class CitasController extends Controller
                     ]);
 
                     // Al agendar valoración inicial → notificar a médico Y clínico con fecha/hora de la cita
-                    if ($etapaDestino === 2 && in_array('valoracion_primera_vez', $validated['tipo'])) {
+                    if (in_array('valoracion_primera_vez', $validated['tipo'])) {
                         $idLlamada = DB::table('registro_llamada')
                             ->where('id_aspirante', $idAspirante)
                             ->value('id_llamada');
@@ -328,8 +328,6 @@ class CitasController extends Controller
             return back()->withErrors(['motivo' => 'El motivo es obligatorio al cancelar o registrar no-show.']);
         }
 
-        if ($statusNuevo === CitaStatus::TERMINADA && Carbon::parse($registro->fecha_hora)->isFuture()) {
-            return back()->with('error', 'No se puede marcar como asistida una cita que aún no ha llegado a su hora.');
         if ($registro->fecha < Carbon::today()->toDateString()) {
             return back()->with('error', 'No se pueden modificar citas con fecha anterior al día de hoy.');
         }
@@ -755,6 +753,17 @@ class CitasController extends Controller
                     ->where('id_persona', $persona->id_persona)
                     ->first();
 
+                if ($aspirante) {
+                    return $aspirante->id_aspirante;
+                }
+            }
+        }
+
+        // Sin teléfono: intentar dedup por nombre exacto antes de crear
+        if (! $telefono) {
+            $persona = DB::table('persona')->where('nombre', $nombre)->first();
+            if ($persona) {
+                $aspirante = DB::table('aspirante')->where('id_persona', $persona->id_persona)->first();
                 if ($aspirante) {
                     return $aspirante->id_aspirante;
                 }
