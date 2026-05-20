@@ -60,7 +60,9 @@ class CitasController extends Controller
             return [
                 'id'                => $c->id_cita,
                 'fecha'             => $c->fecha,
-                'start'             => $c->hora_inicio,
+                'start'             => $c->hora_inicio 
+                                        ? substr($c->hora_inicio, 0, 5) 
+                                        : Carbon::parse($c->fecha_hora)->format('H:i'),
                 'end'               => $endTime,
                 'tipo'              => $c->tipo ?? [],
                 'status'            => $labelMap[$c->status] ?? 'agendada',
@@ -135,7 +137,9 @@ class CitasController extends Controller
             $viewData['kpis'] = $this->calcKpis($hoy, $citas, $labelMap, $visitas);
         }
 
-        $vista = $esJefe ? 'modulos.ads.citas.jefe' : 'modulos.ads.citas.index';
+        // Unificamos la vista para asegurar que Jefa ADS tenga las mismas funcionalidades y correcciones que el personal
+        $viewData['esJefe'] = $esJefe;
+        $vista = 'modulos.ads.citas.index';
 
         return view($vista, $viewData);
     }
@@ -185,18 +189,29 @@ class CitasController extends Controller
             'tipo'                => 'required|array|min:1',
             'tipo.*'              => 'required|string|in:' . implode(',', self::TIPOS_VALIDOS),
             'id_paciente'         => 'nullable|string|uuid',
-            'fecha_hora'          => 'required|date|after_or_equal:today',
-            'hora_inicio'         => 'required|date_format:H:i',
+            'fecha_hora'          => 'required', 
+            'hora_inicio'         => 'nullable', 
             'id_profesional'      => 'nullable|exists:users,id',
             'telefono_aspirante'  => 'nullable|string|max:20',
             'telefono_aval'       => 'nullable|string|max:20',
-        ], [
-            'fecha_hora.after_or_equal' => 'No se pueden agendar citas en fechas anteriores al día de hoy.',
-            'tipo.min'                  => 'Debe seleccionar al menos un tipo de cita.',
         ]);
 
-        $horaInicio = $validated['hora_inicio'];
-        $fechaHora  = Carbon::parse($validated['fecha_hora'] . ' ' . $horaInicio);
+        // Soporte para fechas que vienen separadas o ya combinadas desde la interfaz
+        $horaInput = $validated['hora_inicio'] ?? $request->input('hora');
+        $fechaInput = $validated['fecha_hora'];
+
+        if ($horaInput && strlen($fechaInput) <= 10) {
+            $fechaHora = Carbon::parse($fechaInput . ' ' . $horaInput);
+            $horaInicio = $horaInput;
+        } else {
+            $fechaHora = Carbon::parse($fechaInput);
+            $horaInicio = $fechaHora->format('H:i');
+        }
+
+        if ($fechaHora->isPast() && !$fechaHora->isToday()) {
+            return back()->withErrors(['fecha_hora' => 'No se pueden agendar citas en fechas pasadas.'])->withInput();
+        }
+
         $horaFin    = $fechaHora->copy()->addHours(2)->format('H:i');
 
         // Usar id_aspirante directo si se proporcionó; si no, resolver por nombre/teléfono
@@ -233,6 +248,7 @@ class CitasController extends Controller
             'id_paciente'        => $validated['id_paciente'] ?? null,
             'id_aspirante'       => $idAspirante,
             'fecha_hora'         => $fechaHora,
+            'hora_inicio'        => $horaInicio,
             'hora_fin'           => $horaFin,
             'id_profesional'     => $validated['id_profesional'] ?? null,
             'status'             => CitaStatus::AGENDADA,
@@ -298,15 +314,13 @@ class CitasController extends Controller
         $registro = Cita::findOrFail($cita);
 
         if ($registro->fecha < Carbon::today()->toDateString()) {
-            return redirect()->route('ADS.Citas.index')
-                ->with('error', 'No se pueden modificar citas con fecha anterior al día de hoy.');
+            return back()->with('error', 'No se pueden modificar citas con fecha anterior al día de hoy.');
         }
 
         if ((int) $validated['status'] === CitaStatus::TERMINADA) {
             $fechaHora = Carbon::parse($registro->fecha_hora);
             if ($fechaHora->isFuture()) {
-                return redirect()->route('ADS.Citas.index')
-                    ->with('error', 'No se puede marcar como asistida una cita que aún no ha llegado a su hora.');
+                return back()->with('error', 'No se puede marcar como asistida una cita que aún no ha llegado a su hora.');
             }
         }
 
@@ -357,8 +371,7 @@ class CitasController extends Controller
             }
         }
 
-        return redirect()->route('ADS.Citas.index')
-            ->with('success', 'Estatus de cita actualizado.');
+        return back()->with('success', 'Estatus de cita actualizado.');
     }
 
     public function reprogramar(Request $request, string $cita)
@@ -377,6 +390,7 @@ class CitasController extends Controller
 
         $registro->update([
             'fecha_hora' => $nuevaFechaHora,
+            'hora_inicio'=> $validated['hora_inicio'],
             'hora_fin'   => $horaFin,
             'status'     => CitaStatus::REPROGRAMADA,
         ]);
@@ -399,8 +413,7 @@ class CitasController extends Controller
                 ]);
         }
 
-        return redirect()->route('ADS.Citas.index')
-            ->with('success', 'Cita reprogramada para el ' . $nuevaFechaHora->format('d/m/Y') . ' a las ' . $nuevaFechaHora->format('H:i') . '.');
+        return back()->with('success', 'Cita reprogramada para el ' . $nuevaFechaHora->format('d/m/Y') . ' a las ' . $nuevaFechaHora->format('H:i') . '.');
     }
 
     // ── Visitas sin cita ─────────────────────────────────────────────────────

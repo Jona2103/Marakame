@@ -6,7 +6,8 @@
 CREATE TABLE valoraciones_medicas (
     id                      BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     patient_id              BIGINT UNSIGNED NOT NULL,
-    medico_id               BIGINT UNSIGNED NOT NULL,
+    id_aspirante            CHAR(36)        NULL,
+    medico_id               CHAR(36)        NOT NULL,
     cedula_profesional      VARCHAR(30)     NULL,
 
     -- Datos del registro
@@ -52,7 +53,7 @@ CREATE TABLE valoraciones_medicas (
     updated_at              TIMESTAMP       NULL,
 
     CONSTRAINT fk_valmed_patient FOREIGN KEY (patient_id) REFERENCES patients(id),
-    CONSTRAINT fk_valmed_medico  FOREIGN KEY (medico_id)  REFERENCES users(id),
+    CONSTRAINT fk_valmed_medico  FOREIGN KEY (medico_id)  REFERENCES usuarios(id_usuario),
 
     INDEX idx_valmed_patient (patient_id),
     INDEX idx_valmed_medico  (medico_id),
@@ -63,14 +64,14 @@ CREATE TABLE valoraciones_medicas (
 CREATE TABLE seguimientos_valoracion (
     id              BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     valoracion_id   BIGINT UNSIGNED NOT NULL,
-    medico_id       BIGINT UNSIGNED NOT NULL,
+    medico_id       CHAR(36)        NOT NULL,
     fecha           DATETIME        NOT NULL,
     observaciones   TEXT            NULL,
     created_at      TIMESTAMP       NULL,
     updated_at      TIMESTAMP       NULL,
 
     CONSTRAINT fk_segval_valoracion FOREIGN KEY (valoracion_id) REFERENCES valoraciones_medicas(id) ON DELETE CASCADE,
-    CONSTRAINT fk_segval_medico     FOREIGN KEY (medico_id)     REFERENCES users(id),
+    CONSTRAINT fk_segval_medico     FOREIGN KEY (medico_id)     REFERENCES usuarios(id_usuario),
 
     INDEX idx_segval_valoracion (valoracion_id)
 );
