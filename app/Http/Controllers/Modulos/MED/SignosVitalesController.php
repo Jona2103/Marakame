@@ -49,7 +49,7 @@ class SignosVitalesController extends Controller
             'weight' => 'nullable|numeric|between:20,300',
             'height' => 'nullable|numeric|between:0.5,2.5',
             'glucose_level' => 'nullable|integer|between:20,600',
-            'pain_scale' => 'nullable|string|max:5',
+            'pain_scale' => 'nullable|integer|between:0,10',
             'observations' => 'nullable|string',
         ]);
 
