@@ -46,25 +46,11 @@
             </div>
 
             <div class="fila-opciones">
-                <label class="recordarme" for="remember_me">
-                    <input id="remember_me" type="checkbox" name="remember">
-                    <span>Recordarme</span>
-                </label>
 
-                @if (Route::has('password.request'))
-                    <a class="enlace-texto" href="{{ route('password.request') }}">¿Olvidaste tu contraseña?</a>
-                @endif
             </div>
 
             <button type="submit" class="boton-secundario">Entrar al sistema</button>
         </form>
-
-        @if (Route::has('register'))
-            <p class="enlace-inferior">
-                ¿No tienes cuenta?
-                <a href="{{ route('register') }}" id="open-register">Crear cuenta</a>
-            </p>
-        @endif
     </div>
 
     <div id="register-panel" style="display: {{ $isRegisterMode ? 'block' : 'none' }};">
