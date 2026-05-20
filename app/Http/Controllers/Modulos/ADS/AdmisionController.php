@@ -1222,6 +1222,22 @@ class AdmisionController extends Controller
         $llamada  = DB::table('registro_llamada')->where('id_llamada', $idLlamada)->firstOrFail();
         $aspirante = DB::table('aspirante')->where('id_aspirante', $llamada->id_aspirante)->first();
 
+        // Bloquear si existe recibo pendiente de pago
+        if ($aspirante) {
+            $tieneReciboPendiente = DB::table('aspirante as asp')
+                ->join('patients as p', 'p.id_aspirante', '=', 'asp.id_aspirante')
+                ->join('receipts as r', 'r.patient_id', '=', 'p.id')
+                ->where('asp.id_aspirante', $aspirante->id_aspirante)
+                ->where('r.status', '!=', 'paid')
+                ->whereNull('p.deleted_at')
+                ->whereNull('r.deleted_at')
+                ->exists();
+
+            if ($tieneReciboPendiente) {
+                return response()->json(['ok' => false, 'error' => 'El paciente tiene un recibo pendiente de pago. Registre el pago antes de cambiar la etapa.'], 422);
+            }
+        }
+
         DB::table('aspirante')
             ->where('id_aspirante', $llamada->id_aspirante)
             ->update([
@@ -1297,6 +1313,20 @@ class AdmisionController extends Controller
 
         if (!$aspirante || $aspirante->redireccionado || $aspirante->etapa >= 7) {
             return back()->with('error', 'No se puede avanzar la etapa de este aspirante.');
+        }
+
+        // Bloquear avance si existe recibo pendiente de pago
+        $tieneReciboPendiente = DB::table('aspirante as asp')
+            ->join('patients as p', 'p.id_aspirante', '=', 'asp.id_aspirante')
+            ->join('receipts as r', 'r.patient_id', '=', 'p.id')
+            ->where('asp.id_aspirante', $aspirante->id_aspirante)
+            ->where('r.status', '!=', 'paid')
+            ->whereNull('p.deleted_at')
+            ->whereNull('r.deleted_at')
+            ->exists();
+
+        if ($tieneReciboPendiente) {
+            return back()->with('error', 'No se puede avanzar la etapa: el paciente tiene un recibo pendiente de pago. Registre el pago antes de continuar.');
         }
 
         $nuevaEtapa = $aspirante->etapa + 1;

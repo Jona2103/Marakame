@@ -70,7 +70,8 @@
         <label class="mk-label">Escala de dolor (0–10)</label>
         <input type="number" name="pain_scale" class="form-control"
           min="0" max="10" step="1" placeholder="0"
-          value="{{ old('pain_scale') }}">
+          value="{{ old('pain_scale') }}"
+          oninput="if(this.value > 10) this.value = 10; if(this.value < 0) this.value = 0;">
       </div>
 
     </div>
@@ -139,9 +140,9 @@
           value="{{ old('weight') }}">
       </div>
 
-      {{-- Talla --}}
+      {{-- Estatura --}}
       <div class="col-md-3">
-        <label class="mk-label">Talla (m)</label>
+        <label class="mk-label">Estatura (M)</label>
         <input type="number" name="height" class="form-control"
           min="0.5" max="2.5" step="0.01" placeholder="1.70"
           value="{{ old('height') }}">

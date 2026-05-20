@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Modulos\MED;
 use App\Http\Controllers\Controller;
 use App\Models\Admission;
 use App\Models\ProtocoloDesintoxicacion;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 class ProtocoloDesintoxicacionController extends Controller
@@ -89,6 +90,14 @@ class ProtocoloDesintoxicacionController extends Controller
             'observaciones_egreso' => 'nullable|string',
             'fin_detox' => 'required|date|after:'.$detox->inicio_detox->format('Y-m-d\TH:i'),
         ]);
+
+        // La validación se hace contra now(), no contra fin_detox, para evitar enviar fechas futuras
+        $horasTranscurridas = $detox->inicio_detox->diffInHours(now());
+        if ($horasTranscurridas < 24) {
+            $horaMinima = $detox->inicio_detox->copy()->addHours(24)->format('d/m/Y H:i');
+            $faltan = 24 - $horasTranscurridas;
+            return back()->with('error', "El protocolo no puede cerrarse: faltan {$faltan}h para completar las 24 horas requeridas (hora mínima: {$horaMinima}).");
+        }
 
         $detox->update($validated);
 

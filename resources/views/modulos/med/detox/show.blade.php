@@ -17,9 +17,17 @@
       </nav>
     </div>
     @if(!$detox->esta_completado)
+    @php $puedesCerrar = now()->gte($detox->inicio_detox->copy()->addHours(24)); @endphp
+    @if($puedesCerrar)
     <button class="btn btn-outline-danger btn-sm" data-bs-toggle="modal" data-bs-target="#modalCerrar">
       <i class="fas fa-check-circle me-1"></i>Cerrar protocolo
     </button>
+    @else
+    @php $horasCumplidas = (int) $detox->inicio_detox->diffInHours(now()); @endphp
+    <span class="badge bg-warning text-dark" style="font-size:12px;padding:7px 12px;" title="Mínimo 24 h de protocolo">
+      <i class="fas fa-clock me-1"></i>{{ $horasCumplidas }}h / 24h — aún no se puede cerrar
+    </span>
+    @endif
     @else
     <span class="badge estado-badge estado-{{ $detox->estado }}" style="font-size:13px;padding:7px 14px;">
       {{ $detox->etiqueta_estado }}
@@ -331,7 +339,11 @@
           <div class="mb-3">
             <label class="mk-label">Fecha y hora de cierre <span class="text-danger">*</span></label>
             <input type="datetime-local" name="fin_detox" class="form-control" required
+              max="{{ now()->format('Y-m-d\TH:i') }}"
               value="{{ now()->format('Y-m-d\TH:i') }}">
+            <div class="form-text text-muted" style="font-size:11px;">
+              Inicio del protocolo: {{ $detox->inicio_detox->format('d/m/Y H:i') }}
+            </div>
           </div>
           <div class="mb-3">
             <label class="mk-label">Observaciones de egreso</label>
