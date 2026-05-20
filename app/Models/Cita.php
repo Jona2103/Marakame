@@ -25,6 +25,7 @@ class Cita extends Model
         'id_aspirante',
         'id_paciente',
         'fecha_hora',
+        'hora_inicio',
         'hora_fin',
         'status',
         'id_profesional',
