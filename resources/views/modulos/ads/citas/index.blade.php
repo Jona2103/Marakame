@@ -574,6 +574,55 @@
     <input type="hidden" name="cumplido" :value="acuerdoFormCumplido">
   </form>
 
+  {{-- ── KPI Cards (solo jefe de admisiones) ── --}}
+  @if($esJefe ?? false)
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3">
+      <div class="kpi-card kp-primary animate-in">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+          <div class="kpi-icon icon-primary"><i class="fas fa-calendar-check"></i></div>
+          <span style="font-size:10px;font-weight:700;letter-spacing:.8px;color:var(--mk-text-secondary);">HOY</span>
+        </div>
+        <div class="kpi-value">{{ $kpis['hoy'] }}</div>
+        <div class="kpi-label">Citas · {{ \Carbon\Carbon::today()->isoFormat('D MMM') }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-xl-3">
+      <div class="kpi-card kp-success animate-in animate-delay-1">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+          <div class="kpi-icon icon-success"><i class="fas fa-check-circle"></i></div>
+          <span style="font-size:10px;font-weight:700;letter-spacing:.8px;color:var(--mk-success);">ATENDIDAS</span>
+        </div>
+        <div class="kpi-value">{{ $kpis['atendidas'] }}<small style="font-size:13px;font-weight:500;color:var(--mk-text-secondary);">/{{ $kpis['hoy'] }}</small></div>
+        <div class="kpi-label">Atendidas Hoy</div>
+        <div style="font-size:11px;font-weight:600;color:var(--mk-text-secondary);margin-top:4px;">
+          @if($kpis['hoy'] > 0){{ round($kpis['atendidas'] / $kpis['hoy'] * 100) }}% asistencia@else—@endif
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-xl-3">
+      <div class="kpi-card kp-warning animate-in animate-delay-2">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+          <div class="kpi-icon icon-accent"><i class="fas fa-clock"></i></div>
+          <span style="font-size:10px;font-weight:700;letter-spacing:.8px;color:var(--mk-accent-dark);">SEMANA</span>
+        </div>
+        <div class="kpi-value">{{ $kpis['pendientes'] }}</div>
+        <div class="kpi-label">Pendientes Esta Semana</div>
+      </div>
+    </div>
+    <div class="col-6 col-xl-3">
+      <div class="kpi-card animate-in animate-delay-3">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+          <div class="kpi-icon icon-accent"><i class="fas fa-chart-pie"></i></div>
+          <span style="font-size:10px;font-weight:700;letter-spacing:.8px;color:var(--mk-accent-dark);">ESTIM.</span>
+        </div>
+        <div class="kpi-value">{{ $kpis['ocupacion'] }}<small style="font-size:16px;font-weight:500;color:var(--mk-text-secondary);">%</small></div>
+        <div class="kpi-label">Ocupación del Día</div>
+      </div>
+    </div>
+  </div>
+  @endif
+
   {{-- ── Avisos: solo acuerdos próximos (vencidos = vista del jefe) ── --}}
   <template x-if="avisosFiltrados(avisos.proximos).length > 0">
     <div class="avisos-panel" :class="{ 'collapsed': !avisosOpen }">
@@ -585,7 +634,12 @@
             x-text="avisosFiltrados(avisos.proximos).length + ' aviso' + (avisosFiltrados(avisos.proximos).length !== 1 ? 's' : '')"
             style="background:var(--mk-primary);color:#fff"></span>
         </div>
-        <div style="display:flex;align-items:center;gap:8px">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          @if($esJefe ?? false)
+          <a href="{{ route('ADS.AvisosPasados.index') }}" class="aviso-btn ghost" style="font-size:11px;padding:5px 11px;text-decoration:none">
+            <i class="fas fa-history"></i> Ver avisos pasados
+          </a>
+          @endif
           <label class="solo-mios-toggle" :class="{ active: soloMisAvisos }" x-show="usuarioNombre">
             <input type="checkbox" x-model="soloMisAvisos">
             <i class="fas fa-user" style="font-size:9px"></i> Solo míos
