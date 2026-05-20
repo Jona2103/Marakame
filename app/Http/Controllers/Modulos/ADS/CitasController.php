@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Modulos\ADS;
 
 use App\Http\Controllers\Controller;
-use App\Http\Controllers\Modulos\ADS\AdmisionController;
 use App\Models\Cita;
 use App\Models\CitaBitacora;
 use App\Models\CitaStatus;
@@ -24,21 +23,21 @@ class CitasController extends Controller
     ];
 
     private const ACCION_POR_STATUS = [
-        CitaStatus::AGENDADA     => 'reagendada',
-        CitaStatus::TERMINADA    => 'atendida',
-        CitaStatus::CANCELADA    => 'cancelada',
+        CitaStatus::TERMINADA => 'atendida',
+        CitaStatus::CANCELADA => 'cancelada',
         CitaStatus::REPROGRAMADA => 'reprogramada',
-        CitaStatus::NO_ASISTIO   => 'no_asistio',
+        CitaStatus::NO_ASISTIO => 'no_asistio',
+        CitaStatus::CONFIRMADA => 'confirmada',
     ];
 
     public function index(Request $request)
     {
-        $hoy  = Carbon::today();
+        $hoy = Carbon::today();
         $anio = (int) $request->get('anio', $hoy->year);
-        $mes  = (int) $request->get('mes',  $hoy->month);
+        $mes = (int) $request->get('mes', $hoy->month);
 
         $inicio = Carbon::create($anio, $mes, 1)->startOfMonth();
-        $fin    = $inicio->copy()->endOfMonth();
+        $fin = $inicio->copy()->endOfMonth();
 
         $citas = Cita::with(['paciente', 'profesional', 'estatus', 'bitacora.usuario.personal'])
             ->whereBetween('fecha_hora', [$inicio, $fin])
@@ -50,7 +49,7 @@ class CitasController extends Controller
         $citasData = $citas->map(function (Cita $c) use ($labelMap) {
             $prof = $c->profesional;
             $initiales = $prof
-                ? collect(explode(' ', $prof->name))->take(2)->map(fn($w) => strtoupper($w[0]))->implode('')
+                ? collect(explode(' ', $prof->name))->take(2)->map(fn ($w) => strtoupper($w[0]))->implode('')
                 : 'NS';
 
             $endTime = $c->hora_fin
@@ -58,27 +57,25 @@ class CitasController extends Controller
                 : Carbon::parse($c->fecha_hora)->addMinutes(120)->format('H:i');
 
             return [
-                'id'                => $c->id_cita,
-                'fecha'             => $c->fecha,
-                'start'             => $c->hora_inicio 
-                                        ? substr($c->hora_inicio, 0, 5) 
-                                        : Carbon::parse($c->fecha_hora)->format('H:i'),
-                'end'               => $endTime,
-                'tipo'              => $c->tipo ?? [],
-                'status'            => $labelMap[$c->status] ?? 'agendada',
-                'paciente'          => $c->nombre_de,
-                'patientId'         => $c->id_paciente ?? '',
-                'aspiranteId'       => $c->id_aspirante ?? '',
-                'profesional'       => $prof ? $prof->name : 'Sin asignar',
-                'profIni'           => $initiales,
+                'id' => $c->id_cita,
+                'fecha' => $c->fecha,
+                'start' => $c->hora_inicio,
+                'end' => $endTime,
+                'tipo' => $c->tipo ?? [],
+                'status' => $labelMap[$c->status] ?? 'agendada',
+                'paciente' => $c->nombre_de,
+                'patientId' => $c->id_paciente ?? '',
+                'aspiranteId' => $c->id_aspirante ?? '',
+                'profesional' => $prof ? $prof->name : 'Sin asignar',
+                'profIni' => $initiales,
                 'telefonoAspirante' => $c->telefono_aspirante ?? '',
-                'telefonoAval'      => $c->telefono_aval ?? '',
-                'bitacora'          => $c->bitacora->map(fn($b) => [
-                    'accion'  => $b->accion,
+                'telefonoAval' => $c->telefono_aval ?? '',
+                'bitacora' => $c->bitacora->map(fn ($b) => [
+                    'accion' => $b->accion,
                     'usuario' => $b->usuario?->name ?? 'Sistema',
-                    'fecha'   => $b->created_at?->format('d/m/Y') ?? '',
-                    'hora'    => $b->created_at?->format('H:i') ?? '',
-                    'notas'   => $b->notas,
+                    'fecha' => $b->created_at?->format('d/m/Y') ?? '',
+                    'hora' => $b->created_at?->format('H:i') ?? '',
+                    'notas' => $b->notas,
                 ])->values()->toArray(),
             ];
         })->values()->toArray();
@@ -89,32 +86,32 @@ class CitasController extends Controller
             ->orderBy('hora_llegada')
             ->get();
 
-        $visitasData = $visitas->map(fn(VisitaSinCita $v) => [
-            'id'                 => $v->id_visita,
-            'tipo'               => $v->tipo,
-            'fecha'              => $v->fecha->toDateString(),
-            'horaLlegada'        => $v->hora_llegada,
-            'horaSalida'         => $v->hora_salida ?? '',
-            'nombre'             => $v->nombre ?? $v->nombre_responsable ?? '',
-            'telefonoAspirante'  => $v->telefono_aspirante ?? '',
-            'telefonoAval'       => $v->telefono_aval ?? '',
-            'aspiranteId'        => $v->id_aspirante ?? '',
-            'institucion'        => $v->institucion ?? '',
-            'nombreResponsable'  => $v->nombre_responsable ?? '',
-            'numVisitantes'      => $v->num_visitantes ?? 1,
-            'motivo'             => $v->motivo ?? '',
-            'notas'              => $v->notas ?? '',
-            'registradoPor'      => $v->registradoPor?->name ?? '',
+        $visitasData = $visitas->map(fn (VisitaSinCita $v) => [
+            'id' => $v->id_visita,
+            'tipo' => $v->tipo,
+            'fecha' => $v->fecha->toDateString(),
+            'horaLlegada' => $v->hora_llegada,
+            'horaSalida' => $v->hora_salida ?? '',
+            'nombre' => $v->nombre ?? $v->nombre_responsable ?? '',
+            'telefonoAspirante' => $v->telefono_aspirante ?? '',
+            'telefonoAval' => $v->telefono_aval ?? '',
+            'aspiranteId' => $v->id_aspirante ?? '',
+            'institucion' => $v->institucion ?? '',
+            'nombreResponsable' => $v->nombre_responsable ?? '',
+            'numVisitantes' => $v->num_visitantes ?? 1,
+            'motivo' => $v->motivo ?? '',
+            'notas' => $v->notas ?? '',
+            'registradoPor' => $v->registradoPor?->name ?? '',
         ])->values()->toArray();
 
-        $rolClave    = auth()->user()?->personal?->rol_clave ?? '';
+        $rolClave = auth()->user()?->personal?->rol_clave ?? '';
         $statsAccess = config("roles.roles.{$rolClave}.modules.statistics", 'none');
-        $esJefe      = in_array($statsAccess, ['full', 'read']);
+        $esJefe = in_array($statsAccess, ['full', 'read']);
 
         // ── Acuerdos (registro_llamada) ──────────────────────────────────────
         $acuerdosMes = $this->fetchAcuerdos($inicio->toDateString(), $fin->toDateString(), null);
         // Para jefes: historial completo de vencidos (UI filtra por mes/año).
-        $avisos      = $this->buildAvisos($hoy, $esJefe);
+        $avisos = $this->buildAvisos($hoy, $esJefe);
 
         // Las notificaciones de vencidos son responsabilidad del jefe del depto.
         if ($esJefe) {
@@ -123,14 +120,14 @@ class CitasController extends Controller
         }
 
         $viewData = [
-            'citasJson'    => json_encode($citasData),
-            'visitasJson'  => json_encode($visitasData),
+            'citasJson' => json_encode($citasData),
+            'visitasJson' => json_encode($visitasData),
             'acuerdosJson' => json_encode($acuerdosMes),
-            'avisosJson'   => json_encode($avisos),
-            'usuarioNombre'=> auth()->user()?->name ?? '',
-            'hoy'          => $hoy->toDateString(),
-            'anio'         => $anio,
-            'mes'          => $mes,
+            'avisosJson' => json_encode($avisos),
+            'usuarioNombre' => auth()->user()?->name ?? '',
+            'hoy' => $hoy->toDateString(),
+            'anio' => $anio,
+            'mes' => $mes,
         ];
 
         if ($esJefe) {
@@ -149,26 +146,26 @@ class CitasController extends Controller
         $semanaIni = $hoy->copy()->startOfWeek(Carbon::MONDAY)->toDateString();
         $semanaFin = $hoy->copy()->endOfWeek(Carbon::SUNDAY)->toDateString();
 
-        $citasHoy    = $citas->filter(fn($c) => $c->fecha === $hoy->toDateString());
-        $citasSemana = $citas->filter(fn($c) => $c->fecha >= $semanaIni && $c->fecha <= $semanaFin);
+        $citasHoy = $citas->filter(fn ($c) => $c->fecha === $hoy->toDateString());
+        $citasSemana = $citas->filter(fn ($c) => $c->fecha >= $semanaIni && $c->fecha <= $semanaFin);
 
-        $atendidas  = $citasHoy->filter(fn($c) => ($labelMap[$c->status] ?? '') === 'terminada')->count();
-        $pendientes = $citasSemana->filter(fn($c) => ($labelMap[$c->status] ?? '') === 'agendada')->count();
+        $atendidas = $citasHoy->filter(fn ($c) => ($labelMap[$c->status] ?? '') === 'terminada')->count();
+        $pendientes = $citasSemana->filter(fn ($c) => ($labelMap[$c->status] ?? '') === 'agendada')->count();
 
         $minOcupados = $citasHoy
-            ->filter(fn($c) => ($labelMap[$c->status] ?? '') !== 'cancelada')
-            ->sum(fn($c) => 120);
+            ->filter(fn ($c) => ($labelMap[$c->status] ?? '') !== 'cancelada')
+            ->sum(fn ($c) => 120);
 
         $totalMin = 11 * 60;
         $ocupacion = $totalMin > 0 ? round(($minOcupados / $totalMin) * 100) : 0;
 
-        $visitasHoy = $visitas->filter(fn($v) => $v->fecha->toDateString() === $hoy->toDateString())->count();
+        $visitasHoy = $visitas->filter(fn ($v) => $v->fecha->toDateString() === $hoy->toDateString())->count();
 
         return [
-            'hoy'        => $citasHoy->count(),
-            'atendidas'  => $atendidas,
+            'hoy' => $citasHoy->count(),
+            'atendidas' => $atendidas,
             'pendientes' => $pendientes,
-            'ocupacion'  => $ocupacion,
+            'ocupacion' => $ocupacion,
             'visitasHoy' => $visitasHoy,
         ];
     }
@@ -178,7 +175,7 @@ class CitasController extends Controller
         'valoracion_primera_vez' => 2,
         'valoracion_psicologica' => 3,
         'estudio_socioeconomico' => 4,
-        'cita_ingreso'           => 6,
+        'cita_ingreso' => 6,
     ];
 
     public function store(Request $request)
@@ -215,9 +212,9 @@ class CitasController extends Controller
         $horaFin    = $fechaHora->copy()->addHours(2)->format('H:i');
 
         // Usar id_aspirante directo si se proporcionó; si no, resolver por nombre/teléfono
-        if (!empty($validated['id_aspirante'])) {
+        if (! empty($validated['id_aspirante'])) {
             $aspRecord = DB::table('aspirante')->where('id_aspirante', $validated['id_aspirante'])->first();
-            if (!$aspRecord) {
+            if (! $aspRecord) {
                 return back()->withErrors(['id_aspirante' => 'El aspirante seleccionado no existe.'])->withInput();
             }
 
@@ -226,6 +223,7 @@ class CitasController extends Controller
                 $etapaDelTipo = self::TIPO_ETAPA[$tipo] ?? 0;
                 if ($etapaDelTipo > 0 && $etapaDelTipo <= $aspRecord->etapa) {
                     $tipoLabel = str_replace('_', ' ', ucfirst($tipo));
+
                     return back()
                         ->withErrors(['tipo' => "El tipo '{$tipoLabel}' ya fue completado (etapa {$etapaDelTipo}). El aspirante se encuentra en etapa {$aspRecord->etapa}."])
                         ->withInput();
@@ -241,8 +239,8 @@ class CitasController extends Controller
         }
 
         $cita = Cita::create([
-            'nombre_de'          => $validated['nombre_de'],
-            'tipo'               => $validated['tipo'],
+            'nombre_de' => $validated['nombre_de'],
+            'tipo' => $validated['tipo'],
             'telefono_aspirante' => $validated['telefono_aspirante'] ?? null,
             'telefono_aval'      => $validated['telefono_aval'] ?? null,
             'id_paciente'        => $validated['id_paciente'] ?? null,
@@ -257,13 +255,13 @@ class CitasController extends Controller
         CitaBitacora::create([
             'id_cita' => $cita->id_cita,
             'id_user' => Auth::id(),
-            'accion'  => 'agendada',
+            'accion' => 'agendada',
         ]);
 
         // Auto-avanza aspirante a la etapa correspondiente al tipo de cita agendado
         if ($idAspirante) {
             $asp = DB::table('aspirante')->where('id_aspirante', $idAspirante)->first();
-            if ($asp && !$asp->redireccionado) {
+            if ($asp && ! $asp->redireccionado) {
                 $etapaDestino = 0;
                 foreach ($validated['tipo'] as $tipo) {
                     $etapaDestino = max($etapaDestino, self::TIPO_ETAPA[$tipo] ?? 0);
@@ -272,19 +270,19 @@ class CitasController extends Controller
                     DB::table('aspirante')
                         ->where('id_aspirante', $idAspirante)
                         ->update([
-                            'etapa'                => $etapaDestino,
+                            'etapa' => $etapaDestino,
                             'etapa_actualizado_en' => now(),
                             'etapa_actualizado_por' => Auth::id(),
-                            'updated_at'           => now(),
+                            'updated_at' => now(),
                         ]);
                     DB::table('etapa_bitacora')->insert([
-                        'id_aspirante'   => $idAspirante,
+                        'id_aspirante' => $idAspirante,
                         'etapa_anterior' => $asp->etapa,
-                        'etapa_nueva'    => $etapaDestino,
+                        'etapa_nueva' => $etapaDestino,
                         'redireccionado' => false,
-                        'notas'          => 'Auto: cita agendada',
-                        'id_user'        => Auth::id(),
-                        'created_at'     => now(),
+                        'notas' => 'Auto: cita agendada',
+                        'id_user' => Auth::id(),
+                        'created_at' => now(),
                     ]);
 
                     // Al agendar valoración inicial → notificar a médico Y clínico con fecha/hora de la cita
@@ -308,11 +306,30 @@ class CitasController extends Controller
     public function updateStatus(Request $request, string $cita)
     {
         $validated = $request->validate([
-            'status' => 'required|integer|in:1,2,3,4,5',
+            'status' => 'required|integer|in:1,2,3,4,5,6',
+            'motivo' => 'nullable|string|max:500',
         ]);
 
         $registro = Cita::findOrFail($cita);
+        $statusActual = (int) $registro->status;
+        $statusNuevo = (int) $validated['status'];
 
+        // State machine
+        $permitidos = CitaStatus::TRANSICIONES[$statusActual] ?? [];
+        if (! in_array($statusNuevo, $permitidos)) {
+            $labels = CitaStatus::labelMap();
+            $de = $labels[$statusActual] ?? $statusActual;
+            $a = $labels[$statusNuevo] ?? $statusNuevo;
+
+            return back()->with('error', "La transición de «{$de}» a «{$a}» no está permitida.");
+        }
+
+        if (in_array($statusNuevo, [CitaStatus::CANCELADA, CitaStatus::NO_ASISTIO]) && empty($validated['motivo'])) {
+            return back()->withErrors(['motivo' => 'El motivo es obligatorio al cancelar o registrar no-show.']);
+        }
+
+        if ($statusNuevo === CitaStatus::TERMINADA && Carbon::parse($registro->fecha_hora)->isFuture()) {
+            return back()->with('error', 'No se puede marcar como asistida una cita que aún no ha llegado a su hora.');
         if ($registro->fecha < Carbon::today()->toDateString()) {
             return back()->with('error', 'No se pueden modificar citas con fecha anterior al día de hoy.');
         }
@@ -324,12 +341,13 @@ class CitasController extends Controller
             }
         }
 
-        $registro->update(['status' => $validated['status']]);
+        $registro->update(['status' => $statusNuevo]);
 
         CitaBitacora::create([
             'id_cita' => $registro->id_cita,
             'id_user' => Auth::id(),
-            'accion'  => self::ACCION_POR_STATUS[$validated['status']] ?? 'modificada',
+            'accion' => self::ACCION_POR_STATUS[$statusNuevo] ?? 'modificada',
+            'notas' => $validated['motivo'] ?? null,
         ]);
 
         // Cuando la cita de valoración inicial es marcada como asistida:
@@ -350,23 +368,23 @@ class CitasController extends Controller
                 ->where('id_aspirante', $registro->id_aspirante)
                 ->first();
 
-            if ($asp && !$asp->redireccionado && (int) $asp->etapa === 2) {
+            if ($asp && ! $asp->redireccionado && (int) $asp->etapa === 2) {
                 DB::table('aspirante')
                     ->where('id_aspirante', $asp->id_aspirante)
                     ->update([
-                        'etapa'                => 3,
+                        'etapa' => 3,
                         'etapa_actualizado_en' => now(),
                         'etapa_actualizado_por' => Auth::id(),
-                        'updated_at'           => now(),
+                        'updated_at' => now(),
                     ]);
                 DB::table('etapa_bitacora')->insert([
-                    'id_aspirante'   => $asp->id_aspirante,
+                    'id_aspirante' => $asp->id_aspirante,
                     'etapa_anterior' => 2,
-                    'etapa_nueva'    => 3,
+                    'etapa_nueva' => 3,
                     'redireccionado' => false,
-                    'notas'          => 'Auto: cita de valoración asistida',
-                    'id_user'        => Auth::id(),
-                    'created_at'     => now(),
+                    'notas' => 'Auto: cita de valoración asistida',
+                    'id_user' => Auth::id(),
+                    'created_at' => now(),
                 ]);
             }
         }
@@ -377,16 +395,21 @@ class CitasController extends Controller
     public function reprogramar(Request $request, string $cita)
     {
         $validated = $request->validate([
-            'fecha'      => 'required|date|after_or_equal:today',
+            'fecha' => 'required|date|after:now',
             'hora_inicio' => 'required|date_format:H:i',
+            'motivo' => 'nullable|string|max:500',
         ], [
-            'fecha.after_or_equal' => 'La fecha debe ser hoy o una fecha futura.',
+            'fecha.after' => 'La nueva fecha debe ser futura.',
         ]);
 
         $registro = Cita::findOrFail($cita);
 
-        $nuevaFechaHora = Carbon::parse($validated['fecha'] . ' ' . $validated['hora_inicio']);
-        $horaFin        = $nuevaFechaHora->copy()->addHours(2)->format('H:i');
+        if (in_array((int) $registro->status, CitaStatus::TERMINALES)) {
+            return back()->with('error', 'No se puede reprogramar una cita en estado final.');
+        }
+
+        $nuevaFechaHora = Carbon::parse($validated['fecha'].' '.$validated['hora_inicio']);
+        $horaFin = $nuevaFechaHora->copy()->addHours(2)->format('H:i');
 
         $registro->update([
             'fecha_hora' => $nuevaFechaHora,
@@ -398,8 +421,9 @@ class CitasController extends Controller
         CitaBitacora::create([
             'id_cita' => $registro->id_cita,
             'id_user' => Auth::id(),
-            'accion'  => 'reprogramada',
-            'notas'   => 'Nueva fecha: ' . $nuevaFechaHora->format('d/m/Y H:i'),
+            'accion' => 'reprogramada',
+            'notas' => 'Nueva fecha: '.$nuevaFechaHora->format('d/m/Y H:i')
+                       .($validated['motivo'] ? ' — '.$validated['motivo'] : ''),
         ]);
 
         // Actualizar la fecha en los avisos vinculados para que médico/clínico vean el nuevo horario
@@ -409,7 +433,7 @@ class CitasController extends Controller
                 ->whereIn('status', ['pendiente', 'en_espera'])
                 ->update([
                     'fecha_hora_cita' => $nuevaFechaHora->toDateTimeString(),
-                    'updated_at'      => now(),
+                    'updated_at' => now(),
                 ]);
         }
 
@@ -424,14 +448,14 @@ class CitasController extends Controller
 
         if ($tipo === 'informacion') {
             $validated = $request->validate([
-                'tipo'               => 'required|in:informacion,educativa',
-                'fecha'              => 'required|date',
-                'hora_llegada'       => 'required|date_format:H:i',
-                'nombre'             => 'required|string|max:150',
+                'tipo' => 'required|in:informacion,educativa',
+                'fecha' => 'required|date',
+                'hora_llegada' => 'required|date_format:H:i',
+                'nombre' => 'required|string|max:150',
                 'telefono_aspirante' => 'nullable|string|max:20',
-                'telefono_aval'      => 'nullable|string|max:20',
-                'motivo'             => 'nullable|string|max:500',
-                'notas'              => 'nullable|string|max:500',
+                'telefono_aval' => 'nullable|string|max:20',
+                'motivo' => 'nullable|string|max:500',
+                'notas' => 'nullable|string|max:500',
             ]);
 
             $idAspirante = $this->resolveAspirante(
@@ -441,18 +465,18 @@ class CitasController extends Controller
 
             VisitaSinCita::create(array_merge($validated, [
                 'id_aspirante' => $idAspirante,
-                'id_user'      => Auth::id(),
+                'id_user' => Auth::id(),
             ]));
         } else {
             $validated = $request->validate([
-                'tipo'               => 'required|in:informacion,educativa',
-                'fecha'              => 'required|date',
-                'hora_llegada'       => 'required|date_format:H:i',
+                'tipo' => 'required|in:informacion,educativa',
+                'fecha' => 'required|date',
+                'hora_llegada' => 'required|date_format:H:i',
                 'nombre_responsable' => 'required|string|max:150',
-                'institucion'        => 'required|string|max:200',
-                'num_visitantes'     => 'required|integer|min:1|max:9999',
-                'motivo'             => 'required|string|max:500',
-                'notas'              => 'nullable|string|max:500',
+                'institucion' => 'required|string|max:200',
+                'num_visitantes' => 'required|integer|min:1|max:9999',
+                'motivo' => 'required|string|max:500',
+                'notas' => 'nullable|string|max:500',
             ]);
 
             VisitaSinCita::create(array_merge($validated, [
@@ -480,25 +504,25 @@ class CitasController extends Controller
 
     private const ACUERDO_TIPOS = [
         'llamarle' => [
-            'fecha_col'   => 'llamarle_fecha',
+            'fecha_col' => 'llamarle_fecha',
             'cumplido_at' => 'llamarle_cumplido_at',
-            'cumplido_por'=> 'llamarle_cumplido_por',
-            'label'       => 'Llamarle',
-            'icon'        => 'phone',
+            'cumplido_por' => 'llamarle_cumplido_por',
+            'label' => 'Llamarle',
+            'icon' => 'phone',
         ],
         'esperar_llamada' => [
-            'fecha_col'   => 'esperar_llamada',
+            'fecha_col' => 'esperar_llamada',
             'cumplido_at' => 'esperar_llamada_cumplido_at',
-            'cumplido_por'=> 'esperar_llamada_cumplido_por',
-            'label'       => 'Esperar llamada',
-            'icon'        => 'phone-volume',
+            'cumplido_por' => 'esperar_llamada_cumplido_por',
+            'label' => 'Esperar llamada',
+            'icon' => 'phone-volume',
         ],
         'esperar_visita' => [
-            'fecha_col'   => 'esperar_visita',
+            'fecha_col' => 'esperar_visita',
             'cumplido_at' => 'esperar_visita_cumplido_at',
-            'cumplido_por'=> 'esperar_visita_cumplido_por',
-            'label'       => 'Esperar visita',
-            'icon'        => 'door-open',
+            'cumplido_por' => 'esperar_visita_cumplido_por',
+            'label' => 'Esperar visita',
+            'icon' => 'door-open',
         ],
     ];
 
@@ -536,17 +560,17 @@ class CitasController extends Controller
 
             foreach ($q->get() as $row) {
                 $acuerdos[] = [
-                    'id_llamada'   => $row->id_llamada,
+                    'id_llamada' => $row->id_llamada,
                     'id_aspirante' => $row->id_aspirante,
-                    'tipo'         => $tipo,
-                    'tipoLabel'    => $cfg['label'],
-                    'icon'         => $cfg['icon'],
-                    'fecha'        => $row->fecha,
-                    'cumplido'     => !is_null($row->cumplido_at),
-                    'cumplidoAt'   => $row->cumplido_at,
-                    'nombre'       => $row->nombre_prospecto ?: ($row->nombre_solicitante ?: 'Sin nombre'),
-                    'solicitante'  => $row->nombre_solicitante,
-                    'telefono'     => $row->celular_solicitante ?: $row->telefono_solicitante,
+                    'tipo' => $tipo,
+                    'tipoLabel' => $cfg['label'],
+                    'icon' => $cfg['icon'],
+                    'fecha' => $row->fecha,
+                    'cumplido' => ! is_null($row->cumplido_at),
+                    'cumplidoAt' => $row->cumplido_at,
+                    'nombre' => $row->nombre_prospecto ?: ($row->nombre_solicitante ?: 'Sin nombre'),
+                    'solicitante' => $row->nombre_solicitante,
+                    'telefono' => $row->celular_solicitante ?: $row->telefono_solicitante,
                     'quienAtendio' => $row->quien_atendio,
                 ];
             }
@@ -584,8 +608,8 @@ class CitasController extends Controller
             }
         }
 
-        usort($proximos, fn($x, $y) => strcmp($x['fecha'], $y['fecha']));
-        usort($vencidos, fn($x, $y) => strcmp($y['fecha'], $x['fecha']));
+        usort($proximos, fn ($x, $y) => strcmp($x['fecha'], $y['fecha']));
+        usort($vencidos, fn ($x, $y) => strcmp($y['fecha'], $x['fecha']));
 
         return [
             'proximos' => $proximos,
@@ -598,15 +622,15 @@ class CitasController extends Controller
      */
     public function avisosPasados(Request $request)
     {
-        $rolClave    = auth()->user()?->personal?->rol_clave ?? '';
+        $rolClave = auth()->user()?->personal?->rol_clave ?? '';
         $statsAccess = config("roles.roles.{$rolClave}.modules.statistics", 'none');
-        $esJefe      = in_array($statsAccess, ['full', 'read']);
+        $esJefe = in_array($statsAccess, ['full', 'read']);
 
-        if (!$esJefe) {
+        if (! $esJefe) {
             abort(403, 'Solo el jefe del departamento puede acceder a esta sección.');
         }
 
-        $hoy    = Carbon::today();
+        $hoy = Carbon::today();
         $avisos = $this->buildAvisos($hoy, true);
 
         // Sincronizar y marcar leídas las notificaciones del jefe.
@@ -614,9 +638,9 @@ class CitasController extends Controller
         $this->marcarNotificacionesLeidas(auth()->id());
 
         return view('modulos.ads.citas.avisos_pasados', [
-            'vencidosJson'  => json_encode($avisos['vencidos']),
+            'vencidosJson' => json_encode($avisos['vencidos']),
             'usuarioNombre' => auth()->user()?->name ?? '',
-            'hoy'           => $hoy->toDateString(),
+            'hoy' => $hoy->toDateString(),
         ]);
     }
 
@@ -626,23 +650,23 @@ class CitasController extends Controller
     public function marcarAcuerdoCumplido(Request $request, string $idLlamada)
     {
         $validated = $request->validate([
-            'tipo'     => 'required|in:llamarle,esperar_llamada,esperar_visita',
+            'tipo' => 'required|in:llamarle,esperar_llamada,esperar_visita',
             'cumplido' => 'required|boolean',
         ]);
 
         $cfg = self::ACUERDO_TIPOS[$validated['tipo']];
 
         $existe = DB::table('registro_llamada')->where('id_llamada', $idLlamada)->exists();
-        if (!$existe) {
+        if (! $existe) {
             return back()->with('error', 'Registro de llamada no encontrado.');
         }
 
         DB::table('registro_llamada')
             ->where('id_llamada', $idLlamada)
             ->update([
-                $cfg['cumplido_at']  => $validated['cumplido'] ? now() : null,
+                $cfg['cumplido_at'] => $validated['cumplido'] ? now() : null,
                 $cfg['cumplido_por'] => $validated['cumplido'] ? Auth::id() : null,
-                'updated_at'         => now(),
+                'updated_at' => now(),
             ]);
 
         $msg = $validated['cumplido']
@@ -660,7 +684,9 @@ class CitasController extends Controller
      */
     private function sincronizarNotificacionesAcuerdo(array $vencidos): void
     {
-        if (empty($vencidos)) return;
+        if (empty($vencidos)) {
+            return;
+        }
 
         // Cache de usuarios para resolver quien_atendio → id
         $usuarios = DB::table('users')->select('id', 'name')->get();
@@ -683,14 +709,14 @@ class CitasController extends Controller
                 ->where('tipo', $v['tipo']);
             $idUser === null ? $existeQ->whereNull('id_user') : $existeQ->where('id_user', $idUser);
 
-            if (!$existeQ->exists()) {
+            if (! $existeQ->exists()) {
                 DB::table('notificaciones_acuerdo')->insert([
-                    'id_llamada'    => $v['id_llamada'],
-                    'tipo'          => $v['tipo'],
-                    'id_user'       => $idUser,
+                    'id_llamada' => $v['id_llamada'],
+                    'tipo' => $v['tipo'],
+                    'id_user' => $idUser,
                     'fecha_acuerdo' => $v['fecha'],
-                    'created_at'    => now(),
-                    'updated_at'    => now(),
+                    'created_at' => now(),
+                    'updated_at' => now(),
                 ]);
             }
         }
@@ -702,7 +728,9 @@ class CitasController extends Controller
      */
     private function marcarNotificacionesLeidas(?string $idUser): void
     {
-        if (!$idUser) return;
+        if (! $idUser) {
+            return;
+        }
 
         DB::table('notificaciones_acuerdo')
             ->whereNull('leido_at')
@@ -733,26 +761,26 @@ class CitasController extends Controller
             }
         }
 
-        $idPersona   = (string) Str::uuid();
+        $idPersona = (string) Str::uuid();
         $idAspirante = (string) Str::uuid();
-        $now         = now();
+        $now = now();
 
         DB::table('persona')->insert([
-            'id_persona'  => $idPersona,
-            'id_llamada'  => null,
-            'nombre'      => $nombre,
-            'telefono'    => $telefono,
-            'created_at'  => $now,
-            'updated_at'  => $now,
+            'id_persona' => $idPersona,
+            'id_llamada' => null,
+            'nombre' => $nombre,
+            'telefono' => $telefono,
+            'created_at' => $now,
+            'updated_at' => $now,
         ]);
 
         DB::table('aspirante')->insert([
-            'id_aspirante'   => $idAspirante,
-            'id_persona'     => $idPersona,
+            'id_aspirante' => $idAspirante,
+            'id_persona' => $idPersona,
             'id_solicitante' => null,
-            'etapa'          => 1,
-            'created_at'     => $now,
-            'updated_at'     => $now,
+            'etapa' => 1,
+            'created_at' => $now,
+            'updated_at' => $now,
         ]);
 
         return $idAspirante;
