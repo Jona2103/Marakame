@@ -140,6 +140,46 @@ class InventarioPertenenciasController extends Controller
         ]);
     }
 
+    public function edit(InventarioPertenencia $inventarioPertenencia)
+    {
+        return view('modulos.cli.inventario_pertenencias.edit', [
+            'inv'          => $inventarioPertenencia,
+            'ropaItems'    => self::$ropaItems,
+            'calzadoItems' => self::$calzadoItems,
+            'higieneItems' => self::$higieneItems,
+        ]);
+    }
+
+    public function update(Request $request, InventarioPertenencia $inventarioPertenencia)
+    {
+        $validated = $request->validate([
+            'fecha'           => 'required|date',
+            'observaciones'   => 'nullable|string|max:1000',
+            'ropa'            => 'nullable|array',
+            'calzado'         => 'nullable|array',
+            'higiene'         => 'nullable|array',
+        ]);
+
+        $inventarioPertenencia->update([
+            'fecha'         => $validated['fecha'],
+            'ropa'          => $validated['ropa'] ?? [],
+            'calzado'       => $validated['calzado'] ?? [],
+            'higiene'       => $validated['higiene'] ?? [],
+            'observaciones' => $validated['observaciones'],
+        ]);
+
+        return redirect()->route('CLI.InventarioPertenencias.show', $inventarioPertenencia)
+            ->with('success', 'Inventario de pertenencias actualizado correctamente.');
+    }
+
+    public function destroy(InventarioPertenencia $inventarioPertenencia)
+    {
+        $inventarioPertenencia->delete();
+
+        return redirect()->route('CLI.InventarioPertenencias.index')
+            ->with('success', 'Inventario eliminado correctamente.');
+    }
+
     public function pdf(InventarioPertenencia $inventarioPertenencia)
     {
         $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView(
