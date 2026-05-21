@@ -83,8 +83,10 @@ class ValoracionMedicaController extends Controller
             'cedula_profesional'     => 'nullable|string|max:30',
             'edad'                   => 'nullable|integer|min:0|max:120',
             'sexo'                   => 'nullable|in:Masculino,Femenino,Otro',
-            'originario'             => 'nullable|string|max:100',
-            'residente'              => 'nullable|string|max:100',
+            'originario_ciudad'      => 'nullable|string|max:100',
+            'originario_estado'      => 'nullable|string|max:100',
+            'residente_ciudad'       => 'nullable|string|max:100',
+            'residente_estado'       => 'nullable|string|max:100',
             'escolaridad'            => 'nullable|string|max:80',
             'ocupacion'              => 'nullable|string|max:100',
             'estado_civil'           => 'nullable|string|max:40',
@@ -252,6 +254,8 @@ class ValoracionMedicaController extends Controller
         $validated['medico_id']    = $request->user()->id_usuario;
         $validated['examen_mental'] = $examenMental;
         $validated['apto']          = $esApto;
+        $validated['originario']    = trim(implode(', ', array_filter([$request->originario_ciudad ?? '', $request->originario_estado ?? ''])));
+        $validated['residente']     = trim(implode(', ', array_filter([$request->residente_ciudad ?? '', $request->residente_estado ?? ''])));
 
         $valoracion = ValoracionMedica::create($validated);
 
