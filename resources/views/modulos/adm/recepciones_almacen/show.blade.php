@@ -13,8 +13,6 @@
   </div>
 </div>
 
-@if(session('success'))<div class="alert alert-success d-print-none">{{ session('success') }}</div>@endif
-@if(session('error'))<div class="alert alert-danger d-print-none">{{ session('error') }}</div>@endif
 
 @if(!$recepcionAlmacen->coincide_orden_compra)
 <div class="gate-warning d-print-none">
@@ -32,6 +30,7 @@
         <table class="table mk-table mb-0" style="font-size:13px;">
           <thead>
             <tr>
+              <th>Nombre</th>
               <th>Descripción</th>
               <th>Unidad de Medida</th>
               <th class="text-center">Ordenado</th>
@@ -44,6 +43,7 @@
           <tbody>
             @foreach($recepcionAlmacen->articulos as $art)
             <tr class="{{ !$art->aceptado ? 'table-danger' : ($art->estaDevuelto() ? 'table-warning' : '') }}">
+              <td><strong>{{ $art->nombre ?? '—' }}</strong></td>
               <td>{{ $art->descripcion }}</td>
               <td><span class="badge bg-light text-dark border">{{ $art->unidad }}</span></td>
               <td class="text-center">{{ $art->cantidad_ordenada }}</td>
@@ -153,7 +153,7 @@
               <input type="checkbox" class="form-check-input" name="articulos_ids[]"
                      value="{{ $art->id }}" id="art{{ $art->id }}">
               <label class="form-check-label small" for="art{{ $art->id }}">
-                {{ $art->descripcion }}
+                <strong>{{ $art->nombre ?? $art->descripcion }}</strong>
                 <span class="text-muted">({{ $art->cantidad_recibida }} {{ $art->unidad }})</span>
               </label>
             </div>

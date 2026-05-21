@@ -8,12 +8,6 @@
     <p class="text-muted mb-0">Capture los datos de la factura emitida por el proveedor y adjunte el PDF para completar el proceso de pago.</p>
 </div>
 
-@if(session('success'))
-    <div class="alert alert-success alert-dismissible fade show">
-        <i class="fas fa-check-circle me-2"></i>{{ session('success') }}
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-    </div>
-@endif
 
 <form method="POST" action="{{ route('ADM.FacturaProveedor.store') }}"
       enctype="multipart/form-data"

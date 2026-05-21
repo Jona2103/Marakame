@@ -13,7 +13,6 @@
   </div>
 </div>
 
-@if(session('success'))<div class="alert alert-success d-print-none">{{ session('success') }}</div>@endif
 
 <div class="content-card mb-3 d-print-none">
   <div class="card-header-custom"><h6><i class="fas fa-clipboard-check me-2 text-muted"></i>Estado del Expediente</h6></div>

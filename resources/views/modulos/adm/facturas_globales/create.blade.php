@@ -13,7 +13,6 @@
   </div>
 </div>
 
-@if(session('error'))<div class="alert alert-danger">{{ session('error') }}</div>@endif
 
 <form method="POST" action="{{ route('ADM.FacturasGlobales.store') }}" class="mk-form">
   @csrf

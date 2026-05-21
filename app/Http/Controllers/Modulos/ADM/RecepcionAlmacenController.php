@@ -42,6 +42,7 @@ class RecepcionAlmacenController extends Controller
             'fecha_recepcion'           => 'required|date',
             'fecha_pago_programada'     => 'required|date|after_or_equal:fecha_recepcion',
             'articulos'                 => 'required|array|min:1',
+            'articulos.*.nombre'        => 'required|string|max:255',
             'articulos.*.descripcion'   => 'required|string|max:255',
             'articulos.*.cantidad_ordenada'  => 'required|integer|min:1',
             'articulos.*.cantidad_recibida'  => 'required|integer|min:0',
@@ -88,6 +89,7 @@ class RecepcionAlmacenController extends Controller
             ArticuloRecepcion::create([
                 'recepcion_almacen_id'        => $recepcion->id,
                 'articulo_orden_compra_id'     => $art['articulo_orden_compra_id'] ?? null,
+                'nombre'                       => $art['nombre'],
                 'descripcion'                  => $art['descripcion'],
                 'cantidad_ordenada'            => (int) $art['cantidad_ordenada'],
                 'cantidad_recibida'            => (int) $art['cantidad_recibida'],
@@ -137,7 +139,7 @@ class RecepcionAlmacenController extends Controller
             $artOC  = $art->articulo_orden_compra_id
                 ? ArticuloOrdenCompra::find($art->articulo_orden_compra_id)
                 : null;
-            $nombre = ($artOC?->nombre) ?: $art->descripcion;
+            $nombre = $art->nombre ?: ($artOC?->nombre ?: $art->descripcion);
 
             $item = Inventario::firstOrCreate(
                 ['nombre' => $nombre],

@@ -26,12 +26,6 @@
   </div>
 </div>
 
-@if(session('success'))
-<div class="alert alert-success alert-dismissible fade show shadow-sm border-0" role="alert" style="border-left: 4px solid var(--mk-success) !important; background: rgba(25,135,84,0.05);">
-  <i class="fas fa-check-circle me-2 text-success"></i>{{ session('success') }}
-  <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-</div>
-@endif
 
 <!-- Catalog Table -->
 <div class="content-card">

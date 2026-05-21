@@ -45,18 +45,6 @@ tr:hover .act-row { opacity: 1; }
   </div>
 </div>
 
-@if(session('success'))
-<div class="alert alert-success alert-dismissible fade show mb-3">
-  <i class="fas fa-check-circle me-2"></i>{{ session('success') }}
-  <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-</div>
-@endif
-@if(session('error'))
-<div class="alert alert-danger alert-dismissible fade show mb-3">
-  <i class="fas fa-exclamation-triangle me-2"></i>{{ session('error') }}
-  <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-</div>
-@endif
 
 <div class="content-card animate-in">
   <div class="card-body p-0">

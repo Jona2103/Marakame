@@ -23,9 +23,6 @@
   </div>
 </div>
 
-@if(session('success'))
-<div class="alert alert-success mb-3">{{ session('success') }}</div>
-@endif
 
 {{-- Filtros ────────────────────────────────────────────────────── --}}
 <div class="content-card mb-3">

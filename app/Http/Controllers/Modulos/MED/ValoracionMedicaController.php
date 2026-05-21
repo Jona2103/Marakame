@@ -115,7 +115,7 @@ class ValoracionMedicaController extends Controller
             'tratamiento_sugerido'   => 'nullable|string',
             'observaciones'          => 'nullable|string',
             'apto'                   => 'nullable|in:1,0',
-            'birth_date'             => 'nullable|date|before_or_equal:' . now()->subYears(18)->toDateString(),
+            'birth_date'             => 'nullable|date|before_or_equal:' . now()->subYears(14)->toDateString(),
         ]);
 
         $idAspirante = $validated['id_aspirante'];

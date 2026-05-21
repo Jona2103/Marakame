@@ -21,19 +21,7 @@
   @endcanWrite
 </div>
 
-@if(session('success'))
-<div class="alert alert-success alert-dismissible fade show shadow-sm border-0" role="alert" style="border-left: 4px solid var(--mk-success) !important; background: rgba(25,135,84,0.05);">
-  <i class="fas fa-check-circle me-2 text-success"></i>{{ session('success') }}
-  <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-</div>
-@endif
 
-@if(session('error'))
-<div class="alert alert-danger alert-dismissible fade show shadow-sm border-0" role="alert" style="border-left: 4px solid var(--mk-danger) !important; background: rgba(220,53,69,0.05);">
-  <i class="fas fa-exclamation-circle me-2 text-danger"></i>{{ session('error') }}
-  <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-</div>
-@endif
 
 <div class="row g-4">
   <!-- Left Column: Stats & Actions -->

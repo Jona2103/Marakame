@@ -23,9 +23,6 @@
   </div>
 </div>
 
-@if(session('success'))
-<div class="alert alert-success mb-3">{{ session('success') }}</div>
-@endif
 
 <div class="content-card mb-3">
   <div class="mk-section-header"><span class="mk-dot"></span>Paciente valorado</div>

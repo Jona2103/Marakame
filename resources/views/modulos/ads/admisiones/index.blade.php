@@ -229,7 +229,7 @@ $etapas = [
        fecha: '{{ $fechaDiaReq }}',
        desde: '{{ $fechaDesdeReq }}',
        hasta: '{{ $fechaHastaReq }}',
-       hoy:   new Date().toISOString().slice(0,10),
+       hoy: '{{ now()->format("Y-m-d") }}',
      }">
   <div class="card-body py-3">
     <form method="GET" action="{{ route('ADS.Admisiones.index') }}"

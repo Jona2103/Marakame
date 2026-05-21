@@ -128,7 +128,7 @@ function filtroFechas() {
         fecha: '',
         desde: '',
         hasta: '',
-        hoy: new Date().toISOString().slice(0, 10),
+        hoy: '{{ now()->format("Y-m-d") }}',
         visibleCount: {{ $facturas->count() }},
 
         init() {

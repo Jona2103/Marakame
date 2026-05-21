@@ -82,6 +82,10 @@
                   </small>
                 </label>
               </div>
+              <div id="justificadaSelfWarning" class="alert alert-warning mt-2 mb-0" style="display:none;font-size:12px;padding:8px 12px;">
+                <i class="fas fa-exclamation-triangle me-1"></i>
+                No puedes justificar tu propia incidencia. Otro responsable de RH debe hacerlo.
+              </div>
             </div>
 
           </div>
@@ -129,5 +133,34 @@
     </div>
   </div>
 </div>
+
+@push('scripts')
+<script>
+(function() {
+  const MI_PERSONAL_ID = @json(auth()->user()->personal?->id);
+  if (!MI_PERSONAL_ID) return;
+
+  const selEmpleado = document.querySelector('select[name="personal_id"]');
+  const sw          = document.getElementById('justificadaSwitch');
+  const warn        = document.getElementById('justificadaSelfWarning');
+  if (!selEmpleado || !sw || !warn) return;
+
+  function sync() {
+    const esYo = String(selEmpleado.value) === String(MI_PERSONAL_ID);
+    if (esYo) {
+      sw.checked  = false;
+      sw.disabled = true;
+      warn.style.display = 'block';
+    } else {
+      sw.disabled = false;
+      warn.style.display = 'none';
+    }
+  }
+
+  selEmpleado.addEventListener('change', sync);
+  sync();
+})();
+</script>
+@endpush
 
 @endsection

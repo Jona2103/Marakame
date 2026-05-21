@@ -24,9 +24,6 @@
   </div>
 </div>
 
-@if(session('success'))
-<div class="alert alert-success mb-3">{{ session('success') }}</div>
-@endif
 
 {{-- ── Activos (sin filtro de fecha: son pacientes actuales) ── --}}
 <div class="content-card mb-4">
@@ -236,7 +233,7 @@ function filtroDetoxCompletados() {
         fecha: '',
         desde: '',
         hasta: '',
-        hoy: new Date().toISOString().slice(0, 10),
+        hoy: '{{ now()->format("Y-m-d") }}',
         visibleCount: {{ $completados->count() }},
 
         init() {

@@ -26,20 +26,46 @@
             {{-- Requisición --}}
             <div class="col-md-6">
               <label class="form-label">Requisición Aprobada *</label>
+              @php
+                // Mapa descripcion (lowercase) → nombre del suministro, para resolver nombres
+                // cuando la requisición no capturó nombre_producto ni suministro_id.
+                $catalogoNombrePorDesc = collect($suministrosCatalogo)
+                    ->mapWithKeys(fn($s) => [strtolower(trim($s['nombre'])) => $s['nombre']])
+                    ->toArray();
+
+                $resolverNombre = function ($art) use ($catalogoNombrePorDesc) {
+                    if (!empty($art->nombre_producto)) return $art->nombre_producto;
+                    if ($art->suministro?->nombre) return $art->suministro->nombre;
+
+                    $descLower = strtolower(trim($art->descripcion ?? ''));
+                    if (isset($catalogoNombrePorDesc[$descLower])) {
+                        return $catalogoNombrePorDesc[$descLower];
+                    }
+                    foreach ($catalogoNombrePorDesc as $key => $nombre) {
+                        if ($descLower !== '' && (str_contains($key, $descLower) || str_contains($descLower, $key))) {
+                            return $nombre;
+                        }
+                    }
+                    return $art->descripcion ?: '';
+                };
+              @endphp
               <select name="requisicion_id" class="form-select @error('requisicion_id') is-invalid @enderror" required id="selRequisicion">
                 <option value="">Seleccionar...</option>
                 @foreach($requisiciones as $req)
                   @php
-                    $articulosData = $req->articulos->map(fn($art) => [
-                        'id'                  => $art->id,
-                        'nombre_producto'     => $art->nombre_producto,
-                        'descripcion'         => $art->descripcion,
-                        'unidad'              => $art->unidad,
-                        'cantidad_solicitada' => $art->cantidad_solicitada,
-                        'cantidad_aprobada'   => $art->cantidad_aprobada,
-                        'suministro_id'       => $art->suministro_id,
-                        'proveedor_ids'       => $art->suministro?->proveedores->pluck('id')->toArray() ?? [],
-                    ]);
+                    $articulosData = $req->articulos
+                        ->where('estatus_articulo', '!=', 'rechazado')
+                        ->values()
+                        ->map(fn($art) => [
+                            'id'                  => $art->id,
+                            'nombre_producto'     => $resolverNombre($art),
+                            'descripcion'         => $art->descripcion,
+                            'unidad'              => $art->unidad,
+                            'cantidad_solicitada' => $art->cantidad_solicitada,
+                            'cantidad_aprobada'   => $art->cantidad_aprobada,
+                            'suministro_id'       => $art->suministro_id,
+                            'proveedor_ids'       => $art->suministro?->proveedores->pluck('id')->toArray() ?? [],
+                        ]);
                   @endphp
                   <option value="{{ $req->id }}"
                     {{ old('requisicion_id', request('requisicion_id')) == $req->id ? 'selected' : '' }}
@@ -128,7 +154,7 @@
           <table class="table mk-table mb-0">
             <thead>
               <tr>
-                <th>Descripción *</th>
+                <th>Artículo *</th>
                 <th style="width:90px;">Unidad *</th>
                 <th style="width:90px;">Cant. *</th>
                 <th style="width:140px;">Precio Unit. *</th>
@@ -455,19 +481,21 @@ function refrescarTabla() {
       var provNom  = provData ? provData.nombre : '';
       var provRfc  = provData ? (provData.rfc || '') : '';
 
+      var roIfReq    = art.manual ? '' : 'readonly';
+      var bgIfReq    = art.manual ? '' : ' bg-light';
+
       tbody.insertAdjacentHTML('beforeend',
         '<tr class="fila-art" data-art-id="' + art.id + '" data-prov-key="' + provKey + '" data-suministro-id="' + (art.suministro_id || '') + '">' +
           '<td>' +
             '<input type="hidden" name="articulos[' + idxGlobal + '][articulo_requisicion_id]" value="' + (art.art_req_id || '') + '">' +
-            '<input type="hidden" name="articulos[' + idxGlobal + '][nombre]"           value="' + escHtml(art.nombre || '') + '">' +
             '<input type="hidden" name="articulos[' + idxGlobal + '][proveedor_id]"     value="' + provId + '">' +
             '<input type="hidden" name="articulos[' + idxGlobal + '][proveedor_nombre]" value="' + escHtml(provNom) + '">' +
             '<input type="hidden" name="articulos[' + idxGlobal + '][proveedor_rfc]"    value="' + escHtml(provRfc) + '">' +
-            (art.nombre ? '<small class="text-muted d-block mb-1">' + escHtml(art.nombre) + '</small>' : '') +
-            '<input type="text" name="articulos[' + idxGlobal + '][descripcion]" class="form-control form-control-sm desc" value="' + escHtml(art.descripcion) + '" ' + (art.manual ? '' : 'readonly') + ' required>' +
+            '<input type="text" name="articulos[' + idxGlobal + '][nombre]" class="form-control form-control-sm nombre' + bgIfReq + '" value="' + escHtml(art.nombre || '') + '" ' + roIfReq + ' placeholder="Nombre del artículo">' +
+            '<input type="hidden" name="articulos[' + idxGlobal + '][descripcion]" class="desc" value="' + escHtml(art.descripcion || art.nombre || '') + '">' +
           '</td>' +
-          '<td><input type="text" name="articulos[' + idxGlobal + '][unidad]" class="form-control form-control-sm unidad" value="' + escHtml(art.unidad) + '" ' + (art.manual ? '' : 'readonly') + ' required></td>' +
-          '<td><input type="number" name="articulos[' + idxGlobal + '][cantidad]" class="form-control form-control-sm cant" min="1" value="' + art.cantidad + '" required></td>' +
+          '<td><input type="text" name="articulos[' + idxGlobal + '][unidad]" class="form-control form-control-sm unidad' + bgIfReq + '" value="' + escHtml(art.unidad) + '" ' + roIfReq + ' required></td>' +
+          '<td><input type="number" name="articulos[' + idxGlobal + '][cantidad]" class="form-control form-control-sm cant' + bgIfReq + '" min="1" value="' + art.cantidad + '" ' + roIfReq + ' required></td>' +
           '<td>' +
             '<div class="input-group input-group-sm">' +
               '<span class="input-group-text">$</span>' +
@@ -596,8 +624,11 @@ document.getElementById('articulosBody').addEventListener('input', function(e) {
     art.precio = parseFloat(e.target.value) || 0;
     actualizarSubtotalDeFila(tr, art);
     recalcularTotal();
-  } else if (e.target.classList.contains('desc')) {
+  } else if (e.target.classList.contains('nombre')) {
+    art.nombre = e.target.value;
     art.descripcion = e.target.value;
+    var descHidden = tr.querySelector('.desc');
+    if (descHidden) descHidden.value = e.target.value;
     // Si es manual y aún no tiene proveedor, intentar derivar suministro_id y reasignar
     if (art.manual && !art.prov_key) {
       var sumId = derivarSuministroId(e.target.value);

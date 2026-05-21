@@ -13,8 +13,6 @@
   </div>
 </div>
 
-@if(session('success'))<div class="alert alert-success d-print-none">{{ session('success') }}</div>@endif
-@if(session('error'))<div class="alert alert-danger d-print-none">{{ session('error') }}</div>@endif
 
 {{-- Timeline flujo nómina --}}
 <div class="content-card mb-3 d-print-none">

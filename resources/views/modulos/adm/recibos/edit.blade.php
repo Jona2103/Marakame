@@ -37,7 +37,12 @@
               <input type="text" name="rfc_pagador" class="form-control" value="{{ old('rfc_pagador', $receipt->rfc_pagador) }}" maxlength="13" style="text-transform:uppercase;">
             </div>
             <div class="col-md-5"><label class="form-label">Teléfono</label>
-              <input type="tel" name="telefono_pagador" class="form-control" value="{{ old('telefono_pagador', $receipt->telefono_pagador) }}" maxlength="15">
+              <input type="tel" name="telefono_pagador" class="form-control only-digits"
+                value="{{ old('telefono_pagador', $receipt->telefono_pagador) }}"
+                pattern="[0-9]{10}" maxlength="10" inputmode="numeric"
+                title="Debe contener exactamente 10 dígitos numéricos"
+                placeholder="10 dígitos"
+                oninput="this.value = this.value.replace(/\D/g, '').slice(0, 10);">
             </div>
           </div>
         </div>
