@@ -50,7 +50,7 @@ class ReciboController extends Controller
             'direccion_pagador'       => 'nullable|string|max:255',
             'cp_pagador'              => 'nullable|string|max:5',
             'rfc_pagador'             => 'nullable|string|max:13',
-            'telefono_pagador'        => 'nullable|string|max:15',
+            'telefono_pagador'        => ['nullable', 'string', 'regex:/^[0-9]{10}$/'],
             'clave_paciente'          => 'nullable|string|max:20',
             'tipo_pago'               => 'required|in:tratamiento,programa_familiar,ambos',
             'monto_tratamiento'       => 'nullable|numeric|min:0',
@@ -65,6 +65,8 @@ class ReciboController extends Controller
             'firma_pagador'           => 'boolean',
             'firma_receptor'          => 'boolean',
             'notes'                   => 'nullable|string',
+        ], [
+            'telefono_pagador.regex' => 'El teléfono debe contener exactamente 10 dígitos numéricos.',
         ]);
 
         $user = $request->user();
@@ -113,7 +115,7 @@ class ReciboController extends Controller
             'direccion_pagador'       => 'nullable|string|max:255',
             'cp_pagador'              => 'nullable|string|max:5',
             'rfc_pagador'             => 'nullable|string|max:13',
-            'telefono_pagador'        => 'nullable|string|max:15',
+            'telefono_pagador'        => ['nullable', 'string', 'regex:/^[0-9]{10}$/'],
             'tipo_pago'               => 'nullable|in:tratamiento,programa_familiar,ambos',
             'monto_tratamiento'       => 'nullable|numeric|min:0',
             'monto_programa_familiar' => 'nullable|numeric|min:0',
@@ -127,6 +129,8 @@ class ReciboController extends Controller
             'fecha_deposito_banco'    => 'nullable|date',
             'referencia_deposito_banco'=> 'nullable|string|max:100',
             'notes'                   => 'nullable|string',
+        ], [
+            'telefono_pagador.regex' => 'El teléfono debe contener exactamente 10 dígitos numéricos.',
         ]);
 
         $validated['firma_pagador']  = $request->boolean('firma_pagador');

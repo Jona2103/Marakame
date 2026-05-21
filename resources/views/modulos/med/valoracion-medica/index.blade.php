@@ -23,9 +23,6 @@
   </div>
 </div>
 
-@if(session('success'))
-<div class="alert alert-success mb-3">{{ session('success') }}</div>
-@endif
 
 {{-- Alpine envuelve filtro + tabla para estado compartido --}}
 <div x-data="filtroValoraciones()" x-init="init()">
@@ -218,7 +215,7 @@ function filtroValoraciones() {
         desde: '',
         hasta: '',
         filtroApto: 'todos',
-        hoy: new Date().toISOString().slice(0, 10),
+        hoy: '{{ now()->format("Y-m-d") }}',
         visibleCount: {{ $valoraciones->count() }},
 
         init() {
@@ -228,14 +225,15 @@ function filtroValoraciones() {
         },
 
         visible(fechaFila, aptoFila) {
+            const f = String(fechaFila).trim().slice(0, 10);
             let pasaFecha;
             switch (this.modo) {
-                case 'hoy':   pasaFecha = fechaFila === this.hoy; break;
-                case 'dia':   pasaFecha = this.fecha ? fechaFila === this.fecha : true; break;
+                case 'hoy':   pasaFecha = f === this.hoy; break;
+                case 'dia':   pasaFecha = this.fecha ? f === this.fecha : true; break;
                 case 'rango':
                     pasaFecha = (!this.desde || !this.hasta)
                         ? true
-                        : fechaFila >= this.desde && fechaFila <= this.hasta;
+                        : f >= this.desde && f <= this.hasta;
                     break;
                 default: pasaFecha = true;
             }

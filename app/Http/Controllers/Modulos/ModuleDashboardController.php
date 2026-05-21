@@ -41,9 +41,14 @@ class ModuleDashboardController extends Controller
             ->where('fecha_hora', '>', $now)
             ->orderBy('fecha_hora')
             ->first();
-        $proximaCitaLabel = $proximaCita
-            ? $proximaCita->fecha_hora->format('H:i') . ' · ' . ucfirst($proximaCita->tipo ?? 'Cita')
-            : null;
+        $proximaCitaLabel = null;
+        if ($proximaCita) {
+            $tipos = is_array($proximaCita->tipo) ? $proximaCita->tipo : [$proximaCita->tipo];
+            $tipos = array_filter($tipos);
+            $primerTipo = $tipos[0] ?? 'Cita';
+            $tipoLabel  = ucfirst(str_replace('_', ' ', $primerTipo));
+            $proximaCitaLabel = $proximaCita->fecha_hora->format('H:i') . ' · ' . $tipoLabel;
+        }
 
         $voluntarios    = Admission::where('admission_type', 'voluntary')
             ->whereBetween('admission_date', [$startOfMonth, $endOfMonth])->count();

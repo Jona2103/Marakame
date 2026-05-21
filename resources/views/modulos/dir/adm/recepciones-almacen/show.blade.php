@@ -13,7 +13,6 @@
   </div>
 </div>
 
-@if(session('success'))<div class="alert alert-success d-print-none">{{ session('success') }}</div>@endif
 
 @if(!$recepcionAlmacen->coincide_orden_compra)
 <div class="gate-warning d-print-none">

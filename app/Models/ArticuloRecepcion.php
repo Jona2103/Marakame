@@ -10,7 +10,7 @@ class ArticuloRecepcion extends Model
 
     protected $fillable = [
         'recepcion_almacen_id', 'articulo_orden_compra_id', 'inventario_id',
-        'descripcion', 'cantidad_ordenada', 'cantidad_recibida', 'unidad',
+        'nombre', 'descripcion', 'cantidad_ordenada', 'cantidad_recibida', 'unidad',
         'fecha_caducidad', 'aceptado', 'nota_rechazo',
         'tipo_devolucion', 'devolucion_en',
     ];

@@ -17,9 +17,6 @@
   </div>
 </div>
 
-@if(session('success'))
-<div class="alert alert-success alert-dismissible fade show"><i class="fas fa-check-circle me-2"></i>{{ session('success') }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
-@endif
 
 <div class="content-card">
   <div class="card-header d-flex justify-content-between align-items-center py-3 px-4">

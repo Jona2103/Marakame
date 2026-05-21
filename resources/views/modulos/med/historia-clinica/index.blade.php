@@ -23,9 +23,6 @@
   </div>
 </div>
 
-@if(session('success'))
-<div class="alert alert-success mb-3">{{ session('success') }}</div>
-@endif
 
 <div x-data="filtroFechas()" x-init="init()">
 
@@ -180,7 +177,7 @@ function filtroFechas() {
         fecha: '',
         desde: '',
         hasta: '',
-        hoy: new Date().toISOString().slice(0, 10),
+        hoy: '{{ now()->format("Y-m-d") }}',
         visibleCount: {{ $historias->count() }},
 
         init() {

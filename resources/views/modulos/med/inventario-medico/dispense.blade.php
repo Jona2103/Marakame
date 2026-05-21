@@ -27,9 +27,6 @@
 </div>
 @endif
 
-@if(session('error'))
-<div class="alert alert-danger mb-3">{{ session('error') }}</div>
-@endif
 
 <form method="POST" action="{{ route('MED.InventarioMedico.dispense.store') }}">
 @csrf

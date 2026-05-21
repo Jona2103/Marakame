@@ -19,9 +19,6 @@
   </div>
 </div>
 
-@if(session('success'))
-  <div class="alert alert-success d-print-none">{{ session('success') }}</div>
-@endif
 
 <div class="doc-preview">
   <div class="doc-header">

@@ -37,16 +37,6 @@
   </div>
 </div>
 
-@if(session('success'))
-  <div class="alert alert-success" style="border-radius:10px;font-size:13px;">
-    <i class="fas fa-check-circle me-2"></i>{{ session('success') }}
-  </div>
-@endif
-@if(session('error'))
-  <div class="alert alert-danger" style="border-radius:10px;font-size:13px;">
-    <i class="fas fa-exclamation-circle me-2"></i>{{ session('error') }}
-  </div>
-@endif
 
 <div class="row g-3">
   {{-- Columna izquierda: datos --}}

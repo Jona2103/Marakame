@@ -23,12 +23,6 @@
   </div>
 </div>
 
-@if(session('success'))
-<div class="alert alert-success alert-dismissible fade show">
-  {{ session('success') }}
-  <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-</div>
-@endif
 
 {{-- Filtros por estatus --}}
 <div class="mb-3 d-flex gap-2 flex-wrap">
