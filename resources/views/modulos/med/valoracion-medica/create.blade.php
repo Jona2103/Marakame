@@ -182,15 +182,25 @@
             @endforeach
           </select>
         </div>
-        <div class="col-md-4">
-          <label class="mk-label">Originario</label>
-          <input type="text" name="originario" class="form-control" maxlength="100"
-            placeholder="Ciudad / Estado" value="{{ old('originario') }}">
+        <div class="col-md-2">
+          <label class="mk-label">Ciudad de origen</label>
+          <input type="text" name="originario_ciudad" class="form-control" maxlength="100"
+            placeholder="Ciudad" value="{{ old('originario_ciudad') }}">
         </div>
-        <div class="col-md-4">
-          <label class="mk-label">Residente</label>
-          <input type="text" name="residente" class="form-control" maxlength="100"
-            placeholder="Ciudad / Estado" value="{{ old('residente') }}">
+        <div class="col-md-2">
+          <label class="mk-label">Estado de origen</label>
+          <input type="text" name="originario_estado" class="form-control" maxlength="100"
+            placeholder="Estado" value="{{ old('originario_estado') }}">
+        </div>
+        <div class="col-md-2">
+          <label class="mk-label">Ciudad de residencia</label>
+          <input type="text" name="residente_ciudad" class="form-control" maxlength="100"
+            placeholder="Ciudad" value="{{ old('residente_ciudad') }}">
+        </div>
+        <div class="col-md-2">
+          <label class="mk-label">Estado de residencia</label>
+          <input type="text" name="residente_estado" class="form-control" maxlength="100"
+            placeholder="Estado" value="{{ old('residente_estado') }}">
         </div>
         <div class="col-md-4">
           <label class="mk-label">Ocupación</label>
@@ -553,15 +563,27 @@ document.addEventListener('DOMContentLoaded', function () {
     setSelectValue('escolaridad',  opt.dataset.escolaridad);
     setInputValue('ocupacion',     opt.dataset.ocupacion);
 
-    const residenteVal = (opt.dataset.ciudad || opt.dataset.estado)
-      ? [opt.dataset.ciudad, opt.dataset.estado].filter(Boolean).join(', ')
-      : opt.dataset.residente;
-    setInputValue('residente', residenteVal);
+    let resCiudad = opt.dataset.ciudad || '';
+    let resEstado = opt.dataset.estado || '';
+    if (!resCiudad && !resEstado && opt.dataset.residente) {
+      const parts = opt.dataset.residente.split(/[,|\/|-]/);
+      resCiudad = (parts[0] || '').trim();
+      resEstado = (parts[1] || '').trim();
+      if (!resEstado) resCiudad = opt.dataset.residente.trim();
+    }
+    setInputValue('residente_ciudad', resCiudad);
+    setInputValue('residente_estado', resEstado);
 
-    const originarioVal = (opt.dataset.originarioCiudad || opt.dataset.originarioEstado)
-      ? [opt.dataset.originarioCiudad, opt.dataset.originarioEstado].filter(Boolean).join(', ')
-      : opt.dataset.originario;
-    setInputValue('originario', originarioVal);
+    let origCiudad = opt.dataset.originarioCiudad || '';
+    let origEstado = opt.dataset.originarioEstado || '';
+    if (!origCiudad && !origEstado && opt.dataset.originario) {
+      const parts = opt.dataset.originario.split(/[,|\/|-]/);
+      origCiudad = (parts[0] || '').trim();
+      origEstado = (parts[1] || '').trim();
+      if (!origEstado) origCiudad = opt.dataset.originario.trim();
+    }
+    setInputValue('originario_ciudad', origCiudad);
+    setInputValue('originario_estado', origEstado);
   });
 
   // Disparar si hay aspirante pre-seleccionado

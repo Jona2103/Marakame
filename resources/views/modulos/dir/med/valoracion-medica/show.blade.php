@@ -61,8 +61,26 @@
       <div class="col-md-2"><span class="mk-label">Sexo</span><div>{{ $valoracion_medica->sexo ?? '—' }}</div></div>
       <div class="col-md-2"><span class="mk-label">Estado civil</span><div>{{ $valoracion_medica->estado_civil ?? '—' }}</div></div>
       <div class="col-md-2"><span class="mk-label">Escolaridad</span><div>{{ $valoracion_medica->escolaridad ?? '—' }}</div></div>
-      <div class="col-md-2"><span class="mk-label">Originario</span><div>{{ $valoracion_medica->originario ?? '—' }}</div></div>
-      <div class="col-md-2"><span class="mk-label">Residente</span><div>{{ $valoracion_medica->residente ?? '—' }}</div></div>
+      <div class="col-md-2">
+        <span class="mk-label">Originario</span>
+        <div>
+          @if(!empty($valoracion_medica->originario_ciudad) || !empty($valoracion_medica->originario_estado))
+            {{ trim(implode(', ', array_filter([$valoracion_medica->originario_ciudad ?? '', $valoracion_medica->originario_estado ?? '']))) }}
+          @else
+            {{ $valoracion_medica->originario ?? '—' }}
+          @endif
+        </div>
+      </div>
+      <div class="col-md-2">
+        <span class="mk-label">Residente</span>
+        <div>
+          @if(!empty($valoracion_medica->residente_ciudad) || !empty($valoracion_medica->residente_estado))
+            {{ trim(implode(', ', array_filter([$valoracion_medica->residente_ciudad ?? '', $valoracion_medica->residente_estado ?? '']))) }}
+          @else
+            {{ $valoracion_medica->residente ?? '—' }}
+          @endif
+        </div>
+      </div>
     </div>
   </div>
 </div>
