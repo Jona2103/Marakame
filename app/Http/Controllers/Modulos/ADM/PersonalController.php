@@ -66,9 +66,10 @@ class PersonalController extends Controller
             'telefono'      => 'nullable|digits:10',
             'sueldo'        => 'required|numeric|min:0',
             'fecha_ingreso' => 'required|date|before_or_equal:today',
-            'rfc'           => 'nullable|string|size:13',
-            'reg_pat_imss'  => 'nullable|digits:11',
-            'activo'        => 'nullable|boolean',
+            'rfc'                => 'nullable|string|size:13',
+            'reg_pat_imss'       => 'nullable|digits:11',
+            'cedula_profesional' => 'nullable|string|max:30',
+            'activo'             => 'nullable|boolean',
         ];
 
         if ($request->boolean('crear_usuario')) {
@@ -121,9 +122,10 @@ class PersonalController extends Controller
             'telefono'      => 'nullable|digits:10',
             'sueldo'        => 'required|numeric|min:0',
             'fecha_ingreso' => 'required|date|before_or_equal:today',
-            'rfc'           => 'nullable|string|size:13',
-            'reg_pat_imss'  => 'nullable|digits:11',
-            'activo'        => 'nullable|boolean',
+            'rfc'                => 'nullable|string|size:13',
+            'reg_pat_imss'       => 'nullable|digits:11',
+            'cedula_profesional' => 'nullable|string|max:30',
+            'activo'             => 'nullable|boolean',
         ]);
 
         $validated['activo']    = $request->boolean('activo', false);
@@ -133,5 +135,22 @@ class PersonalController extends Controller
 
         return redirect()->route('ADM.Personal.show', $personal)
             ->with('success', 'Datos de personal actualizados.');
+    }
+
+    public function baja(Request $request, Personal $personal)
+    {
+        $request->validate([
+            'motivo_baja' => 'required|string|max:500',
+            'fecha_baja'  => 'required|date',
+        ]);
+
+        $personal->update(['activo' => false]);
+
+        if ($personal->id_usuario) {
+            User::where('id_usuario', $personal->id_usuario)->update(['activo' => false]);
+        }
+
+        return redirect()->route('ADM.Personal.show', $personal)
+            ->with('success', "Baja registrada para {$personal->nombre} {$personal->apellido}.");
     }
 }

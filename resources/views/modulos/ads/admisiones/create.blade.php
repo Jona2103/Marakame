@@ -34,9 +34,9 @@
 </div>
 @php
   $seccionConError = 's1';
-  if ($errors->hasAny(['fecha','hora','quien_atendio','f_referencia','solicitante_nombre','solicitante_celular','solicitante_tel_casa','solicitante_direccion','solicitante_lugar','solicitante_ocupacion'])) {
+  if ($errors->hasAny(['fecha','hora','quien_atendio','f_referencia','solicitante_nombre','solicitante_celular','solicitante_tel_casa','solicitante_direccion','solicitante_ciudad','solicitante_estado','solicitante_ocupacion'])) {
       $seccionConError = 's1';
-  } elseif ($errors->hasAny(['paciente_nombre','paciente_edad','estado_civil','tel_contacto','escolaridad','ocupacion','hijos'])) {
+  } elseif ($errors->hasAny(['paciente_nombre','paciente_edad','estado_civil','tel_contacto','escolaridad','ocupacion','hijos','origen_ciudad','origen_estado'])) {
       $seccionConError = 's2';
   } elseif ($errors->hasAny(['sustancias','dispuesto_internarse','conclusion_intervencion'])) {
       $seccionConError = 's3';
@@ -192,11 +192,18 @@
             value="{{ old('solicitante_nombre', $dbSol->nombre ?? '') }}">
         </div>
 
-        <div class="col-md-6">
-          <label class="mk-label">Lugar</label>
-          <input type="text" name="solicitante_lugar" class="form-control"
-            placeholder="Ciudad / Estado"
-            value="{{ old('solicitante_lugar', $dbSol->lugar ?? '') }}">
+        <div class="col-md-3">
+          <label class="mk-label">Ciudad</label>
+          <input type="text" name="solicitante_ciudad" class="form-control"
+            placeholder="Ciudad"
+            value="{{ old('solicitante_ciudad', $dbSol->ciudad ?? '') }}">
+        </div>
+
+        <div class="col-md-3">
+          <label class="mk-label">Estado</label>
+          <input type="text" name="solicitante_estado" class="form-control"
+            placeholder="Estado"
+            value="{{ old('solicitante_estado', $dbSol->estado ?? '') }}">
         </div>
 
         <div class="col-md-5">
@@ -284,8 +291,17 @@
           <input type="text" name="paciente_nombre" id="f-paciente_nombre" class="form-control" placeholder="Nombre del aspirante" required value="{{ old('paciente_nombre', $dbAsp->nombre ?? '') }}">
         </div>
         <div class="col-md-3">
-          <label class="mk-label">Edad</label>
-          <input type="number" name="paciente_edad" class="form-control" placeholder="Años" value="{{ old('paciente_edad', $dbAsp->edad ?? '') }}">
+          <label class="mk-label">Fecha de nacimiento</label>
+          <input type="date" name="paciente_fecha_nac" id="paciente_fecha_nac" class="form-control"
+            min="{{ \Carbon\Carbon::now()->subYears(120)->format('Y-m-d') }}"
+            max="{{ \Carbon\Carbon::now()->subYears(14)->format('Y-m-d') }}"
+            value="{{ old('paciente_fecha_nac', $dbAsp->fecha_nac ?? '') }}">
+          <input type="hidden" name="paciente_edad" id="paciente_edad"
+            value="{{ old('paciente_edad', $dbAsp->edad ?? '') }}">
+          <div id="paciente_edad_display" style="font-size:11px;color:#6B5555;margin-top:3px;display:none;">
+            Edad: <strong id="paciente_edad_val"></strong> años
+          </div>
+          <div id="paciente_edad_error" style="font-size:11px;color:#dc3545;margin-top:3px;display:none;"></div>
         </div>
         <div class="col-md-3">
           <label class="mk-label">Hijos</label>
@@ -318,13 +334,17 @@
             @endforeach
           </select>
         </div>
-        <div class="col-md-6">
+        <div class="col-md-5">
           <label class="mk-label">Dirección</label>
           <input type="text" name="paciente_direccion" class="form-control" placeholder="Calle y número" value="{{ old('paciente_direccion', $dbAsp->direccion ?? '') }}">
         </div>
-        <div class="col-md-3">
-          <label class="mk-label">Origen</label>
-          <input type="text" name="origen" class="form-control" placeholder="Ciudad / Estado" value="{{ old('origen', $dbAsp->origen ?? '') }}">
+        <div class="col-md-2">
+          <label class="mk-label">Ciudad de origen</label>
+          <input type="text" name="origen_ciudad" class="form-control" placeholder="Ciudad" value="{{ old('origen_ciudad', $dbAsp->origen_ciudad ?? '') }}">
+        </div>
+        <div class="col-md-2">
+          <label class="mk-label">Estado de origen</label>
+          <input type="text" name="origen_estado" class="form-control" placeholder="Estado" value="{{ old('origen_estado', $dbAsp->origen_estado ?? '') }}">
         </div>
         <div class="col-md-3">
           <label class="mk-label">Ocupación</label>
@@ -599,7 +619,7 @@
       ← Anterior
     </button>
 
-    <button type="submit" class="btn btn-success">
+    <button type="submit" class="btn btn-primary-mk">
       {{ $editMode ? 'Actualizar registro' : 'Guardar registro' }}
     </button>
 
@@ -669,6 +689,10 @@
     background: var(--mk-primary) !important;
     color: #fff !important;
     font-weight: 500 !important;
+  }
+  .step-btn.visited:not(.active) {
+    background: rgba(139,26,43,.06) !important;
+    color: var(--mk-primary) !important;
   }
   .step-btn-disabled {
     opacity: 0.55;
@@ -740,20 +764,31 @@ document.addEventListener('DOMContentLoaded', function () {
     return errors;
   }
 
+  // ── Visited step tracking ───────────────────────────────────
+  const visitedSteps = new Set(['s1']);
+
   // ── Navegación entre pasos ──────────────────────────────────
   function showSection(id, fromNav) {
-    // Si se navega hacia adelante con btn-next, validar sección actual
-    // fromNav = true significa clic directo en tab (se permite sin validación estricta salvo s4 warning)
+    visitedSteps.add(id);
     document.querySelectorAll('.form-section').forEach(s => s.classList.add('d-none'));
     document.querySelectorAll('.step-btn').forEach(b => {
+      const target = b.dataset.target;
       b.classList.remove('active');
-      b.style.background = b.dataset.target === 's5' ? '#f0f0f0' : '#fff';
-      b.style.color      = b.dataset.target === 's5' ? '#aaa' : '#6B5555';
+      if (visitedSteps.has(target) && target !== id) {
+        b.classList.add('visited');
+        b.style.background = '';
+        b.style.color      = '';
+      } else if (!visitedSteps.has(target)) {
+        b.classList.remove('visited');
+        b.style.background = target === 's5' ? '#f0f0f0' : '#fff';
+        b.style.color      = target === 's5' ? '#aaa' : '#6B5555';
+      }
       b.style.fontWeight = '400';
     });
     document.getElementById(id)?.classList.remove('d-none');
     const btn = document.querySelector(`.step-btn[data-target="${id}"]`);
     if (btn) {
+      btn.classList.remove('visited');
       btn.classList.add('active');
       btn.style.background = 'var(--mk-primary)';
       btn.style.color = '#fff';
@@ -915,6 +950,53 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
+  // ── Fecha de nacimiento prospecto → edad automática ───────────
+  (function () {
+    const fechaInput   = document.getElementById('paciente_fecha_nac');
+    const edadHidden   = document.getElementById('paciente_edad');
+    const edadDisplay  = document.getElementById('paciente_edad_display');
+    const edadVal      = document.getElementById('paciente_edad_val');
+    const errorEl      = document.getElementById('paciente_edad_error');
+
+    function calcularEdad(fechaNac) {
+      if (!fechaNac) return null;
+      const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+      const nac = new Date(fechaNac + 'T00:00:00');
+      if (nac > hoy) return NaN;
+      let edad = hoy.getFullYear() - nac.getFullYear();
+      const m  = hoy.getMonth() - nac.getMonth();
+      if (m < 0 || (m === 0 && hoy.getDate() < nac.getDate())) edad--;
+      return edad;
+    }
+
+    function actualizarEdad() {
+      if (!fechaInput) return;
+      const edad = calcularEdad(fechaInput.value);
+      if (edad === null) {
+        if (edadHidden)  edadHidden.value = '';
+        if (edadDisplay) edadDisplay.style.display = 'none';
+        if (errorEl)     errorEl.style.display = 'none';
+        fechaInput.setCustomValidity('');
+        return;
+      }
+
+      let msg = '';
+      if (isNaN(edad))     msg = 'La fecha de nacimiento no puede ser futura.';
+      else if (edad > 120) msg = 'Fecha de nacimiento no válida (más de 120 años).';
+      else if (edad < 14)  msg = 'El prospecto debe ser mayor de 14 años.';
+
+      const edadValida = !isNaN(edad) && edad <= 120;
+      if (edadHidden)  edadHidden.value = edadValida ? edad : '';
+      if (edadVal)     edadVal.textContent = edadValida ? edad : '';
+      if (edadDisplay) edadDisplay.style.display = edadValida ? 'block' : 'none';
+      if (errorEl)     { errorEl.textContent = msg; errorEl.style.display = msg ? 'block' : 'none'; }
+      fechaInput.setCustomValidity(msg);
+    }
+
+    fechaInput?.addEventListener('change', actualizarEdad);
+    actualizarEdad();
+  })();
+
   // ── Validación pre-envío ────────────────────────────────────
   document.getElementById('admission-form')?.addEventListener('submit', function (e) {
     const s1Errors = validateSection('s1');
@@ -970,6 +1052,22 @@ document.querySelectorAll('.only-digits').forEach(function(el) {
     e.preventDefault();
     var text = (e.clipboardData || window.clipboardData).getData('text');
     this.value = (this.value + text).replace(/[^0-9]/g, '').slice(0, this.maxLength || 999);
+  });
+});
+
+// Validación de longitud exacta en campos de teléfono (10 dígitos)
+document.querySelectorAll('input[type="tel"]').forEach(function(el) {
+  el.addEventListener('blur', function() {
+    if (el.value.length > 0 && el.value.length < 10) {
+      el.classList.add('is-invalid');
+    } else {
+      el.classList.remove('is-invalid');
+    }
+  });
+  el.addEventListener('input', function() {
+    if (el.classList.contains('is-invalid') && el.value.length === 10) {
+      el.classList.remove('is-invalid');
+    }
   });
 });
 </script>

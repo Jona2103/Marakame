@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Modulos\ADM;
 use App\Http\Controllers\Controller;
 use App\Models\ArticuloRequisicion;
 use App\Models\Suministro;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class SuministroController extends Controller
@@ -42,15 +43,14 @@ class SuministroController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'clave'             => 'required|string|max:30|unique:suministros,clave',
             'nombre'            => 'required|string|max:255',
             'descripcion'       => 'nullable|string',
-            'categoria'         => 'required|string|max:100',
+            'categoria'         => 'required|string|in:' . implode(',', Suministro::CATEGORIAS),
             'unidad'            => 'required|string|max:50',
             'precio_referencia' => 'nullable|numeric|min:0',
         ]);
 
-        $validated['clave']  = strtoupper($validated['clave']);
+        $validated['clave']  = Suministro::generarClave($validated['categoria']);
         $validated['activo'] = true;
 
         Suministro::create($validated);
@@ -85,6 +85,17 @@ class SuministroController extends Controller
             ->with('success', "Artículo \"{$suministro->nombre}\" actualizado.");
     }
 
+    public function updatePrecio(Request $request, Suministro $suministro)
+    {
+        $request->validate([
+            'precio_referencia' => 'required|numeric|min:0',
+        ]);
+
+        $suministro->update(['precio_referencia' => $request->precio_referencia]);
+
+        return back()->with('success', "Precio de \"{$suministro->nombre}\" actualizado a $" . number_format((float)$request->precio_referencia, 2) . '.');
+    }
+
     public function toggleActivo(Suministro $suministro)
     {
         $suministro->update(['activo' => !$suministro->activo]);
@@ -92,6 +103,54 @@ class SuministroController extends Controller
         $accion = $suministro->activo ? 'activado' : 'desactivado';
 
         return back()->with('success', "Artículo \"{$suministro->nombre}\" {$accion}.");
+    }
+
+    public function quickStore(Request $request): JsonResponse
+    {
+        $user = auth()->user();
+        $autorizado = $user->hasPermission('warehouse', 'full')
+            || $user->hasPermission('clinical', 'full')
+            || $user->hasPermission('medical', 'full')
+            || $user->hasPermission('admissions', 'full');
+        abort_if(! $autorizado, 403);
+
+        $validated = $request->validate([
+            'nombre'            => ['required', 'string', 'max:255'],
+            'descripcion'       => ['nullable', 'string', 'max:1000'],
+            'categoria'         => ['required', 'string', 'in:' . implode(',', Suministro::CATEGORIAS_NO_MEDICAS)],
+            'unidad'            => ['required', 'string', 'max:50'],
+            'precio_referencia' => ['nullable', 'numeric', 'min:0'],
+        ], [
+            'nombre.required'    => 'El nombre del artículo es obligatorio.',
+            'categoria.required' => 'Selecciona una categoría.',
+            'categoria.in'       => 'La categoría no es válida para este departamento.',
+            'unidad.required'    => 'La unidad de medida es obligatoria.',
+        ]);
+
+        $suministro = Suministro::create([
+            'clave'             => Suministro::generarClave($validated['categoria']),
+            'nombre'            => $validated['nombre'],
+            'descripcion'       => $validated['descripcion'] ?? null,
+            'categoria'         => $validated['categoria'],
+            'unidad'            => $validated['unidad'],
+            'precio_referencia' => $validated['precio_referencia'] ?? null,
+            'activo'            => true,
+        ]);
+
+        return response()->json([
+            'success'    => true,
+            'suministro' => [
+                'id'                => $suministro->id,
+                'clave'             => $suministro->clave,
+                'nombre'            => $suministro->nombre,
+                'descripcion'       => $suministro->descripcion,
+                'categoria'         => $suministro->categoria,
+                'unidad'            => $suministro->unidad,
+                'precio_referencia' => $suministro->precio_referencia !== null
+                    ? (float) $suministro->precio_referencia
+                    : null,
+            ],
+        ], 201);
     }
 
     public function destroy(Suministro $suministro)

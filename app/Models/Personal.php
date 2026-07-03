@@ -26,6 +26,7 @@ class Personal extends Model
         'fecha_ingreso',
         'rfc',
         'reg_pat_imss',
+        'cedula_profesional',
         'activo',
     ];
 
@@ -58,6 +59,34 @@ class Personal extends Model
     public function rol(): BelongsTo
     {
         return $this->belongsTo(Role::class, 'rol_clave', 'clave');
+    }
+
+    public static function jefeMedicoActivo(): ?self
+    {
+        return self::where('rol_clave', 'jefe_medico')
+            ->where('activo', true)
+            ->first();
+    }
+
+    public static function jefeClinicoActivo(): ?self
+    {
+        return self::where('rol_clave', 'jefe_clinico')
+            ->where('activo', true)
+            ->first();
+    }
+
+    public static function jefaAdmisionesActiva(): ?self
+    {
+        return self::where('rol_clave', 'jefa_admisiones')
+            ->where('activo', true)
+            ->first();
+    }
+
+    public static function jefaAdministracionActiva(): ?self
+    {
+        return self::where('rol_clave', 'jefa_administracion')
+            ->where('activo', true)
+            ->first();
     }
 
     public function getRolConfigAttribute(): array

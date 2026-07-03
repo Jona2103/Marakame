@@ -15,15 +15,14 @@
         </ol>
       </nav>
     </div>
+    @canWrite
     <a href="{{ route('MED.MedicamentoControlado.create') }}" class="btn btn-primary-mk">
       <i class="fas fa-plus me-2"></i>Nuevo registro
     </a>
+    @endcanWrite
   </div>
 </div>
 
-@if(session('success'))
-<div class="alert alert-success mb-3">{{ session('success') }}</div>
-@endif
 
 {{-- Filtros ────────────────────────────────────────────────────── --}}
 <div class="content-card mb-3">

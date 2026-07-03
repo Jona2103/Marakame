@@ -18,7 +18,11 @@ class ValoracionMedica extends Model
         'edad',
         'sexo',
         'originario',
+        'originario_ciudad',
+        'originario_estado',
         'residente',
+        'residente_ciudad',
+        'residente_estado',
         'escolaridad',
         'ocupacion',
         'estado_civil',
@@ -40,6 +44,7 @@ class ValoracionMedica extends Model
         'tratamiento_sugerido',
         'observaciones',
         'apto',
+        'redireccion_clinica',
     ];
 
     protected function casts(): array

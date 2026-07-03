@@ -21,17 +21,13 @@
           <button type="submit" class="btn btn-success btn-sm"><i class="fas fa-check-circle me-1"></i>Verificar</button>
         </form>
       @endif
+      @canWrite
       <a href="{{ route('ADM.Recibos.edit', $receipt) }}" class="btn btn-outline-mk btn-sm"><i class="fas fa-pen me-1"></i>Editar</a>
+      @endcanWrite
     </div>
   </div>
 </div>
 
-@if(session('success'))
-  <div class="alert alert-success d-print-none">{{ session('success') }}</div>
-@endif
-@if(session('error'))
-  <div class="alert alert-danger d-print-none">{{ session('error') }}</div>
-@endif
 
 {{-- Recibo imprimible --}}
 <div class="doc-preview">

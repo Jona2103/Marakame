@@ -93,7 +93,13 @@
         <div class="cell lbl">Fecha de nacimiento</div>
         <div class="cell val">{{ $personaSolicitante->fecha_nac ?? '—' }}</div>
         <div class="cell lbl">Lugar de nacimiento</div>
-        <div class="cell val">{{ $personaSolicitante->lugar_nacimiento ?? '—' }}</div>
+        <div class="cell val">
+          @if(!empty($personaSolicitante->lugar_nacimiento_ciudad) || !empty($personaSolicitante->lugar_nacimiento_estado))
+            {{ trim(implode(', ', array_filter([$personaSolicitante->lugar_nacimiento_ciudad ?? '', $personaSolicitante->lugar_nacimiento_estado ?? '']))) }}
+          @else
+            {{ $personaSolicitante->lugar_nacimiento ?? '—' }}
+          @endif
+        </div>
         <div class="cell lbl">Sexo</div>
         <div class="cell val">{{ $personaSolicitante->sexo === 'M' ? 'Masculino' : ($personaSolicitante->sexo === 'F' ? 'Femenino' : '—') }}</div>
       </div>
@@ -142,7 +148,13 @@
         <div class="cell lbl">Fecha de nacimiento</div>
         <div class="cell val">{{ $personaAspirante->fecha_nac ?? '—' }}</div>
         <div class="cell lbl">Lugar de nacimiento</div>
-        <div class="cell val">{{ $personaAspirante->lugar_nacimiento ?? '—' }}</div>
+        <div class="cell val">
+          @if(!empty($personaAspirante->lugar_nacimiento_ciudad) || !empty($personaAspirante->lugar_nacimiento_estado))
+            {{ trim(implode(', ', array_filter([$personaAspirante->lugar_nacimiento_ciudad ?? '', $personaAspirante->lugar_nacimiento_estado ?? '']))) }}
+          @else
+            {{ $personaAspirante->lugar_nacimiento ?? '—' }}
+          @endif
+        </div>
         <div class="cell lbl">Sexo</div>
         <div class="cell val">{{ $personaAspirante->sexo === 'M' ? 'Masculino' : ($personaAspirante->sexo === 'F' ? 'Femenino' : '—') }}</div>
       </div>

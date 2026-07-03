@@ -24,9 +24,11 @@
           </button>
         </form>
       @endif
+      @canWrite
       <a href="{{ route('CLI.Planes.edit', ['plane' => $plan->id]) }}" class="btn btn-outline-secondary btn-sm">
         <i class="fas fa-pen me-1"></i>Editar
       </a>
+      @endcanWrite
       <a href="{{ route('CLI.Planes.pdf', ['plane' => $plan->id]) }}" target="_blank" class="btn btn-outline-danger btn-sm">
         <i class="fas fa-file-pdf me-1"></i>PDF
       </a>
@@ -148,9 +150,11 @@
             <i class="fas fa-user me-1"></i>Ver expediente
           </a>
         @endif
+        @canWrite
         <a href="{{ route('CLI.Planes.edit', ['plane' => $plan->id]) }}" class="btn btn-outline-secondary btn-sm w-100 mb-2">
           <i class="fas fa-pen me-1"></i>Editar plan
         </a>
+        @endcanWrite
         <a href="{{ route('CLI.Planes.pdf', ['plane' => $plan->id]) }}" target="_blank" class="btn btn-outline-danger btn-sm w-100">
           <i class="fas fa-file-pdf me-1"></i>Descargar PDF
         </a>

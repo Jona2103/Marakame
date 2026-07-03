@@ -13,8 +13,6 @@
   </div>
 </div>
 
-@if(session('success'))<div class="alert alert-success d-print-none">{{ session('success') }}</div>@endif
-@if(session('error'))<div class="alert alert-danger d-print-none">{{ session('error') }}</div>@endif
 
 {{-- Timeline flujo nómina --}}
 <div class="content-card mb-3 d-print-none">
@@ -110,7 +108,8 @@
   </div>
 
   <div class="col-lg-4 d-print-none">
-    {{-- Acciones por paso --}}
+    {{-- Acciones operativas — no para director --}}
+    @canWrite
     @if($nomina->estatus === 'borrador')
     <div class="content-card mb-3">
       <div class="card-body">
@@ -151,10 +150,15 @@
       </div>
     </div>
     @endif
+    @endcanWrite
 
-    @if($nomina->canAuthorizePayment())
-    <div class="content-card mb-3">
+    {{-- Autorizar Pago — exclusivo Dirección --}}
+    @if($nomina->canAuthorizePayment() && in_array(auth()->user()->personal?->rol_clave, ['director','director_admin','admin']))
+    <div class="content-card mb-3" style="border:1.5px solid var(--mk-primary);background:rgba(var(--mk-primary-rgb),.03);">
       <div class="card-body">
+        <div style="font-size:11px;font-weight:700;color:var(--mk-primary);margin-bottom:8px;letter-spacing:.3px;">
+          <i class="fas fa-signature me-1"></i> AUTORIZACIÓN DE DIRECCIÓN
+        </div>
         <form method="POST" action="{{ route('ADM.Nomina.authorizePayment', $nomina) }}">
           @csrf
           <button class="btn btn-primary-mk w-100"><i class="fas fa-check-double me-2"></i>Autorizar Pago — Dirección</button>
@@ -163,6 +167,7 @@
     </div>
     @endif
 
+    @canWrite
     @if(in_array($nomina->estatus, ['autorizado','pagado']))
     <div class="content-card mb-3">
       <div class="card-body">
@@ -173,6 +178,7 @@
       </div>
     </div>
     @endif
+    @endcanWrite
   </div>
 </div>
 @endsection

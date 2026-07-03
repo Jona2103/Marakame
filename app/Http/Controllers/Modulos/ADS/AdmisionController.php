@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Modulos\ADS;
 use App\Http\Controllers\Controller;
 use App\Models\Admission;
 use App\Models\Aviso;
+use App\Models\AvisoIngreso;
 use App\Models\Patient;
 use App\Traits\RegistraEtapaAspirante;
 use Illuminate\Http\Request;
@@ -62,6 +63,25 @@ class AdmisionController extends Controller
                   ->orWhere('psol.nombre', 'like', "%{$search}%")
                   ->orWhere('pasp.nombre', 'like', "%{$search}%");
             });
+        }
+
+        switch ($request->input('fecha_modo')) {
+            case 'hoy':
+                $query->whereDate('rl.fecha', now()->toDateString());
+                break;
+            case 'dia':
+                if ($dia = $request->input('fecha_dia')) {
+                    $query->whereDate('rl.fecha', $dia);
+                }
+                break;
+            case 'rango':
+                $desde = $request->input('fecha_desde');
+                $hasta = $request->input('fecha_hasta');
+                if ($desde && $hasta) {
+                    $query->whereDate('rl.fecha', '>=', $desde)
+                          ->whereDate('rl.fecha', '<=', $hasta);
+                }
+                break;
         }
 
         $llamadas = $query->paginate(15);
@@ -159,7 +179,9 @@ class AdmisionController extends Controller
                 'tel_casa'     => $request->solicitante_tel_casa ?? '',
                 'celular'      => $request->solicitante_celular ?? '',
                 'direccion'    => $request->solicitante_direccion ?? '',
-                'lugar'        => $request->solicitante_lugar ?? '',
+                'ciudad'       => $request->solicitante_ciudad ?? '',
+                'estado'       => $request->solicitante_estado ?? '',
+                'lugar'        => trim(implode(', ', array_filter([$request->solicitante_ciudad ?? '', $request->solicitante_estado ?? '']))),
                 'ocupacion'    => $request->solicitante_ocupacion ?? '',
                 'created_at'   => now(),
                 'updated_at'   => now(),
@@ -178,13 +200,16 @@ class AdmisionController extends Controller
                 'id_persona'   => $idPersonaAspirante,
                 'id_llamada'   => $idLlamada,
                 'nombre'       => $request->paciente_nombre ?? '',
+                'fecha_nac'    => $request->paciente_fecha_nac ?: null,
                 'edad'         => $request->paciente_edad ?? null,
                 'estado_civil' => $request->estado_civil ?? '',
                 'tel_contacto' => $request->tel_contacto ?? '',
                 'direccion'    => $request->paciente_direccion ?? '',
                 'escolaridad'  => $request->escolaridad ?? '',
                 'ocupacion'    => $request->ocupacion ?? '',
-                'origen'       => $request->origen ?? '',
+                'origen_ciudad'=> $request->origen_ciudad ?? '',
+                'origen_estado'=> $request->origen_estado ?? '',
+                'origen'       => trim(implode(', ', array_filter([$request->origen_ciudad ?? '', $request->origen_estado ?? '']))),
                 'hijos'        => $request->hijos ?? 0,
                 'created_at'   => now(),
                 'updated_at'   => now(),
@@ -197,6 +222,7 @@ class AdmisionController extends Controller
                 'id_solicitante' => $idSolicitante,
                 'parentesco'     => json_encode(array_filter([$request->parentesco])),
                 'parentesco_otro'=> $request->parentesco_otro ?? '',
+                'etapa'          => 1,
                 'created_at'     => now(),
                 'updated_at'     => now(),
             ]);
@@ -336,10 +362,14 @@ class AdmisionController extends Controller
                         'tel_casa'         => $request->tel_fijo ?? '',
                         'celular'          => $request->celular_se ?? '',
                         'direccion'        => $request->direccion_calle ?? '',
-                        'lugar_nacimiento' => $request->lugar_nacimiento ?? '',
+                        'lugar_nacimiento_ciudad' => $request->lugar_nacimiento_ciudad ?? '',
+                        'lugar_nacimiento_estado' => $request->lugar_nacimiento_estado ?? '',
+                        'lugar_nacimiento' => trim(implode(', ', array_filter([$request->lugar_nacimiento_ciudad ?? '', $request->lugar_nacimiento_estado ?? '']))),
                         'escolaridad'      => $request->escolaridad_se ?? '',
                         'ocupacion'        => $request->ocupacion_se ?? '',
-                        'lugar'            => $request->estado_se ?? '',
+                        'ciudad'           => $request->ciudad_se ?? '',
+                        'estado'           => $request->estado_se ?? '',
+                        'lugar'            => trim(implode(', ', array_filter([$request->ciudad_se ?? '', $request->estado_se ?? '']))),
                         'cp'               => $request->cp ?? '',
                         'updated_at'       => now(),
                     ]);
@@ -362,7 +392,9 @@ class AdmisionController extends Controller
                         'tel_contacto'     => $request->beneficiario_tel_fijo ?? '',
                         'celular'          => $request->beneficiario_celular ?? '',
                         'direccion'        => $request->beneficiario_direccion ?? '',
-                        'lugar_nacimiento' => $request->beneficiario_lugar_nac ?? '',
+                        'lugar_nacimiento_ciudad' => $request->beneficiario_lugar_nac_ciudad ?? '',
+                        'lugar_nacimiento_estado' => $request->beneficiario_lugar_nac_estado ?? '',
+                        'lugar_nacimiento' => trim(implode(', ', array_filter([$request->beneficiario_lugar_nac_ciudad ?? '', $request->beneficiario_lugar_nac_estado ?? '']))),
                         'escolaridad'      => $request->beneficiario_escolaridad ?? '',
                         'ocupacion'        => $request->beneficiario_ocupacion ?? '',
                         'updated_at'       => now(),
@@ -380,7 +412,9 @@ class AdmisionController extends Controller
                 'empleo_actual'              => $request->empleo_actual,
                 'empresa_labora'             => $request->empresa_labora,
                 'puesto_ocupa'               => $request->puesto_ocupa,
-                'antiguedad'                 => $request->antiguedad,
+                'antiguedad'                 => ($request->antiguedad_cantidad !== null && $request->antiguedad_unidad)
+                                                ? trim($request->antiguedad_cantidad . ' ' . $request->antiguedad_unidad)
+                                                : null,
                 'horario_trabajo'            => $request->horario_trabajo,
                 'dependientes_economicos'    => $request->dependientes_economicos ?? 0,
                 'ingreso_mensual'            => $this->parseMoney($request->ingreso_mensual),
@@ -389,7 +423,9 @@ class AdmisionController extends Controller
                 'conyuge_tiene_empleo'       => $request->conyuge_tiene_empleo,
                 'conyuge_ocupacion'          => $request->conyuge_tiene_empleo === 'si' ? $request->conyuge_ocupacion : null,
                 'conyuge_empresa'            => $request->conyuge_tiene_empleo === 'si' ? $request->conyuge_empresa : null,
-                'conyuge_antiguedad'         => $request->conyuge_tiene_empleo === 'si' ? $request->conyuge_antiguedad : null,
+                'conyuge_antiguedad'         => $request->conyuge_tiene_empleo === 'si' && $request->conyuge_antiguedad_unidad
+                                                ? trim($request->conyuge_antiguedad_cantidad . ' ' . $request->conyuge_antiguedad_unidad)
+                                                : null,
                 'conyuge_ingreso'            => $request->conyuge_tiene_empleo === 'si' ? $this->parseMoney($request->conyuge_ingreso) : null,
                 'otro_aporta'                => $request->otro_aporta,
                 'aportaciones'               => json_encode([]),
@@ -721,10 +757,15 @@ class AdmisionController extends Controller
                 ->first()
             : null;
 
+        $consentimiento = DB::table('consentimientos')
+            ->where('id_llamada', $id)
+            ->first();
+
         return view('modulos.ads.admisiones.show', compact(
             'llamada', 'solicitante', 'personaSolicitante',
             'aspirante', 'personaAspirante', 'socioeconomico',
-            'etapaBitacora', 'citasAspirante', 'pacienteRegistrado', 'avisoActual'
+            'etapaBitacora', 'citasAspirante', 'pacienteRegistrado', 'avisoActual',
+            'consentimiento'
         ));
     }
 
@@ -815,7 +856,9 @@ class AdmisionController extends Controller
                     'tel_casa'  => $request->solicitante_tel_casa ?? '',
                     'celular'   => $request->solicitante_celular ?? '',
                     'direccion' => $request->solicitante_direccion ?? '',
-                    'lugar'     => $request->solicitante_lugar ?? '',
+                    'ciudad'    => $request->solicitante_ciudad ?? '',
+                    'estado'    => $request->solicitante_estado ?? '',
+                    'lugar'     => trim(implode(', ', array_filter([$request->solicitante_ciudad ?? '', $request->solicitante_estado ?? '']))),
                     'ocupacion' => $request->solicitante_ocupacion ?? '',
                     'updated_at'=> now(),
                 ]);
@@ -824,13 +867,16 @@ class AdmisionController extends Controller
             if ($aspirante) {
                 DB::table('persona')->where('id_persona', $aspirante->id_persona)->update([
                     'nombre'       => $request->paciente_nombre ?? '',
+                    'fecha_nac'    => $request->paciente_fecha_nac ?: null,
                     'edad'         => $request->paciente_edad ?? null,
                     'estado_civil' => $request->estado_civil ?? '',
                     'tel_contacto' => $request->tel_contacto ?? '',
                     'direccion'    => $request->paciente_direccion ?? '',
                     'escolaridad'  => $request->escolaridad ?? '',
                     'ocupacion'    => $request->ocupacion ?? '',
-                    'origen'       => $request->origen ?? '',
+                    'origen_ciudad'=> $request->origen_ciudad ?? '',
+                    'origen_estado'=> $request->origen_estado ?? '',
+                    'origen'       => trim(implode(', ', array_filter([$request->origen_ciudad ?? '', $request->origen_estado ?? '']))),
                     'hijos'        => $request->hijos ?? 0,
                     'updated_at'   => now(),
                 ]);
@@ -963,10 +1009,14 @@ class AdmisionController extends Controller
                 'tel_casa'         => $request->tel_fijo ?? '',
                 'celular'          => $request->celular_se ?? '',
                 'direccion'        => $request->direccion_calle ?? '',
-                'lugar_nacimiento' => $request->lugar_nacimiento ?? '',
+                'lugar_nacimiento_ciudad' => $request->lugar_nacimiento_ciudad ?? '',
+                'lugar_nacimiento_estado' => $request->lugar_nacimiento_estado ?? '',
+                'lugar_nacimiento' => trim(implode(', ', array_filter([$request->lugar_nacimiento_ciudad ?? '', $request->lugar_nacimiento_estado ?? '']))),
                 'escolaridad'      => $request->escolaridad_se ?? '',
                 'ocupacion'        => $request->ocupacion_se ?? '',
-                'lugar'            => $request->estado_se ?? '',
+                'ciudad'           => $request->ciudad_se ?? '',
+                'estado'           => $request->estado_se ?? '',
+                'lugar'            => trim(implode(', ', array_filter([$request->ciudad_se ?? '', $request->estado_se ?? '']))),
                 'cp'               => $request->cp ?? '',
                 'updated_at'       => now(),
             ]);
@@ -982,7 +1032,9 @@ class AdmisionController extends Controller
                     'tel_contacto'     => $request->beneficiario_tel_fijo ?? '',
                     'celular'          => $request->beneficiario_celular ?? '',
                     'direccion'        => $request->beneficiario_direccion ?? '',
-                    'lugar_nacimiento' => $request->beneficiario_lugar_nac ?? '',
+                    'lugar_nacimiento_ciudad' => $request->beneficiario_lugar_nac_ciudad ?? '',
+                    'lugar_nacimiento_estado' => $request->beneficiario_lugar_nac_estado ?? '',
+                    'lugar_nacimiento' => trim(implode(', ', array_filter([$request->beneficiario_lugar_nac_ciudad ?? '', $request->beneficiario_lugar_nac_estado ?? '']))),
                     'escolaridad'      => $request->beneficiario_escolaridad ?? '',
                     'ocupacion'        => $request->beneficiario_ocupacion ?? '',
                     'updated_at'       => now(),
@@ -998,7 +1050,9 @@ class AdmisionController extends Controller
                 'empleo_actual'              => $request->empleo_actual,
                 'empresa_labora'             => $request->empresa_labora,
                 'puesto_ocupa'               => $request->puesto_ocupa,
-                'antiguedad'                 => $request->antiguedad,
+                'antiguedad'                 => ($request->antiguedad_cantidad !== null && $request->antiguedad_unidad)
+                                                ? trim($request->antiguedad_cantidad . ' ' . $request->antiguedad_unidad)
+                                                : null,
                 'horario_trabajo'            => $request->horario_trabajo,
                 'dependientes_economicos'    => $request->dependientes_economicos ?? 0,
                 'ingreso_mensual'            => $this->parseMoney($request->ingreso_mensual),
@@ -1007,7 +1061,9 @@ class AdmisionController extends Controller
                 'conyuge_tiene_empleo'       => $request->conyuge_tiene_empleo,
                 'conyuge_ocupacion'          => $request->conyuge_tiene_empleo === 'si' ? $request->conyuge_ocupacion : null,
                 'conyuge_empresa'            => $request->conyuge_tiene_empleo === 'si' ? $request->conyuge_empresa : null,
-                'conyuge_antiguedad'         => $request->conyuge_tiene_empleo === 'si' ? $request->conyuge_antiguedad : null,
+                'conyuge_antiguedad'         => $request->conyuge_tiene_empleo === 'si' && $request->conyuge_antiguedad_unidad
+                                                ? trim($request->conyuge_antiguedad_cantidad . ' ' . $request->conyuge_antiguedad_unidad)
+                                                : null,
                 'conyuge_ingreso'            => $request->conyuge_tiene_empleo === 'si' ? $this->parseMoney($request->conyuge_ingreso) : null,
                 'otro_aporta'                => $request->otro_aporta,
                 'aportaciones'               => json_encode([]),
@@ -1171,6 +1227,22 @@ class AdmisionController extends Controller
         $llamada  = DB::table('registro_llamada')->where('id_llamada', $idLlamada)->firstOrFail();
         $aspirante = DB::table('aspirante')->where('id_aspirante', $llamada->id_aspirante)->first();
 
+        // Bloquear si existe recibo pendiente de pago
+        if ($aspirante) {
+            $tieneReciboPendiente = DB::table('aspirante as asp')
+                ->join('patients as p', 'p.id_aspirante', '=', 'asp.id_aspirante')
+                ->join('receipts as r', 'r.patient_id', '=', 'p.id')
+                ->where('asp.id_aspirante', $aspirante->id_aspirante)
+                ->where('r.status', '!=', 'paid')
+                ->whereNull('p.deleted_at')
+                ->whereNull('r.deleted_at')
+                ->exists();
+
+            if ($tieneReciboPendiente) {
+                return response()->json(['ok' => false, 'error' => 'El paciente tiene un recibo pendiente de pago. Registre el pago antes de cambiar la etapa.'], 422);
+            }
+        }
+
         DB::table('aspirante')
             ->where('id_aspirante', $llamada->id_aspirante)
             ->update([
@@ -1182,6 +1254,53 @@ class AdmisionController extends Controller
 
         if ($aspirante) {
             $this->insertarEtapaBitacora($aspirante->id_aspirante, $aspirante->etapa, $request->etapa);
+
+            $nuevaEtapa = (int) $request->etapa;
+
+            $nombrePaciente = DB::table('aspirante')
+                ->join('persona', 'aspirante.id_persona', '=', 'persona.id_persona')
+                ->where('aspirante.id_aspirante', $aspirante->id_aspirante)
+                ->value('persona.nombre') ?? 'Paciente';
+
+            if ($nuevaEtapa === 6) {
+                $yaExiste = AvisoIngreso::where('aspirante_id', $aspirante->id_aspirante)
+                    ->where('tipo', 'paciente_proximamente')
+                    ->where('estatus', 'pendiente')
+                    ->exists();
+
+                if (!$yaExiste) {
+                    AvisoIngreso::create([
+                        'tipo'            => 'paciente_proximamente',
+                        'aspirante_id'    => $aspirante->id_aspirante,
+                        'id_llamada'      => $idLlamada,
+                        'nombre_paciente' => $nombrePaciente,
+                        'para_rol'        => 'jefe_clinico',
+                        'estatus'         => 'pendiente',
+                        'creado_por'      => Auth::id(),
+                    ]);
+                }
+            }
+
+            if ($nuevaEtapa === 7) {
+                Aviso::crearSiNoActivo('ingreso_clinico', $aspirante->id_aspirante, $idLlamada);
+
+                $yaExiste = AvisoIngreso::where('aspirante_id', $aspirante->id_aspirante)
+                    ->where('tipo', 'consejero_requerido')
+                    ->where('estatus', 'pendiente')
+                    ->exists();
+
+                if (!$yaExiste) {
+                    AvisoIngreso::create([
+                        'tipo'            => 'consejero_requerido',
+                        'aspirante_id'    => $aspirante->id_aspirante,
+                        'id_llamada'      => $idLlamada,
+                        'nombre_paciente' => $nombrePaciente,
+                        'para_rol'        => 'jefe_clinico',
+                        'estatus'         => 'pendiente',
+                        'creado_por'      => Auth::id(),
+                    ]);
+                }
+            }
         }
 
         return response()->json(['ok' => true, 'etapa' => $request->etapa]);
@@ -1201,12 +1320,70 @@ class AdmisionController extends Controller
             return back()->with('error', 'No se puede avanzar la etapa de este aspirante.');
         }
 
+        // Bloquear avance si existe recibo pendiente de pago
+        $tieneReciboPendiente = DB::table('aspirante as asp')
+            ->join('patients as p', 'p.id_aspirante', '=', 'asp.id_aspirante')
+            ->join('receipts as r', 'r.patient_id', '=', 'p.id')
+            ->where('asp.id_aspirante', $aspirante->id_aspirante)
+            ->where('r.status', '!=', 'paid')
+            ->whereNull('p.deleted_at')
+            ->whereNull('r.deleted_at')
+            ->exists();
+
+        if ($tieneReciboPendiente) {
+            return back()->with('error', 'No se puede avanzar la etapa: el paciente tiene un recibo pendiente de pago. Registre el pago antes de continuar.');
+        }
+
         $nuevaEtapa = $aspirante->etapa + 1;
 
         $this->avanzarEtapaAspirante($aspirante, $nuevaEtapa, $request->input('notas'));
 
+        // Obtener nombre del aspirante para las notificaciones
+        $nombrePaciente = DB::table('aspirante')
+            ->join('persona', 'aspirante.id_persona', '=', 'persona.id_persona')
+            ->where('aspirante.id_aspirante', $aspirante->id_aspirante)
+            ->value('persona.nombre') ?? 'Paciente';
+
+        if ($nuevaEtapa === 6) {
+            // Notificar al jefe clínico que un paciente está próximo a ingresar
+            $yaExiste = AvisoIngreso::where('aspirante_id', $aspirante->id_aspirante)
+                ->where('tipo', 'paciente_proximamente')
+                ->where('estatus', 'pendiente')
+                ->exists();
+
+            if (!$yaExiste) {
+                AvisoIngreso::create([
+                    'tipo'            => 'paciente_proximamente',
+                    'aspirante_id'    => $aspirante->id_aspirante,
+                    'id_llamada'      => $idLlamada,
+                    'nombre_paciente' => $nombrePaciente,
+                    'para_rol'        => 'jefe_clinico',
+                    'estatus'         => 'pendiente',
+                    'creado_por'      => Auth::id(),
+                ]);
+            }
+        }
+
         if ($nuevaEtapa === 7) {
             Aviso::crearSiNoActivo('ingreso_clinico', $aspirante->id_aspirante, $idLlamada);
+
+            // Notificar al jefe clínico que debe enviar un consejero a admisiones
+            $yaExiste = AvisoIngreso::where('aspirante_id', $aspirante->id_aspirante)
+                ->where('tipo', 'consejero_requerido')
+                ->where('estatus', 'pendiente')
+                ->exists();
+
+            if (!$yaExiste) {
+                AvisoIngreso::create([
+                    'tipo'            => 'consejero_requerido',
+                    'aspirante_id'    => $aspirante->id_aspirante,
+                    'id_llamada'      => $idLlamada,
+                    'nombre_paciente' => $nombrePaciente,
+                    'para_rol'        => 'jefe_clinico',
+                    'estatus'         => 'pendiente',
+                    'creado_por'      => Auth::id(),
+                ]);
+            }
         }
 
         return back()->with('success', 'Etapa avanzada correctamente.');
@@ -1245,9 +1422,9 @@ class AdmisionController extends Controller
     }
 
     // ─────────────────────────────────────────────────────────────────
-    // ESTADÍSTICAS — panel para jefe de depto de admisiones
+    // ESTADÍSTICAS — pipeline dashboard para jefe de admisiones / dirección
     // ─────────────────────────────────────────────────────────────────
-    public function estadisticas()
+    public function estadisticas(Request $request)
     {
         $etapasConfig = [
             1 => 'Solicitar información',
@@ -1259,27 +1436,76 @@ class AdmisionController extends Controller
             7 => 'Firma de documentos',
         ];
 
-        $porEtapa = DB::table('aspirante')
-            ->where('redireccionado', false)
-            ->select('etapa', DB::raw('COUNT(*) as total'))
-            ->groupBy('etapa')
-            ->pluck('total', 'etapa');
+        $fechaDesde = $request->input('fecha_desde');
+        $fechaHasta = $request->input('fecha_hasta');
+        $errorFecha = null;
 
-        $redireccionados = DB::table('aspirante')->where('redireccionado', true)->count();
-        $total           = DB::table('aspirante')->count();
-        $enProceso       = $total - $redireccionados - ($porEtapa->get(7, 0));
+        if ($fechaDesde && $fechaHasta && $fechaDesde > $fechaHasta) {
+            $errorFecha = 'La fecha de inicio no puede ser posterior a la fecha final.';
+            $fechaDesde = $fechaHasta = null;
+        }
+
+        // Conteos por etapa (con filtro de fecha sobre rl.fecha)
+        $porEtapaQuery = DB::table('aspirante as asp')
+            ->join('registro_llamada as rl', 'rl.id_aspirante', '=', 'asp.id_aspirante')
+            ->where('asp.redireccionado', false)
+            ->whereNotNull('asp.etapa')
+            ->select('asp.etapa', DB::raw('COUNT(*) as total'))
+            ->groupBy('asp.etapa');
+
+        if ($fechaDesde) $porEtapaQuery->whereDate('rl.fecha', '>=', $fechaDesde);
+        if ($fechaHasta) $porEtapaQuery->whereDate('rl.fecha', '<=', $fechaHasta);
+
+        $porEtapa = $porEtapaQuery->pluck('total', 'etapa');
+
+        // Redireccionados (con filtro de fecha)
+        $redireccionadosQuery = DB::table('aspirante as asp')
+            ->join('registro_llamada as rl', 'rl.id_aspirante', '=', 'asp.id_aspirante')
+            ->where('asp.redireccionado', true);
+
+        if ($fechaDesde) $redireccionadosQuery->whereDate('rl.fecha', '>=', $fechaDesde);
+        if ($fechaHasta) $redireccionadosQuery->whereDate('rl.fecha', '<=', $fechaHasta);
+
+        $redireccionados = $redireccionadosQuery->count();
         $admitidos       = $porEtapa->get(7, 0);
+        $totalActivos    = $porEtapa->sum() - $admitidos;
 
-        // Aspirantes estancados: misma etapa sin actualizar por más de 30 días
-        $estancados = DB::table('aspirante as asp')
+        // KPI fijos (no afectados por filtro de fecha)
+        $ingresadosEsteMes = DB::table('etapa_bitacora')
+            ->where('etapa_nueva', 7)
+            ->where('redireccionado', false)
+            ->whereMonth('created_at', now()->month)
+            ->whereYear('created_at', now()->year)
+            ->count();
+
+        $totalNoRedireccionados = DB::table('aspirante')->where('redireccionado', false)->count();
+        $tasaConversionGlobal   = $totalNoRedireccionados > 0
+            ? round(($admitidos / $totalNoRedireccionados) * 100, 1)
+            : 0;
+
+        $tiempoPromedioCiclo = DB::table('aspirante as asp')
+            ->join('registro_llamada as rl', 'rl.id_aspirante', '=', 'asp.id_aspirante')
+            ->where('asp.etapa', 7)
+            ->where('asp.redireccionado', false)
+            ->whereNotNull('asp.etapa_actualizado_en')
+            ->selectRaw('AVG(DATEDIFF(asp.etapa_actualizado_en, rl.fecha)) as avg_dias')
+            ->value('avg_dias');
+        $tiempoPromedioCiclo = $tiempoPromedioCiclo ? (int) round($tiempoPromedioCiclo) : null;
+
+        // Tasas de conversión etapa N → N+1
+        $tasasConversion = [];
+        for ($n = 1; $n <= 6; $n++) {
+            $cN    = $porEtapa->get($n, 0);
+            $cNext = $porEtapa->get($n + 1, 0);
+            $tasasConversion[$n] = $cN > 0 ? round(($cNext / $cN) * 100, 1) : null;
+        }
+
+        // Top 5 prospectos con más días sin avanzar (atención urgente)
+        $atencionUrgente = DB::table('aspirante as asp')
             ->join('registro_llamada as rl', 'rl.id_aspirante', '=', 'asp.id_aspirante')
             ->join('persona as p', 'asp.id_persona', '=', 'p.id_persona')
             ->where('asp.redireccionado', false)
             ->where('asp.etapa', '<', 7)
-            ->where(function ($q) {
-                $q->whereNull('asp.etapa_actualizado_en')
-                  ->orWhere('asp.etapa_actualizado_en', '<', now()->subDays(30));
-            })
             ->select(
                 'asp.id_aspirante',
                 'asp.etapa',
@@ -1289,8 +1515,8 @@ class AdmisionController extends Controller
                 'rl.folio',
                 'rl.fecha as fecha_registro'
             )
-            ->orderBy('asp.etapa_actualizado_en')
-            ->limit(30)
+            ->orderByRaw('COALESCE(asp.etapa_actualizado_en, rl.fecha) ASC')
+            ->limit(5)
             ->get();
 
         // Evolución mensual: cuántos llegaron a etapa 7 en los últimos 6 meses
@@ -1307,8 +1533,10 @@ class AdmisionController extends Controller
             ->get();
 
         return view('modulos.ads.admisiones.estadisticas', compact(
-            'etapasConfig', 'porEtapa', 'redireccionados',
-            'total', 'enProceso', 'admitidos', 'estancados', 'conversionMensual'
+            'etapasConfig', 'porEtapa', 'redireccionados', 'totalActivos',
+            'admitidos', 'ingresadosEsteMes', 'tasaConversionGlobal',
+            'tiempoPromedioCiclo', 'tasasConversion', 'atencionUrgente',
+            'conversionMensual', 'fechaDesde', 'fechaHasta', 'errorFecha'
         ));
     }
 
@@ -1346,6 +1574,233 @@ class AdmisionController extends Controller
         $this->crearAvisoMedico($aspirante->id_aspirante, $idLlamada);
 
         return back()->with('success', 'Nueva notificación enviada al área médica.');
+    }
+
+    // ─────────────────────────────────────────────────────────────────
+    // REGISTRAR LLEGADA — marca hora de llegada física del aspirante
+    // NOM-028 §9.2.2: obligatorio para iniciar desintoxicación
+    // ─────────────────────────────────────────────────────────────────
+    public function registrarLlegada(Request $request, string $idLlamada)
+    {
+        $llamada  = DB::table('registro_llamada')->where('id_llamada', $idLlamada)->firstOrFail();
+        $aspirante = DB::table('aspirante')->where('id_aspirante', $llamada->id_aspirante)->first();
+
+        if ($llamada->fecha_llegada) {
+            $hora = \Carbon\Carbon::parse($llamada->fecha_llegada)->format('H:i d/m/Y');
+
+            return request()->expectsJson()
+                ? response()->json(['ok' => false, 'error' => "La llegada ya fue registrada a las {$hora}."], 422)
+                : back()->with('error', "La llegada ya fue registrada a las {$hora}.");
+        }
+
+        if ($aspirante && $aspirante->redireccionado) {
+            return back()->with('error', 'Este expediente fue redireccionado a atención alternativa.');
+        }
+
+        $etapaActual = (int) ($aspirante->etapa ?? 1);
+
+        if ($etapaActual < 5) {
+            return back()->with('error', 'El aspirante aún no ha completado la valoración médica (etapa 5 requerida).');
+        }
+
+        DB::table('registro_llamada')
+            ->where('id_llamada', $idLlamada)
+            ->update([
+                'fecha_llegada'            => now(),
+                'llegada_registrada_por'   => Auth::id(),
+                'updated_at'               => now(),
+            ]);
+
+        if ($aspirante && $etapaActual < 6) {
+            $this->avanzarEtapaAspirante($aspirante, 6, 'Llegada registrada al centro');
+        }
+
+        $nombrePaciente = DB::table('aspirante as asp')
+            ->join('persona as p', 'asp.id_persona', '=', 'p.id_persona')
+            ->where('asp.id_aspirante', $llamada->id_aspirante)
+            ->value('p.nombre') ?? 'Aspirante';
+
+        foreach (['jefe_medico', 'jefa_admisiones'] as $rol) {
+            $yaExiste = AvisoIngreso::where('aspirante_id', $llamada->id_aspirante)
+                ->where('tipo', 'llegada_paciente')
+                ->where('para_rol', $rol)
+                ->where('estatus', 'pendiente')
+                ->exists();
+
+            if (!$yaExiste) {
+                AvisoIngreso::create([
+                    'tipo'            => 'llegada_paciente',
+                    'aspirante_id'    => $llamada->id_aspirante,
+                    'id_llamada'      => $idLlamada,
+                    'nombre_paciente' => $nombrePaciente,
+                    'para_rol'        => $rol,
+                    'estatus'         => 'pendiente',
+                    'creado_por'      => Auth::id(),
+                ]);
+            }
+        }
+
+        return back()->with('success', "{$nombrePaciente} registrado/a como llegado/a al centro.");
+    }
+
+    // ─────────────────────────────────────────────────────────────────
+    // CONSENTIMIENTO INFORMADO — NOM-004-SSA3 §7.1
+    // ─────────────────────────────────────────────────────────────────
+    public const TEXTO_CONSENTIMIENTO_VERSION = '1.0';
+
+    private const TEXTO_CONSENTIMIENTO = 'Yo, el(la) abajo firmante, de manera libre, voluntaria e informada, doy mi consentimiento para que el paciente indicado ingrese al programa de tratamiento residencial del Instituto Marakame, A.C., de conformidad con lo establecido en la NOM-028-SSA2-2009, NOM-004-SSA3-2012 y el Código de Ética institucional. Declaro haber recibido información suficiente sobre los objetivos, metodología, duración y normas del programa, así como sobre los derechos del paciente. Autorizo al personal clínico y médico del Instituto a realizar las intervenciones terapéuticas necesarias para el bienestar del paciente durante su estancia.';
+
+    public function createConsentimiento(string $idLlamada)
+    {
+        $llamada = DB::table('registro_llamada')->where('id_llamada', $idLlamada)->firstOrFail();
+
+        $aspirante = DB::table('aspirante')
+            ->where('id_aspirante', $llamada->id_aspirante)
+            ->first();
+
+        if (!$aspirante || (int) $aspirante->etapa < 7 || $aspirante->redireccionado) {
+            return redirect()
+                ->route('ADS.Admisiones.show', $idLlamada)
+                ->with('error', 'El consentimiento informado solo se registra en la etapa de firma de documentos (etapa 7).');
+        }
+
+        $yaExiste = DB::table('consentimientos')->where('id_llamada', $idLlamada)->exists();
+        if ($yaExiste) {
+            return redirect()
+                ->route('ADS.Admisiones.show', $idLlamada)
+                ->with('error', 'El consentimiento ya fue registrado para este expediente.');
+        }
+
+        $personaAspirante = DB::table('persona')
+            ->where('id_persona', $aspirante->id_persona)
+            ->first();
+
+        $solicitante = DB::table('solicitante')
+            ->where('id_solicitante', $llamada->id_solicitante)
+            ->first();
+        $personaSolicitante = $solicitante
+            ? DB::table('persona')->where('id_persona', $solicitante->id_persona)->first()
+            : null;
+
+        $textoConsentimiento = self::TEXTO_CONSENTIMIENTO;
+
+        return view('modulos.ads.admisiones.consentimiento.create', compact(
+            'llamada', 'aspirante', 'personaAspirante', 'personaSolicitante', 'textoConsentimiento'
+        ));
+    }
+
+    public function storeConsentimiento(Request $request, string $idLlamada)
+    {
+        $llamada = DB::table('registro_llamada')->where('id_llamada', $idLlamada)->firstOrFail();
+
+        $aspirante = DB::table('aspirante')
+            ->where('id_aspirante', $llamada->id_aspirante)
+            ->first();
+
+        if (!$aspirante || (int) $aspirante->etapa < 7 || $aspirante->redireccionado) {
+            return response()->json([
+                'message' => 'El consentimiento solo se registra en etapa 7.',
+            ], 422);
+        }
+
+        $yaExiste = DB::table('consentimientos')->where('id_llamada', $idLlamada)->exists();
+        if ($yaExiste) {
+            return back()->withErrors([
+                'consentimiento' => 'El consentimiento ya fue registrado. No se puede modificar.',
+            ]);
+        }
+
+        $validated = $request->validate([
+            'firmante'      => 'required|string|max:255',
+            'parentesco'    => 'required|string|max:100',
+            'tipo_firmante' => 'required|in:paciente,familiar,representante_legal',
+            'fecha_firma'   => 'required|date|before_or_equal:today',
+            'confirmacion1' => 'accepted',
+            'confirmacion2' => 'accepted',
+        ], [
+            'firmante.required'      => 'El nombre del firmante es obligatorio.',
+            'parentesco.required'    => 'El parentesco es obligatorio.',
+            'tipo_firmante.required' => 'Seleccione el tipo de firmante.',
+            'tipo_firmante.in'       => 'Seleccione el tipo de firmante.',
+            'fecha_firma.required'   => 'La fecha de firma es obligatoria.',
+            'fecha_firma.before_or_equal' => 'La fecha no puede ser futura.',
+            'confirmacion1.accepted' => 'Debe confirmar que el firmante entiende y acepta el tratamiento.',
+            'confirmacion2.accepted' => 'Debe confirmar que los datos capturados son verídicos.',
+        ]);
+
+        DB::table('consentimientos')->insert([
+            'id_llamada'      => $idLlamada,
+            'firmante'        => $validated['firmante'],
+            'parentesco'      => $validated['parentesco'],
+            'tipo_firmante'   => $validated['tipo_firmante'],
+            'fecha_firma'     => $validated['fecha_firma'],
+            'texto_version'   => self::TEXTO_CONSENTIMIENTO_VERSION,
+            'registrado_por'  => Auth::id(),
+            'created_at'      => now(),
+            'updated_at'      => now(),
+        ]);
+
+        // Registro de auditoría
+        \App\Models\AuditLog::log(
+            'consentimiento_registrado',
+            null,
+            null,
+            ['firmante' => $validated['firmante'], 'tipo' => $validated['tipo_firmante']],
+            "Consentimiento informado registrado para id_llamada={$idLlamada}"
+        );
+
+        // Generar y almacenar PDF
+        try {
+            $personaAspirante = DB::table('persona')
+                ->where('id_persona', $aspirante->id_persona)
+                ->first();
+            $consentimiento = DB::table('consentimientos')->where('id_llamada', $idLlamada)->first();
+
+            $pdf = Pdf::loadView('modulos.ads.admisiones.pdf.consentimiento', [
+                'llamada'          => $llamada,
+                'consentimiento'   => $consentimiento,
+                'personaAspirante' => $personaAspirante,
+                'texto'            => self::TEXTO_CONSENTIMIENTO,
+            ])->setPaper('a4', 'portrait');
+
+            $pdfDir = storage_path('app/private/consentimientos');
+            if (!is_dir($pdfDir)) {
+                mkdir($pdfDir, 0755, true);
+            }
+            $pdf->save($pdfDir . '/' . $idLlamada . '.pdf');
+        } catch (\Throwable) {
+            // PDF falla: registro en DB ya está guardado; se puede regenerar
+        }
+
+        return redirect()
+            ->route('ADS.Admisiones.show', $idLlamada)
+            ->with('success', 'Consentimiento informado registrado correctamente.');
+    }
+
+    public function pdfConsentimiento(string $idLlamada)
+    {
+        $llamada = DB::table('registro_llamada')->where('id_llamada', $idLlamada)->firstOrFail();
+
+        $consentimiento = DB::table('consentimientos')
+            ->where('id_llamada', $idLlamada)
+            ->firstOrFail();
+
+        $aspirante = DB::table('aspirante')
+            ->where('id_aspirante', $llamada->id_aspirante)
+            ->first();
+        $personaAspirante = $aspirante
+            ? DB::table('persona')->where('id_persona', $aspirante->id_persona)->first()
+            : null;
+
+        $pdf = Pdf::loadView('modulos.ads.admisiones.pdf.consentimiento', [
+            'llamada'          => $llamada,
+            'consentimiento'   => $consentimiento,
+            'personaAspirante' => $personaAspirante,
+            'texto'            => self::TEXTO_CONSENTIMIENTO,
+        ])->setPaper('a4', 'portrait');
+
+        $folio = $llamada->folio ?? $idLlamada;
+        return $pdf->download("consentimiento-{$folio}.pdf");
     }
 
     public function crearAvisoMedico(

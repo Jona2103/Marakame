@@ -95,7 +95,7 @@ return [
             'label'   => 'Recursos Financieros',
             'modules' => [
                 'admissions' => 'read', 'clinical' => 'none', 'medical' => 'none',
-                'warehouse'  => 'full', 'finance'  => 'full', 'legal'   => 'none',
+                'warehouse'  => 'read', 'finance'  => 'full', 'legal'   => 'none',
                 'management' => 'none', 'docs'     => 'none',
                 'purchases'  => 'full', 'treasury' => 'full', 'hr'      => 'read',
                 'statistics' => 'none',
@@ -277,9 +277,9 @@ return [
         'jefa_administracion' => [
             'label'   => 'Jefa de Depto Administración',
             'modules' => [
-                'admissions' => 'read',  'clinical' => 'read',  'medical' => 'read',
-                'warehouse'  => 'read',  'finance'  => 'full',  'legal'   => 'read',
-                'management' => 'full',  'docs'     => 'read',
+                'admissions' => 'none',  'clinical' => 'none',  'medical' => 'none',
+                'warehouse'  => 'full',  'finance'  => 'full',  'legal'   => 'none',
+                'management' => 'full',  'docs'     => 'none',
                 'purchases'  => 'full',  'treasury' => 'read',  'hr'      => 'full',
                 'statistics' => 'none',
             ],
@@ -288,9 +288,9 @@ return [
             'label'   => 'Asistente Contable',
             'modules' => [
                 'admissions' => 'none',  'clinical' => 'none',  'medical' => 'none',
-                'warehouse'  => 'full',  'finance'  => 'read',  'legal'   => 'none',
+                'warehouse'  => 'none',  'finance'  => 'read',  'legal'   => 'none',
                 'management' => 'none',  'docs'     => 'none',
-                'purchases'  => 'read',  'treasury' => 'read',  'hr'      => 'none',
+                'purchases'  => 'read',  'treasury' => 'none',  'hr'      => 'none',
                 'statistics' => 'none',
             ],
         ],
@@ -328,7 +328,7 @@ return [
             'label'   => 'Encargada de Recursos Materiales',
             'modules' => [
                 'admissions' => 'none',  'clinical' => 'none',  'medical' => 'none',
-                'warehouse'  => 'full',  'finance'  => 'read',  'legal'   => 'none',
+                'warehouse'  => 'full',  'finance'  => 'none',  'legal'   => 'none',
                 'management' => 'none',  'docs'     => 'none',
                 'purchases'  => 'full',  'treasury' => 'none',  'hr'      => 'none',
                 'statistics' => 'none',
@@ -388,22 +388,27 @@ return [
             'encargada_familia', 'jefa_admisiones',
             'asesora', 'encargada_prevencion', 'recepcion', 'director_admin',
         ],
+        'egresos' => [
+            'director', 'jefa_admisiones', 'asesora', 'social_worker',
+            'director_admin', 'jefa_administracion',
+        ],
         'estadisticas' => [
             'jefa_admisiones', 'director', 'director_admin',
         ],
         'clinica' => [
             'director', 'doctor', 'psicologo', 'nurse',
-            'jefe_clinico', 'encargada_familia', 'jefe_medico', 'medico',
-            'enfermero', 'director_admin', 'jefa_administracion',
+            'jefe_clinico', 'consejero_asignado', 'coterapeuta', 'terapeuta_post', 'terapeuta_grupo',
+            'encargada_familia', 'jefe_medico', 'medico',
+            'enfermero', 'director_admin',
         ],
         'medico' => [
             'director', 'doctor', 'nurse', 'nutritionist',
             'jefe_medico', 'medico', 'nutriologo', 'enfermero',
-            'director_admin', 'jefa_administracion',
+            'director_admin',
         ],
         'finanzas' => [
             'director', 'finance',
-            'director_admin', 'jefa_administracion', 'asistente_contable', 'encargada_materiales',
+            'director_admin', 'jefa_administracion', 'asistente_contable',
         ],
         'recursos_materiales' => [
             'director', 'finance', 'director_admin', 'jefa_administracion',
@@ -415,7 +420,7 @@ return [
         ],
         'tesoreria' => [
             'director', 'finance',
-            'director_admin', 'jefa_administracion', 'asistente_contable',
+            'director_admin', 'jefa_administracion',
         ],
         'rrhh' => [
             'director', 'finance',
@@ -437,9 +442,27 @@ return [
             'unidad_juridica', 'unidad_transparencia', 'asistente_direccion',
             'director_admin', 'encargado_difusion',
         ],
-        'agenda_clinica'    => ['jefe_clinico'],
-        'requisiciones_cli' => ['jefe_clinico'],
-        'requisiciones_ter' => ['coterapeuta', 'terapeuta_grupo', 'terapeuta_post', 'consejero_asignado'],
+        'agenda_clinica'        => ['jefe_clinico', 'consejero_asignado', 'coterapeuta', 'terapeuta_post', 'terapeuta_grupo'],
+        'inventario_pertenencias' => ['consejero_asignado'],
+
+        // Requisiciones unificadas — visible para CUALQUIER usuario autenticado
+        'requisiciones_global' => [
+            'director', 'doctor', 'psychologist', 'nurse', 'social_worker', 'nutritionist',
+            'receptionist', 'finance', 'legal', 'admin',
+            'jefe_clinico', 'consejero_asignado', 'coterapeuta', 'terapeuta_post',
+            'encargada_familia', 'terapeuta_grupo', 'psicologo',
+            'jefe_medico', 'medico', 'nutriologo', 'enfermero',
+            'jefa_admisiones', 'asesora', 'encargada_prevencion', 'recepcion',
+            'director_admin', 'jefa_administracion', 'asistente_contable',
+            'asistente_direccion', 'chofer_direccion', 'encargada_rh',
+            'encargada_materiales', 'unidad_juridica', 'unidad_transparencia',
+            'encargado_difusion',
+        ],
+
+        // Incidencias del personal — accesible para cada jefe de área
+        'incidencias_cli' => ['jefe_clinico'],
+        'incidencias_med' => ['jefe_medico'],
+        'incidencias_ads' => ['jefa_admisiones'],
     ],
 
     /*
@@ -505,12 +528,15 @@ return [
         [
             'key'   => 'admisiones',
             'items' => [
-                ['label' => 'Pacientes',     'route' => 'ADS.Pacientes.index',     'icon' => 'icon-pacientes.png',  'prefix' => 'ADS.Pacientes',
-                 'exclude_roles' => ['receptionist', 'recepcion']],
                 ['label' => 'Admisiones',    'route' => 'ADS.Admisiones.index',    'icon' => 'icon-admisiones.png', 'prefix' => 'ADS.Admisiones',
                  'exclude_roles' => ['receptionist', 'recepcion']],
                 ['label' => 'Citas',         'route' => 'ADS.Citas.index',         'icon' => 'icon-citas.png',      'prefix' => 'ADS.Citas'],
-                ['label' => 'Requisiciones', 'route' => 'ADS.Requisiciones.index', 'icon' => 'icon-documentos.png', 'prefix' => 'ADS.Requisiciones'],
+            ],
+        ],
+        [
+            'key'   => 'egresos',
+            'items' => [
+                ['label' => 'Egresos',       'route' => 'ADS.Egresos.index',       'icon' => 'icon-admisiones.png', 'prefix' => 'ADS.Egresos'],
             ],
         ],
         [
@@ -524,7 +550,8 @@ return [
             'key'   => 'clinica',
             'items' => [
                 ['label' => 'Expediente Clínico', 'route' => 'CLI.Expedientes.index', 'icon' => 'icon-documentos.png', 'prefix' => 'CLI.Expedientes'],
-                ['label' => 'Planes Tratamiento', 'route' => 'CLI.Planes.index',      'icon' => 'icon-valoracion.png', 'prefix' => 'CLI.Planes'],
+                ['label' => 'Planes Tratamiento', 'route' => 'CLI.Planes.index',      'icon' => 'icon-valoracion.png', 'prefix' => 'CLI.Planes',
+                 'exclude_roles' => ['jefe_clinico', 'consejero_asignado', 'coterapeuta', 'terapeuta_post', 'terapeuta_grupo', 'encargada_familia', 'psicologo']],
                 ['label' => 'Notas Evolución',    'route' => 'CLI.Notas.index',       'icon' => 'icon-documentos.png', 'prefix' => 'CLI.Notas'],
             ],
         ],
@@ -532,11 +559,13 @@ return [
             'key'   => 'medico',
             'items' => [
                 ['label' => 'Avisos Médicos',     'route' => 'MED.AvisosMedicos.index',         'icon' => 'icon-documentos.png',  'prefix' => 'MED.AvisosMedicos'],
+                ['label' => 'Desintoxicación',    'route' => 'MED.Detox.index',                'icon' => 'icon-medico.png',      'prefix' => 'MED.Detox'],
                 ['label' => 'Signos Vitales',     'route' => 'MED.SignosVitales.index',         'icon' => 'icon-medico.png',      'prefix' => 'MED.SignosVitales'],
                 ['label' => 'Valoración Médica',  'route' => 'MED.ValoracionMedica.index',      'icon' => 'icon-valoracion.png',  'prefix' => 'MED.ValoracionMedica'],
                 ['label' => 'Historia Clínica',   'route' => 'MED.HistoriaClinica.index',       'icon' => 'icon-documentos.png',  'prefix' => 'MED.HistoriaClinica'],
                 ['label' => 'Nota de Evolución',  'route' => 'MED.NotaEvolucion.index',         'icon' => 'icon-documentos.png',  'prefix' => 'MED.NotaEvolucion'],
                 ['label' => 'Medicamentos',       'route' => 'MED.MedicamentoControlado.index', 'icon' => 'icon-medico.png',      'prefix' => 'MED.MedicamentoControlado'],
+                ['label' => 'Inventario Médico',  'route' => 'MED.InventarioMedico.index',      'icon' => 'icon-almacen.png',     'prefix' => 'MED.InventarioMedico'],
                 ['label' => 'Referencias',        'route' => 'MED.ReferenciaMedica.index',      'icon' => 'icon-documentos.png',  'prefix' => 'MED.ReferenciaMedica'],
                 ['label' => 'Atención Personal',  'route' => 'MED.AtencionPersonal.index',      'icon' => 'icon-medico.png',      'prefix' => 'MED.AtencionPersonal'],
             ],
@@ -544,25 +573,36 @@ return [
         [
             'key'   => 'finanzas',
             'items' => [
-                ['label' => 'Recibos',         'route' => 'ADM.Recibos.index',          'icon' => 'icon-finanzas.png',    'prefix' => 'ADM.Recibos'],
-                ['label' => 'Factura Global',  'route' => 'ADM.FacturasGlobales.index', 'icon' => 'icon-finanzas.png',    'prefix' => 'ADM.FacturasGlobales'],
-                ['label' => 'Conciliación',    'route' => 'ADM.Conciliacion.index',     'icon' => 'icon-finanzas.png',    'prefix' => 'ADM.Conciliacion'],
+                ['label' => 'Recibos',           'route' => 'ADM.Recibos.index',              'icon' => 'icon-finanzas.png',    'prefix' => 'ADM.Recibos'],
+                ['label' => 'Factura Global',    'route' => 'ADM.FacturasGlobales.index',     'icon' => 'icon-finanzas.png',    'prefix' => 'ADM.FacturasGlobales'],
+                ['label' => 'Conciliación',      'route' => 'ADM.Conciliacion.index',         'icon' => 'icon-finanzas.png',    'prefix' => 'ADM.Conciliacion'],
+                ['label' => 'Cuadre de Ingresos','route' => 'ADM.CuadreIngresos.index',       'icon' => 'icon-finanzas.png',    'prefix' => 'ADM.CuadreIngresos'],
+                ['label' => 'Pagarés',           'route' => 'ADM.Pagares.index',              'icon' => 'icon-documentos.png',  'prefix' => 'ADM.Pagares'],
+                ['label' => 'Fin. y Jurídico',   'route' => 'ADM.FinancieroJuridico.controlarPagosAdeudos', 'icon' => 'icon-finanzas.png', 'prefix' => 'ADM.FinancieroJuridico'],
             ],
         ],
         [
             'key'   => 'recursos_materiales',
             'items' => [
-                ['label' => 'Requisiciones',  'route' => 'ADM.Requisiciones.index',  'icon' => 'icon-documentos.png', 'prefix' => 'ADM.Requisiciones'],
-                ['label' => 'Órdenes Compra', 'route' => 'ADM.OrdenesCompra.index',  'icon' => 'icon-documentos.png', 'prefix' => 'ADM.OrdenesCompra'],
-                ['label' => 'Suministros',    'route' => 'ADM.Suministros.index',    'icon' => 'icon-almacen.png',    'prefix' => 'ADM.Suministros'],
-                ['label' => 'Proveedores',    'route' => 'ADM.Proveedores.index',    'icon' => 'icon-documentos.png', 'prefix' => 'ADM.Proveedores'],
+                ['label' => 'Órdenes Compra',     'route' => 'ADM.OrdenesCompra.index',              'icon' => 'icon-documentos.png', 'prefix' => 'ADM.OrdenesCompra'],
+                ['label' => 'Suministros',         'route' => 'ADM.Suministros.index',               'icon' => 'icon-almacen.png',    'prefix' => 'ADM.Suministros'],
+                ['label' => 'Proveedores',         'route' => 'ADM.Proveedores.index',               'icon' => 'icon-documentos.png', 'prefix' => 'ADM.Proveedores'],
+                ['label' => 'Autorizar Compra',    'route' => 'ADM.AutorizarCompra.index',           'icon' => 'icon-documentos.png', 'prefix' => 'ADM.AutorizarCompra'],
+                ['label' => 'Validación CFDI',     'route' => 'ADM.ValidacionCfdi.index',            'icon' => 'icon-documentos.png', 'prefix' => 'ADM.ValidacionCfdi'],
+                ['label' => 'Pagos Proveedores',   'route' => 'ADM.PagosProveedores.index',          'icon' => 'icon-finanzas.png',   'prefix' => 'ADM.PagosProveedores'],
+                ['label' => 'Factura Proveedor',   'route' => 'ADM.FacturaProveedor.formulario',     'icon' => 'icon-documentos.png', 'prefix' => 'ADM.FacturaProveedor'],
+                ['label' => 'Bitácora Compras',    'route' => 'ADM.BitacoraCompras.index',           'icon' => 'icon-documentos.png', 'prefix' => 'ADM.BitacoraCompras'],
+                ['label' => 'Reporte Compras',     'route' => 'ADM.ReporteCompras.index',            'icon' => 'icon-documentos.png', 'prefix' => 'ADM.ReporteCompras'],
+                ['label' => 'Partidas POA',        'route' => 'ADM.AdminPartidas.index',             'icon' => 'icon-documentos.png', 'prefix' => 'ADM.AdminPartidas'],
+                ['label' => 'Transferencias Doc.', 'route' => 'ADM.ExportacionDatosContables.index', 'icon' => 'icon-finanzas.png',   'prefix' => 'ADM.ExportacionDatosContables'],
             ],
         ],
         [
             'key'   => 'almacen',
             'items' => [
-                ['label' => 'Recepciones',  'route' => 'ADM.RecepcionesAlmacen.index', 'icon' => 'icon-almacen.png',    'prefix' => 'ADM.RecepcionesAlmacen'],
-                ['label' => 'Inventario',   'route' => 'ADM.Inventario.index',         'icon' => 'icon-almacen.png',    'prefix' => 'ADM.Inventario'],
+                ['label' => 'Recepciones',     'route' => 'ADM.RecepcionesAlmacen.index',    'icon' => 'icon-almacen.png',    'prefix' => 'ADM.RecepcionesAlmacen'],
+                ['label' => 'Inventario',      'route' => 'ADM.Inventario.index',            'icon' => 'icon-almacen.png',    'prefix' => 'ADM.Inventario'],
+                ['label' => 'Salidas de Almacén', 'route' => 'ADM.TransferenciasProducto.index','icon' => 'icon-almacen.png',    'prefix' => 'ADM.TransferenciasProducto'],
             ],
         ],
         [
@@ -574,8 +614,16 @@ return [
         [
             'key'   => 'rrhh',
             'items' => [
-                ['label' => 'Nómina', 'route' => 'ADM.Nomina.index', 'icon' => 'icon-direccion.png', 'prefix' => 'ADM.Nomina'],
-                ['label' => 'Personal', 'route' => 'ADM.Personal.index', 'icon' => 'icon-pacientes.png', 'prefix' => 'ADM.Personal'],
+                ['label' => 'Nómina',       'route' => 'ADM.Nomina.index',       'icon' => 'icon-direccion.png',  'prefix' => 'ADM.Nomina'],
+                ['label' => 'Personal',     'route' => 'ADM.Personal.index',     'icon' => 'icon-pacientes.png',  'prefix' => 'ADM.Personal'],
+                ['label' => 'Incidencias',  'route' => 'ADM.Incidencias.index',  'icon' => 'icon-documentos.png', 'prefix' => 'ADM.Incidencias'],
+                ['label' => 'Permisos',     'route' => 'ADM.Permisos.index',     'icon' => 'icon-documentos.png', 'prefix' => 'ADM.Permisos'],
+            ],
+        ],
+        [
+            'key'   => 'requisiciones_global',
+            'items' => [
+                ['label' => 'Requisiciones', 'route' => 'Requisiciones.index', 'icon' => 'icon-documentos.png', 'prefix' => 'Requisiciones'],
             ],
         ],
         [
@@ -585,15 +633,27 @@ return [
             ],
         ],
         [
-            'key'   => 'requisiciones_cli',
+            'key'   => 'inventario_pertenencias',
             'items' => [
-                ['label' => 'Mis Requisiciones', 'route' => 'CLI.Requisiciones.index',  'icon' => 'icon-documentos.png', 'prefix' => 'CLI.Requisiciones'],
+                ['label' => 'Inv. Pertenencias', 'route' => 'CLI.InventarioPertenencias.index', 'icon' => 'icon-documentos.png', 'prefix' => 'CLI.InventarioPertenencias'],
             ],
         ],
         [
-            'key'   => 'requisiciones_ter',
+            'key'   => 'incidencias_cli',
             'items' => [
-                ['label' => 'Mis Solicitudes', 'route' => 'CLI.TerRequisiciones.index', 'icon' => 'icon-documentos.png', 'prefix' => 'CLI.TerRequisiciones'],
+                ['label' => 'Incidencias Personal', 'route' => 'CLI.Incidencias.index', 'icon' => 'icon-documentos.png', 'prefix' => 'CLI.Incidencias'],
+            ],
+        ],
+        [
+            'key'   => 'incidencias_med',
+            'items' => [
+                ['label' => 'Incidencias Personal', 'route' => 'MED.Incidencias.index', 'icon' => 'icon-documentos.png', 'prefix' => 'MED.Incidencias'],
+            ],
+        ],
+        [
+            'key'   => 'incidencias_ads',
+            'items' => [
+                ['label' => 'Incidencias Personal', 'route' => 'ADS.Incidencias.index', 'icon' => 'icon-documentos.png', 'prefix' => 'ADS.Incidencias'],
             ],
         ],
         [
@@ -605,9 +665,12 @@ return [
         [
             'key'   => 'direccion',
             'items' => [
-                ['label' => 'Dashboard', 'route' => 'DIR.dashboard',      'icon' => 'icon-dashboard.png', 'prefix' => 'DIR.dashboard'],
-                ['label' => 'Usuarios',  'route' => 'DIR.Usuarios.index', 'icon' => 'icon-direccion.png', 'prefix' => 'DIR.Usuarios'],
-                ['label' => 'Auditoría', 'route' => 'DIR.logs.index',     'icon' => 'icon-documentos.png', 'prefix' => 'DIR.logs'],
+                ['label' => 'Dashboard',  'route' => 'DIR.dashboard',      'icon' => 'icon-dashboard.png', 'prefix' => 'DIR.dashboard'],
+                ['label' => 'Usuarios',   'route' => 'DIR.Usuarios.index', 'icon' => 'icon-direccion.png', 'prefix' => 'DIR.Usuarios',
+                 'exclude_roles' => ['asistente_direccion', 'encargada_rh', 'unidad_transparencia']],
+                ['label' => 'Auditoría',  'route' => 'DIR.logs.index',     'icon' => 'icon-documentos.png', 'prefix' => 'DIR.logs',
+                 'exclude_roles' => ['asistente_direccion', 'encargada_rh', 'unidad_transparencia']],
+                ['label' => 'Avance POA', 'route' => 'ADM.AvancePOA.index', 'icon' => 'icon-dashboard.png', 'prefix' => 'ADM.AvancePOA'],
             ],
         ],
     ],

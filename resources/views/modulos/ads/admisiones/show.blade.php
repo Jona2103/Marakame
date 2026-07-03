@@ -1,4 +1,4 @@
-﻿@extends('layouts.clinical')
+@extends('layouts.clinical')
 @section('title', 'Detalle de Llamada')
 @section('page-title', 'Registro de Llamada')
 
@@ -31,14 +31,14 @@
   width: 100px; height: 100px; border-radius: 50%;
   background: rgba(196,168,130,.15);
 }
-.llamada-hero .hero-folio  { font-size: 12px; opacity: .7; letter-spacing: .8px; text-transform: uppercase; }
+.llamada-hero .hero-folio  { font-size: 12px; opacity: .7; letter-spacing: 0.2px; }
 .llamada-hero .hero-name   { font-size: 22px; font-weight: 800; margin: 4px 0 2px; line-height: 1.2; }
 .llamada-hero .hero-meta   { font-size: 13px; opacity: .8; }
 .hero-badge {
   display: inline-flex; align-items: center;
   padding: 3px 12px; border-radius: 20px; font-size: 11px; font-weight: 700;
   background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.3);
-  letter-spacing: .4px; text-transform: uppercase;
+  letter-spacing: 0.2px;
 }
 .section-num {
   display: inline-flex; align-items: center; justify-content: center;
@@ -48,7 +48,7 @@
 }
 .data-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px 20px; }
 .data-grid.dg-wide { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
-.dg-label { font-size: 10px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: var(--mk-text-light); margin-bottom: 3px; }
+.dg-label { font-size: 10px; font-weight: 700; letter-spacing: 0.2px; color: var(--mk-text-light); margin-bottom: 3px; }
 .dg-value { font-size: 13px; font-weight: 600; color: var(--mk-text); }
 .dg-value.dg-muted { font-weight: 400; color: var(--mk-text-secondary); }
 .tag-pill {
@@ -86,47 +86,59 @@
       <h1>Registro de Llamada <span class="wx-diamond" aria-hidden="true"></span></h1>
     </div>
     <div class="d-flex gap-2 flex-wrap">
+      @canWrite
       <a href="{{ route('ADS.Admisiones.editLlamada', $llamada->id_llamada) }}" class="btn btn-outline-mk">
         <i class="fas fa-pen me-1"></i>Editar
       </a>
+      @endcanWrite
       <a href="{{ route('ADS.Admisiones.pdf.llamada', $llamada->id_llamada) }}" class="btn btn-outline-mk" target="_blank">
         <i class="fas fa-file-pdf me-1"></i>PDF Llamada
       </a>
       @if($socioeconomico)
+        @canWrite
         <a href="{{ route('ADS.Admisiones.socioeconomico.editar', $llamada->id_llamada) }}" class="btn btn-outline-mk">
           <i class="fas fa-clipboard-check me-1"></i>Editar Socioec.
         </a>
+        @endcanWrite
         <a href="{{ route('ADS.Admisiones.pdf.socioeconomico', $llamada->id_llamada) }}" class="btn btn-outline-mk" target="_blank">
           <i class="fas fa-file-invoice me-1"></i>PDF Socioec.
         </a>
       @elseif($aspirante && !empty($aspirante->redireccionado))
         {{-- Redireccionado: no aplica --}}
       @elseif($aspirante && $aspirante->etapa >= 4)
+        @canWrite
         <a href="{{ route('ADS.Admisiones.socioeconomico.crear', $llamada->id_llamada) }}" class="btn btn-primary-mk">
           <i class="fas fa-clipboard-list me-1"></i>Crear Socioec.
         </a>
+        @endcanWrite
       @endif
+      @canWrite
       @if($aspirante && !empty($aspirante->etapa) && $aspirante->etapa >= 2 && empty($aspirante->redireccionado))
         <a href="{{ route('MED.ValoracionMedica.create', ['aspirante_id' => $aspirante->id_aspirante]) }}"
            class="btn btn-outline-mk" style="border-color:#0891b2;color:#0891b2;">
           <i class="fas fa-stethoscope me-1"></i>Nueva Valoración Médica
         </a>
       @endif
+      @endcanWrite
       @if($aspirante && $socioeconomico && empty($aspirante->redireccionado))
         @if($pacienteRegistrado)
           <a href="{{ route('ADS.Pacientes.show', $pacienteRegistrado) }}"
              class="btn btn-outline-mk" style="border-color:#15803d;color:#15803d;">
             <i class="fas fa-user-check me-1"></i>Ver Paciente
           </a>
+          @canWrite
           <a href="{{ route('ADM.Recibos.create', ['patient_id' => $pacienteRegistrado->id]) }}"
              class="btn btn-outline-mk" style="border-color:#7c3aed;color:#7c3aed;">
             <i class="fas fa-file-invoice-dollar me-1"></i>Crear Recibo
           </a>
+          @endcanWrite
         @else
+          @canWrite
           <a href="{{ route('ADS.Pacientes.create', ['aspirante_id' => $aspirante->id_aspirante]) }}"
              class="btn btn-primary-mk" style="background:#15803d;border-color:#15803d;">
             <i class="fas fa-user-plus me-1"></i>Convertir a Paciente
           </a>
+          @endcanWrite
         @endif
       @endif
       <a href="{{ route('ADS.Admisiones.index') }}" class="btn btn-outline-secondary">
@@ -146,7 +158,7 @@
       <span><i class="fas fa-calendar me-1" style="opacity:.6;"></i>{{ \Carbon\Carbon::parse($llamada->fecha)->format('d/m/Y') }}</span>
     @endif
     @if($llamada->quien_atendio)
-      <span><i class="fas fa-user me-1" style="opacity:.6;"></i>Atendio: {{ $llamada->quien_atendio }}</span>
+      <span><i class="fas fa-user me-1" style="opacity:.6;"></i>Atendió: {{ $llamada->quien_atendio }}</span>
     @endif
   </div>
   <div class="mt-2">
@@ -290,8 +302,8 @@ $puedeRedireccionar = !$esRedireccionado;
     @canmodule('admissions', 'full')
     <div class="d-flex gap-2 flex-wrap mt-3" style="border-top:1px solid #f0f0f0;padding-top:14px;">
       @if($puedeAvanzar)
-      <div x-data="{ open: false }" style="position:relative;">
-        <button @click="open = !open" class="btn btn-primary-mk" style="font-size:13px;">
+      <div x-data="{ open: false, confirmado: false }" style="position:relative;">
+        <button @click="open = !open; confirmado = false" class="btn btn-primary-mk" style="font-size:13px;">
           <i class="fas fa-arrow-right me-1"></i>
           Confirmar etapa {{ $etapaActual }} y avanzar a {{ $etapasShow[$etapaActual + 1]['label'] ?? '' }}
         </button>
@@ -307,11 +319,17 @@ $puedeRedireccionar = !$esRedireccionado;
             <textarea name="notas" rows="2" class="form-control"
                       style="font-size:12px;margin-bottom:10px;"
                       placeholder="Notas opcionales (observaciones, resultado de revisión…)"></textarea>
+            <div class="form-check mb-3 text-start">
+              <input class="form-check-input" type="checkbox" id="confirmAvanzar" x-model="confirmado" style="cursor:pointer;">
+              <label class="form-check-label text-muted" for="confirmAvanzar" style="font-size:11px;cursor:pointer;user-select:none;">
+                Confirmo que se han cumplido todos los requisitos de la etapa actual.
+              </label>
+            </div>
             <div class="d-flex gap-2">
-              <button type="submit" class="btn btn-primary-mk" style="font-size:12px;">
+              <button type="submit" class="btn btn-primary-mk" style="font-size:12px;" :disabled="!confirmado">
                 <i class="fas fa-check me-1"></i>Confirmar
               </button>
-              <button type="button" @click="open = false" class="btn btn-outline-secondary" style="font-size:12px;">
+              <button type="button" @click="open = false; confirmado = false" class="btn btn-outline-secondary" style="font-size:12px;">
                 Cancelar
               </button>
             </div>
@@ -331,8 +349,9 @@ $puedeRedireccionar = !$esRedireccionado;
       @endif
 
       @if($puedeRedireccionar)
-      <div x-data="{ open: false }" style="position:relative;">
-        <button @click="open = !open"
+      @canWrite
+      <div x-data="{ open: false, confirmado: false }" style="position:relative;">
+        <button @click="open = !open; confirmado = false"
                 class="btn btn-outline-secondary" style="font-size:13px;color:#dc3545;border-color:#dc354560;">
           <i class="fas fa-arrow-right me-1"></i>Redireccionar
         </button>
@@ -353,18 +372,50 @@ $puedeRedireccionar = !$esRedireccionado;
             <textarea name="notas" rows="2" class="form-control"
                       style="font-size:12px;margin-bottom:10px;"
                       placeholder="Motivo del redireccionamiento…"></textarea>
+            <div class="form-check mb-3 text-start">
+              <input class="form-check-input" type="checkbox" id="confirmRedir" x-model="confirmado" style="cursor:pointer;">
+              <label class="form-check-label text-muted" for="confirmRedir" style="font-size:11px;cursor:pointer;user-select:none;">
+                Confirmo que deseo redireccionar este aspirante de forma permanente.
+              </label>
+            </div>
             <div class="d-flex gap-2">
               <button type="submit" class="btn btn-outline-secondary"
-                      style="font-size:12px;color:#dc3545;border-color:#dc354560;">
+                      style="font-size:12px;color:#dc3545;border-color:#dc354560;" :disabled="!confirmado">
                 <i class="fas fa-check me-1"></i>Confirmar
               </button>
-              <button type="button" @click="open = false" class="btn btn-outline-secondary" style="font-size:12px;">
+              <button type="button" @click="open = false; confirmado = false" class="btn btn-outline-secondary" style="font-size:12px;">
                 Cancelar
               </button>
             </div>
           </form>
         </div>
       </div>
+      @endcanWrite
+      @endif
+
+      {{-- Botón llegada — etapa ≥ 5 --}}
+      @if(!$esRedireccionado && $etapaActual >= 5)
+      @php $fechaLlegada = $llamada->fecha_llegada ?? null; @endphp
+      @if($fechaLlegada)
+        <div style="display:inline-flex;align-items:center;gap:6px;
+                    padding:5px 12px;border-radius:8px;font-size:12px;font-weight:600;
+                    background:rgba(62,142,94,.08);border:1px solid rgba(62,142,94,.25);
+                    color:var(--mk-success);">
+          <i class="fas fa-check-circle"></i>
+          Llegó a las {{ \Carbon\Carbon::parse($fechaLlegada)->format('H:i') }} — {{ \Carbon\Carbon::parse($fechaLlegada)->format('d/m/Y') }}
+        </div>
+      @else
+        <form method="POST" action="{{ route('ADS.Admisiones.registrarLlegada', $llamada->id_llamada) }}" style="display:inline;">
+          @csrf
+          @method('PATCH')
+          <button type="submit"
+                  class="btn btn-primary-mk"
+                  style="font-size:13px;background:rgba(62,142,94,.9);border-color:rgba(62,142,94,.9);"
+                  onclick="return confirm('¿Confirmar llegada de {{ addslashes($personaAspirante->nombre ?? 'este aspirante') }} al centro?')">
+            <i class="fas fa-door-open me-1"></i> Registrar llegada
+          </button>
+        </form>
+      @endif
       @endif
     </div>
     @endcanmodule
@@ -372,7 +423,7 @@ $puedeRedireccionar = !$esRedireccionado;
     {{-- Citas relacionadas --}}
     @if($citasAspirante->isNotEmpty())
     <div style="margin-top:14px;border-top:1px solid #f0f0f0;padding-top:14px;">
-      <div style="font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;
+      <div style="font-size:11px;font-weight:700;letter-spacing:0.2px;
                   color:var(--mk-text-light);margin-bottom:8px;">Citas registradas</div>
       <div style="display:flex;flex-direction:column;gap:6px;">
         @foreach($citasAspirante as $cita)
@@ -404,7 +455,7 @@ $puedeRedireccionar = !$esRedireccionado;
     {{-- Bitácora de cambios --}}
     @if($etapaBitacora->isNotEmpty())
     <div style="margin-top:14px;border-top:1px solid #f0f0f0;padding-top:14px;">
-      <div style="font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;
+      <div style="font-size:11px;font-weight:700;letter-spacing:0.2px;
                   color:var(--mk-text-light);margin-bottom:8px;">Historial de etapas</div>
       <div style="display:flex;flex-direction:column;gap:5px;">
         @foreach($etapaBitacora as $entrada)
@@ -463,7 +514,7 @@ $puedeRedireccionar = !$esRedireccionado;
         <div class="dg-value">{{ $llamada->hora ?? '--' }}</div>
       </div>
       <div>
-        <div class="dg-label">Atendio</div>
+        <div class="dg-label">Atendió</div>
         <div class="dg-value">{{ $llamada->quien_atendio ?? '--' }}</div>
       </div>
       <div>
@@ -491,7 +542,7 @@ $puedeRedireccionar = !$esRedireccionado;
         <div class="dg-value">{{ $personaSolicitante->nombre ?? '--' }}</div>
       </div>
       <div>
-        <div class="dg-label">Ocupacion</div>
+        <div class="dg-label">Ocupación</div>
         <div class="dg-value">{{ $personaSolicitante->ocupacion ?? '--' }}</div>
       </div>
       <div>
@@ -504,10 +555,16 @@ $puedeRedireccionar = !$esRedireccionado;
       </div>
       <div>
         <div class="dg-label">Lugar</div>
-        <div class="dg-value">{{ $personaSolicitante->lugar ?? '--' }}</div>
+        <div class="dg-value">
+          @if(!empty($personaSolicitante->ciudad) || !empty($personaSolicitante->estado))
+            {{ trim(implode(', ', array_filter([$personaSolicitante->ciudad ?? '', $personaSolicitante->estado ?? '']))) }}
+          @else
+            {{ $personaSolicitante->lugar ?? '--' }}
+          @endif
+        </div>
       </div>
       <div style="grid-column:span 3;">
-        <div class="dg-label">Direccion</div>
+        <div class="dg-label">Dirección</div>
         <div class="dg-value dg-muted">{{ $personaSolicitante->direccion ?? '--' }}</div>
       </div>
     </div>
@@ -542,7 +599,7 @@ $puedeRedireccionar = !$esRedireccionado;
         <div class="dg-value">{{ $personaAspirante->escolaridad ?? '--' }}</div>
       </div>
       <div>
-        <div class="dg-label">Ocupacion</div>
+        <div class="dg-label">Ocupación</div>
         <div class="dg-value">{{ $personaAspirante->ocupacion ?? '--' }}</div>
       </div>
       <div>
@@ -550,7 +607,7 @@ $puedeRedireccionar = !$esRedireccionado;
         <div class="dg-value">{{ $personaAspirante->tel_contacto ?? '--' }}</div>
       </div>
       <div style="grid-column:span 3;">
-        <div class="dg-label">Direccion</div>
+        <div class="dg-label">Dirección</div>
         <div class="dg-value dg-muted">{{ $personaAspirante->direccion ?? '--' }}</div>
       </div>
     </div>
@@ -567,7 +624,7 @@ $puedeRedireccionar = !$esRedireccionado;
 {{-- 4. Sustancias --}}
 <div class="content-card mb-3 animate-in animate-delay-2">
   <div class="card-header-custom">
-    <h5><span class="section-num">4</span>Sustancias y Diagnostico</h5>
+    <h5><span class="section-num">4</span>Sustancias y Diagnóstico</h5>
   </div>
   <div class="card-body">
     @php $sustancias = json_decode($llamada->sustancias ?? '[]', true); @endphp
@@ -592,7 +649,7 @@ $puedeRedireccionar = !$esRedireccionado;
         </div>
       </div>
       <div>
-        <div class="dg-label">Se realizo intervencion</div>
+        <div class="dg-label">Se realizó intervención</div>
         <div class="mt-1">
           @if($llamada->se_realizo_intervencion === null)<span class="bool-nd">N/D</span>
           @elseif($llamada->se_realizo_intervencion)<span class="bool-yes"><i class="fas fa-check me-1"></i>Si</span>
@@ -609,14 +666,14 @@ $puedeRedireccionar = !$esRedireccionado;
       </div>
       @if($llamada->donde_tratamiento)
       <div>
-        <div class="dg-label">Donde trato</div>
+        <div class="dg-label">Dónde trató</div>
         <div class="dg-value">{{ $llamada->donde_tratamiento }}</div>
       </div>
       @endif
     </div>
     @if($llamada->conclusion_intervencion)
-    <div class="mt-3 p-3 rounded" style="background:var(--mk-bg);border-left:3px solid var(--mk-accent);">
-      <div class="dg-label mb-1">Conclusion de intervencion</div>
+    <div class="mt-3 p-3 rounded" style="background:rgba(196,168,130,.08);border:1px solid rgba(196,168,130,.25);border-radius:8px;">
+      <div class="dg-label mb-1">Conclusión de intervención</div>
       <div style="font-size:13px;color:var(--mk-text);">{{ $llamada->conclusion_intervencion }}</div>
     </div>
     @endif
@@ -631,11 +688,11 @@ $puedeRedireccionar = !$esRedireccionado;
   <div class="card-body">
     <div class="data-grid mb-3">
       <div>
-        <div class="dg-label">Posibilidades economicas</div>
+        <div class="dg-label">Posibilidades económicas</div>
         <div class="dg-value">{{ $llamada->posibilidades_economicas ?? '--' }}</div>
       </div>
       <div>
-        <div class="dg-label">Medico que valoro</div>
+        <div class="dg-label">Médico que valoró</div>
         <div class="dg-value">{{ $llamada->nombre_medico ?? '--' }}</div>
       </div>
       <div>
@@ -656,25 +713,25 @@ $puedeRedireccionar = !$esRedireccionado;
       </div>
     </div>
     @if($llamada->otro_acuerdo)
-    <div class="mb-2 p-3 rounded" style="background:var(--mk-bg);border-left:3px solid var(--mk-accent);">
+    <div class="mb-2 p-3 rounded" style="background:rgba(196,168,130,.08);border:1px solid rgba(196,168,130,.25);border-radius:8px;">
       <div class="dg-label mb-1">Otro acuerdo</div>
       <div style="font-size:13px;color:var(--mk-text);">{{ $llamada->otro_acuerdo }}</div>
     </div>
     @endif
     @if($llamada->conclusion_medica)
-    <div class="p-3 rounded" style="background:var(--mk-bg);border-left:3px solid var(--mk-primary);">
-      <div class="dg-label mb-1">Conclusion medica</div>
+    <div class="p-3 rounded" style="background:rgba(139,26,43,.06);border:1px solid rgba(139,26,43,.18);border-radius:8px;">
+      <div class="dg-label mb-1">Conclusión médica</div>
       <div style="font-size:13px;color:var(--mk-text);">{{ $llamada->conclusion_medica }}</div>
     </div>
     @endif
   </div>
 </div>
 
-{{-- Estudio Socioeconomico --}}
+{{-- Estudio Socioeconómico --}}
 @if($socioeconomico)
 <div class="content-card mb-3 socio-ok-card animate-in animate-delay-3">
   <div class="card-header-custom">
-    <h5><i class="fas fa-check-circle me-2"></i>Estudio Socioeconomico registrado</h5>
+    <h5><i class="fas fa-check-circle me-2"></i>Estudio Socioeconómico registrado</h5>
     <a href="{{ route('ADS.Admisiones.pdf.socioeconomico', $llamada->id_llamada) }}"
        class="btn btn-sm btn-outline-mk" target="_blank">
       <i class="fas fa-file-invoice me-1"></i>Descargar PDF
@@ -689,7 +746,7 @@ $puedeRedireccionar = !$esRedireccionado;
         </div>
       </div>
       <div>
-        <div class="dg-label">Diagnóstico</div>
+        <div class="dg-label">Diagnóstico socioec.</div>
         <div class="dg-value">{{ $socioeconomico->diagnostico_observaciones ?? '--' }}</div>
       </div>
       @if($socioeconomico->costo_tratamiento)
@@ -704,6 +761,79 @@ $puedeRedireccionar = !$esRedireccionado;
       </div>
       @endif
     </div>
+  </div>
+</div>
+@endif
+
+{{-- Consentimiento Informado — visible en etapa 7+ --}}
+@if($aspirante && (int)($aspirante->etapa ?? 0) >= 7 && empty($aspirante->redireccionado))
+<div class="content-card mb-3 animate-in animate-delay-3
+            {{ $consentimiento ? 'socio-ok-card' : '' }}">
+  <div class="card-header-custom d-flex justify-content-between align-items-center">
+    @if($consentimiento)
+      <h5>
+        <i class="fas fa-check-circle me-2" style="color:var(--mk-success);"></i>
+        Consentimiento Informado registrado
+      </h5>
+      <a href="{{ route('ADS.Admisiones.consentimiento.pdf', $llamada->id_llamada) }}"
+         class="btn btn-sm btn-outline-mk" target="_blank">
+        <i class="fas fa-file-pdf me-1"></i>Descargar PDF
+      </a>
+    @else
+      <h5>
+        <i class="fas fa-file-signature me-2" style="color:var(--mk-primary);"></i>
+        Consentimiento Informado
+      </h5>
+      @canWrite
+      <a href="{{ route('ADS.Admisiones.consentimiento.crear', $llamada->id_llamada) }}"
+         class="btn btn-sm btn-primary-mk">
+        <i class="fas fa-file-signature me-1"></i>Registrar consentimiento
+      </a>
+      @endcanWrite
+    @endif
+  </div>
+  <div class="card-body">
+    @if($consentimiento)
+      <div class="data-grid">
+        <div>
+          <div class="dg-label">Firmante</div>
+          <div class="dg-value">{{ $consentimiento->firmante }}</div>
+        </div>
+        <div>
+          <div class="dg-label">Parentesco</div>
+          <div class="dg-value">{{ $consentimiento->parentesco }}</div>
+        </div>
+        <div>
+          <div class="dg-label">Tipo de firmante</div>
+          <div class="dg-value">
+            @php
+              $tipoLabels = ['paciente' => 'Paciente', 'familiar' => 'Familiar', 'representante_legal' => 'Representante legal'];
+            @endphp
+            {{ $tipoLabels[$consentimiento->tipo_firmante] ?? $consentimiento->tipo_firmante }}
+          </div>
+        </div>
+        <div>
+          <div class="dg-label">Fecha de firma</div>
+          <div class="dg-value">{{ \Carbon\Carbon::parse($consentimiento->fecha_firma)->format('d/m/Y') }}</div>
+        </div>
+        <div>
+          <div class="dg-label">Versión del texto</div>
+          <div class="dg-value">{{ $consentimiento->texto_version }}</div>
+        </div>
+        <div>
+          <div class="dg-label">Registrado</div>
+          <div class="dg-value">{{ \Carbon\Carbon::parse($consentimiento->created_at)->format('d/m/Y H:i') }}</div>
+        </div>
+      </div>
+    @else
+      <p class="text-muted mb-0" style="font-size:13px;">
+        <i class="fas fa-info-circle me-1"></i>
+        El consentimiento informado aún no ha sido registrado.
+        @canWrite
+        Haga clic en "Registrar consentimiento" para capturarlo.
+        @endcanWrite
+      </p>
+    @endif
   </div>
 </div>
 @endif

@@ -11,7 +11,9 @@
         <span class="badge bg-danger"><i class="fas fa-exclamation-triangle me-1"></i>{{ $alertas }} artículo(s) bajo existencia mínima</span>
       @endif
     </div>
+    @canWrite
     <a href="{{ route('ADM.Inventario.create') }}" class="btn btn-primary-mk"><i class="fas fa-plus me-2"></i>Nuevo Artículo</a>
+    @endcanWrite
   </div>
 </div>
 
@@ -49,14 +51,14 @@
   <div class="card-body p-0">
     <div class="table-container">
       <table class="table mk-table mb-0">
-        <thead><tr><th>SKU</th><th>Nombre</th><th>Categoría</th><th>Unidad</th><th class="text-center">En existencia</th><th class="text-center">Mínimo</th><th>Ubicación</th><th style="width:80px;text-align:center;">Acciones</th></tr></thead>
+        <thead><tr><th>SKU</th><th>Nombre</th><th>Categoría</th><th>Unidad de Medida</th><th class="text-center">Existencia</th><th class="text-center">Mínimo</th><th>Ubicación</th><th style="width:80px;text-align:center;">Acciones</th></tr></thead>
         <tbody>
           @forelse($items as $item)
           <tr class="{{ $item->isBajoStock() ? 'table-warning' : '' }}">
             <td><code>{{ $item->sku }}</code></td>
             <td><strong>{{ $item->nombre }}</strong></td>
             <td>{{ $item->categoria }}</td>
-            <td>{{ $item->unidad }}</td>
+            <td><span class="badge bg-light text-dark border">{{ $item->unidad }}</span></td>
             <td class="text-center">
               <span class="badge {{ $item->isBajoStock() ? 'bg-danger' : 'bg-success' }}" style="font-size:13px;">{{ $item->stock_actual }}</span>
             </td>
@@ -66,13 +68,15 @@
               @if($item->id)
               <div class="act-row">
                 <a href="{{ route('ADM.Inventario.show', $item) }}" class="act-btn" title="Ver Kardex"><i class="fas fa-eye"></i></a>
+                @canWrite
                 <a href="{{ route('ADM.Inventario.edit', $item) }}" class="act-btn ab-edit" title="Editar"><i class="fas fa-pen"></i></a>
+                @endcanWrite
               </div>
               @endif
             </td>
           </tr>
           @empty
-          <tr><td colspan="8" class="text-center py-4 text-muted">Sin artículos en inventario.</td></tr>
+          <tr><td colspan="9" class="text-center py-4 text-muted">Sin artículos en inventario.</td></tr>
           @endforelse
         </tbody>
       </table>

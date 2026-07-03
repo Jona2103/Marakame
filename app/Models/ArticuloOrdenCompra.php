@@ -9,8 +9,9 @@ class ArticuloOrdenCompra extends Model
     protected $table = 'articulos_orden_compra';
 
     protected $fillable = [
-        'orden_compra_id', 'articulo_requisicion_id', 'descripcion',
-        'unidad', 'cantidad', 'precio_unitario', 'subtotal',
+        'orden_compra_id', 'articulo_requisicion_id',
+        'proveedor_id', 'proveedor_nombre', 'proveedor_rfc',
+        'nombre', 'descripcion', 'unidad', 'cantidad', 'precio_unitario', 'subtotal',
     ];
 
     protected function casts(): array
@@ -29,5 +30,10 @@ class ArticuloOrdenCompra extends Model
     public function articuloRequisicion()
     {
         return $this->belongsTo(ArticuloRequisicion::class, 'articulo_requisicion_id');
+    }
+
+    public function proveedor()
+    {
+        return $this->belongsTo(Proveedor::class, 'proveedor_id');
     }
 }

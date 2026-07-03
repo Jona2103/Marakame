@@ -101,7 +101,11 @@
                 data-escolaridad="{{ $a->escolaridad ?? '' }}"
                 data-ocupacion="{{ $a->ocupacion ?? '' }}"
                 data-residente="{{ $a->lugar ?? '' }}"
+                data-ciudad="{{ $a->ciudad ?? '' }}"
+                data-estado="{{ $a->estado ?? '' }}"
                 data-originario="{{ $a->lugar_nacimiento ?? '' }}"
+                data-originario-ciudad="{{ $a->lugar_nacimiento_ciudad ?? '' }}"
+                data-originario-estado="{{ $a->lugar_nacimiento_estado ?? '' }}"
                 {{ old('id_aspirante', $selectedAspiranteId ?? '') == $a->id_aspirante ? 'selected' : '' }}>
                 {{ $a->nombre }}@if($a->folio) &nbsp;·&nbsp;{{ $a->folio }}@endif
               </option>
@@ -118,9 +122,13 @@
         </div>
         <div class="col-md-3">
           <label class="mk-label">Cédula profesional</label>
-          <input type="text" name="cedula_profesional" class="form-control" maxlength="30"
+          <input type="text" name="cedula_profesional" id="cedulaInput" class="form-control" maxlength="30"
             placeholder="Núm. de cédula"
-            value="{{ old('cedula_profesional') }}">
+            value="{{ old('cedula_profesional', $cedulaPersonal ?? '') }}"
+            @if(!empty($cedulaPersonal)) readonly @endif>
+          @if(!empty($cedulaPersonal))
+            <div class="form-text" style="font-size:10px;">Cédula registrada en tu perfil.</div>
+          @endif
         </div>
       </div>
     </div>
@@ -135,16 +143,16 @@
           <input type="date" name="birth_date" id="birthDateInput"
             class="form-control @error('birth_date') is-invalid @enderror"
             value="{{ old('birth_date') }}"
-            max="{{ now()->subYears(18)->format('Y-m-d') }}">
+            max="{{ now()->subYears(14)->format('Y-m-d') }}">
           @error('birth_date')
             <div class="invalid-feedback">{{ $message }}</div>
           @else
-            <div class="form-text" style="font-size:10px;">El paciente debe ser mayor de 18 años.</div>
+            <div class="form-text" style="font-size:10px;" id="birthDateHint">Se llena al seleccionar el paciente.</div>
           @enderror
         </div>
         <div class="col-md-2">
           <label class="mk-label">Edad</label>
-          <input type="number" name="edad" class="form-control" min="0" max="120"
+          <input type="number" name="edad" id="edadInput" class="form-control" min="0" max="120"
             value="{{ old('edad') }}" placeholder="Años">
         </div>
         <div class="col-md-3">
@@ -174,15 +182,25 @@
             @endforeach
           </select>
         </div>
-        <div class="col-md-4">
-          <label class="mk-label">Originario</label>
-          <input type="text" name="originario" class="form-control" maxlength="100"
-            placeholder="Ciudad / Estado" value="{{ old('originario') }}">
+        <div class="col-md-2">
+          <label class="mk-label">Ciudad de origen</label>
+          <input type="text" name="originario_ciudad" class="form-control" maxlength="100"
+            placeholder="Ciudad" value="{{ old('originario_ciudad') }}">
         </div>
-        <div class="col-md-4">
-          <label class="mk-label">Residente</label>
-          <input type="text" name="residente" class="form-control" maxlength="100"
-            placeholder="Ciudad / Estado" value="{{ old('residente') }}">
+        <div class="col-md-2">
+          <label class="mk-label">Estado de origen</label>
+          <input type="text" name="originario_estado" class="form-control" maxlength="100"
+            placeholder="Estado" value="{{ old('originario_estado') }}">
+        </div>
+        <div class="col-md-2">
+          <label class="mk-label">Ciudad de residencia</label>
+          <input type="text" name="residente_ciudad" class="form-control" maxlength="100"
+            placeholder="Ciudad" value="{{ old('residente_ciudad') }}">
+        </div>
+        <div class="col-md-2">
+          <label class="mk-label">Estado de residencia</label>
+          <input type="text" name="residente_estado" class="form-control" maxlength="100"
+            placeholder="Estado" value="{{ old('residente_estado') }}">
         </div>
         <div class="col-md-4">
           <label class="mk-label">Ocupación</label>
@@ -407,12 +425,15 @@
           <span class="mk-chip">Pendiente</span>
         </label>
       </div>
+      <div class="form-text mt-2" style="font-size:11px;">
+        Si seleccionas <strong>No es apto</strong>, al guardar se te mostrarán instituciones sugeridas para redirigir al paciente.
+      </div>
     </div>
   </div>
 
   <div class="d-flex justify-content-between mb-4">
     <button type="button" class="btn btn-outline-mk btn-prev" data-prev="s4">← Anterior</button>
-    <button type="submit" class="btn btn-success">
+    <button type="submit" class="btn btn-primary-mk">
       <i class="fas fa-save me-2"></i>Guardar valoración
     </button>
   </div>
@@ -505,17 +526,64 @@ document.addEventListener('DOMContentLoaded', function () {
     if (el && value && !el.value) el.value = value;
   }
 
+  const birthEl = document.getElementById('birthDateInput');
+  const edadEl  = document.getElementById('edadInput');
+
+  function lockDemog(lock) {
+    [birthEl, edadEl].forEach(el => {
+      if (lock) {
+        el.setAttribute('readonly', '');
+        el.style.backgroundColor = '#f5f0f0';
+        el.style.cursor = 'default';
+      } else {
+        el.removeAttribute('readonly');
+        el.style.backgroundColor = '';
+        el.style.cursor = '';
+      }
+    });
+  }
+
   document.getElementById('aspiranteSelect').addEventListener('change', function () {
     const opt = this.options[this.selectedIndex];
-    if (!opt.value) return;
-    setInputValue('birth_date', opt.dataset.fechaNac);
-    setInputValue('edad',       opt.dataset.edad);
-    setSelectValue('sexo',      opt.dataset.sexo);
+
+    if (!opt.value) {
+      birthEl.value = '';
+      edadEl.value  = '';
+      lockDemog(false);
+      return;
+    }
+
+    // Fecha de nacimiento y edad — siempre desde el paciente, bloqueados
+    birthEl.value = opt.dataset.fechaNac || '';
+    edadEl.value  = opt.dataset.edad     || '';
+    lockDemog(true);
+
+    setSelectValue('sexo',         opt.dataset.sexo);
     setSelectValue('estado_civil', opt.dataset.estadoCivil);
     setSelectValue('escolaridad',  opt.dataset.escolaridad);
-    setInputValue('ocupacion',  opt.dataset.ocupacion);
-    setInputValue('residente',  opt.dataset.residente);
-    setInputValue('originario', opt.dataset.originario);
+    setInputValue('ocupacion',     opt.dataset.ocupacion);
+
+    let resCiudad = opt.dataset.ciudad || '';
+    let resEstado = opt.dataset.estado || '';
+    if (!resCiudad && !resEstado && opt.dataset.residente) {
+      const parts = opt.dataset.residente.split(/[,|\/|-]/);
+      resCiudad = (parts[0] || '').trim();
+      resEstado = (parts[1] || '').trim();
+      if (!resEstado) resCiudad = opt.dataset.residente.trim();
+    }
+    setInputValue('residente_ciudad', resCiudad);
+    setInputValue('residente_estado', resEstado);
+
+    let origCiudad = opt.dataset.originarioCiudad || '';
+    let origEstado = opt.dataset.originarioEstado || '';
+    if (!origCiudad && !origEstado && opt.dataset.originario) {
+      const parts = opt.dataset.originario.split(/[,|\/|-]/);
+      origCiudad = (parts[0] || '').trim();
+      origEstado = (parts[1] || '').trim();
+      if (!origEstado) origCiudad = opt.dataset.originario.trim();
+    }
+    setInputValue('originario_ciudad', origCiudad);
+    setInputValue('originario_estado', origEstado);
   });
 
   // Disparar si hay aspirante pre-seleccionado

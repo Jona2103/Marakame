@@ -62,6 +62,10 @@
               @error('rfc')<div class="invalid-feedback">{{ $message }}</div>@enderror
             </div>
             <div class="col-md-6">
+              <label class="form-label">Cédula profesional</label>
+              <input type="text" name="cedula_profesional" class="form-control" value="{{ old('cedula_profesional', $personal->cedula_profesional) }}" maxlength="30" placeholder="Núm. de cédula">
+            </div>
+            <div class="col-md-6">
               <label class="form-label">Teléfono</label>
               <input type="tel" name="telefono" class="form-control" value="{{ old('telefono', $personal->telefono) }}" maxlength="10" minlength="10" pattern="\d{10}">
             </div>

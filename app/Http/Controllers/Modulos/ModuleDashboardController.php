@@ -41,9 +41,14 @@ class ModuleDashboardController extends Controller
             ->where('fecha_hora', '>', $now)
             ->orderBy('fecha_hora')
             ->first();
-        $proximaCitaLabel = $proximaCita
-            ? $proximaCita->fecha_hora->format('H:i') . ' · ' . ucfirst($proximaCita->tipo ?? 'Cita')
-            : null;
+        $proximaCitaLabel = null;
+        if ($proximaCita) {
+            $tipos = is_array($proximaCita->tipo) ? $proximaCita->tipo : [$proximaCita->tipo];
+            $tipos = array_filter($tipos);
+            $primerTipo = $tipos[0] ?? 'Cita';
+            $tipoLabel  = ucfirst(str_replace('_', ' ', $primerTipo));
+            $proximaCitaLabel = $proximaCita->fecha_hora->format('H:i') . ' · ' . $tipoLabel;
+        }
 
         $voluntarios    = Admission::where('admission_type', 'voluntary')
             ->whereBetween('admission_date', [$startOfMonth, $endOfMonth])->count();
@@ -141,7 +146,39 @@ class ModuleDashboardController extends Controller
             ->values()
             ->toArray();
 
-        return view('modulos.ads.dashboard', compact('kpis', 'ingresos', 'visitsData'));
+        $actividadReciente = collect()
+            ->merge(
+                Admission::with('patient')
+                    ->orderByDesc('created_at')
+                    ->limit(6)
+                    ->get()
+                    ->map(fn (Admission $a) => [
+                        'dot'  => 'success',
+                        'icon' => 'fa-user-plus',
+                        'text' => 'Ingreso registrado',
+                        'bold' => $a->patient?->full_name,
+                        'meta' => ($a->patient?->folio ?? ('MK-' . $a->id)) . ' · Admisiones',
+                        'time' => $a->created_at,
+                    ])
+            )
+            ->merge(
+                Cita::orderByDesc('created_at')
+                    ->limit(6)
+                    ->get()
+                    ->map(fn (Cita $c) => [
+                        'dot'  => 'primary',
+                        'icon' => 'fa-calendar-check',
+                        'text' => 'Cita agendada',
+                        'bold' => null,
+                        'meta' => Carbon::parse($c->fecha_hora)->isoFormat('D MMM · H:mm') . ' · Admisiones',
+                        'time' => $c->created_at,
+                    ])
+            )
+            ->sortByDesc('time')
+            ->take(5)
+            ->values();
+
+        return view('modulos.ads.dashboard', compact('kpis', 'ingresos', 'visitsData', 'actividadReciente'));
     }
 
     public function cli(): View
@@ -151,21 +188,89 @@ class ModuleDashboardController extends Controller
         $rolClave = auth()->user()?->personal?->rol_clave ?? '';
 
         if (in_array($rolClave, $rolesTerapeuticos)) {
-            $uuid      = auth()->user()->id_usuario;
-            $total     = \App\Models\Requisicion::where('creado_por', $uuid)->count();
-            $pendientes = \App\Models\Requisicion::where('creado_por', $uuid)
-                ->where('estatus', 'pendiente_jefe')->count();
-            $aprobadas  = \App\Models\Requisicion::where('creado_por', $uuid)
-                ->where('estatus', 'aprobada')->count();
+            $uuid = auth()->user()->id_usuario;
 
-            $respuestas = \App\Models\NotificacionJefe::with('atendidoPor.personal')
+            $total      = \App\Models\Requisicion::where('creado_por', $uuid)->count();
+            $pendientes = \App\Models\Requisicion::where('creado_por', $uuid)->where('estatus', 'pendiente_jefe')->count();
+            $aprobadas  = \App\Models\Requisicion::where('creado_por', $uuid)->where('estatus', 'aprobada')->count();
+
+            // Responses from jefe (approved/rejected) + broadcast sesion_eliminada (informativo)
+            $respuestas = \App\Models\NotificacionJefe::with('atendidoPor')
                 ->where('solicitado_por', $uuid)
-                ->whereIn('estatus', ['aprobado', 'rechazado'])
                 ->where('leido_por_solicitante', false)
-                ->orderByDesc('atendido_en')
+                ->where(function ($q) {
+                    $q->whereIn('estatus', ['aprobado', 'rechazado'])
+                      ->orWhere(function ($q2) {
+                          $q2->where('estatus', 'informativo')
+                             ->where('tipo', 'sesion_eliminada');
+                      });
+                })
+                ->orderByDesc('created_at')
                 ->get();
 
-            return view('modulos.cli.ter.home', compact('total', 'pendientes', 'aprobadas', 'respuestas'));
+            // Session requests still awaiting jefe decision
+            $sesionesPendientes = \App\Models\NotificacionJefe::where('solicitado_por', $uuid)
+                ->where('estatus', 'pendiente')
+                ->orderByDesc('created_at')
+                ->get();
+
+            // Agenda events for mini-calendar
+            $hoyStr    = $now->toDateString();
+            $anioHome  = $now->year;
+            $mesHome   = $now->month;
+            $inicioMes = $now->copy()->startOfMonth();
+            $finMes    = $now->copy()->endOfMonth();
+
+            $actividadesHome = \App\Models\ActividadCalendario::where('activo', true)
+                ->where('estatus', 'aprobada')->get();
+
+            $eventosHome = [];
+            $miUuid = auth()->user()->id_usuario;
+
+            foreach ($actividadesHome as $act) {
+                if ($act->tipo_evento === 'recurrente') {
+                    $cursor = $inicioMes->copy();
+                    while ($cursor->lte($finMes)) {
+                        if ($cursor->isoWeekday() === $act->dia_semana) {
+                            $eventosHome[] = [
+                                'id'          => "act_{$act->id}_{$cursor->toDateString()}",
+                                'actividadId' => $act->id,
+                                'creadoPor'   => $act->creado_por,
+                                'tipoEvento'  => $act->tipo_evento,
+                                'fecha'       => $cursor->toDateString(),
+                                'titulo'      => $act->titulo,
+                                'tipo_sesion' => $act->tipo_sesion,
+                                'hora_inicio' => substr($act->hora_inicio, 0, 5),
+                                'hora_fin'    => substr($act->hora_fin, 0, 5),
+                                'color'       => $act->color,
+                            ];
+                        }
+                        $cursor->addDay();
+                    }
+                } else {
+                    if ($act->fecha && $act->fecha->between($inicioMes, $finMes)) {
+                        $eventosHome[] = [
+                            'id'          => "act_{$act->id}_{$act->fecha->toDateString()}",
+                            'actividadId' => $act->id,
+                            'creadoPor'   => $act->creado_por,
+                            'tipoEvento'  => $act->tipo_evento,
+                            'fecha'       => $act->fecha->toDateString(),
+                            'titulo'      => $act->titulo,
+                            'tipo_sesion' => $act->tipo_sesion,
+                            'hora_inicio' => substr($act->hora_inicio, 0, 5),
+                            'hora_fin'    => substr($act->hora_fin, 0, 5),
+                            'color'       => $act->color,
+                        ];
+                    }
+                }
+            }
+            $eventosHomeJson = json_encode(array_values($eventosHome));
+
+            return view('modulos.cli.ter.home', compact(
+                'total', 'pendientes', 'aprobadas',
+                'respuestas', 'sesionesPendientes',
+                'eventosHomeJson', 'hoyStr', 'anioHome', 'mesHome', 'miUuid'
+            ));
         }
 
         $rolesTerapeuticos = ['consejero_asignado', 'coterapeuta', 'terapeuta_post', 'terapeuta_grupo'];
@@ -176,7 +281,8 @@ class ModuleDashboardController extends Controller
 
         $avisos = \App\Models\NotificacionJefe::with('solicitadoPor')
             ->where('para_rol', 'jefe_clinico')
-            ->where('estatus', 'pendiente')
+            ->whereIn('estatus', ['pendiente'])
+            ->orderByRaw("FIELD(tipo, 'solicitud_eliminacion', 'sesion_individual') DESC")
             ->orderByDesc('created_at')
             ->get();
 
@@ -198,6 +304,9 @@ class ModuleDashboardController extends Controller
                     if ($cursor->isoWeekday() === $act->dia_semana) {
                         $eventosHome[] = [
                             'id'          => "act_{$act->id}_{$cursor->toDateString()}",
+                            'actividadId' => $act->id,
+                            'creadoPor'   => $act->creado_por,
+                            'tipoEvento'  => $act->tipo_evento,
                             'fecha'       => $cursor->toDateString(),
                             'titulo'      => $act->titulo,
                             'tipo_sesion' => $act->tipo_sesion,
@@ -212,6 +321,9 @@ class ModuleDashboardController extends Controller
                 if ($act->fecha && $act->fecha->between($inicioMes, $finMes)) {
                     $eventosHome[] = [
                         'id'          => "act_{$act->id}_{$act->fecha->toDateString()}",
+                        'actividadId' => $act->id,
+                        'creadoPor'   => $act->creado_por,
+                        'tipoEvento'  => $act->tipo_evento,
                         'fecha'       => $act->fecha->toDateString(),
                         'titulo'      => $act->titulo,
                         'tipo_sesion' => $act->tipo_sesion,
@@ -237,21 +349,26 @@ class ModuleDashboardController extends Controller
             ->where('status', 'pendiente')
             ->count();
 
-        return $this->renderModule(
-            module: 'MED',
-            title: 'Médico',
-            description: 'Monitoreo clínico y captura de signos vitales.',
-            links: [
-                ['label' => 'Avisos médicos',    'route' => 'MED.AvisosMedicos.index',         'icon' => 'fa-bell',         'badge' => $avisosPendientes],
-                ['label' => 'Signos vitales',    'route' => 'MED.SignosVitales.index',          'icon' => 'fa-heart-pulse'],
-                ['label' => 'Valoración médica', 'route' => 'MED.ValoracionMedica.index',       'icon' => 'fa-stethoscope'],
-                ['label' => 'Historia clínica',  'route' => 'MED.HistoriaClinica.index',        'icon' => 'fa-file-medical'],
-                ['label' => 'Nota de evolución', 'route' => 'MED.NotaEvolucion.index',          'icon' => 'fa-notes-medical'],
-                ['label' => 'Medicamentos',      'route' => 'MED.MedicamentoControlado.index',  'icon' => 'fa-pills'],
-                ['label' => 'Referencias',       'route' => 'MED.ReferenciaMedica.index',       'icon' => 'fa-share-square'],
-                ['label' => 'Atención personal', 'route' => 'MED.AtencionPersonal.index',       'icon' => 'fa-user-nurse'],
-            ],
-        );
+        $links = [
+            ['label' => 'Avisos médicos',    'route' => 'MED.AvisosMedicos.index',         'icon' => 'fa-bell',         'badge' => $avisosPendientes],
+            ['label' => 'Signos vitales',    'route' => 'MED.SignosVitales.index',          'icon' => 'fa-heart-pulse'],
+            ['label' => 'Valoración médica', 'route' => 'MED.ValoracionMedica.index',       'icon' => 'fa-stethoscope'],
+            ['label' => 'Historia clínica',  'route' => 'MED.HistoriaClinica.index',        'icon' => 'fa-file-medical'],
+            ['label' => 'Nota de evolución', 'route' => 'MED.NotaEvolucion.index',          'icon' => 'fa-notes-medical'],
+            ['label' => 'Inventario Médico', 'route' => 'MED.InventarioMedico.index',       'icon' => 'fa-medkit'],
+            ['label' => 'Medicamentos',      'route' => 'MED.MedicamentoControlado.index',  'icon' => 'fa-pills'],
+            ['label' => 'Referencias',       'route' => 'MED.ReferenciaMedica.index',       'icon' => 'fa-share-square'],
+            ['label' => 'Atención personal', 'route' => 'MED.AtencionPersonal.index',       'icon' => 'fa-user-nurse'],
+        ];
+
+        $rolClave = DB::table('personal')
+            ->join('usuarios', 'personal.id_usuario', '=', 'usuarios.id_usuario')
+            ->where('usuarios.correo', auth()->user()->email)
+            ->value('personal.rol_clave');
+
+        $esJefeMedico = $rolClave === 'jefe_medico';
+
+        return view('modulos.med.home', compact('links', 'esJefeMedico'));
     }
 
     public function adm(): View
@@ -263,7 +380,7 @@ class ModuleDashboardController extends Controller
             links: [
                 ['label' => 'Recibos',                'route' => 'ADM.Recibos.index',                'icon' => 'fa-file-invoice-dollar'],
                 ['label' => 'Facturas Globales',      'route' => 'ADM.FacturasGlobales.index',       'icon' => 'fa-file-alt'],
-                ['label' => 'Requisiciones',          'route' => 'ADM.Requisiciones.index',          'icon' => 'fa-clipboard-list'],
+                ['label' => 'Requisiciones',          'route' => 'Requisiciones.index',              'icon' => 'fa-clipboard-list'],
                 ['label' => 'Órdenes de Compra',      'route' => 'ADM.OrdenesCompra.index',          'icon' => 'fa-shopping-cart'],
                 ['label' => 'Recepciones Almacén',    'route' => 'ADM.RecepcionesAlmacen.index',     'icon' => 'fa-boxes'],
                 ['label' => 'Inventario',             'route' => 'ADM.Inventario.index',             'icon' => 'fa-warehouse'],

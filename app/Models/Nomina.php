@@ -12,7 +12,8 @@ class Nomina extends Model
     protected $table = 'nomina';
 
     protected $fillable = [
-        'folio_nomina', 'tipo_periodo', 'periodo_inicio', 'periodo_fin',
+        'folio_nomina', 'archivo_nomina', 'nombre_archivo',
+        'tipo_periodo', 'periodo_inicio', 'periodo_fin',
         'anio', 'mes', 'empleado_id', 'codigo_empleado', 'departamento', 'regimen',
         'sueldo_bruto', 'compensacion', 'total_percepciones',
         'total_deducciones', 'impuesto_estatal_2pct', 'isr', 'sueldo_neto',

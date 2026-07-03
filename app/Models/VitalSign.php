@@ -11,6 +11,7 @@ class VitalSign extends Model
 
     protected $fillable = [
         'patient_id',
+        'protocolo_detox_id',
         'recorded_by',
         'author_role',
         'recorded_at',
@@ -31,10 +32,10 @@ class VitalSign extends Model
     protected function casts(): array
     {
         return [
-            'recorded_at'        => 'datetime',
-            'temperature'        => 'decimal:1',
-            'weight'             => 'decimal:1',
-            'height'             => 'decimal:2',
+            'recorded_at' => 'datetime',
+            'temperature' => 'decimal:1',
+            'weight' => 'decimal:1',
+            'height' => 'decimal:2',
             'is_alert_triggered' => 'boolean',
         ];
     }
@@ -49,6 +50,7 @@ class VitalSign extends Model
         if ($this->systolic_bp && $this->diastolic_bp) {
             return "{$this->systolic_bp}/{$this->diastolic_bp} mmHg";
         }
+
         return null;
     }
 
@@ -62,6 +64,11 @@ class VitalSign extends Model
     public function recordedBy()
     {
         return $this->belongsTo(User::class, 'recorded_by');
+    }
+
+    public function protocoloDetox()
+    {
+        return $this->belongsTo(ProtocoloDesintoxicacion::class, 'protocolo_detox_id');
     }
 
     // ── Scopes ───────────────────────────────────────────────

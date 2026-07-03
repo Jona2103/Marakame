@@ -14,7 +14,7 @@ class Cita extends Model
     protected $primaryKey = 'id_cita';
     public $incrementing  = false;
     protected $keyType    = 'string';
-    public $timestamps    = false;
+    public $timestamps    = true;
 
     protected $fillable = [
         'id_cita',
@@ -25,6 +25,7 @@ class Cita extends Model
         'id_aspirante',
         'id_paciente',
         'fecha_hora',
+        'hora_inicio',
         'hora_fin',
         'status',
         'id_profesional',

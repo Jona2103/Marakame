@@ -94,9 +94,11 @@ tr:hover .act-row { opacity: 1; }
         </div>
       </div>
     </div>
+    @canWrite
     <a href="{{ route('ADS.Pacientes.create') }}" class="btn btn-primary-mk">
       <i class="fas fa-plus me-2"></i>Nuevo Paciente
     </a>
+    @endcanWrite
   </div>
 </div>
 
@@ -139,7 +141,7 @@ tr:hover .act-row { opacity: 1; }
             <th style="width:110px;">Folio</th>
             <th>Paciente</th>
             <th style="width:70px;">Edad</th>
-            <th style="width:110px;">Diagnostico</th>
+            <th style="width:110px;">Diagnóstico</th>
             <th style="width:110px;">Estatus</th>
             <th style="width:100px;">Registrado</th>
             <th style="width:90px;text-align:center;">Acciones</th>
@@ -168,7 +170,7 @@ tr:hover .act-row { opacity: 1; }
 
             <td>
               @if($patient->primary_diagnosis_cie10)
-                <span class="mk-badge" style="background:rgba(108,117,125,.1);color:#495057;font-family:monospace;">
+                <span class="mk-badge" style="background:rgba(108,117,125,.1);color:#495057;font-variant-numeric:tabular-nums;letter-spacing:0.3px;">
                   {{ $patient->primary_diagnosis_cie10 }}
                 </span>
               @else
@@ -206,10 +208,12 @@ tr:hover .act-row { opacity: 1; }
                    class="act-btn" title="Ver expediente">
                   <i class="fas fa-eye"></i>
                 </a>
+                @canWrite
                 <a href="{{ route('ADS.Pacientes.edit', $patient) }}"
                    class="act-btn ab-edit" title="Editar">
                   <i class="fas fa-pen"></i>
                 </a>
+                @endcanWrite
               </div>
             </td>
           </tr>

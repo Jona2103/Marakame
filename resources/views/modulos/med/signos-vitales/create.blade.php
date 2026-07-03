@@ -31,11 +31,20 @@
 
 <form method="POST" action="{{ route('MED.SignosVitales.store') }}">
 @csrf
+@if(request('protocolo_detox_id'))
+<input type="hidden" name="protocolo_detox_id" value="{{ request('protocolo_detox_id') }}">
+@endif
 
 {{-- ── Paciente y fecha ──────────────────────────────────────────── --}}
 <div class="content-card mb-3">
   <div class="mk-section-header"><span class="mk-dot"></span>Datos generales</div>
   <div class="card-body">
+    @if(request('protocolo_detox_id'))
+    <div class="alert alert-info mb-3" style="font-size:12px;">
+      <i class="fas fa-info-circle me-1"></i>
+      Este registro quedará vinculado al protocolo de desintoxicación activo.
+    </div>
+    @endif
     <div class="row g-3">
 
       <div class="col-md-6">
@@ -61,7 +70,8 @@
         <label class="mk-label">Escala de dolor (0–10)</label>
         <input type="number" name="pain_scale" class="form-control"
           min="0" max="10" step="1" placeholder="0"
-          value="{{ old('pain_scale') }}">
+          value="{{ old('pain_scale') }}"
+          oninput="if(this.value > 10) this.value = 10; if(this.value < 0) this.value = 0;">
       </div>
 
     </div>
@@ -130,9 +140,9 @@
           value="{{ old('weight') }}">
       </div>
 
-      {{-- Talla --}}
+      {{-- Estatura --}}
       <div class="col-md-3">
-        <label class="mk-label">Talla (m)</label>
+        <label class="mk-label">Estatura (M)</label>
         <input type="number" name="height" class="form-control"
           min="0.5" max="2.5" step="0.01" placeholder="1.70"
           value="{{ old('height') }}">

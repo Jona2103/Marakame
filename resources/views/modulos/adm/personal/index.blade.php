@@ -14,17 +14,13 @@
       </ol>
     </nav>
   </div>
+  @canWrite
   <a href="{{ route('ADM.Personal.create') }}" class="btn btn-primary-mk shadow-sm px-4 rounded-pill">
     <i class="fas fa-plus me-2"></i>Nuevo Registro
   </a>
+  @endcanWrite
 </div>
 
-@if(session('success'))
-<div class="alert alert-success alert-dismissible fade show shadow-sm border-0" role="alert" style="border-left: 4px solid var(--mk-success) !important; background: rgba(25,135,84,0.05);">
-  <i class="fas fa-check-circle me-2 text-success"></i>{{ session('success') }}
-  <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-</div>
-@endif
 
 <!-- Filters -->
 <div class="card border-0 shadow-sm mb-4" style="border-radius: var(--mk-radius-lg); overflow: hidden;">
@@ -111,9 +107,11 @@
               <a href="{{ route('ADM.Personal.show', $p->id) }}" class="btn btn-light btn-sm text-primary" title="Ver Detalles">
                 <i class="fas fa-eye"></i>
               </a>
+              @canWrite
               <a href="{{ route('ADM.Personal.edit', $p->id) }}" class="btn btn-light btn-sm text-secondary" title="Editar">
                 <i class="fas fa-pen"></i>
               </a>
+              @endcanWrite
             </div>
           </td>
         </tr>
@@ -125,9 +123,11 @@
             </div>
             <h5 class="text-dark fw-bold">Sin registros de personal</h5>
             <p class="text-muted mb-4">No se encontraron empleados que coincidan con los filtros.</p>
+            @canWrite
             <a href="{{ route('ADM.Personal.create') }}" class="btn btn-primary-mk shadow-sm rounded-pill px-4">
               <i class="fas fa-plus me-2"></i>Registrar el primero
             </a>
+            @endcanWrite
           </td>
         </tr>
         @endforelse

@@ -13,8 +13,7 @@
   </div>
 </div>
 
-@if(session('success'))<div class="alert alert-success">{{ session('success') }}</div>@endif
-@if(session('error'))<div class="alert alert-danger">{{ session('error') }}</div>@endif
+<!-- Cajas de alerta removidas para usar Toasts globales -->
 
 {{-- Selector de período --}}
 <div class="content-card mb-3">
@@ -85,12 +84,15 @@
     <div class="content-card mb-3">
       <div class="card-header-custom d-flex justify-content-between align-items-center">
         <h5><i class="fas fa-university me-2 text-muted"></i>Movimientos Bancarios</h5>
+        @canWrite
         <button class="btn btn-outline-mk btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#formMovimiento">
           <i class="fas fa-plus me-1"></i>Agregar
         </button>
+        @endcanWrite
       </div>
 
       {{-- Formulario — solo depósito, comisión u otro. Los retiros de proveedores se registran como TransferenciaBancaria. --}}
+      @canWrite
       <div class="collapse" id="formMovimiento">
         <div class="card-body border-bottom">
           <form method="POST" action="{{ route('ADM.Conciliacion.storeMovimiento') }}" class="row g-2">
@@ -129,6 +131,7 @@
           </form>
         </div>
       </div>
+      @endcanWrite
 
       <div class="card-body p-0">
         <table class="table mk-table mb-0" style="font-size:12px;">
@@ -151,6 +154,7 @@
                     <i class="fas fa-check me-1"></i>{{ $mov->receipt->receipt_folio }}
                   </a>
                 @elseif($mov->tipo === 'deposito')
+                  @canWrite
                   <form method="POST" action="{{ route('ADM.Conciliacion.match', $mov) }}" class="d-flex gap-1">
                     @csrf
                     <select name="receipt_id" class="form-select form-select-sm" style="min-width:150px;" required>
@@ -161,24 +165,27 @@
                     </select>
                     <button type="submit" class="btn btn-success btn-sm"><i class="fas fa-link"></i></button>
                   </form>
+                  @endcanWrite
                 @else
                   <span class="text-muted small">—</span>
                 @endif
               </td>
               <td>
+                @canWrite
                 @if($mov->conciliado)
                   <form method="POST" action="{{ route('ADM.Conciliacion.unmatch', $mov) }}"
-                        onsubmit="return confirm('¿Deshacer conciliación?')">
+                        onsubmit="event.preventDefault(); window.doubleConfirmForm(this, '¿Está seguro de deshacer la conciliación de este movimiento con el recibo?', 'Deshacer Conciliación');">
                     @csrf @method('PATCH')
                     <button type="submit" class="btn btn-outline-secondary btn-sm" title="Deshacer"><i class="fas fa-unlink"></i></button>
                   </form>
                 @else
                   <form method="POST" action="{{ route('ADM.Conciliacion.destroyMovimiento', $mov) }}"
-                        onsubmit="return confirm('¿Eliminar movimiento?')">
+                        onsubmit="event.preventDefault(); window.doubleConfirmForm(this, '¿Está seguro de eliminar de forma permanente este movimiento bancario?', 'Eliminar Movimiento Bancario');">
                     @csrf @method('DELETE')
                     <button type="submit" class="btn btn-outline-danger btn-sm"><i class="fas fa-trash"></i></button>
                   </form>
                 @endif
+              @endcanWrite
               </td>
             </tr>
             @empty

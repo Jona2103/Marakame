@@ -1,0 +1,15 @@
+
+  DROP TRIGGER IF EXISTS trg_inventario_stock_update;
+
+  CREATE TRIGGER trg_inventario_stock_update
+  AFTER INSERT ON movimientos_inventario
+  FOR EACH ROW
+  BEGIN
+      IF NEW.tipo_movimiento = 'entrada' THEN
+          UPDATE inventario SET stock_actual = stock_actual + NEW.cantidad WHERE id = NEW.inventario_id;
+      ELSEIF NEW.tipo_movimiento = 'salida' THEN
+          UPDATE inventario SET stock_actual = stock_actual - NEW.cantidad WHERE id = NEW.inventario_id;
+      ELSEIF NEW.tipo_movimiento = 'ajuste' THEN
+          UPDATE inventario SET stock_actual = NEW.cantidad WHERE id = NEW.inventario_id;
+      END IF;
+  END

@@ -44,11 +44,11 @@
   background: repeating-linear-gradient(-45deg, transparent 0 10px, rgba(196,168,130,.08) 10px 20px);
 }
 .kpi-lead-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; position: relative; z-index: 1; }
-.kpi-lead-label { font-size: 10px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: var(--mk-text-secondary); }
+.kpi-lead-label { font-size: 10px; font-weight: 700; letter-spacing: 0.2px; color: var(--mk-text-secondary); }
 .kpi-lead-period {
   display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 600;
   color: var(--mk-accent-dark); background: rgba(196,168,130,.14); padding: 3px 8px;
-  border-radius: 10px; text-transform: uppercase; letter-spacing: .8px;
+  border-radius: 10px; letter-spacing: 0.2px;
 }
 .kpi-lead-body { display: flex; gap: 20px; align-items: center; position: relative; z-index: 1; }
 .kpi-lead-number { font-size: 52px; font-weight: 800; line-height: 1; color: var(--mk-primary-dark); }
@@ -62,17 +62,12 @@
 .kpi-split-row.egresos  { background: rgba(139,26,43,.05); border-color: rgba(139,26,43,.15); }
 .kpi-split-row .lbl {
   font-size: 11px; color: var(--mk-text-secondary); font-weight: 600;
-  display: flex; align-items: center; gap: 6px; text-transform: uppercase; letter-spacing: .6px;
+  display: flex; align-items: center; gap: 6px; letter-spacing: 0.2px;
 }
 .kpi-split-row .val { font-size: 22px; font-weight: 800; color: var(--mk-text); }
 .kpi-split-row.ingresos .val { color: var(--mk-success); }
 .kpi-split-row.egresos  .val { color: var(--mk-primary); }
 
-/* KPI card accent borders (extends standard .kpi-card) */
-.kpi-card.kc-primary { border-left: 3px solid var(--mk-primary); }
-.kpi-card.kc-success { border-left: 3px solid var(--mk-success); }
-.kpi-card.kc-warning { border-left: 3px solid var(--mk-warning); }
-.kpi-card.kc-info    { border-left: 3px solid var(--mk-info); }
 
 /* ── Layout grids ── */
 .charts-row { display: grid; grid-template-columns: 1.5fr 1fr; gap: 14px; margin-bottom: 16px; }
@@ -105,7 +100,7 @@
 }
 .visits-col:hover .visits-tooltip { opacity: 1; }
 .visits-dows { display: grid; grid-template-columns: repeat(7, 1fr); gap: 14px; margin-bottom: 12px; }
-.visits-dow { text-align: center; font-size: 11px; font-weight: 600; color: var(--mk-text-secondary); text-transform: uppercase; letter-spacing: .5px; }
+.visits-dow { text-align: center; font-size: 11px; font-weight: 600; color: var(--mk-text-secondary); letter-spacing: 0.2px; }
 .visits-dow .dow-count { display: block; font-size: 15px; font-weight: 700; color: var(--mk-text); margin-top: 2px; }
 .visits-legend { display: flex; gap: 16px; justify-content: center; font-size: 11px; color: var(--mk-text-secondary); font-weight: 500; border-top: 1px dashed #DEE2E6; padding-top: 12px; }
 .visits-legend span { display: flex; align-items: center; gap: 6px; }
@@ -120,17 +115,17 @@
 .donut-wrap { position: relative; width: 200px; height: 200px; }
 .donut-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
 .donut-center .dpct { font-size: 40px; font-weight: 800; color: var(--mk-primary-dark); line-height: 1; }
-.donut-center .dlbl { font-size: 10px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: var(--mk-text-secondary); margin-top: 4px; }
+.donut-center .dlbl { font-size: 10px; font-weight: 700; letter-spacing: 0.2px; color: var(--mk-text-secondary); margin-top: 4px; }
 .occupancy-legend { display: flex; gap: 20px; width: 100%; padding-top: 12px; border-top: 1px dashed #DEE2E6; }
 .occ-legend-item { flex: 1; display: flex; flex-direction: column; gap: 3px; }
-.occ-legend-item .orow { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; color: var(--mk-text-secondary); text-transform: uppercase; letter-spacing: .5px; }
+.occ-legend-item .orow { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; color: var(--mk-text-secondary); letter-spacing: 0.2px; }
 .occ-legend-item .orow .bullet { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
 .occ-legend-item .onum { font-size: 22px; font-weight: 700; color: var(--mk-text); }
 .occupancy-units { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; margin-top: 4px; }
 .unit-cell { padding: 8px 10px; background: var(--mk-bg); border-radius: 8px; border-left: 3px solid var(--mk-primary); }
 .unit-cell.accent { border-left-color: var(--mk-accent); }
 .unit-cell.info   { border-left-color: var(--mk-info); }
-.unit-cell .unit-name { font-size: 10px; font-weight: 700; letter-spacing: .8px; color: var(--mk-text-secondary); text-transform: uppercase; }
+.unit-cell .unit-name { font-size: 10px; font-weight: 700; letter-spacing: 0.2px; color: var(--mk-text-secondary); }
 .unit-cell .unit-cap { font-size: 16px; font-weight: 700; color: var(--mk-text); margin-top: 2px; }
 .unit-cell .unit-cap small { font-size: 11px; color: var(--mk-text-secondary); font-weight: 500; }
 
@@ -150,7 +145,7 @@
 .patient-info strong { font-size: 13px; color: var(--mk-text); font-weight: 600; line-height: 1.2; display: block; }
 .patient-info small  { font-size: 11px; color: var(--mk-text-secondary); margin-top: 2px; display: block; }
 
-.mk-badge { display: inline-flex; align-items: center; font-size: 10px; font-weight: 700; padding: 3px 9px; border-radius: 12px; text-transform: uppercase; letter-spacing: .6px; white-space: nowrap; }
+.mk-badge { display: inline-flex; align-items: center; font-size: 10px; font-weight: 700; padding: 3px 9px; border-radius: 12px; letter-spacing: 0.3px; white-space: nowrap; }
 .b-voluntario  { background: rgba(62,142,94,.12);   color: var(--mk-success); }
 .b-referido    { background: rgba(59,110,143,.12);  color: var(--mk-info); }
 .b-intervencion{ background: rgba(200,138,58,.14);  color: #9e6a1f; }
@@ -189,7 +184,7 @@ tr:hover .row-actions { opacity: 1; }
 .activity-title { font-size: 13px; color: var(--mk-text); line-height: 1.4; }
 .activity-meta { font-size: 11px; color: var(--mk-text-secondary); margin-top: 3px; }
 .activity-meta .pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; background: var(--mk-bg); border-radius: 10px; font-weight: 600; }
-.activity-time { font-size: 10px; color: var(--mk-text-light); font-weight: 600; text-transform: uppercase; letter-spacing: .8px; white-space: nowrap; flex-shrink: 0; }
+.activity-time { font-size: 10px; color: var(--mk-text-light); font-weight: 600; letter-spacing: 0.2px; white-space: nowrap; flex-shrink: 0; }
 
 /* ── Referral sources ── */
 .sources-body { padding: 12px 20px 16px; }
@@ -243,9 +238,11 @@ tr:hover .row-actions { opacity: 1; }
         <button class="btn btn-outline-mk" title="Ajustes" type="button">
           <i class="fas fa-cog"></i>
         </button>
+        @canWrite
         <a href="{{ route('ADS.Pacientes.create') }}" class="btn btn-primary-mk">
           <i class="fas fa-plus me-2"></i>Nuevo paciente
         </a>
+        @endcanWrite
       </div>
     </div>
   </div>
@@ -262,7 +259,7 @@ tr:hover .row-actions { opacity: 1; }
       <div class="kpi-lead-body">
         <div>
           <div class="kpi-lead-number">{{ $kpis['neto'] }}<small>neto</small></div>
-          <div style="font-size:11px;color:var(--mk-text-secondary);font-weight:600;text-transform:uppercase;letter-spacing:.8px;margin-top:6px">Balance del mes</div>
+          <div style="font-size:11px;color:var(--mk-text-secondary);font-weight:600;letter-spacing:0.2px;margin-top:6px">Balance del mes</div>
         </div>
         <div class="kpi-lead-split">
           <div class="kpi-split-row ingresos">
@@ -487,7 +484,7 @@ tr:hover .row-actions { opacity: 1; }
                   <div style="font-size:13px;font-weight:600;color:var(--mk-text)">{{ $p['unidad'] }}</div>
                   <div style="font-size:11px;color:var(--mk-text-secondary);font-weight:600;margin-top:2px">Cama {{ $p['cama'] }}</div>
                 </td>
-                <td><span class="mk-badge b-{{ $p['tipo'] }}">{{ $p['tipo'] }}</span></td>
+                <td><span class="mk-badge b-{{ $p['tipo'] }}">{{ ucfirst($p['tipo']) }}</span></td>
                 <td>
                   <span class="mk-badge b-{{ $p['estado'] }}">
                     {{ $p['estado'] === 'dtox' ? 'En Dtox' : 'Activo' }}
@@ -521,60 +518,25 @@ tr:hover .row-actions { opacity: 1; }
           <h5><i class="fas fa-chart-line me-2" style="color:var(--mk-primary);"></i>Actividad reciente</h5>
         </div>
         <div>
+          @forelse($actividadReciente as $act)
           <div class="activity-item">
             <div class="activity-timeline">
-              <div class="activity-dot success"><i class="fas fa-check"></i></div>
+              <div class="activity-dot {{ $act['dot'] }}"><i class="fas {{ $act['icon'] }}"></i></div>
             </div>
             <div class="activity-content">
-              <div class="activity-title"><strong>Dra. Karla González</strong> aprobó valoración de <strong>Axel Rivera</strong>.</div>
-              <div class="activity-meta"><span class="pill">MK-2026-050 · Valoración inicial</span></div>
+              <div class="activity-title">
+                {{ $act['text'] }}@if($act['bold']): <strong>{{ $act['bold'] }}</strong>@endif.
+              </div>
+              <div class="activity-meta"><span class="pill">{{ $act['meta'] }}</span></div>
             </div>
-            <div class="activity-time">hace 8 min</div>
+            <div class="activity-time">{{ $act['time']->diffForHumans() }}</div>
           </div>
-
-          <div class="activity-item">
-            <div class="activity-timeline">
-              <div class="activity-dot primary"><i class="fas fa-file-alt"></i></div>
-            </div>
-            <div class="activity-content">
-              <div class="activity-title">Nuevo <strong>estudio socioeconómico</strong> cargado para <strong>Valeria Ortiz</strong>.</div>
-              <div class="activity-meta"><span class="pill">MK-2026-048 · Trabajo Social</span></div>
-            </div>
-            <div class="activity-time">hace 24 min</div>
+          @empty
+          <div style="padding:28px 20px;text-align:center;">
+            <i class="fas fa-inbox fa-lg mb-2" style="color:var(--mk-accent);opacity:.45;display:block;"></i>
+            <div style="font-size:13px;color:var(--mk-text-secondary);">Sin actividad reciente.</div>
           </div>
-
-          <div class="activity-item">
-            <div class="activity-timeline">
-              <div class="activity-dot warn"><i class="fas fa-bed"></i></div>
-            </div>
-            <div class="activity-content">
-              <div class="activity-title">Cama <strong>U1-12</strong> reasignada. Traslado de <strong>H. Medina</strong> a Unidad 1.</div>
-              <div class="activity-meta"><span class="pill">Unidad 1 · Ocupación 83%</span></div>
-            </div>
-            <div class="activity-time">hace 1h</div>
-          </div>
-
-          <div class="activity-item">
-            <div class="activity-timeline">
-              <div class="activity-dot primary"><i class="fas fa-phone"></i></div>
-            </div>
-            <div class="activity-content">
-              <div class="activity-title">Llamada registrada: familia de <strong>R. Santana</strong> confirma intervención.</div>
-              <div class="activity-meta"><span class="pill">Admisiones · Intervención</span></div>
-            </div>
-            <div class="activity-time">hace 2h</div>
-          </div>
-
-          <div class="activity-item">
-            <div class="activity-timeline">
-              <div class="activity-dot warn"><i class="fas fa-exclamation-triangle"></i></div>
-            </div>
-            <div class="activity-content">
-              <div class="activity-title">Recordatorio: <strong>firma pendiente</strong> del consentimiento informado.</div>
-              <div class="activity-meta"><span class="pill">MK-2026-046 · Daniela Peña</span></div>
-            </div>
-            <div class="activity-time">hace 3h</div>
-          </div>
+          @endforelse
         </div>
       </div>
 

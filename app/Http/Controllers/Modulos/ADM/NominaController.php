@@ -31,94 +31,49 @@ class NominaController extends Controller
 
     public function create()
     {
-        $empleados = User::with('personal')->get()->sortBy('name');
-
-        $personalData = Personal::whereIn('id_usuario', $empleados->pluck('id_usuario'))
-            ->get()
-            ->keyBy('id_usuario')
-            ->map(fn($p) => [
-                'area'   => $p->area,
-                'puesto' => $p->puesto,
-                'sueldo' => (float) $p->sueldo,
-            ]);
-
-        return view('modulos.adm.nomina.create', compact('empleados', 'personalData'));
+        return view('modulos.adm.nomina.create');
     }
 
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'tipo_periodo'    => 'required|in:primera_quincena,segunda_quincena',
-            'periodo_inicio'  => 'required|date',
-            'periodo_fin'     => 'required|date|after_or_equal:periodo_inicio',
-            'empleado_id'     => 'required|exists:users,id',
-            'codigo_empleado' => 'required|string|max:20',
-            'departamento'    => 'required|string|max:100',
-            'regimen'         => 'required|in:confianza,lista_raya',
-            'sueldo_bruto'    => 'required|numeric|min:0',
-            'compensacion'    => 'nullable|numeric|min:0',
-            'total_deducciones'      => 'required|numeric|min:0',
-            'impuesto_estatal_2pct'  => 'nullable|numeric|min:0',
-            'isr'             => 'nullable|numeric|min:0',
-            'retardos'        => 'nullable|integer|min:0',
-            'faltas'          => 'nullable|integer|min:0',
+            'tipo_periodo'   => 'required|in:primera_quincena,segunda_quincena',
+            'periodo_inicio' => 'required|date',
+            'periodo_fin'    => 'required|date|after_or_equal:periodo_inicio',
+            'archivo_nomina' => 'required|file|mimes:pdf,xlsx,xls,csv|max:20480',
+            'notas'          => 'nullable|string|max:500',
         ]);
 
         $inicio = \Carbon\Carbon::parse($validated['periodo_inicio']);
-        $anio = $inicio->year;
-        $mes  = $inicio->month;
-        $tipo = $validated['tipo_periodo'];
+        $anio   = $inicio->year;
+        $mes    = $inicio->month;
+        $tipo   = $validated['tipo_periodo'];
 
-        $last = Nomina::where('folio_nomina', 'like', "NOM-{$anio}-{$mes}-%")
+        $last  = Nomina::where('folio_nomina', 'like', "NOM-{$anio}-{$mes}-%")
             ->orderByDesc('folio_nomina')->value('folio_nomina');
         $num   = $last ? ((int) substr($last, -3) + 1) : 1;
         $folio = sprintf('NOM-%d-%02d-%s-%03d', $anio, $mes, $tipo === 'primera_quincena' ? '1Q' : '2Q', $num);
 
-        $exists = Nomina::where('empleado_id', $validated['empleado_id'])
-            ->where('tipo_periodo', $tipo)
-            ->where('anio', $anio)
-            ->where('mes', $mes)
-            ->exists();
-
-        if ($exists) {
-            return back()
-                ->withErrors(['empleado_id' => 'Ya existe una nómina para este empleado en el período seleccionado.'])
-                ->withInput();
-        }
-
-        $compensacion     = (float) ($validated['compensacion'] ?? 0);
-        $totalPercepciones = (float) $validated['sueldo_bruto'] + $compensacion;
-        $isr              = (float) ($validated['isr'] ?? 0);
-        $imp2pct          = (float) ($validated['impuesto_estatal_2pct'] ?? 0);
-        $totalDeducciones = (float) $validated['total_deducciones'];
-        $neto             = $totalPercepciones - $totalDeducciones;
+        $archivo  = $request->file('archivo_nomina');
+        $ext      = $archivo->getClientOriginalExtension();
+        $nombre   = $archivo->getClientOriginalName();
+        $ruta     = $archivo->storeAs("nominas/{$anio}", "{$folio}.{$ext}", 'local');
 
         Nomina::create([
-            'folio_nomina'         => $folio,
-            'tipo_periodo'         => $tipo,
-            'periodo_inicio'       => $validated['periodo_inicio'],
-            'periodo_fin'          => $validated['periodo_fin'],
-            'anio'                 => $anio,
-            'mes'                  => $mes,
-            'empleado_id'          => $validated['empleado_id'],
-            'codigo_empleado'      => $validated['codigo_empleado'],
-            'departamento'         => $validated['departamento'],
-            'regimen'              => $validated['regimen'],
-            'sueldo_bruto'         => $validated['sueldo_bruto'],
-            'compensacion'         => $compensacion,
-            'total_percepciones'   => $totalPercepciones,
-            'total_deducciones'    => $totalDeducciones,
-            'impuesto_estatal_2pct'=> $imp2pct,
-            'isr'                  => $isr,
-            'sueldo_neto'          => $neto,
-            'retardos'             => $validated['retardos'] ?? 0,
-            'faltas'               => $validated['faltas'] ?? 0,
-            'estatus'              => 'borrador',
-            'creado_por'           => $request->user()->id_usuario,
+            'folio_nomina'   => $folio,
+            'archivo_nomina' => $ruta,
+            'nombre_archivo' => $nombre,
+            'tipo_periodo'   => $tipo,
+            'periodo_inicio' => $validated['periodo_inicio'],
+            'periodo_fin'    => $validated['periodo_fin'],
+            'anio'           => $anio,
+            'mes'            => $mes,
+            'estatus'        => 'borrador',
+            'creado_por'     => $request->user()->id_usuario,
         ]);
 
         return redirect()->route('ADM.Nomina.index')
-            ->with('success', "Nómina {$folio} capturada.");
+            ->with('success', "Nómina {$folio} registrada correctamente.");
     }
 
     public function show(Nomina $nomina)
@@ -179,6 +134,9 @@ class NominaController extends Controller
 
     public function authorizePayment(Request $request, Nomina $nomina)
     {
+        $rol = $request->user()?->personal?->rol_clave;
+        abort_if(!in_array($rol, ['director', 'director_admin', 'admin'], true), 403, 'Solo Dirección puede autorizar el pago de nómina.');
+
         if (!$nomina->canAuthorizePayment()) {
             return back()->with('error', 'El subsidio debe estar recibido antes de autorizar el pago.');
         }

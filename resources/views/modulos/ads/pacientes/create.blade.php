@@ -1,4 +1,4 @@
-﻿@extends('layouts.clinical')
+@extends('layouts.clinical')
 @section('title', isset($patient) ? 'Editar Paciente' : 'Nuevo Paciente')
 @section('page-title', isset($patient) ? 'Editar Paciente' : 'Registro de Paciente')
 
@@ -116,7 +116,7 @@
               @error('birth_date')<div class="invalid-feedback">{{ $message }}</div>@enderror
             </div>
             <div class="col-md-4">
-              <label class="form-label">Genero <span class="text-danger">*</span></label>
+              <label class="form-label">Género <span class="text-danger">*</span></label>
               @php $genderVal = old('gender', $patient->gender ?? ($prefill['gender'] ?? '')); @endphp
               <select name="gender" class="form-select @error('gender') is-invalid @enderror" required>
                 <option value="">Seleccionar...</option>
@@ -144,7 +144,7 @@
               </select>
             </div>
             <div class="col-md-3">
-              <label class="form-label">Telefono</label>
+              <label class="form-label">Teléfono</label>
               <input type="tel" name="phone" class="form-control"
                      value="{{ old('phone', $patient->phone ?? ($prefill['phone'] ?? '')) }}">
             </div>
@@ -158,15 +158,15 @@
         </div>
       </div>
 
-      {{-- Direccion --}}
+      {{-- Dirección --}}
       <div class="content-card mb-3 animate-in animate-delay-1">
         <div class="card-header-custom">
-          <h5><i class="fas fa-map-marker-alt me-2 text-muted"></i>Direccion</h5>
+          <h5><i class="fas fa-map-marker-alt me-2 text-muted"></i>Dirección</h5>
         </div>
         <div class="card-body">
           <div class="row g-3">
             <div class="col-12">
-              <label class="form-label">Direccion</label>
+              <label class="form-label">Dirección</label>
               <input type="text" name="address" class="form-control"
                      value="{{ old('address', $patient->address ?? ($prefill['address'] ?? '')) }}">
             </div>
@@ -178,7 +178,7 @@
             <div class="col-md-4">
               <label class="form-label">Estado</label>
               <input type="text" name="state" class="form-control"
-                     value="{{ old('state', $patient->state ?? 'Jalisco') }}">
+                     value="{{ old('state', $patient->state ?? ($prefill['state'] ?? 'Jalisco')) }}">
             </div>
             <div class="col-md-4">
               <label class="form-label">C.P.</label>
@@ -189,21 +189,21 @@
         </div>
       </div>
 
-      {{-- Diagnostico --}}
+      {{-- Diagnóstico --}}
       <div class="content-card mb-3 animate-in animate-delay-1">
         <div class="card-header-custom">
-          <h5><i class="fas fa-stethoscope me-2 text-muted"></i>Diagnostico</h5>
+          <h5><i class="fas fa-stethoscope me-2 text-muted"></i>Diagnóstico</h5>
         </div>
         <div class="card-body">
           <div class="row g-3">
             <div class="col-md-6">
-              <label class="form-label">Diagnostico Primario (CIE-10)</label>
+              <label class="form-label">Diagnóstico Primario (CIE-10)</label>
               <input type="text" name="primary_diagnosis_cie10" class="form-control"
                      value="{{ old('primary_diagnosis_cie10', $patient->primary_diagnosis_cie10 ?? '') }}"
                      placeholder="Ej: F10.2">
             </div>
             <div class="col-md-6">
-              <label class="form-label">Diagnostico Secundario (CIE-10)</label>
+              <label class="form-label">Diagnóstico Secundario (CIE-10)</label>
               <input type="text" name="secondary_diagnosis_cie10" class="form-control"
                      value="{{ old('secondary_diagnosis_cie10', $patient->secondary_diagnosis_cie10 ?? '') }}">
             </div>
@@ -238,7 +238,7 @@
                    value="{{ old('emergency_contact_relationship', $patient->emergency_contact_relationship ?? '') }}">
           </div>
           <div>
-            <label class="form-label">Telefono</label>
+            <label class="form-label">Teléfono</label>
             <input type="tel" name="emergency_phone" class="form-control"
                    value="{{ old('emergency_phone', $patient->emergency_phone ?? '') }}">
           </div>

@@ -2,9 +2,11 @@
 
 use App\Http\Controllers\Modulos\ADS\AdmisionController;
 use App\Http\Controllers\Modulos\ADS\CitasController;
+use App\Http\Controllers\Modulos\ADS\EgresoController;
 use App\Http\Controllers\Modulos\ADS\PacienteController;
 use App\Http\Controllers\Modulos\ADS\RequisicionController;
 use App\Http\Controllers\Modulos\ModuleDashboardController;
+use App\Http\Controllers\Modulos\Shared\JefeIncidenciaController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'permission:admissions,read'])
@@ -46,6 +48,14 @@ Route::middleware(['auth', 'permission:admissions,read'])
             Route::get('Admisiones/{idLlamada}/pdf-socioeconomico', [AdmisionController::class, 'pdfSocioeconomico'])
                 ->name('Admisiones.pdf.socioeconomico');
 
+            // Consentimiento informado (NOM-004-SSA3 §7.1) — solo etapa 7
+            Route::get('Admisiones/{idLlamada}/consentimiento/crear', [AdmisionController::class, 'createConsentimiento'])
+                ->name('Admisiones.consentimiento.crear');
+            Route::post('Admisiones/{idLlamada}/consentimiento', [AdmisionController::class, 'storeConsentimiento'])
+                ->name('Admisiones.consentimiento.store');
+            Route::get('Admisiones/{idLlamada}/consentimiento/pdf', [AdmisionController::class, 'pdfConsentimiento'])
+                ->name('Admisiones.consentimiento.pdf');
+
             Route::resource('Admisiones', AdmisionController::class)->except(['show']);
 
             // Show con UUID (después del resource para evitar capturar 'create')
@@ -66,6 +76,8 @@ Route::middleware(['auth', 'permission:admissions,read'])
                 ->name('Admisiones.redireccionar');
             Route::post('Admisiones/{idLlamada}/renotificar-medico', [AdmisionController::class, 'renotificarMedico'])
                 ->name('Admisiones.renotificarMedico');
+            Route::patch('Admisiones/{idLlamada}/llegada', [AdmisionController::class, 'registrarLlegada'])
+                ->name('Admisiones.registrarLlegada');
 
             Route::get('Citas', [CitasController::class, 'index'])->name('Citas.index');
             Route::post('Citas', [CitasController::class, 'store'])->name('Citas.store');
@@ -81,5 +93,31 @@ Route::middleware(['auth', 'permission:admissions,read'])
             Route::resource('Requisiciones', RequisicionController::class)
                 ->only(['index', 'create', 'store', 'show'])
                 ->parameters(['Requisiciones' => 'requisicion']);
+
+            Route::post('Requisiciones/{requisicion}/aprobar', [RequisicionController::class, 'approve'])
+                ->name('Requisiciones.approve');
+            Route::post('Requisiciones/{requisicion}/rechazar', [RequisicionController::class, 'reject'])
+                ->name('Requisiciones.reject');
+
+            Route::post('Suministros/quick-store', [RequisicionController::class, 'quickStoreSuministro'])
+                ->name('Suministros.quickStore');
+
+            // Incidencias del personal — solo para la Jefa de Admisiones (ver shared/JefeIncidenciaController)
+            Route::resource('Incidencias', JefeIncidenciaController::class)
+                ->only(['index', 'create', 'store', 'show', 'destroy'])
+                ->parameters(['Incidencias' => 'incidencia']);
+            Route::post('Incidencias/{incidencia}/justificar', [JefeIncidenciaController::class, 'justificar'])
+                ->name('Incidencias.justificar');
+
+            // Egresos de pacientes
+            Route::get('Egresos/buscar', [EgresoController::class, 'buscarPaciente'])
+                ->name('Egresos.buscar');
+            Route::patch('Egresos/camas/{idCama}/estado', [EgresoController::class, 'setCamaEstado'])
+                ->name('Egresos.camas.estado');
+            Route::resource('Egresos', EgresoController::class)
+                ->only(['index', 'create', 'store', 'show'])
+                ->parameters(['Egresos' => 'egreso']);
+            Route::post('Egresos/{egreso}/readmitir', [EgresoController::class, 'readmitir'])
+                ->name('Egresos.readmitir');
         });
     });

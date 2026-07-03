@@ -13,8 +13,6 @@
   </div>
 </div>
 
-@if(session('success'))<div class="alert alert-success d-print-none">{{ session('success') }}</div>@endif
-@if(session('error'))<div class="alert alert-danger d-print-none">{{ session('error') }}</div>@endif
 
 @if($ordenCompra->es_compra_mayor)
 <div class="gate-warning d-print-none">
@@ -30,12 +28,17 @@
       <div class="card-header-custom"><h5>Artículos de la Orden</h5></div>
       <div class="card-body p-0">
         <table class="table mk-table mb-0">
-          <thead><tr><th>#</th><th>Descripción</th><th>Unidad</th><th class="text-center">Cant.</th><th class="text-end">Precio Unit.</th><th class="text-end">Subtotal</th></tr></thead>
+          <thead><tr><th>#</th><th>Producto</th><th>Unidad</th><th class="text-center">Cant.</th><th class="text-end">Precio Unit.</th><th class="text-end">Subtotal</th></tr></thead>
           <tbody>
             @foreach($ordenCompra->articulos as $i => $art)
             <tr>
               <td>{{ $i+1 }}</td>
-              <td>{{ $art->descripcion }}</td>
+              <td>
+                <strong>{{ $art->nombre ?? $art->descripcion }}</strong>
+                @if($art->nombre && $art->descripcion && $art->descripcion !== $art->nombre)
+                  <small class="d-block text-muted">{{ $art->descripcion }}</small>
+                @endif
+              </td>
               <td>{{ $art->unidad }}</td>
               <td class="text-center">{{ $art->cantidad }}</td>
               <td class="text-end">${{ number_format((float)$art->precio_unitario, 2) }}</td>
@@ -80,6 +83,7 @@
         </div>
         @endforeach
 
+        @canWrite
         @if($ordenCompra->cotizaciones->count() < 3 && $ordenCompra->estatus !== 'autorizada')
         <form method="POST" action="{{ route('ADM.OrdenesCompra.cotizacion.store', $ordenCompra) }}" enctype="multipart/form-data" class="mt-3 p-3" style="background:var(--mk-bg);border-radius:6px;">
           @csrf
@@ -101,6 +105,7 @@
           </div>
         </form>
         @endif
+        @endcanWrite
       </div>
     </div>
     @endif
@@ -113,7 +118,7 @@
           <tr><td class="text-muted">Folio:</td><td><strong>{{ $ordenCompra->folio_orden }}</strong></td></tr>
           <tr><td class="text-muted">Requisición:</td><td>
             @if($ordenCompra->requisicion_id)
-              <a href="{{ route('ADM.Requisiciones.show', $ordenCompra->requisicion_id) }}" style="color:var(--mk-primary);text-decoration:none;">
+              <a href="{{ route('Requisiciones.show', $ordenCompra->requisicion_id) }}" style="color:var(--mk-primary);text-decoration:none;">
                 {{ $ordenCompra->requisicion->folio_requisicion ?? $ordenCompra->requisicion_id }}
               </a>
             @else
@@ -133,17 +138,17 @@
       </div>
     </div>
 
-    {{-- Botón autorizar --}}
-    @if(in_array($ordenCompra->estatus, ['cotizada','pendiente_cotizaciones']))
+    {{-- Botón autorizar — solo Dirección --}}
+    @if(in_array($ordenCompra->estatus, ['cotizada','pendiente_cotizaciones']) && in_array(auth()->user()->personal?->rol_clave, ['director','director_admin','admin']))
     <div class="content-card mb-3 d-print-none">
       <div class="card-body">
         @if($ordenCompra->hasRequiredQuotations())
           <form method="POST" action="{{ route('ADM.OrdenesCompra.authorize', $ordenCompra) }}">
             @csrf
-            <button class="btn btn-success w-100"><i class="fas fa-check me-2"></i>Autorizar Orden</button>
+            <button class="btn btn-success w-100"><i class="fas fa-check me-2"></i>Autorizar Orden de Compra</button>
           </form>
         @else
-          <button class="btn btn-secondary w-100 action-blocked" disabled title="Se requieren 3 cotizaciones para compras mayores">
+          <button class="btn btn-secondary w-100" disabled title="Se requieren 3 cotizaciones para compras mayores">
             <i class="fas fa-lock me-2"></i>Autorizar (requiere 3 cotizaciones)
           </button>
         @endif
@@ -151,11 +156,13 @@
     </div>
     @endif
 
+    @canWrite
     @if($ordenCompra->estatus === 'autorizada')
     <a href="{{ route('ADM.RecepcionesAlmacen.create', ['orden_compra_id' => $ordenCompra->id]) }}" class="btn btn-primary-mk w-100 mb-2">
       <i class="fas fa-warehouse me-2"></i>Registrar Recepción
     </a>
     @endif
+    @endcanWrite
   </div>
 </div>
 @endsection

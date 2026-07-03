@@ -37,19 +37,20 @@ class SignosVitalesController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'patient_id'        => 'required|exists:patients,id,deleted_at,NULL',
-            'recorded_at'       => 'required|date',
-            'temperature'       => 'nullable|numeric|between:34,42',
-            'systolic_bp'       => 'nullable|integer|between:60,250',
-            'diastolic_bp'      => 'nullable|integer|between:30,150',
-            'heart_rate'        => 'nullable|integer|between:30,220',
-            'respiratory_rate'  => 'nullable|integer|between:8,60',
+            'patient_id' => 'required|exists:patients,id,deleted_at,NULL',
+            'protocolo_detox_id' => 'nullable|exists:protocolos_desintoxicacion,id',
+            'recorded_at' => 'required|date',
+            'temperature' => 'nullable|numeric|between:34,42',
+            'systolic_bp' => 'nullable|integer|between:60,250',
+            'diastolic_bp' => 'nullable|integer|between:30,150',
+            'heart_rate' => 'nullable|integer|between:30,220',
+            'respiratory_rate' => 'nullable|integer|between:8,60',
             'oxygen_saturation' => 'nullable|integer|between:50,100',
-            'weight'            => 'nullable|numeric|between:20,300',
-            'height'            => 'nullable|numeric|between:0.5,2.5',
-            'glucose_level'     => 'nullable|integer|between:20,600',
-            'pain_scale'        => 'nullable|string|max:5',
-            'observations'      => 'nullable|string',
+            'weight' => 'nullable|numeric|between:20,300',
+            'height' => 'nullable|numeric|between:0.5,2.5',
+            'glucose_level' => 'nullable|integer|between:20,600',
+            'pain_scale' => 'nullable|integer|between:0,10',
+            'observations' => 'nullable|string',
         ]);
 
         $user = $request->user();
@@ -58,6 +59,12 @@ class SignosVitalesController extends Controller
         $validated['is_alert_triggered'] = $this->checkAlerts($validated);
 
         VitalSign::create($validated);
+
+        if (! empty($validated['protocolo_detox_id'])) {
+            return redirect()
+                ->route('MED.Detox.show', $validated['protocolo_detox_id'])
+                ->with('success', 'Signos vitales registrados.');
+        }
 
         return redirect()
             ->route('MED.SignosVitales.index', ['patient_id' => $validated['patient_id']])

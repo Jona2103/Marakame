@@ -132,7 +132,7 @@
       </div>
       <div class="content-card mt-3">
         <div class="card-body">
-          <form method="POST" action="{{ route('ADM.Proveedores.destroy', $proveedor) }}" onsubmit="return confirm('¿Eliminar este proveedor del catálogo?')">
+          <form method="POST" action="{{ route('ADM.Proveedores.destroy', $proveedor) }}" onsubmit="event.preventDefault(); window.doubleConfirmForm(this, '¿Está seguro de eliminar este proveedor de forma permanente del catálogo?', 'Eliminar Proveedor');">
             @csrf @method('DELETE')
             <button type="submit" class="btn btn-outline-danger w-100 btn-sm"><i class="fas fa-trash me-2"></i>Eliminar Proveedor</button>
           </form>

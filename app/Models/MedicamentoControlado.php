@@ -16,11 +16,21 @@ class MedicamentoControlado extends Model
         5 => 'Donado',
     ];
 
-    const VIAS = ['VO', 'IV', 'IM', 'SC', 'SL', 'INH', 'TPC'];
+    const VIAS = [
+        'VO' => 'Vía Oral — por la boca (tabletas, cápsulas, jarabe)',
+        'IV' => 'Intravenosa — directamente en vena',
+        'IM' => 'Intramuscular — inyección en músculo',
+        'SC' => 'Subcutánea — inyección bajo la piel',
+        'SL' => 'Sublingual — bajo la lengua',
+        'INH' => 'Inhalación — por vías respiratorias',
+        'TPC' => 'Tópica / Transdérmica — aplicación en piel',
+    ];
 
     protected $fillable = [
+        'inventario_medico_id',
         'patient_id',
         'admission_id',
+        'protocolo_detox_id',
         'registrado_por',
         'fecha',
         'hora',
@@ -38,9 +48,9 @@ class MedicamentoControlado extends Model
     protected function casts(): array
     {
         return [
-            'fecha'    => 'date',
+            'fecha' => 'date',
             'cantidad' => 'decimal:2',
-            'clave'    => 'integer',
+            'clave' => 'integer',
         ];
     }
 
@@ -56,6 +66,11 @@ class MedicamentoControlado extends Model
     public function patient()
     {
         return $this->belongsTo(Patient::class);
+    }
+
+    public function inventarioMedico()
+    {
+        return $this->belongsTo(InventarioMedico::class, 'inventario_medico_id');
     }
 
     public function admission()

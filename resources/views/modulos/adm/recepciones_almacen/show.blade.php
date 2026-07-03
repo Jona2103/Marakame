@@ -13,8 +13,6 @@
   </div>
 </div>
 
-@if(session('success'))<div class="alert alert-success d-print-none">{{ session('success') }}</div>@endif
-@if(session('error'))<div class="alert alert-danger d-print-none">{{ session('error') }}</div>@endif
 
 @if(!$recepcionAlmacen->coincide_orden_compra)
 <div class="gate-warning d-print-none">
@@ -32,17 +30,22 @@
         <table class="table mk-table mb-0" style="font-size:13px;">
           <thead>
             <tr>
-              <th>Descripción</th><th>Unidad</th>
+              <th>Nombre</th>
+              <th>Descripción</th>
+              <th>Unidad de Medida</th>
               <th class="text-center">Ordenado</th>
               <th class="text-center">Recibido</th>
-              <th>Caducidad</th><th>Nota / Daño</th><th class="text-center">Estado</th>
+              <th>Caducidad</th>
+              <th>Nota / Daño</th>
+              <th class="text-center">Estado</th>
             </tr>
           </thead>
           <tbody>
             @foreach($recepcionAlmacen->articulos as $art)
-            <tr class="{{ !$art->aceptado ? 'table-danger' : '' }}">
+            <tr class="{{ !$art->aceptado ? 'table-danger' : ($art->estaDevuelto() ? 'table-warning' : '') }}">
+              <td><strong>{{ $art->nombre ?? '—' }}</strong></td>
               <td>{{ $art->descripcion }}</td>
-              <td>{{ $art->unidad }}</td>
+              <td><span class="badge bg-light text-dark border">{{ $art->unidad }}</span></td>
               <td class="text-center">{{ $art->cantidad_ordenada }}</td>
               <td class="text-center">
                 <strong class="{{ $art->cantidad_recibida < $art->cantidad_ordenada ? 'text-danger' : 'text-success' }}">
@@ -62,7 +65,11 @@
                 {{ $art->nota_rechazo ?? '—' }}
               </td>
               <td class="text-center">
-                @if($art->aceptado)
+                @if($art->estaDevuelto())
+                  <span class="badge bg-warning text-dark">
+                    Devuelto ({{ $art->tipo_devolucion }})
+                  </span>
+                @elseif($art->aceptado)
                   <span class="badge bg-success">Aceptado</span>
                 @else
                   <span class="badge bg-danger">Rechazado</span>
@@ -83,7 +90,19 @@
           <tr><td class="text-muted">Folio:</td><td><strong>{{ $recepcionAlmacen->folio_recepcion }}</strong></td></tr>
           <tr><td class="text-muted">Orden de compra:</td><td><a href="{{ route('ADM.OrdenesCompra.show', $recepcionAlmacen->orden_compra_id) }}">{{ $recepcionAlmacen->ordenCompra->folio_orden }}</a></td></tr>
           <tr><td class="text-muted">Factura prov.:</td><td>{{ $recepcionAlmacen->numero_factura_proveedor }}</td></tr>
-          <tr><td class="text-muted">Monto factura:</td><td><strong>${{ number_format((float)$recepcionAlmacen->monto_factura, 2) }}</strong></td></tr>
+          <tr><td class="text-muted">Monto factura:</td>
+            <td>
+              <strong>${{ number_format((float)$recepcionAlmacen->monto_factura, 2) }}</strong>
+              @if($recepcionAlmacen->monto_ajustado !== null && $recepcionAlmacen->monto_ajustado != $recepcionAlmacen->monto_factura)
+                <div class="text-muted" style="font-size:11px;">Original</div>
+              @endif
+            </td>
+          </tr>
+          @if($recepcionAlmacen->monto_ajustado !== null && $recepcionAlmacen->monto_ajustado != $recepcionAlmacen->monto_factura)
+          <tr><td class="text-muted">Monto ajustado:</td>
+            <td><strong style="color:var(--mk-primary);">${{ number_format((float)$recepcionAlmacen->monto_ajustado, 2) }}</strong></td>
+          </tr>
+          @endif
           <tr><td class="text-muted">Recibido el:</td><td>{{ $recepcionAlmacen->fecha_recepcion->format('d/m/Y') }}</td></tr>
           <tr><td class="text-muted">Pago programado:</td><td><strong>{{ $recepcionAlmacen->fecha_pago_programada->format('d/m/Y') }}</strong></td></tr>
           <tr><td class="text-muted">Recibido por:</td><td>{{ $recepcionAlmacen->recibidoPor->name }}</td></tr>
@@ -94,6 +113,7 @@
       </div>
     </div>
 
+    {{-- Acción: aceptar / rechazar (solo pendiente) --}}
     @if($recepcionAlmacen->estatus === 'pendiente')
     <div class="content-card mb-3 d-print-none">
       <div class="card-header-custom"><h6>Acción Requerida</h6></div>
@@ -111,10 +131,78 @@
     </div>
     @endif
 
+    {{-- Acción: devolver artículos (aceptada o parcial) --}}
+    @if(in_array($recepcionAlmacen->estatus, ['aceptada', 'parcial']))
+    @php
+      // Incluye rechazados en recepción: siguen físicamente en instalaciones
+      $articulosDevolvibles = $recepcionAlmacen->articulos
+        ->whereNull('tipo_devolucion');
+    @endphp
+    @if($articulosDevolvibles->count() > 0)
+    <div class="content-card mb-3 d-print-none" style="border-left:4px solid var(--mk-warning);">
+      <div class="card-header-custom">
+        <h6><i class="fas fa-undo me-2" style="color:var(--mk-warning);"></i>Registrar Devolución</h6>
+      </div>
+      <div class="card-body">
+        <form method="POST" action="{{ route('ADM.RecepcionesAlmacen.devolver', $recepcionAlmacen) }}" id="formDevolucion">
+          @csrf
+          <div class="mb-3">
+            <label class="form-label small fw-bold">Artículos a devolver</label>
+            @foreach($articulosDevolvibles as $art)
+            <div class="form-check">
+              <input type="checkbox" class="form-check-input" name="articulos_ids[]"
+                     value="{{ $art->id }}" id="art{{ $art->id }}">
+              <label class="form-check-label small" for="art{{ $art->id }}">
+                <strong>{{ $art->nombre ?? $art->descripcion }}</strong>
+                <span class="text-muted">({{ $art->cantidad_recibida }} {{ $art->unidad }})</span>
+              </label>
+            </div>
+            @endforeach
+          </div>
+
+          <div class="mb-2">
+            <label class="form-label small fw-bold">Tipo de devolución *</label>
+            <div>
+              <div class="form-check">
+                <input class="form-check-input" type="radio" name="tipo_devolucion"
+                       id="devTemporal" value="temporal" required>
+                <label class="form-check-label small" for="devTemporal">
+                  <strong>Temporal</strong> — recibir físicamente, el proveedor pasará a recoger
+                </label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" type="radio" name="tipo_devolucion"
+                       id="devTotal" value="total">
+                <label class="form-check-label small" for="devTotal">
+                  <strong>Total</strong> — devolver todo, esperar nueva factura del proveedor
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="mb-2">
+            <label class="form-label small">Motivo *</label>
+            <input type="text" name="motivo_devolucion" class="form-control form-control-sm"
+                   placeholder="Producto dañado, error en cantidad, etc." required>
+          </div>
+
+          <button type="submit" class="btn w-100"
+                  style="border:1.5px solid var(--mk-warning);color:var(--mk-warning);background:transparent;border-radius:8px;font-size:13px;font-weight:600;"
+                  onclick="return validarDevolucion()">
+            <i class="fas fa-undo me-2"></i>Registrar Devolución
+          </button>
+        </form>
+      </div>
+    </div>
+    @endif
+    @endif
+
     @if($recepcionAlmacen->estatus === 'aceptada')
+    @canWrite
     <a href="{{ route('ADM.TransferenciasBancarias.create', ['recepcion_almacen_id' => $recepcionAlmacen->id]) }}" class="btn btn-primary-mk w-100 d-print-none">
       <i class="fas fa-university me-2"></i>Generar Transferencia Bancaria
     </a>
+    @endcanWrite
     @endif
   </div>
 </div>
@@ -132,7 +220,10 @@
       <table class="table table-sm table-borderless mb-0" style="font-size:13px;">
         <tr><td class="text-muted">Proveedor:</td><td><strong>{{ $recepcionAlmacen->proveedor_nombre }}</strong></td></tr>
         <tr><td class="text-muted">Factura:</td><td>{{ $recepcionAlmacen->numero_factura_proveedor }}</td></tr>
-        <tr><td class="text-muted">Importe:</td><td><strong>${{ number_format((float)$recepcionAlmacen->monto_factura, 2) }}</strong></td></tr>
+        <tr><td class="text-muted">Importe original:</td><td>${{ number_format((float)$recepcionAlmacen->monto_factura, 2) }}</td></tr>
+        @if($recepcionAlmacen->monto_ajustado !== null && $recepcionAlmacen->monto_ajustado != $recepcionAlmacen->monto_factura)
+        <tr><td class="text-muted">Importe ajustado:</td><td><strong>${{ number_format((float)$recepcionAlmacen->monto_ajustado, 2) }}</strong></td></tr>
+        @endif
         <tr><td class="text-muted">Fecha recepción:</td><td>{{ $recepcionAlmacen->fecha_recepcion->format('d/m/Y') }}</td></tr>
         <tr><td class="text-muted">Fecha pago:</td><td><strong>{{ $recepcionAlmacen->fecha_pago_programada->format('d/m/Y') }}</strong></td></tr>
       </table>
@@ -151,4 +242,25 @@
   </div>
 </div>
 @endif
+
+@push('scripts')
+<script>
+function validarDevolucion() {
+  const checks = document.querySelectorAll('#formDevolucion input[name="articulos_ids[]"]:checked');
+  if (checks.length === 0) {
+    alert('Selecciona al menos un artículo a devolver.');
+    return false;
+  }
+  const tipo = document.querySelector('#formDevolucion input[name="tipo_devolucion"]:checked');
+  if (!tipo) {
+    alert('Selecciona el tipo de devolución.');
+    return false;
+  }
+  const msg = tipo.value === 'total'
+    ? '¿Confirmar devolución TOTAL? La recepción quedará rechazada y se espera nueva factura del proveedor.'
+    : '¿Confirmar devolución temporal? Los artículos quedarán en custodia hasta que el proveedor los recoja.';
+  return confirm(msg);
+}
+</script>
+@endpush
 @endsection

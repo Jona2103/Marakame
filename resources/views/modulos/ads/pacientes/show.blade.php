@@ -134,10 +134,12 @@
     </div>
   </div>
   <div class="pat-hero-actions">
+    @canWrite
     <a href="{{ route('ADS.Pacientes.edit', $patient) }}"
        class="btn btn-sm" style="background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.3);">
       <i class="fas fa-pen me-1"></i>Editar
     </a>
+    @endcanWrite
   </div>
 </div>
 
@@ -153,7 +155,7 @@
     <i class="fas fa-comments"></i>Sesiones
   </button>
   <button class="mk-tab-btn" onclick="showTab('notes', this)">
-    <i class="fas fa-file-medical"></i>Notas Evolucion
+    <i class="fas fa-file-medical"></i>Notas Evolución
   </button>
   <button class="mk-tab-btn" onclick="showTab('plan', this)">
     <i class="fas fa-clipboard-check"></i>Plan Tratamiento
@@ -177,8 +179,8 @@
             <tr><td>Nacimiento</td><td>{{ $patient->birth_date?->format('d/m/Y') }} ({{ $patient->age }} anos)</td></tr>
             <tr><td>Tipo de sangre</td><td>{{ $patient->blood_type ?? '--' }}</td></tr>
             <tr><td>Alergias</td><td>{{ $patient->allergies ?? 'Sin alergias conocidas' }}</td></tr>
-            <tr><td>Telefono</td><td>{{ $patient->phone ?? '--' }}</td></tr>
-            <tr><td>Direccion</td><td>{{ trim(($patient->address ?? '') . ', ' . ($patient->city ?? '') . ' ' . ($patient->state ?? '') . ' ' . ($patient->zip ?? ''), ', ') ?: '--' }}</td></tr>
+            <tr><td>Teléfono</td><td>{{ $patient->phone ?? '--' }}</td></tr>
+            <tr><td>Dirección</td><td>{{ trim(($patient->address ?? '') . ', ' . ($patient->city ?? '') . ' ' . ($patient->state ?? '') . ' ' . ($patient->zip ?? ''), ', ') ?: '--' }}</td></tr>
           </table>
         </div>
       </div>
@@ -192,7 +194,7 @@
           <table class="detail-table w-100">
             <tr><td>Nombre</td><td>{{ $patient->emergency_contact_name ?? '--' }}</td></tr>
             <tr><td>Parentesco</td><td>{{ $patient->emergency_contact_relationship ?? '--' }}</td></tr>
-            <tr><td>Telefono</td><td>{{ $patient->emergency_phone ?? '--' }}</td></tr>
+            <tr><td>Teléfono</td><td>{{ $patient->emergency_phone ?? '--' }}</td></tr>
           </table>
         </div>
       </div>
@@ -206,7 +208,7 @@
           <table class="detail-table w-100">
             <tr><td>Cama</td><td><strong>{{ $patient->activeAdmission->bed_number }}</strong></td></tr>
             <tr><td>Fecha ingreso</td><td>{{ $patient->activeAdmission->admission_date?->format('d/m/Y') ?? '--' }}</td></tr>
-            <tr><td>Dias de estancia</td><td>{{ $patient->activeAdmission->stay_days }} dias</td></tr>
+            <tr><td>Días de estancia</td><td>{{ $patient->activeAdmission->stay_days }} dias</td></tr>
             <tr><td>Tipo</td><td>{{ ucfirst($patient->activeAdmission->admission_type) }}</td></tr>
           </table>
         </div>
@@ -234,10 +236,12 @@
   <div class="content-card">
     <div class="card-header-custom">
       <h5><i class="fas fa-heartbeat me-2 text-muted"></i>Historial de Signos Vitales</h5>
+      @canWrite
       <a href="{{ route('MED.SignosVitales.create', ['patient_id' => $patient->id]) }}"
          class="btn btn-sm btn-primary-mk">
         <i class="fas fa-plus me-1"></i>Registrar
       </a>
+      @endcanWrite
     </div>
     <div class="card-body p-0">
       <div class="table-container">
@@ -283,10 +287,12 @@
   <div class="content-card">
     <div class="card-header-custom">
       <h5><i class="fas fa-comments me-2 text-muted"></i>Sesiones de Terapia</h5>
+      @canWrite
       <a href="{{ route('CLI.Sesiones.create', ['patient_id' => $patient->id]) }}"
          class="btn btn-sm btn-primary-mk">
         <i class="fas fa-plus me-1"></i>Nueva
       </a>
+      @endcanWrite
     </div>
     <div class="card-body p-0">
       <div class="table-container">
@@ -326,15 +332,16 @@
   </div>
 </div>
 
-{{-- Tab: Notas Evolucion --}}
+{{-- Tab: Notas Evolución --}}
 <div id="tab-notes" class="tab-pane" style="display:none;">
   <div class="content-card">
     <div class="card-header-custom">
-      <h5><i class="fas fa-file-medical me-2 text-muted"></i>Notas de Evolucion</h5>
+      <h5><i class="fas fa-file-medical me-2 text-muted"></i>Notas de Evolución</h5>
       <a href="{{ route('CLI.Notas.create', ['patient_id' => $patient->id]) }}"
          class="btn btn-sm btn-primary-mk">
         <i class="fas fa-plus me-1"></i>Nueva
       </a>
+      @endcanWrite
     </div>
     <div class="card-body">
       @forelse($patient->evolutionNotes as $note)
@@ -418,10 +425,12 @@
       <div class="empty-state">
         <i class="fas fa-clipboard"></i>
         <p>No hay plan de tratamiento activo.</p>
+        @canWrite
         <a href="{{ route('CLI.Planes.create', ['patient_id' => $patient->id]) }}"
            class="btn btn-primary-mk mt-3">
           <i class="fas fa-plus me-1"></i>Crear Plan
         </a>
+        @endcanWrite
       </div>
     </div>
   </div>

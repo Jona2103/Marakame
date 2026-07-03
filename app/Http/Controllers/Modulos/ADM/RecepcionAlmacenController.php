@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Modulos\ADM;
 
 use App\Http\Controllers\Controller;
+use App\Models\ArticuloOrdenCompra;
 use App\Models\ArticuloRecepcion;
 use App\Models\Inventario;
 use App\Models\MovimientoInventario;
@@ -41,6 +42,7 @@ class RecepcionAlmacenController extends Controller
             'fecha_recepcion'           => 'required|date',
             'fecha_pago_programada'     => 'required|date|after_or_equal:fecha_recepcion',
             'articulos'                 => 'required|array|min:1',
+            'articulos.*.nombre'        => 'required|string|max:255',
             'articulos.*.descripcion'   => 'required|string|max:255',
             'articulos.*.cantidad_ordenada'  => 'required|integer|min:1',
             'articulos.*.cantidad_recibida'  => 'required|integer|min:0',
@@ -52,7 +54,6 @@ class RecepcionAlmacenController extends Controller
 
         $orden = OrdenCompra::findOrFail($validated['orden_compra_id']);
 
-        // GATE: orden debe estar autorizada
         if ($orden->estatus !== 'autorizada') {
             return back()->with('error', 'La orden de compra debe estar autorizada antes de registrar la recepción.');
         }
@@ -88,6 +89,7 @@ class RecepcionAlmacenController extends Controller
             ArticuloRecepcion::create([
                 'recepcion_almacen_id'        => $recepcion->id,
                 'articulo_orden_compra_id'     => $art['articulo_orden_compra_id'] ?? null,
+                'nombre'                       => $art['nombre'],
                 'descripcion'                  => $art['descripcion'],
                 'cantidad_ordenada'            => (int) $art['cantidad_ordenada'],
                 'cantidad_recibida'            => (int) $art['cantidad_recibida'],
@@ -131,11 +133,24 @@ class RecepcionAlmacenController extends Controller
             'contra_recibo_emitido_en' => now(),
         ]);
 
-        // Registrar entradas al inventario
+        // Registrar entradas al inventario (el trigger actualiza stock_actual)
+        $montoAceptado = 0.0;
         foreach ($recepcionAlmacen->articulos()->where('aceptado', true)->get() as $art) {
+            $artOC  = $art->articulo_orden_compra_id
+                ? ArticuloOrdenCompra::find($art->articulo_orden_compra_id)
+                : null;
+            $nombre = $art->nombre ?: ($artOC?->nombre ?: $art->descripcion);
+
             $item = Inventario::firstOrCreate(
-                ['nombre' => $art->descripcion],
-                ['sku' => 'SKU-' . strtoupper(substr(md5($art->descripcion), 0, 8)), 'categoria' => 'General', 'unidad' => $art->unidad]
+                ['nombre' => $nombre],
+                [
+                    'sku'          => 'SKU-' . strtoupper(substr(md5($nombre), 0, 8)),
+                    'descripcion'  => $art->descripcion,
+                    'categoria'    => 'General',
+                    'unidad'       => $art->unidad,
+                    'stock_actual' => 0,
+                    'stock_minimo' => 0,
+                ]
             );
 
             MovimientoInventario::create([
@@ -148,9 +163,21 @@ class RecepcionAlmacenController extends Controller
                 'creado_por'      => $request->user()->id_usuario,
             ]);
 
-            $item->increment('stock_actual', $art->cantidad_recibida);
             $item->update(['ultima_fecha_restock' => now()->toDateString()]);
+            $art->update(['inventario_id' => $item->id]);
+
+            if ($artOC) {
+                $montoAceptado += $art->cantidad_recibida * (float) $artOC->precio_unitario;
+            }
         }
+
+        // Calcular monto ajustado si hubo artículos rechazados
+        $hayRechazados = $recepcionAlmacen->articulos()->where('aceptado', false)->exists();
+        $montoAjustado = $hayRechazados && $montoAceptado > 0
+            ? round($montoAceptado, 2)
+            : (float) $recepcionAlmacen->monto_factura;
+
+        $recepcionAlmacen->update(['monto_ajustado' => $montoAjustado]);
 
         return redirect()->route('ADM.RecepcionesAlmacen.show', $recepcionAlmacen)
             ->with('success', "Recepción aceptada. Contra-recibo {$folioContra} emitido. Inventario actualizado.");
@@ -170,5 +197,85 @@ class RecepcionAlmacenController extends Controller
         ]);
 
         return back()->with('success', 'Recepción rechazada.');
+    }
+
+    public function devolver(Request $request, RecepcionAlmacen $recepcionAlmacen)
+    {
+        if (!in_array($recepcionAlmacen->estatus, ['aceptada', 'parcial'])) {
+            return back()->with('error', 'Solo se pueden devolver artículos de recepciones aceptadas.');
+        }
+
+        $request->validate([
+            'tipo_devolucion'  => 'required|in:temporal,total',
+            'motivo_devolucion'=> 'required|string|max:500',
+            'articulos_ids'    => 'required|array|min:1',
+            'articulos_ids.*'  => 'integer',
+        ]);
+
+        // Incluye también artículos rechazados en recepción (aceptado=false) que
+        // físicamente siguen en las instalaciones y deben devolverse al proveedor.
+        $articulos = ArticuloRecepcion::whereIn('id', $request->articulos_ids)
+            ->where('recepcion_almacen_id', $recepcionAlmacen->id)
+            ->whereNull('tipo_devolucion')
+            ->get();
+
+        if ($articulos->isEmpty()) {
+            return back()->with('error', 'No se encontraron artículos válidos para devolver.');
+        }
+
+        foreach ($articulos as $art) {
+            if ($art->inventario_id) {
+                // Registrar salida (el trigger actualiza stock_actual)
+                MovimientoInventario::create([
+                    'inventario_id'   => $art->inventario_id,
+                    'tipo_movimiento' => 'salida',
+                    'cantidad'        => $art->cantidad_recibida,
+                    'tipo_referencia' => 'Devolucion',
+                    'referencia_id'   => $recepcionAlmacen->id,
+                    'notas'           => "Devolución {$request->tipo_devolucion} — {$request->motivo_devolucion}",
+                    'creado_por'      => $request->user()->id_usuario,
+                ]);
+            }
+
+            $art->update([
+                'tipo_devolucion' => $request->tipo_devolucion,
+                'devolucion_en'   => now(),
+            ]);
+        }
+
+        // Recalcular monto ajustado solo con artículos aceptados que aún no se devuelven
+        $articulosActivos = $recepcionAlmacen->articulos()
+            ->where('aceptado', true)
+            ->whereNull('tipo_devolucion')
+            ->get();
+
+        $montoAjustado = 0.0;
+        foreach ($articulosActivos as $art) {
+            if ($art->articulo_orden_compra_id) {
+                $artOC = ArticuloOrdenCompra::find($art->articulo_orden_compra_id);
+                if ($artOC) {
+                    $montoAjustado += $art->cantidad_recibida * (float) $artOC->precio_unitario;
+                }
+            }
+        }
+
+        $nuevoEstatus = match ($request->tipo_devolucion) {
+            'total'    => 'rechazada',
+            'temporal' => 'parcial',
+        };
+
+        $recepcionAlmacen->update([
+            'estatus'        => $nuevoEstatus,
+            'monto_ajustado' => round($montoAjustado, 2),
+            'motivo_rechazo' => $request->tipo_devolucion === 'total'
+                ? $request->motivo_devolucion
+                : $recepcionAlmacen->motivo_rechazo,
+        ]);
+
+        $msg = $request->tipo_devolucion === 'total'
+            ? 'Devolución total registrada. Se espera nueva factura del proveedor.'
+            : 'Devolución temporal registrada. Los artículos quedan en espera de retiro por el proveedor.';
+
+        return back()->with('success', $msg);
     }
 }
