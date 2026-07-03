@@ -9,6 +9,8 @@
   --cit-success: #3E8E5E;
   --cit-warning: #C88A3A;
   --cit-danger:  #B6364A;
+  --cit-walkin:  #7A5230;
+  --cit-walkin-light: rgba(122,82,48,.10);
 }
 
 /* ── KPI accent: top border, no side-stripe ── */
@@ -286,7 +288,7 @@
   transition: all .15s; background: none; border-top: 0; border-left: 0; border-right: 0;
   font-family: inherit;
 }
-.visita-tab.active { color: var(--cit-success); border-bottom-color: var(--cit-success); }
+.visita-tab.active { color: var(--cit-walkin); border-bottom-color: var(--cit-walkin); }
 .visita-row {
   display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px;
   background: #fff; border: 1px solid #E9ECEF;
@@ -305,17 +307,17 @@
 .visita-body { flex: 1; min-width: 0; }
 .visita-nombre { font-size: 13px; font-weight: 600; color: var(--mk-text); }
 .visita-meta   { font-size: 11px; color: var(--mk-text-secondary); margin-top: 2px; display: flex; gap: 10px; flex-wrap: wrap; }
-.visita-hora   { font-size: 12px; font-weight: 700; color: var(--cit-success); }
+.visita-hora   { font-size: 12px; font-weight: 700; color: var(--cit-walkin); }
 .visita-actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
 .salida-btn {
   font-size: 11px; font-weight: 600; padding: 5px 12px; border-radius: var(--mk-radius);
-  border: 1px solid var(--cit-success); color: var(--cit-success); background: transparent;
+  border: 1px solid var(--cit-walkin); color: var(--cit-walkin); background: transparent;
   cursor: pointer; transition: all .15s; white-space: nowrap;
 }
-.salida-btn:hover { background: var(--cit-success); color: #fff; }
+.salida-btn:hover { background: var(--cit-walkin); color: #fff; }
 .salida-badge {
   font-size: 10px; font-weight: 600; padding: 3px 8px; border-radius: 20px;
-  background: rgba(62,142,94,.12); color: var(--cit-success);
+  background: var(--cit-walkin-light); color: var(--cit-walkin);
 }
 .visita-empty { padding: 40px 20px; text-align: center; color: var(--mk-text-secondary); font-size: 13px; }
 
@@ -345,7 +347,7 @@
   box-shadow: 0 2px 8px rgba(0,0,0,.12);
 }
 .section-tab.active.tab-citas { background: var(--mk-primary); }
-.section-tab.active.tab-visitas { background: var(--cit-success); box-shadow: 0 2px 8px rgba(62,142,94,.2); }
+.section-tab.active.tab-visitas { background: var(--cit-walkin); box-shadow: 0 2px 8px rgba(122,82,48,.22); }
 .section-tab .tab-badge {
   font-size: 11px; font-weight: 700; padding: 2px 8px;
   border-radius: 20px; min-width: 22px; text-align: center;
@@ -551,7 +553,7 @@
       @canWrite
       <template x-if="activeTab === 'visitas'">
         <button class="btn btn-primary-mk" @click="modalVisita = true; visitaTab = 'informacion'" type="button"
-          style="background:var(--cit-success);border-color:var(--cit-success);">
+          style="background:var(--cit-walkin);border-color:var(--cit-walkin);">
           <i class="fas fa-plus me-2"></i>Registrar llegada
         </button>
       </template>
@@ -916,12 +918,12 @@
     <div class="content-card">
       <div class="timeline-head" style="padding:14px 20px;">
         <div class="d-flex align-items-center gap-3">
-          <div class="tl-date-num" style="color:#1e5c34" x-text="selectedDay()"></div>
+          <div class="tl-date-num" style="color:var(--cit-walkin)" x-text="selectedDay()"></div>
           <div>
             <div class="tl-weekday" x-text="selectedWeekday()"></div>
             <div class="tl-month" x-text="MONTHS[parseInt(selectedDate.split('-')[1]) - 1] + ' ' + selectedDate.split('-')[0]"></div>
             <div class="tl-meta" style="margin-top:6px">
-              <span class="meta-pill" style="background:rgba(62,142,94,.08);color:var(--cit-success)">
+              <span class="meta-pill" style="background:var(--cit-walkin-light);color:var(--cit-walkin)">
                 <i class="fas fa-walking" style="font-size:10px;"></i>
                 <span x-text="visitasDelDia.length + ' llegada' + (visitasDelDia.length !== 1 ? 's' : '')"></span>
               </span>
@@ -937,7 +939,7 @@
           </div>
         </div>
         @canWrite
-        <button class="btn btn-sm" style="background:var(--cit-success);color:#fff;font-size:12px;font-weight:600;"
+        <button class="btn btn-sm" style="background:var(--cit-walkin);color:#fff;font-size:12px;font-weight:600;"
           @click="modalVisita = true; visitaTab = 'informacion'" type="button">
           <i class="fas fa-plus me-1"></i>Registrar llegada
         </button>
@@ -961,11 +963,11 @@
       <div class="timeline-body" style="padding:10px 20px 16px">
         <template x-if="visitasFiltradas.length === 0">
           <div class="tl-empty">
-            <i class="fas fa-door-open" style="font-size:36px;color:var(--cit-success);opacity:.4;"></i>
+            <i class="fas fa-door-open" style="font-size:36px;color:var(--cit-walkin);opacity:.4;"></i>
             <h4>Sin llegadas registradas</h4>
             <p style="font-size:12px;">No hay visitas sin cita para este día.</p>
             @canWrite
-            <button class="btn btn-sm" style="background:var(--cit-success);color:#fff;font-size:12px;font-weight:600;margin-top:8px;"
+            <button class="btn btn-sm" style="background:var(--cit-walkin);color:#fff;font-size:12px;font-weight:600;margin-top:8px;"
               @click="modalVisita = true; visitaTab = 'informacion'" type="button">
               <i class="fas fa-plus me-1"></i>Registrar primera llegada
             </button>
@@ -1486,7 +1488,7 @@
       <div class="modal-content" style="border-radius:var(--mk-radius-lg);overflow:hidden;border:0;background:#fff">
 
         {{-- Header --}}
-        <div style="background:linear-gradient(135deg,#2c6e49,#3E8E5E);padding:18px 20px;color:#fff">
+        <div style="background:linear-gradient(135deg,#4d3220,var(--cit-walkin));padding:18px 20px;color:#fff">
           <div class="d-flex align-items-center justify-content-between">
             <h5 id="modal-visita-title" style="font-weight:700;font-size:17px;margin:0">
               <i class="fas fa-walking me-2"></i>Registrar Llegada Sin Cita
@@ -1544,7 +1546,7 @@
             </div>
             <div style="padding:12px 20px 18px;display:flex;gap:8px;justify-content:flex-end;border-top:1px solid #F0F0F0">
               <button type="button" class="btn btn-outline-mk" @click="modalVisita = false">Cancelar</button>
-              <button type="submit" class="btn" style="background:#3E8E5E;color:#fff;font-weight:600;">
+              <button type="submit" class="btn" style="background:var(--cit-walkin);color:#fff;font-weight:600;">
                 <i class="fas fa-check me-1"></i>Registrar llegada
               </button>
             </div>
@@ -1584,7 +1586,7 @@
             </div>
             <div style="padding:12px 20px 18px;display:flex;gap:8px;justify-content:flex-end;border-top:1px solid #F0F0F0">
               <button type="button" class="btn btn-outline-mk" @click="modalVisita = false">Cancelar</button>
-              <button type="submit" class="btn" style="background:#3E8E5E;color:#fff;font-weight:600;">
+              <button type="submit" class="btn" style="background:var(--cit-walkin);color:#fff;font-weight:600;">
                 <i class="fas fa-check me-1"></i>Registrar visita
               </button>
             </div>
